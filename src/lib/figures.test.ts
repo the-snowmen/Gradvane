@@ -8,7 +8,7 @@ import { boundsOf, circle, labelSpot, milesBetween, spread } from './geo'
 import { RANGES, chartScale, listScale, money, stepOf } from './pay'
 import { longerDistance, measured, programsOf, rated, shortName, withPay, within, type Near } from './programs'
 
-import { acrossLine, awayLine, campusLine, countLine, coversLine, milesText, offerLine, rateLine, schoolLine, schoolNote, stateCard } from './wording'
+import { acrossLine, awayLine, campusLine, countLine, coversLine, milesText, offerLine, rateLine, rateNote, schoolLine, schoolNote, stateCard } from './wording'
 
 const at = (id: string, place: Place): Near[] => measured(programsOf(payOf(id), schools), place)
 const LA_CROSSE: Place = { label: 'La Crosse, WI', lat: 43.825, lon: -91.225 }
@@ -113,7 +113,8 @@ describe('the admission view', () => {
     const two = majors.find((major) => major.admission.groups.length === 2)!
     expect(rateLine(two.admission.counted, two.admission.groups)).toMatch(/under 50% of applicants, and .* admit 50% or more\.$/)
     expect(rateLine(12, [])).toMatch(/^Too few/)
-    expect(rateLine(0, [])).toMatch(/^No college/)
+    expect(rateLine(0, [])).toBe('No college with data for it shows both earnings and an admission rate.')
+    expect(rateNote(majorOf('accounting'))).toMatch(/ of the 908 colleges in the 50 states and DC with data for it are counted\./)
   })
 })
 
@@ -148,12 +149,12 @@ describe('sentences', () => {
   const cs = within(at('computer-science', LA_CROSSE), 100)
 
   it('count the schools', () => {
-    expect(countLine(near, '')).toBe('**13 schools** teach it. 12 show earnings.')
-    expect(countLine(near, 'within 100 miles')).toBe('**13 schools** within 100 miles teach it. 12 show earnings.')
-    expect(countLine(near.slice(0, 12), '')).toBe('**12 schools** teach it. All show earnings.')
-    expect(countLine(near.slice(-2), '')).toBe('**2 schools** teach it. 1 shows earnings.')
-    expect(countLine(near.slice(-1), '')).toBe('**1 school** teaches it. It does not show earnings.')
-    expect(countLine([], 'within 25 miles')).toBe('**No school** within 25 miles teaches it.')
+    expect(countLine(near, '')).toBe('**13 schools** have data for it. 12 show earnings.')
+    expect(countLine(near, 'within 100 miles')).toBe('**13 schools** within 100 miles have data for it. 12 show earnings.')
+    expect(countLine(near.slice(0, 12), '')).toBe('**12 schools** have data for it. All show earnings.')
+    expect(countLine(near.slice(-2), '')).toBe('**2 schools** have data for it. 1 shows earnings.')
+    expect(countLine(near.slice(-1), '')).toBe('**1 school** has data for it. It does not show earnings.')
+    expect(countLine([], 'within 25 miles')).toBe('**No school** within 25 miles has data for it.')
     expect(offerLine({ miles: 125, schools: 1 })).toBe('Within 125 miles, 1 school shows earnings.')
   })
 

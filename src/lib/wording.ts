@@ -8,16 +8,16 @@ const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six']
 const ORDER = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth']
 
 /**
- * "13 schools teach it. 12 show earnings." `where` is "within 100 miles" or "in Wisconsin", or
+ * "13 schools have data for it. 12 show earnings." `where` is "within 100 miles" or "in Wisconsin", or
  * empty where the fields beside it say it.
  */
 export function countLine(near: readonly Near[], where: string): string {
-  if (near.length === 0) return `**No school** ${where || 'here'} teaches it.`
+  if (near.length === 0) return `**No school** ${where || 'here'} has data for it.`
   if (where) where = ` ${where}`
   const paid = withPay(near)
-  if (near.length === 1) return `**1 school**${where} teaches it. It ${paid ? 'shows' : 'does not show'} earnings.`
+  if (near.length === 1) return `**1 school**${where} has data for it. It ${paid ? 'shows' : 'does not show'} earnings.`
   const shown = paid === near.length ? 'All show' : paid === 0 ? 'None show' : paid === 1 ? '1 shows' : `${paid} show`
-  return `**${near.length} schools**${where} teach it. ${shown} earnings.`
+  return `**${near.length} schools**${where} have data for it. ${shown} earnings.`
 }
 
 export const offerLine = (offer: { miles: number; schools: number }): string =>
@@ -70,7 +70,7 @@ export function stateCard(major: Major, work: WorkPay, state: { name: string; pr
 
 /** What the admission chart shows, in one sentence. */
 export function rateLine(counted: number, groups: readonly AdmissionGroup[]): string {
-  if (counted === 0) return 'No college that teaches it shows both earnings and an admission rate.'
+  if (counted === 0) return 'No college with data for it shows both earnings and an admission rate.'
   const [first, last] = [groups[0], groups.at(-1)]
   if (!first || !last || first === last) return 'Too few colleges at some admission rates to compare typical pay.'
   const percent = (share: number): string => `${Math.round(share * 100)}%`
@@ -78,7 +78,7 @@ export function rateLine(counted: number, groups: readonly AdmissionGroup[]): st
 }
 
 export const rateNote = (major: Major): string =>
-  `Typical is the median of the colleges’ own medians, 4 years after a bachelor’s degree, in 2024 dollars. ${major.admission.counted.toLocaleString('en-US')} of the ${major.admission.teach.toLocaleString('en-US')} colleges in the 50 states and DC that teach it are counted. The others show no earnings, share one figure between campuses, or have no admission rate.`
+  `Typical is the median of the colleges’ own medians, 4 years after a bachelor’s degree, in 2024 dollars. ${major.admission.counted.toLocaleString('en-US')} of the ${major.admission.teach.toLocaleString('en-US')} colleges in the 50 states and DC with data for it are counted. The others show no earnings, share one figure between campuses, or have no admission rate.`
 
 /** That a school's figure is for several campuses. Null when it is the school's own, or there is none. */
 export const campusLine = ({ campuses, states, year4 }: Program): string | null =>

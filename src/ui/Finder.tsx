@@ -40,7 +40,7 @@ export function Finder({ base, major, programs, value, onState, onSchool, onClea
             <b>
               <Marked text={state.name} typed={typed} />
             </b>
-            <small>{count === 0 ? 'No data for this major' : `${count} ${count === 1 ? 'school teaches' : 'schools teach'} ${what}`}</small>
+            <small>{count === 0 ? 'No data for this major' : `${count} ${count === 1 ? 'school has' : 'schools have'} data for ${what}`}</small>
           </>
         ),
       }

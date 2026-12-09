@@ -265,7 +265,7 @@ export function App() {
       {near.length > 0 && shown.length === 0 && <p className="say">No school here shows pay, so there is nothing left to list.</p>}
       {focus && near.length === 0 && (
         <p className="say">
-          No school in {focusName} teaches it
+          No school in {focusName} has data for it
           {whole ? '' : ` within ${miles} miles`}.
         </p>
       )}

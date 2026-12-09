@@ -188,7 +188,7 @@ function PageRow({ line, scale, width, narrow, onMajor }: { line: Line; scale: S
   ]
   return (
     <li>
-      <button type="button" className="row" style={{ height }} aria-label={`${spoken.filter(Boolean).join(', ')}. Show the schools that teach it.`} onClick={() => onMajor(of.id)}>
+      <button type="button" className="row" style={{ height }} aria-label={`${spoken.filter(Boolean).join(', ')}. Show the schools with data for it.`} onClick={() => onMajor(of.id)}>
         <span className="row__name">
           <b title={of.name}>{of.name}</b>
         </span>

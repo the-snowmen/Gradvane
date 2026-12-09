@@ -33,6 +33,9 @@ describe('finding a major', () => {
     ['nurse', 'Nursing'],
   ])('%s, a typing mistake or another form, finds %s', (typed, name) => expect(first(typed)).toContain(name))
 
+  it('puts every major first for its own name, which the field holds when it is opened again', () => {
+    for (const major of majors) expect(first(major.name)).toBe(major.name)
+  })
   it('finds nothing for a word no name has', () => expect(findMajors(majors, 'zzzz')).toEqual([]))
 
   it('lists every major, the most taught with pay first, when nothing is typed', () => {
@@ -69,6 +72,9 @@ describe('finding a town', () => {
     expect(town('qqqqq')).toBeUndefined()
   })
 
+  it('puts a town first for its own label, which the field holds when it is opened again', () => {
+    for (const label of ['Madison, WI', 'La Crosse, WI', 'St. Paul, MN', 'Washington, DC', 'Los Angeles, CA']) expect(town(label)).toBe(label)
+  })
   it('lists a place once, and no more than eight', () => {
     const labels = findTowns(towns, schools.values(), states, 'washington').map((place) => place.label)
     expect(new Set(labels).size).toBe(labels.length)

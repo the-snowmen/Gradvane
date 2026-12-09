@@ -22,10 +22,10 @@ export function findMajors(majors: readonly Major[], typed: string): Major[] {
     })
   let found = match((word, part) => word.startsWith(part))
   if (found.length === 0) found = match(nearlyStarts)
-  // A name typed in full goes first, whatever its size.
+  // A name typed in full goes first, whatever its size: the major's own, then other words for it.
   const whole = plain(typed).trim()
-  const isWhole = (major: Major): boolean => [major.name, ...major.also].some((name) => plain(name) === whole)
-  return [...found.filter(isWhole), ...found.filter((major) => !isWhole(major))]
+  const rank = (major: Major): number => (plain(major.name) === whole ? 0 : major.also.some((name) => plain(name) === whole) ? 1 : 2)
+  return found.toSorted((a, b) => rank(a) - rank(b))
 }
 
 /** A name cut into parts, where every second part is the start of a word that was typed. */

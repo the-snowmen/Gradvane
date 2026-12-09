@@ -16,7 +16,7 @@ interface Props {
   choices: readonly Choice[] | null
   /** Said under the choices, or in place of them. */
   hint: ReactNode
-  /** Told what is typed, and an empty text when the field is first used. */
+  /** Told what the field says: what is chosen when it is opened, then what is typed. */
   onType: (typed: string) => void
   onPick: (id: string) => void
   onOpen: (open: boolean) => void
@@ -36,7 +36,7 @@ export function Picker({ label, value, placeholder, menu, choices, hint, onType,
     setText(value)
     setActive(0)
     setOpen(true)
-    onType('')
+    onType(value)
     onOpen(true)
   }
   const stop = () => {

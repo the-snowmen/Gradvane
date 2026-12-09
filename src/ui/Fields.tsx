@@ -60,7 +60,9 @@ export function Fields({ base, major, from, miles, onMajor, onFrom, onMiles, onO
         hint={
           majors.length === 0
             ? 'No major has a name like that. Try one word of it.'
-            : `Search by the everyday name or by the name the government uses.${majors.length > MOST ? ` ${majors.length - MOST} more majors are not listed here.` : ''}`
+            : majorText === major.name
+              ? 'Type to find another major, or clear the field to see them all.'
+              : `Search by the everyday name or by the name the government uses.${majors.length > MOST ? ` ${majors.length - MOST} more majors are not listed here.` : ''}`
         }
         onType={setMajorText}
         onPick={onMajor}

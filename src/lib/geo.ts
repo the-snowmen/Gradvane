@@ -37,10 +37,25 @@ export interface LabelSpot {
   y: number
 }
 
-/** Where a label of some width goes beside a marked point, so that the fewest dots cover it: under it, over it, or at a side. */
+/**
+ * Where a label of some width goes near a marked point, so that it covers the fewest dots:
+ * under it, over it, at a side, at a corner, or a little farther down or up.
+ */
 export function labelSpot(at: [number, number], width: number, dots: readonly [number, number][], r: number): LabelSpot {
   const side = width / 2 + 13
-  const spots: LabelSpot[] = [{ x: 0, y: 26 }, { x: 0, y: -15 }, { x: side, y: 5 }, { x: -side, y: 5 }]
+  const corner = width / 2 + 5
+  const spots: LabelSpot[] = [
+    { x: 0, y: 26 },
+    { x: 0, y: -15 },
+    { x: side, y: 5 },
+    { x: -side, y: 5 },
+    { x: corner, y: 20 },
+    { x: -corner, y: 20 },
+    { x: corner, y: -10 },
+    { x: -corner, y: -10 },
+    { x: 0, y: 38 },
+    { x: 0, y: -27 },
+  ]
   const covered = spots.map(({ x, y }) => {
     const [middle, base] = [at[0] + x, at[1] + y]
     return dots.filter(([dx, dy]) => Math.abs(dx - middle) < width / 2 + r && dy > base - 11 - r && dy < base + 3 + r).length

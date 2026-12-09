@@ -43,6 +43,8 @@ it('puts the label of the start where the fewest dots cover it', () => {
   expect(labelSpot([100, 100], 60, [], 8)).toEqual({ x: 0, y: 26 })
   expect(labelSpot([100, 100], 60, [[90, 122]], 8)).toEqual({ x: 0, y: -15 })
   expect(labelSpot([100, 100], 60, [[90, 122], [110, 82]], 8).x).toBeGreaterThan(30)
+  // Dots under it, over it and at both sides: it goes to a corner.
+  expect(labelSpot([100, 100], 40, [[86, 119], [115, 82], [76, 100], [150, 95]], 4)).toEqual({ x: 25, y: 20 })
 })
 
 describe('the schools near a place', () => {

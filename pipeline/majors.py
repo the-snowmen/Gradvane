@@ -45,7 +45,7 @@ def slug(name: str) -> str:
 
 MAJORS = [
     # More than one code
-    m("Computer science", "1107 1101", "2102 2100", "computing, software, programming, CS"),
+    m("Computer science", "1107 1101", "2102 2100", "computing, software engineering, programming, CS, SWE"),
     m("Business administration", "5202 5201", "6203 6200", "management, commerce, BBA"),
     m("Psychology", "4201 4227", "5200"),
     m("Criminal justice and criminology", "4301 4504", "5301 5503", "law enforcement, police"),

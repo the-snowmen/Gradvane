@@ -54,7 +54,8 @@ export function Finder({ base, major, programs, value, onState, onSchool, onClea
             <b>
               <Marked text={shortName(school.name)} typed={typed} />
             </b>
-            <small>{!program ? `Does not teach ${what}` : program.year4 === null ? `No pay figure for ${what}` : `${money(program.year4)} for ${what}`}</small>
+            {/* A school not in the major's list may still teach it, with no recent graduates counted or only online. */}
+            <small>{!program ? 'No data for this major' : program.year4 === null ? `No pay figure for ${what}` : `${money(program.year4)} for ${what}`}</small>
             <small className="found__more">
               <Marked text={school.city} typed={typed} />, {school.state}
             </small>

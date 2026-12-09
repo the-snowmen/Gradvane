@@ -384,7 +384,7 @@ async function wholeUS(browser, colorScheme) {
   check(!page.url().includes('from=') && (await rows(page)) === 666, 'clearing the place goes back to the whole US')
 
   await choose(page, 'Find a school or a state', 'dakota state madison')
-  check((await page.getByRole('option').first().innerText()).includes('Does not teach accounting'), 'a school that does not teach the major says so')
+  check((await page.getByRole('option').first().innerText()).includes('No data for this major'), 'a school not in the major’s list says it has no data for it')
   await page.keyboard.press('Enter')
   await page.locator('.rows--page button.row').first().waitFor()
   check((await page.locator('.page__name h2').innerText()) === 'Dakota State University', 'and opens on its page')

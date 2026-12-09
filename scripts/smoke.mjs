@@ -383,6 +383,9 @@ async function wholeUS(browser, colorScheme) {
   await page.getByRole('button', { name: 'Clear the place: show the whole US' }).click()
   check(!page.url().includes('from=') && (await rows(page)) === 666, 'clearing the place goes back to the whole US')
 
+  await choose(page, 'Find a school or a state', 'american samoa')
+  check((await page.getByRole('option').first().innerText()).includes('No data for this major'), 'so does a place with no school in the major’s list')
+  await page.keyboard.press('Escape')
   await choose(page, 'Find a school or a state', 'dakota state madison')
   check((await page.getByRole('option').first().innerText()).includes('No data for this major'), 'a school not in the major’s list says it has no data for it')
   await page.keyboard.press('Enter')

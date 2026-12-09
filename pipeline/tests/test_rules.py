@@ -32,13 +32,33 @@ def test_margin_follows_the_census_formula():
     assert estimate(people, 0.5) == (20, pytest.approx(1.645 * (4 / 80 * 100) ** 0.5))
 
 
+def uneven(pay, weight):
+    """A person whose first replicate weight differs, so a margin can be measured."""
+    return (pay, 1, [weight] + [1] * 79)
+
+
 def test_no_figure_for_too_few_people():
-    assert figure([person(50_000)] * 29) is None
-    assert figure([person(50_000)] * 30) == {"people": 30, "median": 50_000, "margin": 0, "half": [50_000, 50_000]}
+    # The first replicate puts the middle at 60,000 instead of 50,000.
+    people = [person(40_000)] * 15 + [person(60_000)] * 14 + [uneven(60_000, 3)]
+    assert figure(people[1:]) is None
+    assert figure(people) == {"people": 30, "median": 50_000, "margin": 3_678}
+
+
+def test_no_figure_when_the_margin_is_zero():
+    # Everyone reports the same pay, so no replicate moves the middle. That is not a sign
+    # of an exact figure.
+    assert estimate([person(50_000)] * 30, 0.5) == (50_000, 0)
+    assert figure([person(50_000)] * 30) is None
+
+
+def test_no_middle_half_when_the_margin_of_an_end_is_zero():
+    people = [person(40_000)] * 15 + [person(60_000)] * 14 + [uneven(60_000, 3)]
+    assert estimate(people, 0.25) == (40_000, 0)
+    assert "half" not in figure(people)
 
 
 def test_a_small_major_gets_the_figure_of_its_group_and_says_so():
-    people = {"2102": [person(90_000)] * 5, "2100": [person(70_000)] * 40, "6201": [person(1)] * 99}
+    people = {"2102": [person(90_000)] * 4 + [uneven(90_000, 100)], "2100": [person(70_000)] * 40, "6201": [person(1)] * 99}
     got = for_major(Major("x", "X", ("1107",), ("2102",)), people)
     assert got["group"] == "computing" and got["people"] == 45 and got["median"] == 70_000
     assert for_major(Major("x", "X", ("1107",)), people) is None

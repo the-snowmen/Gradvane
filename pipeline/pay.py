@@ -67,11 +67,14 @@ def figure(people: list[Person]) -> dict | None:
     if len(people) < MIN_PEOPLE:
         return None
     middle, margin = estimate(people, 0.5)
-    if margin > MAX_MARGIN * middle:
+    # A margin of 0 means the replicates could not measure it (the people around the middle
+    # report the same rounded pay), not that the figure is exact. The Census Bureau says a
+    # median never has a margin of 0.
+    if not 0 < margin <= MAX_MARGIN * middle:
         return None
     out = {"people": len(people), "median": round(middle), "margin": round(margin)}
     ends = [estimate(people, q) for q in (0.25, 0.75)]
-    if all(e <= MAX_RANGE_MARGIN * v for v, e in ends):
+    if all(0 < e <= MAX_RANGE_MARGIN * v for v, e in ends):
         out["half"] = [round(v) for v, _ in ends]
     return out
 

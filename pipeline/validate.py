@@ -67,7 +67,7 @@ def check(out: Path) -> dict:
     for state, figures in {**work, "the US": us["majors"], "the US, by group": us["groups"]}.items():
         need(state == "the US, by group" or figures.keys() <= {m["id"] for m in majors}, f"{state} has pay for a major that is not in the list")
         for f in figures.values():
-            need(f["people"] >= 30 and 5_000 < f["median"] < 400_000 and 0 <= f["margin"] <= 0.15 * f["median"] + 1, f"{state} has an odd figure: {f}")
+            need(f["people"] >= 30 and 5_000 < f["median"] < 400_000 and 0 < f["margin"] <= 0.15 * f["median"] + 1, f"{state} has an odd figure: {f}")
             need("half" not in f or f["half"][0] <= f["median"] <= f["half"][1], f"{state} has a middle half that is not in order: {f}")
     return {"towns": len(towns), "zips": len(zips), "metro_areas": len(areas["areas"]), "towns_and_zips_in_an_area": len(in_area), "schools": len(schools), "majors": len(majors), "rows": rows, "rows_with_pay": pay,
             "majors_with_state_pay": {state: len(figures) for state, figures in work.items()},

@@ -118,7 +118,8 @@ The folder is 6.7 MB. The first screen loads about 100 KB of it, packed. Every p
 - A figure needs 30 people and a 90% margin of error
   within 15% of the median. A major that misses gets the figure of its group of majors,
   marked as such, or none. The range that half of them earn is left out when either end
-  has a margin over 20%.
+  has a margin over 20%. A margin of 0 fails both rules: it means the people around that
+  point report the same rounded pay, so the margin could not be measured.
 - The Census file has no margin of error column. The pipeline works it out from the file's
   80 replicate weights, by the Census Bureau's method, at 90% confidence. The card says it as
   the range it gives: "likely between $60,000 and $68,000".

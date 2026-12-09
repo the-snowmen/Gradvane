@@ -107,6 +107,24 @@ def test_towns_and_zip_codes():
     assert json.loads((OUT / "zips" / "0.json").read_text())["00601"][2] == "PR"
 
 
+def test_metro_areas_and_the_towns_in_them():
+    areas = json.loads((OUT / "areas.json").read_text(encoding="utf-8"))
+    assert areas["price_year"] == json.loads((OUT / "states.json").read_text())["price_year"] == 2024
+    assert len(areas["areas"]) == 387
+    assert areas["areas"]["29100"] == {"name": "La Crosse", "states": ["WI", "MN"], "prices": 91.769}
+    assert areas["areas"]["35620"] == {"name": "New York", "states": ["NY", "NJ"], "prices": 112.563}
+    towns = {(t["name"], t["state"]): t["area"] for t in load(OUT / "towns.json")}
+    # La Crescent is across the river in Minnesota, in the same area. Dodgeville's county is part of Madison's.
+    assert [towns[t] for t in (("La Crosse", "WI"), ("La Crescent", "MN"), ("Madison", "WI"), ("Dodgeville", "WI"), ("Fort Worth", "TX"))] == [29100, 29100, 31540, 31540, 19100]
+    assert [towns[t] for t in (("Rhinelander", "WI"), ("Juneau", "AK"), ("San Juan", "PR"))] == [0, 0, 0]
+    zips = {z: v for p in (OUT / "zips").glob("*.json") for z, v in json.loads(p.read_text()).items()}
+    assert [zips[z][3] for z in ("54601", "10001", "54501")] == [29100, 35620, 0]
+    # Every town and ZIP code in an area is in a state that the area's name has.
+    assert all(state in areas["areas"][str(area)]["states"] for (_, state), area in towns.items() if area)
+    assert all(state in areas["areas"][str(area)]["states"] for _, _, state, area in zips.values() if area)
+    assert (sum(map(bool, towns.values())), sum(1 for v in zips.values() if v[3])) == (16791, 18558)
+
+
 def test_the_range_across_schools():
     # 666 schools show pay for accounting: the 67th from each end is the 10% mark.
     assert MAJORS["Accounting"]["across"] == [20245, 58430, 96109, 141931]

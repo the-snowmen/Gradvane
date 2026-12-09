@@ -73,13 +73,32 @@ export function against(work: WorkPay, us: WorkPay): string {
 /** The figure of all states together that matches a state's: of the major itself, or of the same group of majors. */
 export const usFigure = (major: Major, work: WorkPay, us: UsWork): WorkPay | null => (work.group ? us.groups[work.group] : us.majors[major.id]) ?? null
 
+/** How far a price level is from the US average, which is 100: "about 6% below". Null when it rounds to none. */
+const offAverage = (prices: number): string | null => {
+  const off = Math.round(Math.abs(100 - prices))
+  return off === 0 ? null : `about ${off}% ${prices < 100 ? 'below' : 'above'}`
+}
+
+/**
+ * What prices do to pay in a state, and the price level of the place's own metro area.
+ * Pay is of the whole state, so only the state's prices turn it into what it buys.
+ */
+export function pricesLine(median: number, state: { name: string; prices: number }, area: { name: string; prices: number } | null): string | null {
+  const off = offAverage(state.prices)
+  const inState = off && `Prices in ${state.name} are ${off} the US average, so this buys what ${money((median / state.prices) * 100)} buys at US average prices.`
+  if (!area) return inState
+  const there = offAverage(area.prices)
+  // After the state's sentence, "the US average" is not said again.
+  const inArea = `In the ${area.name} area prices are ${there ? (inState ? there : `${there} the US average`) : 'about the US average'}.`
+  return inState ? `${inState} ${inArea}` : inArea
+}
+
 /**
  * Pay of young graduates who work in a state, beside the same people in all states.
- * `prices` is the state's price level, with the US at 100.
+ * `prices` is a price level, with the US at 100. `area` is the place's metro area, when it is in one.
  */
-export function stateCard(major: Major, work: WorkPay, us: WorkPay | null, state: { name: string; prices: number }): StateCard {
+export function stateCard(major: Major, work: WorkPay, us: WorkPay | null, state: { name: string; prices: number }, area: { name: string; prices: number } | null = null): StateCard {
   const round = (pay: number): string => money(Math.round(pay / 5000) * 5000)
-  const off = Math.round(Math.abs(100 - state.prices))
   const who = work.group ? `All ${work.group} majors, not ${lowerFirst(major.name)} alone.` : `${major.name} graduates.`
   return {
     title: `Working in ${state.name}, ages 24 to 28`,
@@ -89,10 +108,7 @@ export function stateCard(major: Major, work: WorkPay, us: WorkPay | null, state
     who: us ? `${who} ${against(work, us)}` : who,
     ranges: `${state.name}: median likely between ${likely(work)}, from ${count(work.people)} people.${us ? ` All US: between ${likely(us)}, from ${count(us.people)} people.` : ''}`,
     half: work.half ? `Half earn between about **${round(work.half[0])} and ${round(work.half[1])}**. A quarter earn less, and a quarter earn more.` : null,
-    prices:
-      off === 0
-        ? null
-        : `Prices in ${state.name} are about ${off}% ${state.prices < 100 ? 'below' : 'above'} the US average, so this buys what ${money((work.median / state.prices) * 100)} buys at US average prices.`,
+    prices: pricesLine(work.median, state, area),
   }
 }
 

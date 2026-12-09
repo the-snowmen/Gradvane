@@ -26,6 +26,13 @@ describe('the address', () => {
     expect(hides({ ...START, hide: false })).toBe(false)
   })
 
+  it('keeps the metro area of a place, and takes only a code for one', () => {
+    const state: AppState = { ...START, from: { label: 'La Crosse, WI', lat: 43.825, lon: -91.225, area: 29100 } }
+    expect(writeState(state)).toContain('&area=29100')
+    expect(readState(writeState(state))).toEqual(state)
+    for (const area of ['0', '291', '29100x', '-2910', '00000']) expect(readState(`${writeState(state).replace('29100', area)}`).from).toEqual({ label: 'La Crosse, WI', lat: 43.825, lon: -91.225 })
+  })
+
   it('opens the page of a school only with a school', () => {
     expect(readState('#view=school&school=240444')).toMatchObject({ view: 'school', school: '240444' })
     expect(readState('#view=school').view).toBe('near')

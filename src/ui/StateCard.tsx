@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-import type { Major, States, WorkPay } from '../data/types'
+import type { Areas, Major, States, WorkPay } from '../data/types'
 import { stateCard } from '../lib/wording'
 import { Rich } from './Rich'
 
@@ -10,6 +10,8 @@ interface Props {
   /** The same people in all states together. Null when there is no such figure. */
   us: WorkPay | null
   state: States['states'][string]
+  /** The metro area of the place. Null when it is in none. */
+  area: Areas['areas'][string] | null
   open: boolean
   onOpen: (open: boolean) => void
 }
@@ -18,8 +20,8 @@ interface Props {
  * Pay of young graduates who work in the state a search starts from, beside the US figure
  * for the same people. Short, so the list keeps its room: the rest opens on a press.
  */
-export function StateCard({ major, work, us, state, open, onOpen }: Props) {
-  const card = stateCard(major, work, us, state)
+export function StateCard({ major, work, us, state, area, open, onOpen }: Props) {
+  const card = stateCard(major, work, us, state, area)
   const details = useId()
   return (
     <section className="card here" aria-label={card.title}>

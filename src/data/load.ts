@@ -1,6 +1,6 @@
 // Reads the files in public/data. Each is asked for once; a failed one can be asked for again.
 
-import { unpack, type Major, type Pay, type School, type StateWork, type States, type Table, type Taught, type Town, type UsWork } from './types'
+import { unpack, type Areas, type Major, type Pay, type School, type StateWork, type States, type Table, type Taught, type Town, type UsWork } from './types'
 
 const waiting = new Map<string, Promise<unknown>>()
 
@@ -41,8 +41,12 @@ export const loadWork = (state: string): Promise<StateWork> => once(`work/${stat
 
 export const loadUsWork = (): Promise<UsWork> => once('us.json', (file) => file as UsWork)
 
+export const loadAreas = (): Promise<Areas> => once('areas.json', (file) => file as Areas)
+
 export const loadTowns = (): Promise<Town[]> => once('towns.json', (file) => unpack<Town>(file as Table))
 
-/** The ZIP codes that start with a digit: latitude, longitude and state of each. */
-export const loadZips = (digit: string): Promise<Record<string, [number, number, string]>> =>
-  once(`zips/${digit}.json`, (file) => file as Record<string, [number, number, string]>)
+/** A ZIP code's latitude, longitude, state, and the code of its metro area or 0. */
+export type Zip = [number, number, string, number]
+
+/** The ZIP codes that start with a digit. */
+export const loadZips = (digit: string): Promise<Record<string, Zip>> => once(`zips/${digit}.json`, (file) => file as Record<string, Zip>)

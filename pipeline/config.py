@@ -5,7 +5,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / "pipeline" / ".cache"
 OUT = ROOT / "public" / "data"
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 # The checksum is of the file the numbers in the tests were worked out from. When a
 # source publishes a new release, change the address and the checksum together.
@@ -44,6 +44,23 @@ SOURCES = {
         "url": "https://apps.bea.gov/regional/zip/SARPP.zip",
         "member": "SARPP_STATE_2008_2024.csv",
         "sha256": "38713c6224c4c26ae020ffecd4549b82dca84f43d34f93dfdb43f4070cf011da",
+    },
+    # The same release as the states' file, so a state and its areas are of one year.
+    "area_prices": {
+        "title": "Regional price parities by metropolitan area",
+        "publisher": "US Bureau of Economic Analysis",
+        "release": "2024",
+        "url": "https://apps.bea.gov/regional/zip/MARPP.zip",
+        "member": "MARPP_MSA_2008_2024.csv",
+        "sha256": "5dbf2e6ac2af222cc9abc205586c9b480344d89392752eb689c3ec823a34c83e",
+    },
+    "area_outlines": {
+        "title": "Outlines of metropolitan areas, 1:500,000",
+        "publisher": "US Census Bureau",
+        "release": "2024",
+        "url": "https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_cbsa_500k.zip",
+        "member": None,  # read as it is
+        "sha256": "6b49c0d8caaab77aed9c7c786c4b2af19d1acd9333c76cd702fc117ff2165117",
     },
     "towns": {
         "title": "Gazetteer, places",

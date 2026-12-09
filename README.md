@@ -78,6 +78,8 @@ A Python pipeline run offline turns seven public sources into small JSON files i
 | College Scorecard, schools (November 2026), US Department of Education | Where a school is, and the share of applicants it admits |
 | American Community Survey public use sample, 2020 to 2024, US Census Bureau: the files of the 50 states and DC | Pay of graduates aged 24 to 28 who work in each state |
 | Regional price parities by state (2024), US Bureau of Economic Analysis | Each state's price level, with the US at 100 |
+| Regional price parities by metropolitan area (2024), US Bureau of Economic Analysis | The price level of each of the 387 metro areas |
+| Outlines of metropolitan areas, 1:500,000 (2024), US Census Bureau | Which metro area a town or a ZIP code is in |
 | Gazetteer (2025), US Census Bureau: places, and ZIP code areas | Where towns and ZIP codes are |
 | ZIP code areas and their counties (2020), US Census Bureau | The state of each ZIP code |
 
@@ -88,9 +90,10 @@ A Python pipeline run offline turns seven public sources into small JSON files i
 | `schools.json` | 2,142 schools: place, admission rate, how many campuses share its figures, and how many majors it teaches |
 | `schools/<id>.json` | One row for each major a school teaches, for its page |
 | `states.json` | The price level of each state |
+| `areas.json` | The price level of each metro area, and the states it reaches into. Loaded with the first state |
 | `us.json` | Pay of young graduates in all states together, by major and by group of majors. Loaded with the first state |
 | `work/<state>.json` | Pay of young graduates who work in the state, by major. Loaded for the state a search starts from |
-| `towns.json` | 32,125 towns a search can start from. Loaded when the field is first used |
+| `towns.json` | 32,125 towns a search can start from, each with its metro area. Loaded when the field is first used |
 | `zips/<digit>.json` | 33,791 ZIP codes, by first digit |
 | `manifest.json` | Sources with their checksums, the rules used, and counts |
 
@@ -127,6 +130,14 @@ The folder is 6.7 MB. The first screen loads about 100 KB of it, packed. Every p
 - The mark on the list's scale is another measure: the median of the major's graduates from
   all schools, 4 years out, from College Scorecard. It is named "All schools", so it is not
   read as the card's US figure.
+- A town or a ZIP code is in the metro area whose outline holds its point: 16,791 towns and
+  18,558 ZIP codes are in one. The card then adds the area's price level after the state's:
+  "In the La Crosse area prices are about 8% below." The area is called by the first city of
+  its name. Pay is of the whole state, so only the state's prices turn it into what it buys.
+  A place outside every metro area gets the state's sentence alone.
+- The link keeps the code of the place's metro area (`area=29100`), so opening a link reads
+  no list of towns. A link without it, or with an area that does not reach into the place's
+  state, shows the state's prices alone.
 - The range across schools uses the schools' own medians 4 years out: the lowest, the
   highest, and the two that leave out a tenth of the schools at each end. A major needs 10
   schools with pay for it; 173 have that.
@@ -146,7 +157,8 @@ its figure came from. The US median is the one of the code the major is named fo
 ## Rebuild the data
 
 Needs Python (tested with 3.12). The first run downloads about 100 MB into
-`pipeline/.cache/`.
+`pipeline/.cache/`. It also has DuckDB install its `spatial` extension, which finds the
+metro area that holds each town's point.
 
 ```sh
 python3 -m venv .venv

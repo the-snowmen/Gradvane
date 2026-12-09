@@ -2,13 +2,14 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { majorOf, majors, payOf, schools, states, usWork, workIn } from '../data/files'
+import { areas, majorOf, majors, payOf, schools, states, towns, usWork, workIn } from '../data/files'
 import type { Place } from '../data/types'
 import { boundsOf, circle, labelSpot, milesBetween, spread } from './geo'
 import { RANGES, chartScale, listScale, money, stepOf } from './pay'
 import { longerDistance, measured, programsOf, rated, shortName, withPay, within, type Near } from './programs'
+import { areaOf, findTowns, placeAt } from './placeSearch'
 
-import { acrossLine, against, awayLine, campusLine, countLine, coversLine, milesText, offerLine, noWorkLine, rateLine, rateNote, schoolLine, schoolNote, stateCard, usFigure } from './wording'
+import { acrossLine, against, awayLine, campusLine, countLine, coversLine, milesText, offerLine, noWorkLine, rateLine, rateNote, schoolLine, schoolNote, pricesLine, stateCard, usFigure } from './wording'
 
 const at = (id: string, place: Place): Near[] => measured(programsOf(payOf(id), schools), place)
 const LA_CROSSE: Place = { label: 'La Crosse, WI', lat: 43.825, lon: -91.225 }
@@ -206,6 +207,40 @@ describe('sentences', () => {
     expect(against(figure(54_000, 3_000), figure(50_000, 4_000))).toBe('No clear difference from the US.')
     // Larger than the margins, and still under half a percent.
     expect(against(figure(50_200, 50), figure(50_000, 50))).toBe('No clear difference from the US.')
+  })
+
+  it('add the price level of the place\'s metro area to the state\'s', () => {
+    const [accounting, work] = [majorOf('accounting'), workIn('WI').accounting]
+    const laCrosse = areaOf({ label: 'La Crosse, WI', lat: 43.825, lon: -91.225, area: 29100 }, areas)
+    expect(laCrosse).toEqual({ name: 'La Crosse', states: ['WI', 'MN'], prices: 91.769 })
+    expect(stateCard(accounting, work, null, states.WI, laCrosse).prices).toBe(
+      'Prices in Wisconsin are about 6% below the US average, so this buys what $68,000 buys at US average prices. In the La Crosse area prices are about 8% below.',
+    )
+    // The state's figure is turned into what it buys with the state's prices alone.
+    expect(stateCard(accounting, work, null, states.WI, null).prices).toBe('Prices in Wisconsin are about 6% below the US average, so this buys what $68,000 buys at US average prices.')
+    const state = { name: 'Wisconsin', prices: 94 }
+    expect(pricesLine(60_000, state, { name: 'Madison', prices: 100.4 })).toMatch(/US average prices\. In the Madison area prices are about the US average\.$/)
+    expect(pricesLine(60_000, state, { name: 'Chicago', prices: 104 })).toMatch(/In the Chicago area prices are about 4% above\.$/)
+    // A state at the US average has no sentence of its own.
+    expect(pricesLine(60_000, { name: 'Ohio', prices: 100.2 }, null)).toBeNull()
+    expect(pricesLine(60_000, { name: 'Ohio', prices: 100.2 }, { name: 'Columbus', prices: 97 })).toBe('In the Columbus area prices are about 3% below the US average.')
+  })
+
+  it('know the metro area of a town, and take one from a link only in the town\'s own state', () => {
+    const town = (name: string, state: string) => findTowns(towns, schools.values(), states, `${name}, ${state}`)[0]
+    expect(town('La Crosse', 'WI')).toEqual({ label: 'La Crosse, WI', lat: 43.825, lon: -91.225, area: 29100 })
+    expect(areaOf(town('La Crescent', 'MN'), areas)?.name).toBe('La Crosse')
+    expect(areaOf(town('New York', 'NY'), areas)).toMatchObject({ name: 'New York', prices: 112.563 })
+    // Rhinelander is in no metro area.
+    expect(town('Rhinelander', 'WI')).toEqual({ label: 'Rhinelander, WI', lat: 45.634, lon: -89.43 })
+    expect(areaOf(town('Rhinelander', 'WI'), areas)).toBeNull()
+    // A spot takes the area of the nearest town.
+    expect(placeAt(towns, { lat: 43.8, lon: -91.2 })).toMatchObject({ lat: 43.8, lon: -91.2, area: 29100 })
+    // A link that names New York's area for a town in Wisconsin, or an area that does not exist.
+    expect(areaOf({ label: 'La Crosse, WI', lat: 43.825, lon: -91.225, area: 35620 }, areas)).toBeNull()
+    expect(areaOf({ label: 'La Crosse, WI', lat: 43.825, lon: -91.225, area: 12345 }, areas)).toBeNull()
+    expect(Object.keys(areas.areas)).toHaveLength(387)
+    expect(areas.price_year).toBe(2024)
   })
 
   it('say why there is no card of pay in the state', () => {

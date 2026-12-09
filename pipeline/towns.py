@@ -1,7 +1,11 @@
 """Towns and ZIP codes a person can start from, so that nothing typed leaves the page."""
 import csv
 import re
+from collections.abc import Callable
 from pathlib import Path
+
+# Finds the metro area of each point of latitude and longitude: its code, or 0.
+Locate = Callable[[list[tuple[float, float]]], list[int]]
 
 # The state of each county code's first two digits.
 STATE_CODES = dict(zip(
@@ -31,22 +35,24 @@ def town_name(name: str, state: str) -> str:
     return NAMES.get((name, state), name)
 
 
-def read_towns(table: Path) -> list[list]:
-    """Name, state and point of each town, the largest by land first. Two places with one
-    name in one state are one entry: the larger."""
+def read_towns(table: Path, locate: Locate) -> list[list]:
+    """Name, state, point and metro area of each town, the largest by land first. Two places
+    with one name in one state are one entry: the larger."""
     with table.open(encoding="utf-8-sig", newline="") as f:
         rows = sorted(csv.DictReader(f, delimiter="|"), key=lambda r: (-int(r["ALAND"]), r["GEOID"]))
     towns: dict[tuple[str, str], list] = {}
     for r in rows:
         key = (town_name(r["NAME"], r["USPS"]), r["USPS"])
         lat, lon = POINTS.get(key, (float(r["INTPTLAT"]), float(r["INTPTLONG"])))
-        towns.setdefault(key, [*key, round(lat, 3), round(lon, 3)])
-    return list(towns.values())
+        towns.setdefault(key, [*key, lat, lon])
+    found = list(towns.values())
+    areas = locate([(lat, lon) for _, _, lat, lon in found])
+    return [[name, state, round(lat, 3), round(lon, 3), area] for (name, state, lat, lon), area in zip(found, areas, strict=True)]
 
 
-def read_zips(points: Path, counties: Path) -> dict[str, dict[str, list]]:
-    """Point and state of each ZIP code, by its first digit. The state is the one that
-    holds most of its land."""
+def read_zips(points: Path, counties: Path, locate: Locate) -> dict[str, dict[str, list]]:
+    """Point, state and metro area of each ZIP code, by its first digit. The state is the one
+    that holds most of its land."""
     share: dict[str, dict[str, int]] = {}
     with counties.open(encoding="utf-8-sig", newline="") as f:
         for r in csv.DictReader(f, delimiter="|"):
@@ -54,12 +60,11 @@ def read_zips(points: Path, counties: Path) -> dict[str, dict[str, list]]:
                 states = share.setdefault(r["GEOID_ZCTA5_20"], {})
                 state = STATE_CODES[r["GEOID_COUNTY_20"][:2]]
                 states[state] = states.get(state, 0) + int(r["AREALAND_PART"])
-    out: dict[str, dict[str, list]] = {}
     with points.open(encoding="utf-8-sig", newline="") as f:
-        for r in csv.DictReader(f, delimiter="|"):
-            zip_code = r["GEOID"]
-            if zip_code in share:
-                state = max(sorted(share[zip_code]), key=share[zip_code].__getitem__)
-                out.setdefault(zip_code[0], {})[zip_code] = [
-                    round(float(r["INTPTLAT"]), 3), round(float(r["INTPTLONG"].strip()), 3), state]
+        rows = [(r["GEOID"], float(r["INTPTLAT"]), float(r["INTPTLONG"].strip())) for r in csv.DictReader(f, delimiter="|") if r["GEOID"] in share]
+    areas = locate([(lat, lon) for _, lat, lon in rows])
+    out: dict[str, dict[str, list]] = {}
+    for (zip_code, lat, lon), area in zip(rows, areas, strict=True):
+        state = max(sorted(share[zip_code]), key=share[zip_code].__getitem__)
+        out.setdefault(zip_code[0], {})[zip_code] = [round(lat, 3), round(lon, 3), state, area]
     return out

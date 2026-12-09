@@ -1,9 +1,9 @@
 import { Fragment, useEffect, useMemo, useState } from 'react'
 
-import { loadTowns, loadZips, type Base } from '../data/load'
+import { loadTowns, loadZips, type Base, type Zip } from '../data/load'
 import type { Major, Place, Town } from '../data/types'
 import { findMajors } from '../lib/majorSearch'
-import { findTowns } from '../lib/placeSearch'
+import { findTowns, inArea } from '../lib/placeSearch'
 import { DISTANCE, WHOLE_US } from '../lib/programs'
 import { Marked } from './Marked'
 import { Picker } from './Picker'
@@ -89,7 +89,7 @@ export function Fields({ base, major, from, miles, onMajor, onFrom, onMiles, onO
   )
 }
 
-type Zips = Record<string, [number, number, string]>
+type Zips = Record<string, Zip>
 
 function FromField({ base, from, onFrom, onOpen }: { base: Base; from: Place | null; onFrom: (place: Place | null) => void; onOpen: (open: boolean) => void }) {
   const [typed, setTyped] = useState('')
@@ -133,7 +133,7 @@ function FromField({ base, from, onFrom, onOpen }: { base: Base; from: Place | n
       if (!zip) return []
       if (zips?.digit !== zip[0]) return null
       const found = zips.list[zip]
-      return found ? [{ label: `${zip}, ${found[2]}`, lat: found[0], lon: found[1] }] : []
+      return found ? [inArea({ label: `${zip}, ${found[2]}`, lat: found[0], lon: found[1] }, found[3])] : []
     }
     return towns ? findTowns(towns, base.schools.values(), base.states.states, text) : null
   }, [base, towns, zips, text, isZip, zip])

@@ -80,6 +80,12 @@ export interface States {
   states: Record<string, { name: string; prices: number }>
 }
 
+/** Metro areas by their code: the first city of the name, the states it reaches into, and its price level with the US at 100. */
+export interface Areas {
+  price_year: number
+  areas: Record<string, { name: string; states: string[]; prices: number }>
+}
+
 /** A school that teaches the chosen major. */
 export interface Program extends School, Omit<Pay, 'school'> {}
 
@@ -89,6 +95,8 @@ export interface Place {
   label: string
   lat: number
   lon: number
+  /** The code of the metro area it is in. Left out when it is in none. */
+  area?: number
 }
 
 export interface Town {
@@ -96,6 +104,8 @@ export interface Town {
   state: string
   lat: number
   lon: number
+  /** The code of its metro area, or 0. */
+  area: number
 }
 
 /** A file that lists its column names once. */

@@ -1,8 +1,11 @@
-import type { Place, School, Town } from '../data/types'
+import type { Areas, Place, School, Town } from '../data/types'
 import { milesBetween, type Point } from './geo'
 import { plain, wordsOf } from './words'
 
-const placeOf = (town: Town): Place => ({ label: `${town.name}, ${town.state}`, lat: town.lat, lon: town.lon })
+/** A place with the code of its metro area, when it is in one. */
+export const inArea = (place: Place, area: number): Place => (area ? { ...place, area } : place)
+
+const placeOf = (town: Town): Place => inArea({ label: `${town.name}, ${town.state}`, lat: town.lat, lon: town.lon }, town.area)
 
 /** "St. Paul" and "Saint Paul" are one name, and so are "La Crosse" and "LaCrosse". */
 const key = (name: string): string =>
@@ -60,7 +63,7 @@ export function findTowns(towns: readonly Town[], schools: Iterable<School>, sta
 /** Farther than this from every town is the sea, or another country. */
 const NEAR_A_TOWN = 100
 
-/** A spot on the map as a place to start: the spot itself, named for the nearest town. Null far from any. */
+/** A spot on the map as a place: the spot itself, with the name and the metro area of the nearest town. Null far from any. */
 export function placeAt(towns: readonly Town[], spot: Point): Place | null {
   let best: Town | null = null
   let least = NEAR_A_TOWN
@@ -69,7 +72,7 @@ export function placeAt(towns: readonly Town[], spot: Point): Place | null {
     if (miles < least) [best, least] = [town, miles]
   }
   const round = (degrees: number): number => Math.round(degrees * 1000) / 1000
-  return best && { label: placeOf(best).label, lat: round(spot.lat), lon: round(spot.lon) }
+  return best && { ...placeOf(best), lat: round(spot.lat), lon: round(spot.lon) }
 }
 
 /** The town part of a label: "La Crosse" of "La Crosse, WI". */
@@ -77,3 +80,9 @@ export const townOf = (place: Place): string => place.label.replace(/, [A-Z]{2}$
 
 /** The state code at the end of a label. */
 export const stateOf = (place: Place): string => /, ([A-Z]{2})$/.exec(place.label)?.[1] ?? ''
+
+/** The metro area of a place. A link can name any area, so one counts only when it reaches into the place's state. */
+export function areaOf(place: Place, areas: Areas): Areas['areas'][string] | null {
+  const area = place.area === undefined ? undefined : areas.areas[place.area]
+  return area?.states.includes(stateOf(place)) ? area : null
+}

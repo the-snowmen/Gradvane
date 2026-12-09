@@ -4,7 +4,7 @@ import shutil
 from importlib.metadata import version
 from pathlib import Path
 
-from . import colleges, pay, prices, towns
+from . import areas, colleges, pay, prices, towns
 from .config import (ACROSS_ENDS, ADMIT_SPLITS, AGES, DOLLARS, MAX_MARGIN, MAX_RANGE_MARGIN, MIN_ACROSS, MIN_COLLEGES, MIN_PEOPLE,
                      OUT, SCHEMA_VERSION, SOURCES, TERRITORIES)
 from .majors import FIELD_GROUPS, all_majors
@@ -33,6 +33,9 @@ def build(out: Path = OUT) -> None:
         by_code.setdefault(p["code"], []).append(p)
     people = pay.read_people(fetch("people"))
     year, levels = prices.read(fetch("prices"))
+    area_year, metros = areas.read(fetch("area_prices"))
+    if area_year != year:
+        raise SystemExit(f"the price levels of states are of {year}, and those of metro areas of {area_year}")
 
     if out.exists():
         shutil.rmtree(out)
@@ -76,8 +79,14 @@ def build(out: Path = OUT) -> None:
     write(out / "states.json", {"price_year": int(year), "states": {
         abbr: {"name": name, "prices": levels[name]} for name, abbr in prices.STATES.items()}})
 
-    write(out / "towns.json", {"columns": ["name", "state", "lat", "lon"], "rows": towns.read_towns(fetch("towns"))})
-    for digit, zips in towns.read_zips(fetch("zips"), fetch("zip_counties")).items():
+    write(out / "areas.json", {"price_year": int(year), "areas": metros})
+    outlines = fetch("area_outlines")
+
+    def locate(points: list[tuple[float, float]]) -> list[int]:
+        return areas.locate(points, outlines, set(metros))
+
+    write(out / "towns.json", {"columns": ["name", "state", "lat", "lon", "area"], "rows": towns.read_towns(fetch("towns"), locate)})
+    for digit, zips in towns.read_zips(fetch("zips"), fetch("zip_counties"), locate).items():
         write(out / "zips" / f"{digit}.json", zips)
 
     counts = check(out)

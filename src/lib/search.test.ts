@@ -96,7 +96,8 @@ it('counts the letters that differ', () => {
 
 describe('a spot on the map', () => {
   it('is the start itself, with the name of the nearest town', () => {
-    expect(placeAt(towns, { lat: 42.961234, lon: -90.131234 })).toEqual({ label: 'Dodgeville, WI', lat: 42.961, lon: -90.131 })
+    // Dodgeville is in Iowa County, which is part of the Madison metro area.
+    expect(placeAt(towns, { lat: 42.961234, lon: -90.131234 })).toEqual({ label: 'Dodgeville, WI', lat: 42.961, lon: -90.131, area: 31540 })
   })
 
   it('is nothing far out at sea', () => expect(placeAt(towns, { lat: 35, lon: -45 })).toBeNull())

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import { loadBase, loadPay, loadUsWork, loadWork, type Base } from './data/load'
-import type { Major, Pay, Place, StateWork, UsWork } from './data/types'
+import { loadAreas, loadBase, loadPay, loadUsWork, loadWork, type Base } from './data/load'
+import type { Areas, Major, Pay, Place, StateWork, UsWork } from './data/types'
 import { US48, circle } from './lib/geo'
 import { inOrder, menuOrders, orderFor, orderFrom, orderKey, orderName } from './lib/order'
-import { stateOf, townOf } from './lib/placeSearch'
+import { areaOf, stateOf, townOf } from './lib/placeSearch'
 import { WHOLE_US, longerDistance, measured, programsOf, rated, shortName, within, type Near } from './lib/programs'
 import { useTheme } from './lib/theme'
 import { START, hides, isWhole, readState, writeState, type AppState } from './lib/urlState'
@@ -85,17 +85,17 @@ export function App() {
   const stateCode = from ? stateOf(from) : ''
   const hasWork = base !== null && !whole && stateCode in base.states.states
   const [works, setWorks] = useState<Record<string, StateWork>>({})
-  // The same people in all states together, to set the state beside.
-  const [usWork, setUsWork] = useState<UsWork | null>(null)
-  const workRead = stateCode in works && usWork !== null
+  // What the card sets the state beside: the same people in all states together, and the price levels of metro areas.
+  const [beside, setBeside] = useState<{ us: UsWork; areas: Areas } | null>(null)
+  const workRead = stateCode in works && beside !== null
   useEffect(() => {
     if (!hasWork || workRead) return
     let gone = false
-    Promise.all([loadWork(stateCode), loadUsWork()]).then(
-      ([figures, us]) => {
+    Promise.all([loadWork(stateCode), loadUsWork(), loadAreas()]).then(
+      ([figures, us, areas]) => {
         if (gone) return
         setWorks((now) => ({ ...now, [stateCode]: figures }))
-        setUsWork(us)
+        setBeside({ us, areas })
       },
       () => !gone && setFailed(true),
     )
@@ -240,7 +240,9 @@ export function App() {
           </button>
         </div>
       )}
-      {work && <StateCard major={major} work={work} us={usWork && usFigure(major, work, usWork)} state={base.states.states[stateCode]} open={details} onOpen={setDetails} />}
+      {work && beside && from && (
+        <StateCard major={major} work={work} us={usFigure(major, work, beside.us)} state={base.states.states[stateCode]} area={areaOf(from, beside.areas)} open={details} onOpen={setDetails} />
+      )}
       {!work && !whole && from && <p className="covers no-work">{noWorkLine(major, stateName, hasWork)}</p>}
       {whole && !focus && major.across && (
         <p className="say say--across">

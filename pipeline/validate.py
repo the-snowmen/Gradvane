@@ -54,6 +54,13 @@ def check(out: Path) -> dict:
     need(len({(t["name"], t["state"]) for t in towns}) == len(towns), "a town is listed twice")
     zips = [z for p in sorted((out / "zips").glob("*.json")) for z in json.loads(p.read_text()).values()]
     need(len(zips) > 33_000, "ZIP codes are missing")
+    areas = json.loads((out / "areas.json").read_text(encoding="utf-8"))
+    need(areas["price_year"] == json.loads((out / "states.json").read_text(encoding="utf-8"))["price_year"], "states and metro areas have prices of different years")
+    need(all(50 < a["prices"] < 150 and a["name"] and a["states"] for a in areas["areas"].values()), "a metro area has no name, no state or no price level")
+    in_area = [(t["state"], t["area"]) for t in towns if t["area"]] + [(z[2], z[3]) for z in zips if z[3]]
+    need(all(str(area) in areas["areas"] and state in areas["areas"][str(area)]["states"] for state, area in in_area),
+         "a town or a ZIP code is in a metro area that is not in its state")
+    need({area for _, area in in_area} == {int(a) for a in areas["areas"]}, "a metro area has no town in it")
     work = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted((out / "work").glob("*.json"))}
     need(work.keys() == states.keys(), "a state has no file of pay, or a file has no state")
     us = json.loads((out / "us.json").read_text(encoding="utf-8"))
@@ -62,6 +69,6 @@ def check(out: Path) -> dict:
         for f in figures.values():
             need(f["people"] >= 30 and 5_000 < f["median"] < 400_000 and 0 <= f["margin"] <= 0.15 * f["median"] + 1, f"{state} has an odd figure: {f}")
             need("half" not in f or f["half"][0] <= f["median"] <= f["half"][1], f"{state} has a middle half that is not in order: {f}")
-    return {"towns": len(towns), "zips": len(zips), "schools": len(schools), "majors": len(majors), "rows": rows, "rows_with_pay": pay,
+    return {"towns": len(towns), "zips": len(zips), "metro_areas": len(areas["areas"]), "towns_and_zips_in_an_area": len(in_area), "schools": len(schools), "majors": len(majors), "rows": rows, "rows_with_pay": pay,
             "majors_with_state_pay": {state: len(figures) for state, figures in work.items()},
             "majors_with_us_pay": len(us["majors"]), "groups_with_us_pay": len(us["groups"])}

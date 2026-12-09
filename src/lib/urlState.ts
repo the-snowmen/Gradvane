@@ -40,6 +40,7 @@ export function writeState(state: AppState): string {
   if (state.from) {
     out.set('from', state.from.label)
     out.set('at', `${state.from.lat},${state.from.lon}`)
+    if (state.from.area) out.set('area', String(state.from.area))
     out.set('miles', String(state.miles))
   }
   if (state.view !== 'near') out.set('view', state.view)
@@ -59,7 +60,7 @@ export function readState(hash: string): AppState {
   const goodPlace = at !== null && /^.{1,60}, [A-Z]{2}$/.test(label) && Math.abs(lat) <= 80 && Math.abs(lon) <= 180
   return {
     major: /^[a-z0-9-]{1,120}$/.test(given.get('major') ?? '') ? given.get('major')! : START.major,
-    from: goodPlace ? { label, lat, lon } : START.from,
+    from: goodPlace ? { label, lat, lon, ...(/^[1-9]\d{4}$/.test(given.get('area') ?? '') && { area: Number(given.get('area')) }) } : START.from,
     miles: miles >= DISTANCE.low && miles <= WHOLE_US && miles % DISTANCE.step === 0 ? miles : START.miles,
     view: given.get('view') === 'rate' ? 'rate' : given.get('view') === 'school' && /^\d{6,8}$/.test(given.get('school') ?? '') ? 'school' : 'near',
     school: /^\d{6,8}$/.test(given.get('school') ?? '') ? given.get('school') : null,

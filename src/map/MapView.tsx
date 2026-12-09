@@ -9,9 +9,10 @@ import { stepOf } from '../lib/pay'
 import { townOf } from '../lib/placeSearch'
 import type { Near } from '../lib/programs'
 import type { Theme } from '../lib/theme'
-import { prefersReducedMotion } from '../lib/useMediaQuery'
+import { prefersReducedMotion, useMediaQuery } from '../lib/useMediaQuery'
 import { Dot } from '../ui/Dot'
 import { SchoolTip } from '../ui/SchoolTip'
+import { MapTip, markTipSeen, tipSeen } from './MapTip'
 import { StartMenu } from './StartMenu'
 import { DOTS, NO_DOTS, createMapStyle, townFilters } from './style'
 
@@ -49,6 +50,8 @@ interface Props {
   onPoint: (id: string | null) => void
   /** A spot on the map was chosen to start from. */
   onStart: (place: Place) => void
+  /** Whether the map may say that a spot on it can be chosen: on a wide screen, where the map has room for it. */
+  tip: boolean
 }
 
 export function MapView(props: Props) {
@@ -56,6 +59,13 @@ export function MapView(props: Props) {
   const boxRef = useRef<HTMLDivElement>(null)
   const [map, setMap] = useState<MapLibreMap | null>(null)
   const [failed, setFailed] = useState(false)
+  // The tip about choosing a spot is shown until it is hidden or acted on, once per browser.
+  const [seen, setSeen] = useState(tipSeen)
+  const hideTip = useCallback(() => {
+    markTipSeen()
+    setSeen(true)
+  }, [])
+  const touch = useMediaQuery('(hover: none)')
   const applied = useRef({ theme, town: place ? townOf(place) : '' })
   // Read through a ref where the map is built, so it is built only once.
   const live = useRef(props)
@@ -147,7 +157,8 @@ export function MapView(props: Props) {
     <>
       <div className="map" ref={boxRef} role="region" aria-label="Map of the schools" />
       {map && createPortal(<Schools {...props} map={map} dotsRef={dotsRef} />, map.getCanvasContainer())}
-      {map && <StartMenu map={map} inset={inset} onStart={props.onStart} />}
+      {map && <StartMenu map={map} inset={inset} onStart={props.onStart} onOpen={hideTip} />}
+      {map && props.tip && !seen && <MapTip touch={touch} onHide={hideTip} />}
       {failed && <p className="map-failed">The map cannot be shown in this browser. The list still works.</p>}
     </>
   )

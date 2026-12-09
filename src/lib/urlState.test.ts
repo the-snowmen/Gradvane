@@ -16,6 +16,13 @@ describe('the address', () => {
     expect(readState(hash)).toEqual(START)
   })
 
+  it.each(['about', 'data', 'credits'] as const)('opens the %s page from a link, and keeps the search behind it', (view) => {
+    const state: AppState = { ...START, major: 'music', view, school: '240453' }
+    expect(writeState(state)).toBe(`#major=music&view=${view}&school=240453`)
+    expect(readState(writeState(state))).toEqual(state)
+    expect(readState('#view=About').view).toBe('near')
+  })
+
   it('opens on the whole US, and keeps a place from an older link', () => {
     expect(isWhole(START)).toBe(true)
     const old = readState('#major=accounting&from=La+Crosse%2C+WI&at=43.825%2C-91.225&miles=100')

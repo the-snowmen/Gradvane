@@ -100,7 +100,7 @@ async function desktop(browser, colorScheme) {
   watch(page, problems)
   await page.goto(`${ORIGIN}/${LA_CROSSE}`)
   await page.locator('button.row').first().waitFor()
-  check((await count(page)) === '13 schools have data for it. 12 show earnings.', 'a link opens on accounting near La Crosse, 13 schools')
+  check((await count(page)) === '13 schools have data for it. 12 show earnings, for about 550 graduates.', 'a link opens on accounting near La Crosse, 13 schools, and says how many graduates the pay is for')
   check((await rows(page)) === 13 && (await page.locator('.school').count()) === 13, 'the list and the map have the same 13 schools')
   const card = page.locator('.here')
   check((await card.innerText()).replace(/\s+/g, ' ').includes('Wisconsin $64,000 All US $67,000 Accounting graduates. No clear difference from the US.'), 'the Wisconsin card shows $64,000 beside the US figure for the same people')
@@ -111,7 +111,24 @@ async function desktop(browser, colorScheme) {
   check(!(await card.innerText()).includes(' area prices'), 'a link without a metro area shows the state prices alone')
   await card.getByRole('button', { name: 'Hide details' }).click()
   check((await card.boundingBox()).height === closed, 'and closes again')
-  check((await page.locator('.mark-name').allTextContents()).join(' | ') === 'WI $64,000 | All schools $76,000', 'the scale names the state and all schools')
+  check((await page.locator('.mark-name').allTextContents()).toSorted().join(' | ') === 'All schools $76,000 | WI $64,000', 'the scale names the state and all schools')
+  // Each name ends at the mark it names, and the two names are on lines of their own.
+  const flags = await page.locator('.row--head > svg').evaluate((svg) => {
+    const box = (node) => node.getBoundingClientRect()
+    const marks = { state: box(svg.querySelector('.state-mark')), us: box(svg.querySelector('.us-mark')) }
+    const names = { state: box(svg.querySelector('.mark-name--state')), us: box(svg.querySelector('.mark-name:not(.mark-name--state)')) }
+    const row = { state: box(document.querySelector('button.row .state-mark')), us: box(document.querySelector('button.row .us-mark')) }
+    return {
+      gaps: ['state', 'us'].map((of) => Math.round(marks[of].left - names[of].right)),
+      under: ['state', 'us'].map((of) => Math.round(Math.abs(marks[of].left - row[of].left))),
+      apart: names.state.bottom <= names.us.top || names.us.bottom <= names.state.top,
+      clear: [...svg.querySelectorAll('.tick')].every((tick) => box(tick).top >= Math.max(names.state.bottom, names.us.bottom) - 1),
+    }
+  })
+  check(flags.gaps.every((gap) => gap >= 2 && gap <= 8) && flags.under.every((off) => off <= 1), `each name ends at its own mark, and the mark is over its line in the rows: ${flags.gaps.join(' and ')} px away`)
+  check(flags.apart && flags.clear, 'the two names are on lines of their own, over the values of the scale')
+  const hint = page.locator('.maphint')
+  check((await hint.innerText()).trim().startsWith('Right-click the map to search near that spot.'), 'the map says that a right-click searches near a spot')
   check((await page.locator('.covers').count()) === 0, 'a major with one federal name has no note')
   await settled(page)
   const ring = await page.locator('.ring').boundingBox()
@@ -119,7 +136,8 @@ async function desktop(browser, colorScheme) {
 
   await page.locator('.school[data-school="240268"]').click()
   check((await page.locator('button.row.is-on b').innerText()) === 'UW-Eau Claire', 'pressing a dot marks its row')
-  check((await page.locator('.tip').innerText()) === 'UW-Eau Claire · $83,000 · admits 82%', 'and says its pay and admission rate')
+  const tip = (await page.locator('.tip').innerText()).split('\n')
+  check(tip[0] === 'UW-Eau Claire · $83,000 · admits 82%' && /^Pay is for about [\d,]+ graduates$/.test(tip[1]), `and says its pay, its admission rate and how many graduates: ${tip[1]}`)
   await page.mouse.move(1270, 790)
   await shot(page, `list-${colorScheme}`)
 
@@ -149,7 +167,7 @@ async function desktop(browser, colorScheme) {
   await page.getByRole('button', { name: /^Miles/ }).click()
   await page.getByRole('checkbox', { name: 'Hide schools without pay' }).check()
   check((await rows(page)) === 12 && (await page.locator('.school').count()) === 12 && !(await page.locator('.paykey--map').innerText()).includes('No pay'), 'the check box hides the school without pay in the list, on the map and in the key')
-  check((await count(page)) === '13 schools have data for it. 12 show earnings.', 'the count still says how many teach it')
+  check((await count(page)) === '13 schools have data for it. 12 show earnings, for about 550 graduates.', 'the count still says how many teach it')
   await page.mouse.move(1270, 790)
   await shot(page, `sorted-${colorScheme}`)
   await page.reload()
@@ -160,8 +178,16 @@ async function desktop(browser, colorScheme) {
   await settled(page)
 
   // ---- start from a spot
+  await settled(page)
+  const hintBox = await page.locator('.maphint').boundingBox()
+  const over = await page.evaluate(({ x, y, width, height }) => {
+    const hits = (other) => other && !(other.right <= x || other.left >= x + width || other.bottom <= y || other.top >= y + height)
+    return ['.paykey--map', '.maplibregl-ctrl-attrib', '.panel', '.maplibregl-ctrl-top-right'].filter((found) => hits(document.querySelector(found)?.getBoundingClientRect()))
+  }, hintBox)
+  check(over.length === 0 && hintBox.x >= 652 && hintBox.x + hintBox.width < 1280, `the tip covers nothing else${over.length ? `: it is over ${over}` : ''}`)
   await page.mouse.click(820, 520, { button: 'right' })
   await page.getByText('Nearest town:').waitFor()
+  check((await page.locator('.maphint').count()) === 0, 'the tip goes away once the map was right-clicked')
   await shot(page, `spot-${colorScheme}`)
   await page.keyboard.press('Escape')
   check((await page.locator('.startmenu').count()) === 0 && page.url().includes('La+Crosse'), 'Escape closes the menu and changes nothing')
@@ -189,7 +215,9 @@ async function desktop(browser, colorScheme) {
   await page.getByRole('button', { name: /^Near/ }).click()
 
   await choose(page, 'Major', 'information sci')
-  check((await page.getByRole('option').count()) === 3, 'three majors match a federal name')
+  const options = await page.getByRole('option').locator('b').allInnerTexts()
+  check(options.slice(0, 3).join(' | ') === 'Computer science | Information systems | Computer and information sciences and support services, other', 'three majors match a federal name, and come first')
+  check(options.length === 9 && (await page.getByRole('option').nth(3).innerText()).includes('Family: Computer and information sciences and support services'), `the other majors of the family the words name follow them: ${options.length} in all`)
   await shot(page, `search-${colorScheme}`)
   await page.keyboard.press('Enter')
   await page.locator('.covers').waitFor()
@@ -197,7 +225,7 @@ async function desktop(browser, colorScheme) {
   const major = page.getByRole('combobox', { name: 'Major' })
   await major.click()
   const again = await page.getByRole('option').count()
-  check(again < 5 && (await page.getByRole('option').first().innerText()).startsWith('Computer science'), 'the field opened again lists what it says, not every major')
+  check(again < 12 && (await page.getByRole('option').first().innerText()).startsWith('Computer science'), `the field opened again lists what it says and its family, not every major: ${again}`)
   await shot(page, `search-again-${colorScheme}`)
   await page.keyboard.press('Backspace')
   check((await page.getByRole('option').count()) === 60, 'and every major when it is cleared')
@@ -261,7 +289,8 @@ async function phone(browser, colorScheme) {
   watch(page, problems)
   await page.goto(`${ORIGIN}/${LA_CROSSE}`)
   await page.locator('button.row').first().waitFor()
-  check((await count(page)) === '13 schools within 100 miles have data for it. 12 show earnings.', 'the count says the distance')
+  check((await count(page)) === '13 schools within 100 miles have data for it. 12 show earnings, for about 550 graduates.', 'the count says the distance')
+  check((await page.locator('.maphint').count()) === 0, 'the tip about the map is for wide screens')
   await settled(page)
   const ring = await page.locator('.ring').boundingBox()
   const sheet = await page.locator('.panel').boundingBox()
@@ -343,7 +372,7 @@ async function wholeUS(browser, colorScheme) {
   watch(page, problems)
   await page.goto(ORIGIN)
   await page.locator('button.row').first().waitFor()
-  check((await count(page)) === '948 schools have data for it. 666 show earnings.', 'the page opens on every school in the US')
+  check((await count(page)) === '948 schools have data for it. 666 show earnings, for about 54,500 graduates.', 'the page opens on every school in the US')
   check((await rows(page)) === 666 && (await page.locator('.school').count()) === 666, 'the list and the map leave out the schools without pay')
   check((await page.locator('.say--across').innerText()).startsWith('8 of 10 schools have a median between $58,000 and $96,000.'), 'it says where 8 of 10 schools are')
   check((await page.locator('.paykey--map').innerText()).includes('27 more are in Alaska, Hawaii, Puerto Rico and the Virgin Islands.'), 'the key names the places off the map')
@@ -369,6 +398,12 @@ async function wholeUS(browser, colorScheme) {
   check((await page.locator('.page__name h2').innerText()) === 'UW-Madison', 'the page names the school')
   check(/^\d+ of 70 majors here have a higher median/.test(await page.locator('.say').innerText()), 'and compares its majors with the US')
   check((await rows(page)) === 70 && (await page.locator('.rows--page .across').count()) > 50, 'the 70 majors with pay, with where 8 of 10 schools are')
+  const head = (await page.locator('.rows--page .row--head').innerText()).replace(/\s+/g, ' ')
+  const counts = await page.locator('.rows--page button.row .num:nth-last-child(2)').allInnerTexts()
+  check(head.includes('Graduates US median') && counts.length === 70 && counts.every((text) => /^[\d,]+$/.test(text)), 'each major says how many graduates its pay is for')
+  const cut = await page.locator('.rows--page button.row').evaluateAll((all) => all.filter((row) => [...row.children].some((cell) => cell.scrollWidth > cell.clientWidth + 1 && !cell.classList.contains('row__name'))).length)
+  check(cut === 0 && !(await overflows(page)) && (await page.locator('.campuses').count()) === 0, 'the column fits, and a school with figures of its own names no campuses')
+  check((await page.locator('.foot--last').innerText()).includes('Graduates: about how many people the pay 4 years out is for.'), 'the note says what the column counts')
   await settled(page)
   await shot(page, `page-${colorScheme}`)
   await page.getByRole('checkbox', { name: 'Hide majors without pay' }).uncheck()
@@ -382,7 +417,7 @@ async function wholeUS(browser, colorScheme) {
   await page.locator('button.row').first().waitFor()
   await choose(page, 'Find a school or a state', 'wiscon')
   await page.keyboard.press('Enter')
-  check((await count(page)) === '26 schools in Wisconsin have data for it. 19 show earnings.' && (await rows(page)) === 19, 'a state narrows the list')
+  check((await count(page)) === '26 schools in Wisconsin have data for it. 19 show earnings, for about 1,100 graduates.' && (await rows(page)) === 19, 'a state narrows the list')
   check((await page.locator('.school.is-faint').count()) === 666 - 19, 'and the other schools are faint on the map')
   await settled(page)
   await shot(page, `whole-state-${colorScheme}`)
@@ -391,7 +426,7 @@ async function wholeUS(browser, colorScheme) {
 
   await choose(page, 'Live or work near', 'madison, w')
   await page.keyboard.press('Enter')
-  check((await count(page)) === '25 schools have data for it. 15 show earnings.' && (await rows(page)) === 25, 'a place narrows the list to 100 miles, schools without pay shown')
+  check(/^25 schools have data for it\. 15 show earnings, for about [\d,]+ graduates\.$/.test(await count(page)) && (await rows(page)) === 25, `a place narrows the list to 100 miles, schools without pay shown: ${await count(page)}`)
   check((await page.locator('.ring').count()) === 1 && (await page.locator('.here').count()) === 1 && (await page.getByRole('button', { name: 'Near Madison' }).count()) === 1, 'with the circle and the state card')
   await page.getByRole('slider').fill('325')
   check((await rows(page)) === 666 && (await page.locator('.ring').count()) === 0 && (await page.locator('.distance').innerText()).includes('Whole US'), 'the last stop of the slider is the whole US')
@@ -493,6 +528,114 @@ async function trouble(browser) {
   await other.close()
 }
 
+/** The campuses a school's figures cover, the family of a major, and the pages about the app. */
+async function notes(browser, colorScheme) {
+  console.log(`notes and credits, ${colorScheme}`)
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, colorScheme })
+  const problems = []
+  watch(page, problems)
+
+  // ---- a school that shares its figures
+  await page.goto(`${ORIGIN}/#major=accounting&view=school&school=240392`)
+  await page.locator('.rows--page').waitFor()
+  const campuses = (await page.locator('.campuses').innerText()).replace(/\s+/g, ' ')
+  check(campuses.startsWith('Pay here is for 12 campuses together, in 8 states. Madison (this one), Brookfield and Kenosha in Wisconsin. Akron, Atlanta,') && campuses.endsWith('Tampa in other states.'), 'a school that shares its figures names the campuses')
+  check(!(await overflows(page)), 'and nothing sticks out')
+  await settled(page)
+  await shot(page, `campuses-${colorScheme}`)
+  await page.goto(`${ORIGIN}/?two#major=accounting&view=school&school=240453`)
+  await page.locator('.campuses').waitFor()
+  check((await page.locator('.campuses').innerText()) === 'Pay here is for 2 campuses together, all in Wisconsin. UW-Milwaukee (this one) and UW-Milwaukee Flex.', 'two campuses in one state are named too')
+
+  // ---- the pages about the app, from a school's page and back to it
+  await page.locator('.foot--last').getByRole('button', { name: 'About' }).click()
+  check((await page.locator('.page__name h2').innerText()) === 'About Gradvane' && page.url().includes('view=about'), 'About opens in the panel, and the address names it')
+  check((await page.locator('.back').innerText()) === '‹ Back to UW-Milwaukee' && (await page.locator('.school').count()) === 1, 'the map stays on the school behind it')
+  check((await page.locator('.words').innerText()).includes('It does not rank colleges.') && !(await overflows(page)), 'it says what the figures are and are not')
+  const fits = () => page.locator('.panel__body').evaluate((body) => body.scrollHeight <= body.clientHeight + 1)
+  check(await fits(), 'About fits the panel without scrolling')
+  await shot(page, `about-${colorScheme}`)
+  await page.locator('.foot--last').getByRole('button', { name: 'Data' }).click()
+  const sources = await page.locator('.source b').allInnerTexts()
+  check(sources.length === 6 && sources[0] === 'College Scorecard' && sources.includes('Classification of Instructional Programs'), `Data lists the ${sources.length} sources`)
+  check((await page.locator('.source small').allInnerTexts()).every((terms) => terms.startsWith('Terms: ')) && (await page.locator('.words').innerText()).includes('MIT License'), 'each with its terms, and the license of the code')
+  check(!(await overflows(page)), 'nothing sticks out of Data')
+  await shot(page, `data-${colorScheme}`)
+  await page.locator('.foot--last').getByRole('button', { name: 'Credits' }).click()
+  const credits = (await page.locator('.words').innerText()).replace(/\s+/g, ' ')
+  check(credits.includes('“Can Your College Affect Your Income?”, a New York Times video by Arfa Momin, Nour Idriss, Rafaela Balster and Edward Vega (October 8, 2026).'), 'Credits names what the app was inspired by')
+  check(credits.includes('It is not affiliated with or endorsed by The New York Times.') && credits.includes('Dell Precision 3460') && credits.includes('MacBook Pro'), 'says it is independent, and names the two computers')
+  check((await page.locator('.words a').evaluateAll((links) => links.every((link) => link.target === '_blank' && link.rel === 'noreferrer' && link.href.startsWith('https://')))) && (await fits()), 'its links open in a new tab, and it fits the panel')
+  await shot(page, `credits-${colorScheme}`)
+  await page.locator('.words').getByRole('button', { name: 'Data' }).click()
+  check((await page.locator('.page__name h2').innerText()) === 'Data', 'Credits links to Data')
+  await page.locator('.back').click()
+  check((await page.locator('.page__name h2').innerText()) === 'UW-Milwaukee' && page.url().includes('view=school'), 'Back returns to the school')
+
+  // ---- from the list and back, and a link straight to a page
+  await page.goto(`${ORIGIN}/?list${LA_CROSSE}`)
+  await page.locator('button.row').first().waitFor()
+  const links = await page.locator('.foot--last .linkish').allInnerTexts()
+  check(links.join(' · ') === 'About · Data · Credits', 'the note under the list links to the three pages')
+  await page.locator('.foot--last').getByRole('button', { name: 'Credits' }).click()
+  check((await page.locator('.back').innerText()) === '‹ Back to accounting' && (await page.locator('.school').count()) === 13, 'from the list, the map keeps its schools')
+  await page.locator('.back').click()
+  check((await rows(page)) === 13 && !page.url().includes('view='), 'and Back returns to the list')
+  await page.getByRole('button', { name: 'By admission rate' }).click()
+  await page.locator('.foot--last').getByRole('button', { name: 'About' }).click()
+  await page.locator('.back').click()
+  await page.locator('.scatter svg').waitFor()
+  check(page.url().includes('view=rate'), 'or to the admission view')
+  await page.goto(`${ORIGIN}/?straight#major=music&view=data`)
+  await page.locator('.source').first().waitFor()
+  // The link back names the major once the list of majors is read.
+  await page.locator('.back', { hasText: 'music' }).waitFor()
+  check((await page.locator('.back').innerText()) === '‹ Back to music', 'a link opens a page about the app by itself')
+
+  // ---- the family of a major
+  await page.locator('.back').click()
+  await page.locator('button.row').first().waitFor()
+  await choose(page, 'Major', 'music')
+  check((await page.getByRole('option').first().innerText()).replace(/\s+/g, ' ').includes('Federal name: Music. Family: Visual and performing arts'), 'a major in the menu names its federal family')
+  check((await page.locator('.drop').innerText()).includes('Search by the everyday name, the name the government uses, or its family.'), 'and the menu says a family can be searched')
+  await shot(page, `family-${colorScheme}`)
+  await page.getByRole('combobox', { name: 'Major' }).fill('visual and perf')
+  await page.getByRole('option').first().waitFor()
+  const found = await page.getByRole('option').locator('b').allInnerTexts()
+  check(found.includes('Music') && found.includes('Dance') && found[0].startsWith('Visual and performing arts'), `typing a family finds its majors: ${found.length}`)
+  await page.keyboard.press('Escape')
+
+  // ---- the tip stays hidden once it was closed
+  await page.goto(`${ORIGIN}/?tip${LA_CROSSE}`)
+  await page.locator('.maphint').waitFor()
+  await page.getByRole('button', { name: 'Hide this tip' }).click()
+  await page.reload()
+  await page.locator('button.row').first().waitFor()
+  await settled(page)
+  check((await page.locator('.maphint').count()) === 0, 'the tip stays hidden after its button, on the next visit too')
+  check(problems.length === 0, `no errors${problems.length ? `: ${[...new Set(problems)].join('; ')}` : ''}`)
+  await page.close()
+
+  // ---- on a phone
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, colorScheme })
+  const phone = await context.newPage()
+  for (const view of ['about', 'data', 'credits']) {
+    await phone.goto(`${ORIGIN}/?${view}#major=accounting&view=${view}`)
+    await phone.locator('.words').waitFor()
+    await phone.getByRole('button', { name: 'Raise the list' }).tap()
+    await phone.waitForTimeout(500)
+    check(!(await overflows(phone)), `phone, ${view}: nothing sticks out`)
+    await shot(phone, `phone-${view}-${colorScheme}`)
+  }
+  await phone.goto(`${ORIGIN}/?campuses#major=accounting&view=school&school=240392`)
+  await phone.locator('.campuses').waitFor()
+  await phone.getByRole('button', { name: 'Raise the list' }).tap()
+  await phone.waitForTimeout(500)
+  check(!(await overflows(phone)) && !(await phone.locator('.rows--page .row--head').innerText()).includes('Graduates'), 'phone, a school with campuses: nothing sticks out, and the narrow list has no count column')
+  await shot(phone, `phone-campuses-${colorScheme}`)
+  await context.close()
+}
+
 async function sizes(browser) {
   console.log('other window sizes')
   for (const [width, height] of [[1000, 640], [1920, 1080], [820, 1180], [320, 640]]) {
@@ -522,6 +665,7 @@ try {
     await desktop(browser, colorScheme)
     await phone(browser, colorScheme)
     await wholeUS(browser, colorScheme)
+    await notes(browser, colorScheme)
   }
   await rare(browser)
   await trouble(browser)

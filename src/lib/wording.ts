@@ -1,24 +1,40 @@
 // Sentences that change with the figures. A part between ** marks is bold.
 
-import type { AdmissionGroup, Major, Program, UsWork, WorkPay } from '../data/types'
+import type { AdmissionGroup, Campus, Major, Program, School, UsWork, WorkPay } from '../data/types'
 import { money } from './pay'
-import { withPay, type Near } from './programs'
+import { shortName, withPay, type Near } from './programs'
 import { lowerFirst } from './words'
 
 const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six']
 const ORDER = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth']
 
 /**
- * "13 schools have data for it. 12 show earnings." `where` is "within 100 miles" or "in Wisconsin", or
+ * A count of graduates as it is said. The source adds noise to its counts for privacy, so
+ * a count is rounded and called "about": 145 is "about 150 graduates".
+ */
+export function aboutCount(counted: number): string {
+  const rounded = counted >= 1000 ? Math.round(counted / 100) * 100 : counted >= 100 ? Math.round(counted / 10) * 10 : counted
+  return `about ${rounded.toLocaleString('en-US')} ${rounded === 1 ? 'graduate' : 'graduates'}`
+}
+
+/** How many graduates a school's pay is for. Null when it shows no pay. */
+export const countedLine = ({ counted, year4 }: Pick<Program, 'counted' | 'year4'>): string | null =>
+  counted !== null && year4 !== null ? `Pay is for ${aboutCount(counted)}` : null
+
+/**
+ * "13 schools have data for it. 12 show earnings, for about 960 graduates." `where` is "within 100 miles" or "in Wisconsin", or
  * empty where the fields beside it say it.
  */
 export function countLine(near: readonly Near[], where: string): string {
   if (near.length === 0) return `**No school** ${where || 'here'} has data for it.`
   if (where) where = ` ${where}`
   const paid = withPay(near)
-  if (near.length === 1) return `**1 school**${where} has data for it. It ${paid ? 'shows' : 'does not show'} earnings.`
+  // The graduates behind the figures that are shown, all schools together.
+  const counted = near.reduce((sum, program) => sum + (program.year4 === null ? 0 : (program.counted ?? 0)), 0)
+  const people = counted > 0 ? `, for ${aboutCount(counted)}` : ''
+  if (near.length === 1) return `**1 school**${where} has data for it. It ${paid ? 'shows' : 'does not show'} earnings${people}.`
   const shown = paid === near.length ? 'All show' : paid === 0 ? 'None show' : paid === 1 ? '1 shows' : `${paid} show`
-  return `**${near.length} schools**${where} have data for it. ${shown} earnings.`
+  return `**${near.length} schools**${where} have data for it. ${shown} earnings${people}.`
 }
 
 export const offerLine = (offer: { miles: number; schools: number }): string =>
@@ -135,6 +151,34 @@ export const rateNote = (major: Major): string =>
 /** That a school's figure is for several campuses. Null when it is the school's own, or there is none. */
 export const campusLine = ({ campuses, states, year4 }: Program): string | null =>
   campuses > 1 && year4 !== null ? `Covers ${campuses} campuses, ${states} ${states === 1 ? 'state' : 'states'}` : null
+
+const listed = (names: readonly string[]): string => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`)
+
+/**
+ * Which campuses a school's figures cover, for its page: "Pay here is for 12 campuses together, in 8
+ * states. Madison (this one), Brookfield and Kenosha in Wisconsin. Akron and Tampa in other states."
+ * Null when the figures are the school's own. `stateName` gives a state's name for its two letters.
+ */
+export function campusesLine(school: Pick<School, 'id' | 'state'>, campuses: readonly Campus[], stateName: (code: string) => string): string | null {
+  if (campuses.length < 2) return null
+  // The source leaves a hyphen at the end of some names.
+  const names = campuses.map(([, name]) => shortName(name).replace(/\s*-\s*$/, ''))
+  // "Herzing University-Madison" and "Herzing University-Akron" are told apart by what follows the hyphen.
+  let stem = names[0]
+  const cutsWord = (name: string): boolean => !name.startsWith(stem) || (/\w$/.test(stem) && /^\w/.test(name.slice(stem.length)))
+  while (stem && names.some(cutsWord)) stem = stem.slice(0, -1)
+  stem = stem.replace(/[\s-]+$/, '')
+  const said = (i: number): string => {
+    const own = /^\s*-\s*(.+)$/.exec(names[i].slice(stem.length))?.[1] ?? names[i]
+    return `${own}${campuses[i][0] === school.id ? ' (this one)' : ''}${campuses[i][3] ? '' : ' (closed)'}`
+  }
+  const at = (inState: boolean): string[] => campuses.flatMap(([, , state], i) => ((state === school.state) === inState ? [said(i)] : []))
+  const states = new Set(campuses.map(([, , state]) => state))
+  const start = `**Pay here is for ${campuses.length} campuses together, ${states.size === 1 ? `all in ${stateName(school.state)}` : `in ${states.size} states`}.**`
+  if (states.size === 1) return `${start} ${listed(at(true))}.`
+  const other = states.size === 2 ? stateName([...states].find((state) => state !== school.state)!) : 'other states'
+  return `${start} ${listed(at(true))} in ${stateName(school.state)}. ${listed(at(false))} in ${other}.`
+}
 
 /** How far apart schools are for a major: lowest, the two that 8 of 10 schools are between, and highest. */
 export const acrossLine = ([lowest, low, high, highest]: readonly number[]): string =>

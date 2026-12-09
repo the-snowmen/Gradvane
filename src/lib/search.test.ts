@@ -9,12 +9,22 @@ const first = (typed: string): string | undefined => findMajors(majors, typed)[0
 const town = (typed: string): string | undefined => findTowns(towns, schools.values(), states, typed)[0]?.label
 
 describe('finding a major', () => {
-  it('finds the three majors of the mockup, in its order', () => {
-    expect(findMajors(majors, 'information sci').map((major) => major.name)).toEqual([
-      'Computer science',
-      'Information systems',
-      'Computer and information sciences and support services, other',
-    ])
+  it('finds the three majors of the mockup, in its order, and then the rest of the family the words name', () => {
+    const found = findMajors(majors, 'information sci')
+    expect(found.slice(0, 3).map((major) => major.name)).toEqual(['Computer science', 'Information systems', 'Computer and information sciences and support services, other'])
+    expect(found.length).toBeGreaterThan(3)
+    expect(found.slice(3).every((major) => /information sci/i.test(major.family))).toBe(true)
+  })
+
+  it('finds the majors of a federal family by the family\'s name, after the majors of that name', () => {
+    const found = findMajors(majors, 'visual and performing').map((major) => major.name)
+    expect(found.slice(0, 2)).toEqual(['Visual and performing arts, general', 'Visual and performing arts, other'])
+    expect(found).toContain('Music')
+    expect(found).toHaveLength(majors.filter((major) => major.family === 'Visual and performing arts').length)
+    // A major's own name still comes first, and a family does not stand in the way of a typing mistake.
+    expect(first('music')).toBe('Music')
+    expect(findMajors(majors, 'acounting').map((major) => major.name)).toEqual(['Accounting'])
+    expect(new Set(found).size).toBe(found.length)
   })
 
   it.each([

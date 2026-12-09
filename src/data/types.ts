@@ -31,6 +31,8 @@ export interface Major {
   name: string
   /** Other words people search for. */
   also: string[]
+  /** The federal family of the code the major is named for: "Visual and performing arts". */
+  family: string
   /** Federal codes, each with its name. The first is the one the major is named for. */
   codes: [code: string, name: string][]
   schools: number
@@ -62,6 +64,17 @@ export interface Taught {
   major: string
   year1: number | null
   year4: number | null
+  /** How many graduates the pay 4 years out is for. */
+  counted: number | null
+}
+
+/** A campus that shares a school's figures: its id, name, state, and 1 when it is open. */
+export type Campus = [id: string, name: string, state: string, open: 0 | 1]
+
+/** A school's own file: its majors, and the campuses its figures cover when there are others. */
+export interface SchoolFile {
+  rows: Taught[]
+  campuses: Campus[]
 }
 
 /** A school's row for one major. */

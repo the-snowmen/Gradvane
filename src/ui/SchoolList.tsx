@@ -1,11 +1,11 @@
 import { memo, useEffect, useMemo, useRef } from 'react'
 
 import type { WorkPay } from '../data/types'
-import { along, apart } from '../lib/axis'
+import { FLAGS, along, apart, flags } from '../lib/axis'
 import { COLUMNS, orderKey, orderName, pressed, type Column, type Order } from '../lib/order'
 import { listScale, money, shortMoney, stepOf, type Scale } from '../lib/pay'
 import { shortName, type Near } from '../lib/programs'
-import { campusLine, milesText } from '../lib/wording'
+import { aboutCount, campusLine, milesText } from '../lib/wording'
 import { Dot } from './Dot'
 
 const PAD = 10
@@ -161,24 +161,46 @@ function Head({ by, mark, over, order, onOrder }: {
  */
 const ALL_SCHOOLS = 'All schools'
 
+/** A mark of the scale with its name: pay in the state, or the major's median over all schools. */
+interface Named {
+  of: 'state' | 'us'
+  text: string
+  x: number
+  pay: number
+}
+
 function Axis({ scale, width, us, work, state, short }: { scale: Scale; width: number; us: number | null; work: WorkPay | null; state: string; short: boolean }) {
   const say = short ? shortMoney : money
-  // Widths of the words at the size they are set in: a state's two letters, and the longer name of the other mark.
-  const label = (name: string, pay: number, longer = 0) => ({ text: `${name} ${say(pay)}`, x: along(pay, scale, PAD, width - PAD), width: (pay >= 99_500 ? 6 : 0) + (short ? 45 : 59) + longer })
-  // The two names are wider than the scale. They run out to the left, where the row of headings is empty.
-  const labels = apart([...(work ? [label(state, work.median)] : []), ...(us === null ? [] : [label(ALL_SCHOOLS, us, 47)])], -30, width + 6)
+  const x = (pay: number): number => along(pay, scale, PAD, width - PAD)
+  const stateMark: Named | null = work ? { of: 'state', text: `${state} ${say(work.median)}`, x: x(work.median), pay: work.median } : null
+  const usMark: Named | null = us === null ? null : { of: 'us', text: `${ALL_SCHOOLS} ${say(us)}`, x: x(us), pay: us }
+  // Two names: each hangs from its own mark, on a line of its own. They run out to the left, where the row of headings is empty.
+  const two = stateMark && usMark ? flags([stateMark, usMark]) : null
+  // One name alone sits over its mark. Its width is that of the words at the size they are set in.
+  const one = two ? null : (stateMark ?? usMark)
+  const alone = one && apart([{ text: one.text, x: one.x, width: (one.pay >= 99_500 ? 6 : 0) + (short ? 45 : 59) + (one.of === 'us' ? 47 : 0) }], -30, width + 6)[0]
+  const height = two ? FLAGS.height : 32
+  const nameClass = (of: 'state' | 'us'): string => (of === 'state' ? 'mark-name mark-name--state' : 'mark-name')
   return (
-    <svg width={width} height="32" aria-hidden="true">
+    <svg width={width} height={height} aria-hidden="true">
+      {two?.map(({ mark, top }) => (
+        <line key={mark.of} className={mark.of === 'state' ? 'state-mark' : 'us-mark'} x1={mark.x} x2={mark.x} y1={top} y2={height} />
+      ))}
       {scale.ticks.map((tick) => (
-        <text key={tick} className="tick" x={along(tick * 1000, scale, PAD, width - PAD)} y="28">
+        <text key={tick} className="tick" x={along(tick * 1000, scale, PAD, width - PAD)} y={two ? FLAGS.ticks : 28}>
           ${tick}k
         </text>
       ))}
-      {labels.map(({ text, x }) => (
-        <text key={text} className={text.startsWith(ALL_SCHOOLS) ? 'mark-name' : 'mark-name mark-name--state'} x={x} y="11">
-          {text}
+      {two?.map(({ mark, y }) => (
+        <text key={mark.of} className={`${nameClass(mark.of)} mark-name--flag`} x={mark.x - 5} y={y}>
+          {mark.text}
         </text>
       ))}
+      {one && alone && (
+        <text className={nameClass(one.of)} x={alone.x} y="11">
+          {alone.text}
+        </text>
+      )}
     </svg>
   )
 }
@@ -214,6 +236,7 @@ const Row = memo(function Row({ program, step, scale, width, us, work, narrow, o
     year4 === null ? 'earnings not shown' : `${money(year4)} 4 years out`,
     first !== null && `${money(first)} 1 year out`,
     inState !== null && `${inState}% work in state`,
+    year4 !== null && program.counted !== null && aboutCount(program.counted),
     covers,
   ]
 

@@ -15,19 +15,27 @@ interface Props {
   map: MapLibreMap
   inset: Inset
   onStart: (place: Place) => void
+  /** The menu was opened, by a right-click or a press and hold. */
+  onOpen?: () => void
 }
 
 /** The menu of a right-click on the map, or of a press and hold: start from that spot. */
-export function StartMenu({ map, inset, onStart }: Props) {
+export function StartMenu({ map, inset, onStart, onOpen }: Props) {
   const [spot, setSpot] = useState<Point | null>(null)
   const [towns, setTowns] = useState<Town[] | null>(null)
   const [failed, setFailed] = useState(false)
   const markRef = useRef<HTMLElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
+  // Read through a ref, so the map's listeners are set once.
+  const onOpenRef = useRef(onOpen)
+  onOpenRef.current = onOpen
 
   useEffect(() => {
-    const open = ({ lng, lat }: { lng: number; lat: number }) => setSpot({ lat, lon: lng })
+    const open = ({ lng, lat }: { lng: number; lat: number }) => {
+      setSpot({ lat, lon: lng })
+      onOpenRef.current?.()
+    }
     const onMenu = (event: MapMouseEvent) => {
       event.originalEvent.preventDefault()
       open(event.lngLat.wrap())

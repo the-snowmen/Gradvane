@@ -10,8 +10,8 @@ export interface AppState {
   from: Place | null
   /** WHOLE_US for every school, even with a place. */
   miles: number
-  /** The list of schools, colleges by admission rate, or the page of one school. */
-  view: 'near' | 'rate' | 'school'
+  /** The list of schools, colleges by admission rate, the page of one school, or a page about the app itself. */
+  view: 'near' | 'rate' | 'school' | 'about' | 'data' | 'credits'
   school: string | null
   order: Order
   /** Whether schools that show no pay are left out of the list and the map. Null for the default: left out in the whole US. */
@@ -54,6 +54,7 @@ export function writeState(state: AppState): string {
 export function readState(hash: string): AppState {
   const given = new URLSearchParams(hash.replace(/^#/, ''))
   const miles = Number(given.get('miles'))
+  const view = given.get('view')
   const at = /^(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)$/.exec(given.get('at') ?? '')
   const label = given.get('from') ?? ''
   const [lat, lon] = [Number(at?.[1]), Number(at?.[2])]
@@ -62,7 +63,7 @@ export function readState(hash: string): AppState {
     major: /^[a-z0-9-]{1,120}$/.test(given.get('major') ?? '') ? given.get('major')! : START.major,
     from: goodPlace ? { label, lat, lon, ...(/^[1-9]\d{4}$/.test(given.get('area') ?? '') && { area: Number(given.get('area')) }) } : START.from,
     miles: miles >= DISTANCE.low && miles <= WHOLE_US && miles % DISTANCE.step === 0 ? miles : START.miles,
-    view: given.get('view') === 'rate' ? 'rate' : given.get('view') === 'school' && /^\d{6,8}$/.test(given.get('school') ?? '') ? 'school' : 'near',
+    view: view === 'rate' || view === 'about' || view === 'data' || view === 'credits' ? view : view === 'school' && /^\d{6,8}$/.test(given.get('school') ?? '') ? 'school' : 'near',
     school: /^\d{6,8}$/.test(given.get('school') ?? '') ? given.get('school') : null,
     order: orderFrom(given.get('sort')) ?? HIGHEST_PAY,
     hide: given.get('nopay') === 'hide' ? true : given.get('nopay') === 'show' ? false : null,

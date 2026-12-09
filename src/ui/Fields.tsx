@@ -25,6 +25,7 @@ function MajorChoice({ major, typed }: { major: Major; typed: string }) {
             <Marked text={name} typed={typed} />
           </Fragment>
         ))}
+        . Family: <Marked text={major.family} typed={typed} />
       </small>
     </>
   )
@@ -61,7 +62,7 @@ export function Fields({ base, major, from, miles, onMajor, onFrom, onMiles, onO
             ? 'No major has a name like that. Try one word of it.'
             : majorText === major.name
               ? 'Type to find another major, or clear the field to see them all.'
-              : `Search by the everyday name or by the name the government uses.${majors.length > MOST ? ` ${majors.length - MOST} more majors are not listed here.` : ''}`
+              : `Search by the everyday name, the name the government uses, or its family.${majors.length > MOST ? ` ${majors.length - MOST} more majors are not listed here.` : ''}`
         }
         onType={setMajorText}
         onPick={onMajor}

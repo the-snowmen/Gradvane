@@ -2,14 +2,14 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { areas, majorOf, majors, payOf, schools, states, towns, usWork, workIn } from '../data/files'
+import { areas, campusesOf, majorOf, majors, payOf, schools, states, taughtAt, towns, usWork, workIn } from '../data/files'
 import type { Place } from '../data/types'
 import { boundsOf, circle, labelSpot, milesBetween, spread } from './geo'
 import { RANGES, chartScale, listScale, money, stepOf } from './pay'
 import { longerDistance, measured, programsOf, rated, shortName, withPay, within, type Near } from './programs'
 import { areaOf, findTowns, placeAt } from './placeSearch'
 
-import { acrossLine, against, awayLine, campusLine, countLine, coversLine, milesText, offerLine, noWorkLine, rateLine, rateNote, schoolLine, schoolNote, pricesLine, stateCard, usFigure } from './wording'
+import { aboutCount, acrossLine, against, awayLine, campusLine, campusesLine, countLine, countedLine, coversLine, milesText, offerLine, noWorkLine, rateLine, rateNote, schoolLine, schoolNote, pricesLine, stateCard, usFigure } from './wording'
 
 const at = (id: string, place: Place): Near[] => measured(programsOf(payOf(id), schools), place)
 const LA_CROSSE: Place = { label: 'La Crosse, WI', lat: 43.825, lon: -91.225 }
@@ -153,10 +153,11 @@ describe('sentences', () => {
   const cs = within(at('computer-science', LA_CROSSE), 100)
 
   it('count the schools', () => {
-    expect(countLine(near, '')).toBe('**13 schools** have data for it. 12 show earnings.')
-    expect(countLine(near, 'within 100 miles')).toBe('**13 schools** within 100 miles have data for it. 12 show earnings.')
-    expect(countLine(near.slice(0, 12), '')).toBe('**12 schools** have data for it. All show earnings.')
-    expect(countLine(near.slice(-2), '')).toBe('**2 schools** have data for it. 1 shows earnings.')
+    expect(countLine(near, '')).toBe('**13 schools** have data for it. 12 show earnings, for about 550 graduates.')
+    expect(countLine(near, 'within 100 miles')).toBe('**13 schools** within 100 miles have data for it. 12 show earnings, for about 550 graduates.')
+    expect(countLine(near.slice(0, 12), '')).toBe('**12 schools** have data for it. All show earnings, for about 550 graduates.')
+    expect(countLine(near.slice(0, 1), '')).toBe('**1 school** has data for it. It shows earnings, for about 30 graduates.')
+    expect(countLine(near.slice(-2), '')).toBe('**2 schools** have data for it. 1 shows earnings, for about 16 graduates.')
     expect(countLine(near.slice(-1), '')).toBe('**1 school** has data for it. It does not show earnings.')
     expect(countLine([], 'within 25 miles')).toBe('**No school** within 25 miles has data for it.')
     expect(offerLine({ miles: 125, schools: 1 })).toBe('Within 125 miles, 1 school shows earnings.')
@@ -267,6 +268,46 @@ describe('sentences', () => {
     expect(campusLine({ ...shared, states: 1 })).toMatch(/, 1 state$/)
     expect(campusLine({ ...shared, year4: null })).toBeNull()
     expect(campusLine({ ...shared, campuses: 1 })).toBeNull()
+  })
+
+  it('say about how many graduates a figure is for', () => {
+    // The source adds noise to its counts, so none is said to the last person.
+    expect([1, 16, 99, 145, 994, 1049, 9665].map(aboutCount)).toEqual([
+      'about 1 graduate',
+      'about 16 graduates',
+      'about 99 graduates',
+      'about 150 graduates',
+      'about 990 graduates',
+      'about 1,000 graduates',
+      'about 9,700 graduates',
+    ])
+    expect(countedLine(near[0])).toBe(`Pay is for ${aboutCount(near[0].counted!)}`)
+    expect(countedLine(near.at(-1)!)).toBeNull()
+    // Every figure 4 years out has a count behind it, in a major's file and in a school's.
+    expect(near.every((program) => (program.year4 === null) === (program.counted === null))).toBe(true)
+    expect(taughtAt('240453').find((line) => line.major === 'accounting')?.counted).toBe(145)
+  })
+
+  it('name the campuses a school shares its figures with', () => {
+    const name = (code: string): string => states[code]?.name ?? code
+    const line = (id: string): string | null => campusesLine(schools.get(id)!, campusesOf(id), name)
+    // UW-Madison's figures are its own.
+    expect(line('240444')).toBeNull()
+    expect(line('240453')).toBe('**Pay here is for 2 campuses together, all in Wisconsin.** UW-Milwaukee (this one) and UW-Milwaukee Flex.')
+    // Herzing University-Madison: what follows the hyphen tells its campuses apart.
+    expect(line('240392')).toBe(
+      '**Pay here is for 12 campuses together, in 8 states.** Madison (this one), Brookfield and Kenosha in Wisconsin. Akron, Atlanta, Birmingham, Clarksville, Minneapolis, Nashville, New Orleans, Orlando and Tampa in other states.',
+    )
+    // The main campus keeps its name, a closed one is marked, and one other state is named.
+    expect(line('102368')).toBe(
+      '**Pay here is for 6 campuses together, in 2 states.** Troy University (this one), Dothan Campus, Montgomery Campus, Online and Phenix City Campus (closed) in Alabama. Support Sites in Georgia.',
+    )
+    // Every school that shares figures gets a sentence that names it once.
+    for (const school of schools.values()) {
+      const said = line(school.id)
+      expect(said === null, school.name).toBe(school.campuses < 2)
+      if (said) expect(said.split('(this one)'), school.name).toHaveLength(2)
+    }
   })
 
   it('say how far apart schools are, and where the map does not reach', () => {

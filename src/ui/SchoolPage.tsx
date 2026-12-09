@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 
 import { loadSchool, type Base } from '../data/load'
-import type { Major, School, Taught } from '../data/types'
+import type { Major, School, SchoolFile, Taught } from '../data/types'
 import { along } from '../lib/axis'
 import { listScale, money, shortMoney, stepOf, type Scale } from '../lib/pay'
 import { shortName } from '../lib/programs'
-import { admitsText, schoolLine, schoolNote } from '../lib/wording'
+import { AWAY, aboutCount, admitsText, campusesLine, schoolLine, schoolNote } from '../lib/wording'
 import { lowerFirst, plain } from '../lib/words'
 import { Dot } from './Dot'
 import { KeyItem } from './Key'
@@ -23,14 +23,16 @@ interface Props {
   /** The major the list was showing, to go back to. */
   major: Major
   narrow: boolean
+  /** Links to the pages about the app, for the foot. */
+  links: ReactNode
   onBack: () => void
   /** A major was pressed: show its list. */
   onMajor: (id: string) => void
 }
 
 /** One school with all its majors: its pay, the US median, and where 8 of 10 schools are. */
-export function SchoolPage({ base, school, major, narrow, onBack, onMajor }: Props) {
-  const [taught, setTaught] = useState<{ id: string; rows: Taught[] } | null>(null)
+export function SchoolPage({ base, school, major, narrow, links, onBack, onMajor }: Props) {
+  const [taught, setTaught] = useState<({ id: string } & SchoolFile) | null>(null)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [typed, setTyped] = useState('')
@@ -40,7 +42,7 @@ export function SchoolPage({ base, school, major, narrow, onBack, onMajor }: Pro
     let gone = false
     setFailed(false)
     loadSchool(school.id).then(
-      (rows) => !gone && setTaught({ id: school.id, rows }),
+      (file) => !gone && setTaught({ id: school.id, ...file }),
       () => !gone && setFailed(true),
     )
     return () => {
@@ -76,6 +78,7 @@ export function SchoolPage({ base, school, major, narrow, onBack, onMajor }: Pro
 
   const width = narrow ? 116 : 150
   const ready = taught?.id === school.id
+  const campuses = ready ? campusesLine(school, taught.campuses, (code) => base.states.states[code]?.name ?? AWAY[code] ?? code) : null
 
   return (
     <>
@@ -102,6 +105,11 @@ export function SchoolPage({ base, school, major, narrow, onBack, onMajor }: Pro
         </p>
       ) : (
         <>
+          {campuses && (
+            <p className="campuses">
+              <Rich text={campuses} />
+            </p>
+          )}
           <p className="say">
             <Rich text={schoolLine(above, compared.length)} />
           </p>
@@ -142,6 +150,7 @@ export function SchoolPage({ base, school, major, narrow, onBack, onMajor }: Pro
                     '4 years out'
                   )}
                 </span>
+                {!narrow && <span className="num">Graduates</span>}
                 {!narrow && <span className="num">US median</span>}
               </div>
               <ul>
@@ -152,7 +161,8 @@ export function SchoolPage({ base, school, major, narrow, onBack, onMajor }: Pro
             </div>
           )}
           <p className="foot foot--last">
-            Medians, 4 years after a bachelor’s degree, for graduates who had federal aid, in 2024 dollars. {schoolNote(all.length, paid.length)}
+            Medians, 4 years after a bachelor’s degree, for graduates who had federal aid, in 2024 dollars.{narrow ? '' : ' Graduates: about how many people the pay 4 years out is for.'}{' '}
+            {schoolNote(all.length, paid.length)} {links}
           </p>
         </>
       )}
@@ -173,7 +183,7 @@ function Ticks({ scale, width }: { scale: Scale; width: number }) {
 }
 
 function PageRow({ line, scale, width, narrow, onMajor }: { line: Line; scale: Scale | null; width: number; narrow: boolean; onMajor: (id: string) => void }) {
-  const { of, year1, year4 } = line
+  const { of, year1, year4, counted } = line
   const us = of.us.year4
   const x = (pay: number): number => (scale ? along(pay, scale, PAD, width - PAD) : 0)
   const height = narrow ? 40 : 29
@@ -182,6 +192,7 @@ function PageRow({ line, scale, width, narrow, onMajor }: { line: Line; scale: S
     of.name,
     year4 === null ? 'earnings not shown' : `${money(year4)} 4 years out`,
     year4 !== null && year1 !== null && `${money(year1)} 1 year out`,
+    year4 !== null && counted !== null && aboutCount(counted),
     us !== null && `US median ${money(us)}`,
     of.across && `8 of 10 schools between ${money(of.across[1])} and ${money(of.across[2])}`,
   ]
@@ -210,6 +221,7 @@ function PageRow({ line, scale, width, narrow, onMajor }: { line: Line; scale: S
             {narrow && us !== null && <small>US {shortMoney(us)}</small>}
           </span>
         )}
+        {!narrow && <span className="num dim">{year4 === null || counted === null ? '–' : counted.toLocaleString('en-US')}</span>}
         {!narrow && (us === null ? <span className="num dim">–</span> : <span className="num">{money(us)}</span>)}
       </button>
     </li>

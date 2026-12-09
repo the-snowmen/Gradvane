@@ -41,6 +41,10 @@ npm run build && npm run smoke   # drives the installed Chrome, saves screenshot
 
 - A search matches the starts of words in a major's everyday name, other common words and
   the federal names. When nothing matches, a typing mistake is allowed.
+- A major in the menu names its federal family: music is in "Visual and performing arts".
+  Typing a family's name finds its majors, after the majors that have the words in a name of
+  their own. A major that joins codes of two families takes the family of the code it is
+  named for.
 - The page opens on every school in the US, with schools that show no pay hidden. A place
   narrows it to 100 miles around it, and the distance slider goes from 25 to 300 miles. The
   slider's last stop, or clearing the place, goes back to the whole US. Pay in one state says
@@ -53,6 +57,11 @@ npm run build && npm run smoke   # drives the installed Chrome, saves screenshot
 - Every pay figure is a median: half earn more and half earn less. A school's page shows,
   for each major, the US median and where 8 of 10 schools are. The source has no range of
   pay inside a school, so a range is always across schools.
+- A pay figure says how many graduates it is for: all schools together over the list, one
+  school in its tip, and each major on a school's page. Over the list and in the tip the count
+  is rounded and called "about", because the source adds noise to it.
+- A school that shares its figures with other campuses names them on its page. A closed
+  campus is named too, and marked.
 - Dots that would cover each other are moved apart, up to twice their own spacing. With a
   thousand schools this is worked out when the map stops zooming, not for every frame.
 - Colors stand for four fixed pay ranges: under $50,000, $50,000 to $70,000, $70,000 to
@@ -63,19 +72,24 @@ npm run build && npm run smoke   # drives the installed Chrome, saves screenshot
   a check box hides them from the list and the map.
 - A right-click on the map, or a press and hold on a phone, offers to use that spot as the
   place. The spot takes the name of the nearest town, and the town's state decides the pay card.
+  On a wide screen a tip over the map says so, until it is closed or the map is right-clicked.
+  The browser remembers that, and nothing else.
 - The pay card is short: the state's figure, the US figure for the same people, and how they
   compare. "Details" opens the ranges, the number of people, what half earn and the prices.
 - What is on the screen is kept in the address, so a link opens the same view.
+- About, Data and Credits open in the panel from the links under the list. Data lists each
+  source with its release and its terms; a test compares it with `manifest.json`.
 
 ## The data
 
-A Python pipeline run offline turns seven public sources into small JSON files in
+A Python pipeline run offline turns nine public sources into small JSON files in
 `public/data/`.
 
 | Source | What it gives |
 |---|---|
 | College Scorecard, by field of study (October 2026), US Department of Education | Median pay 1 and 4 years after a bachelor's degree, for each school and major |
 | College Scorecard, schools (November 2026), US Department of Education | Where a school is, and the share of applicants it admits |
+| Classification of Instructional Programs (2020), National Center for Education Statistics | The federal family of each major |
 | American Community Survey public use sample, 2020 to 2024, US Census Bureau: the files of the 50 states and DC | Pay of graduates aged 24 to 28 who work in each state |
 | Regional price parities by state (2024), US Bureau of Economic Analysis | Each state's price level, with the US at 100 |
 | Regional price parities by metropolitan area (2024), US Bureau of Economic Analysis | The price level of each of the 387 metro areas |
@@ -85,10 +99,10 @@ A Python pipeline run offline turns seven public sources into small JSON files i
 
 | File | What is in it |
 |---|---|
-| `majors.json` | 348 majors: name, other words to search for, US median pay, the range across schools, typical pay by admission rate |
+| `majors.json` | 348 majors: name, federal family, other words to search for, US median pay, the range across schools, typical pay by admission rate |
 | `majors/<id>.json` | One row for each school that teaches the major |
 | `schools.json` | 2,142 schools: place, admission rate, how many campuses share its figures, and how many majors it teaches |
-| `schools/<id>.json` | One row for each major a school teaches, for its page |
+| `schools/<id>.json` | One row for each major a school teaches, with how many graduates its pay is for, and the campuses that share the school's figures, for its page |
 | `states.json` | The price level of each state |
 | `areas.json` | The price level of each metro area, and the states it reaches into. Loaded with the first state |
 | `us.json` | Pay of young graduates in all states together, by major and by group of majors. Loaded with the first state |
@@ -97,7 +111,7 @@ A Python pipeline run offline turns seven public sources into small JSON files i
 | `zips/<digit>.json` | 33,791 ZIP codes, by first digit |
 | `manifest.json` | Sources with their checksums, the rules used, and counts |
 
-The folder is 6.7 MB. The first screen loads about 100 KB of it, packed. Every pay figure is in 2024 dollars.
+The folder is 7.5 MB. The first screen loads about 100 KB of it, packed. Every pay figure is in 2024 dollars.
 
 ### What to know about the figures
 
@@ -105,7 +119,9 @@ The folder is 6.7 MB. The first screen loads about 100 KB of it, packed. Every p
   They may work anywhere. The source adds noise to it for privacy.
 - The figures for 1 and 4 years out are different classes, so the gap is not a raise.
 - A school with too few graduates has no figure. 22,820 of 53,264 rows have pay 4 years out.
-- Campuses under one federal ID share one figure for each major.
+- Campuses under one federal ID share one figure for each major. 323 of the 2,142 schools
+  share theirs, the largest group with 31 campuses.
+- The count of graduates behind a figure is not a sample size, and the source adds noise to it.
 - Online-only schools and programs are left out.
 - The share who work in the school's state is capped at 100%. The noise can push it over.
 - Pay of young graduates who work in a state counts people whose job is in the state,

@@ -5,6 +5,7 @@ import type { Areas, Major, Pay, Place, StateWork, UsWork } from './data/types'
 import { US48, circle } from './lib/geo'
 import { inOrder, menuOrders, orderFor, orderFrom, orderKey, orderName } from './lib/order'
 import { areaOf, stateOf, townOf } from './lib/placeSearch'
+import { lowerFirst } from './lib/words'
 import { WHOLE_US, longerDistance, measured, programsOf, rated, shortName, within, type Near } from './lib/programs'
 import { useTheme } from './lib/theme'
 import { START, hides, isWhole, readState, writeState, type AppState } from './lib/urlState'
@@ -14,6 +15,7 @@ import { AWAY, FIGURES, acrossLine, awayLine, countLine, coversLine, noWorkLine,
 import { MapView, type Inset } from './map/MapView'
 import { Fields } from './ui/Fields'
 import { Finder } from './ui/Finder'
+import { InfoLinks, InfoPage, isInfo, type Info } from './ui/InfoPage'
 import { PayKey } from './ui/Key'
 import { RateChart } from './ui/RateChart'
 import { Rich } from './ui/Rich'
@@ -132,6 +134,18 @@ export function App() {
   )
 
   const [pointed, setPointed] = useState<string | null>(null)
+  // A page about the app itself. Its link back returns to what was open before it, and the map stays on that.
+  const info = isInfo(state.view) ? state.view : null
+  const [before, setBefore] = useState<'near' | 'rate' | 'school'>('near')
+  const viewed = isInfo(state.view) ? before : state.view
+  const openInfo = useCallback(
+    (to: Info) => {
+      if (!isInfo(state.view)) setBefore(state.view)
+      change({ view: to })
+    },
+    [state.view, change],
+  )
+  const infoLinks = <InfoLinks onGo={openInfo} />
   const select = useCallback((id: string) => setState((now) => ({ ...now, school: now.school === id ? null : id })), [])
   const openPage = useCallback((id: string) => setState((now) => ({ ...now, view: 'school', school: id })), [])
   /** A new place, or none: a place from the whole US starts at 100 miles. */
@@ -166,7 +180,7 @@ export function App() {
   // Pay in one state says little beside a school in another, so the whole US has none.
   const work = hasWork && major ? (works[stateCode]?.[major.id] ?? null) : null
   const stateName = base?.states.states[stateCode]?.name ?? AWAY[stateCode] ?? stateCode
-  const page = state.view === 'school' && state.school ? (base?.schools.get(state.school) ?? null) : null
+  const page = viewed === 'school' && state.school ? (base?.schools.get(state.school) ?? null) : null
   const where = whole ? 'Whole US' : `${miles} miles from ${from!.label}`
   const focusName = focus ? (base?.states.states[focus]?.name ?? AWAY[focus]?.replace(/^the /, '') ?? focus) : null
   const away = whole && !page ? awayLine(mapped) : null
@@ -196,9 +210,9 @@ export function App() {
       major={major}
       from={from}
       miles={miles}
-      onMajor={(id) => setState((now) => ({ ...now, major: id, view: now.view === 'school' ? 'near' : now.view }))}
+      onMajor={(id) => setState((now) => ({ ...now, major: id, view: now.view === 'rate' ? 'rate' : 'near' }))}
       onFrom={(place) => {
-        setState((now) => ({ ...now, view: now.view === 'school' ? 'near' : now.view }))
+        setState((now) => ({ ...now, view: now.view === 'rate' ? 'rate' : 'near' }))
         startFrom(place)
       }}
       onMiles={(next) => change({ miles: next })}
@@ -206,6 +220,12 @@ export function App() {
     />
   )
 
+  const name = (
+    <div className="name">
+      <h1>Gradvane</h1>
+      <span>College earnings by major</span>
+    </div>
+  )
   const views = (
     <div className="seg" role="group" aria-label="View">
       <button type="button" aria-pressed={state.view === 'near'} onClick={() => change({ view: 'near' })}>
@@ -318,7 +338,7 @@ export function App() {
       )}
       <p className="foot foot--last">
         {FIGURES}
-        {work && ` ${stateCode} is from a Census Bureau sample.`}
+        {work && ` ${stateCode} is from a Census Bureau sample.`} {infoLinks}
       </p>
     </>
   )
@@ -347,7 +367,10 @@ export function App() {
           This does not show that the college is the reason. Selective colleges enroll students with higher test scores and often more family money, and pay also depends on where graduates live.
         </p>
       )}
-      {colleges.length > 0 && <p className="foot foot--last">{rateNote(major)}</p>}
+      <p className="foot foot--last">
+        {colleges.length > 0 && `${rateNote(major)} `}
+        {infoLinks}
+      </p>
     </>
   )
 
@@ -369,10 +392,11 @@ export function App() {
         onStart={(place) => {
           setState((now) => ({
             ...now,
-            view: now.view === 'school' ? 'near' : now.view,
+            view: now.view === 'rate' ? 'rate' : 'near',
           }))
           startFrom(place)
         }}
+        tip={!sheetLayout}
       />
       {!sheetLayout && <PayKey near={page ? pageSchool : mapped} note={away} over />}
 
@@ -400,12 +424,23 @@ export function App() {
           />
         )}
         <div className="panel__body">
-          {page && base && major ? (
+          {info ? (
+            <>
+              {name}
+              <InfoPage
+                page={info}
+                back={page ? shortName(page.name) : major ? lowerFirst(major.name) : 'the list'}
+                onBack={() => change({ view: page ? 'school' : viewed })}
+                onGo={openInfo}
+              />
+            </>
+          ) : page && base && major ? (
             <SchoolPage
               base={base}
               school={page}
               major={major}
               narrow={narrow}
+              links={infoLinks}
               onBack={() => change({ view: 'near' })}
               onMajor={(id) => {
                 setFocus(null)
@@ -414,10 +449,7 @@ export function App() {
             />
           ) : (
             <>
-              <div className="name">
-                <h1>Gradvane</h1>
-                <span>College earnings by major</span>
-              </div>
+              {name}
               {!sheetLayout && fields}
               {failed && !(listReady && major) ? (
                 <div className="card offer" role="alert">

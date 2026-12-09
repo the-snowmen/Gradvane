@@ -5,13 +5,14 @@ import { createPortal } from 'react-dom'
 
 import type { Place } from '../data/types'
 import { boundsOf, circle, labelSpot, spread } from '../lib/geo'
-import { stepOf, type Steps } from '../lib/pay'
+import { stepOf } from '../lib/pay'
 import { townOf } from '../lib/placeSearch'
 import type { Near } from '../lib/programs'
 import type { Theme } from '../lib/theme'
 import { prefersReducedMotion } from '../lib/useMediaQuery'
 import { Dot } from '../ui/Dot'
 import { SchoolTip } from '../ui/SchoolTip'
+import { StartMenu } from './StartMenu'
 import { DOTS, NO_DOTS, createMapStyle, townFilters } from './style'
 
 // MapLibre looks for its worker beside its own module, which a bundler moves.
@@ -20,7 +21,7 @@ setWorkerUrl(workerUrl)
 
 const CREDIT = 'Data: College Scorecard, October 2026; Census Bureau; Bureau of Economic Analysis'
 
-/** Parts of the map the panel or the phone's header covers, in pixels. */
+/** Parts of the map the panel, the key or the phone's header covers, in pixels. */
 export interface Inset {
   top: number
   left: number
@@ -32,7 +33,6 @@ interface Props {
   place: Place
   miles: number
   near: readonly Near[]
-  steps: Steps
   /** The school that was pressed, and the one under the pointer. */
   selected: string | null
   pointed: string | null
@@ -41,6 +41,8 @@ interface Props {
   inset: Inset
   onSelect: (id: string) => void
   onPoint: (id: string | null) => void
+  /** A spot on the map was chosen to start from. */
+  onStart: (place: Place) => void
 }
 
 export function MapView(props: Props) {
@@ -139,13 +141,14 @@ export function MapView(props: Props) {
     <>
       <div className="map" ref={boxRef} role="region" aria-label="Map of the schools" />
       {map && createPortal(<Schools {...props} map={map} ring={ring} dotsRef={dotsRef} />, map.getCanvasContainer())}
+      {map && <StartMenu map={map} inset={inset} onStart={props.onStart} />}
       {failed && <p className="map-failed">The map cannot be shown in this browser. The list still works.</p>}
     </>
   )
 }
 
 /** The circle, the starting town and the schools, drawn over the map and moved with it. */
-function Schools({ map, ring, place, near, steps, selected, pointed, filedUnder, inset, onSelect, onPoint, dotsRef }: Props & { map: MapLibreMap; ring: [number, number][]; dotsRef: RefObject<GeoJSON.FeatureCollection> }) {
+function Schools({ map, ring, place, near, selected, pointed, filedUnder, inset, onSelect, onPoint, dotsRef }: Props & { map: MapLibreMap; ring: [number, number][]; dotsRef: RefObject<GeoJSON.FeatureCollection> }) {
   const ringRef = useRef<SVGPathElement>(null)
   const startRef = useRef<SVGGElement>(null)
   const nameRef = useRef<SVGTextElement>(null)
@@ -263,7 +266,7 @@ function Schools({ map, ring, place, near, steps, selected, pointed, filedUnder,
             }}
           >
             <circle className="reach" r={r + 4} />
-            <Dot step={program.year4 === null ? null : stepOf(program.year4, steps)} r={r} shared={program.campuses > 1} on={program.id === shownId} />
+            <Dot step={program.year4 === null ? null : stepOf(program.year4)} r={r} on={program.id === shownId} />
           </g>
         ))}
         <g ref={startRef}>

@@ -81,6 +81,12 @@
   --ramp-3: #519ced;
   --ramp-4: #257de0;
   --ramp-5: #1757ac;
+  /* Pay in four fixed ranges, highest first. Four hues, so the ranges are told apart at a
+     glance. The light ones need a thin dark outline on a map. */
+  --pay-1: #ffe95c;
+  --pay-2: #4fc487;
+  --pay-3: #3d95ea;
+  --pay-4: #8757d6;
   /* How many, by area: the map ink in five strengths, weakest first. The map shows through. */
   --density-1: rgba(243, 246, 249, 0.1);
   --density-2: rgba(243, 246, 249, 0.2);
@@ -98,6 +104,13 @@
   --map-ink: #f3f6f9;
   --map-ink-casing: #0b1017;
   --marker-fill: #0f151d;
+  /* Open files that bring no colors of their own, in the order they were opened. Any two
+     can be told apart without full color vision. The first one is the accent. */
+  --file-1: #ff8a3d;
+  --file-2: #3271ee;
+  --file-3: #5fdfb4;
+  --file-4: #c4a4fe;
+  --file-5: #c63895;
 
   /* type */
   --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -179,6 +192,10 @@
   --ramp-3: #2370cd;
   --ramp-4: #338ced;
   --ramp-5: #6aabf1;
+  --pay-1: #dba900;
+  --pay-2: #3a9d62;
+  --pay-3: #2a72c4;
+  --pay-4: #46207f;
   --density-1: rgba(29, 43, 40, 0.12);
   --density-2: rgba(29, 43, 40, 0.26);
   --density-3: rgba(29, 43, 40, 0.42);
@@ -195,4 +212,9 @@
   --map-ink: #1d2b28;
   --map-ink-casing: #ffffff;
   --marker-fill: #ffffff;
+  --file-1: #994118;
+  --file-2: #3d7efc;
+  --file-3: #4a9870;
+  --file-4: #902cab;
+  --file-5: #56003c;
 }

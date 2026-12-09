@@ -51,6 +51,10 @@ input {
   /* Its labels and controls stay under the panel. */
   z-index: 0;
   background: var(--basemap-land);
+  /* A press and hold opens the app's own menu, not the phone's. */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 .map-failed {
   position: absolute;
@@ -126,60 +130,91 @@ input {
   max-width: 260px;
 }
 
+.spot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 14px;
+  height: 14px;
+  margin: -7px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.startmenu {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: max-content;
+  padding: 5px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--panel-solid);
+  box-shadow: 0 6px 20px var(--shadow);
+}
+.startmenu button {
+  display: block;
+  min-height: var(--tap);
+  padding: 5px 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--wash-strong);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+.startmenu button:disabled {
+  background: none;
+  cursor: default;
+}
+.startmenu b,
+.startmenu small {
+  display: block;
+}
+.startmenu b {
+  font-weight: 600;
+}
+.startmenu button:disabled b {
+  color: var(--faint);
+}
+.startmenu small {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
 /* ---------- marks ---------- */
-.ramp-1 {
-  fill: var(--ramp-1);
+.pay-1 {
+  fill: var(--pay-1);
 }
-.ramp-2 {
-  fill: var(--ramp-2);
+.pay-2 {
+  fill: var(--pay-2);
 }
-.ramp-3 {
-  fill: var(--ramp-3);
+.pay-3 {
+  fill: var(--pay-3);
 }
-.ramp-4 {
-  fill: var(--ramp-4);
-}
-.ramp-5 {
-  fill: var(--ramp-5);
-}
-.ramp-line-1 {
-  stroke: var(--ramp-1);
-}
-.ramp-line-2 {
-  stroke: var(--ramp-2);
-}
-.ramp-line-3 {
-  stroke: var(--ramp-3);
-}
-.ramp-line-4 {
-  stroke: var(--ramp-4);
-}
-.ramp-line-5 {
-  stroke: var(--ramp-5);
+.pay-4 {
+  fill: var(--pay-4);
 }
 .dot {
   stroke: var(--point-ring);
   stroke-width: 1.5;
 }
-.dot-shared {
-  fill: var(--marker-fill);
-  stroke-width: 3.5;
+/* Gold and green are too pale on light ground without an outline. */
+:root[data-theme='light'] .dot {
+  stroke: var(--map-ink);
+  stroke-width: 1;
 }
 .dot-none {
-  fill: var(--marker-fill);
-  stroke: var(--faint);
-  stroke-width: 1.5;
-  stroke-dasharray: 2.5 2;
+  fill: var(--faint);
 }
 .dot-on {
   fill: none;
   stroke: var(--map-ink);
   stroke-width: 2;
 }
-.first {
-  fill: var(--marker-fill);
-  stroke: var(--muted);
-  stroke-width: 2;
+.plain {
+  fill: var(--muted);
 }
 .join {
   stroke: var(--muted);
@@ -527,7 +562,57 @@ input {
   white-space: nowrap;
 }
 
+.paykey b {
+  display: block;
+  margin-bottom: 4px;
+  font: 600 var(--text-xs) / 1.3 var(--sans);
+}
+.paykey--map {
+  position: absolute;
+  left: 652px;
+  top: 16px;
+  /* Clear of the zoom buttons. */
+  max-width: calc(100vw - 652px - 60px);
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel-solid);
+  box-shadow: 0 4px 14px var(--shadow);
+}
+
 /* ---------- the list ---------- */
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.tools label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+.tools input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.tools select {
+  /* As wide as the choice, so it fits beside the check box. */
+  field-sizing: content;
+  min-height: 36px;
+  padding: 0 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--panel-solid);
+  color: var(--ink);
+  font: 500 var(--text-sm) var(--sans);
+}
 .panel__body > .rows {
   flex: 0 1 auto;
   min-height: 210px;
@@ -561,6 +646,44 @@ input {
   background: var(--panel-solid);
   color: var(--faint);
   font: 600 11px / 1.2 var(--sans);
+}
+.head {
+  min-width: 0;
+  /* Wider than its column, so the arrow fits beside the longest name. */
+  margin-left: -10px;
+  padding: 4px 0 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.head:first-child {
+  margin-left: 0;
+}
+.head.num {
+  text-align: right;
+}
+.head__end {
+  white-space: nowrap;
+}
+.head:hover,
+.head.is-by {
+  color: var(--ink);
+}
+.head:not(.is-by) > span {
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+.row .head__mark {
+  margin: 0 0 2px auto;
+}
+.row .head__arrow {
+  display: inline;
+  margin-left: 2px;
+  fill: currentColor;
 }
 button.row {
   cursor: pointer;
@@ -796,6 +919,9 @@ button.row:focus-visible {
   }
   .foot--last {
     margin-top: 0;
+  }
+  .tools label {
+    min-height: 36px;
   }
   .change {
     width: 100%;

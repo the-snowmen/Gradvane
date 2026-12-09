@@ -2,7 +2,7 @@ import { memo, useEffect, useMemo, useRef, useState, type PointerEvent } from 'r
 
 import type { AdmissionGroup } from '../data/types'
 import { along } from '../lib/axis'
-import { chartScale, money, shortMoney, stepOf, type Steps } from '../lib/pay'
+import { chartScale, money, shortMoney, stepOf } from '../lib/pay'
 import type { Near, Rated } from '../lib/programs'
 import { Dot } from './Dot'
 import { KeyItem } from './Key'
@@ -16,7 +16,6 @@ interface Props {
   colleges: readonly Rated[]
   groups: readonly AdmissionGroup[]
   miles: number
-  steps: Steps
   narrow: boolean
   selected: string | null
   pointed: string | null
@@ -26,7 +25,7 @@ interface Props {
 }
 
 /** Every college as a dot: pay against the share of applicants it admits. */
-export function RateChart({ colleges, groups, miles, steps, narrow, selected, pointed, filedUnder, onSelect, onPoint }: Props) {
+export function RateChart({ colleges, groups, miles, narrow, selected, pointed, filedUnder, onSelect, onPoint }: Props) {
   const boxRef = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ width: 0, height: 0 })
   useEffect(() => {
@@ -113,7 +112,7 @@ export function RateChart({ colleges, groups, miles, steps, narrow, selected, po
               .toSorted((a, b) => Number(a === shown) - Number(b === shown))
               .map(({ college, x, y }) =>
                 college.miles <= miles ? (
-                  <Dot key={college.id} step={stepOf(college.year4, steps)} r={dot + 3} on={college.id === shown?.college.id} x={x} y={y} />
+                  <Dot key={college.id} step={stepOf(college.year4)} r={dot + 3} on={college.id === shown?.college.id} x={x} y={y} />
                 ) : (
                   <g key={college.id}>
                     <circle className="dot-on" cx={x} cy={y} r={dot + 5} />
@@ -157,7 +156,7 @@ const Far = memo(function Far({ spots, miles, r }: { spots: readonly { college: 
 function RateKey({ miles, groups }: { miles: number; groups: boolean }) {
   return (
     <div className="key">
-      <KeyItem mark={<Dot step={3} r={6} x={7} y={7} />}>Within {miles} miles</KeyItem>
+      <KeyItem mark={<circle className="plain" cx="7" cy="7" r="6" />}>Within {miles} miles</KeyItem>
       <KeyItem mark={<circle className="far" cx="7" cy="7" r="3.5" />}>Other US colleges</KeyItem>
       {groups && (
         <KeyItem width={18} mark={<line className="typical" x1="2" x2="16" y1="7" y2="7" />}>

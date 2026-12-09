@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { stepNames, type Steps } from '../lib/pay'
+import { RANGES } from '../lib/pay'
 import type { Near } from '../lib/programs'
 import { Dot } from './Dot'
 
@@ -13,19 +13,24 @@ export const KeyItem = ({ mark, width = 14, children }: { mark: ReactNode; width
   </span>
 )
 
-/** What the marks on the map and in the list mean. Only marks that are on the screen are named. */
-export function ListKey({ steps, near }: { steps: Steps; near: readonly Near[] }) {
+/** What the colors mean, lowest pay first. It is over the map, or in the sheet on a phone. */
+export function PayKey({ near, over = false }: { near: readonly Near[]; over?: boolean }) {
+  if (near.length === 0) return null
   return (
-    <div className="key">
-      {near.some((program) => program.year4 !== null) &&
-        stepNames(steps).map((name, i) => (
-          <KeyItem key={name} mark={<Dot step={i + 1} r={6} x={7} y={7} />}>
+    <div className={`paykey${over ? ' paykey--map' : ''}`}>
+      <b>Pay 4 years after graduating</b>
+      <div className="key">
+        {RANGES.map(({ step, name }) => (
+          <KeyItem key={step} mark={<Dot step={step} r={6} x={7} y={7} />}>
             {name}
           </KeyItem>
-        ))}
-      {near.some((program) => program.campuses > 1 && program.year4 !== null) && <KeyItem mark={<Dot step={3} r={7} shared x={7} y={7} />}>One figure for all campuses</KeyItem>}
-      {near.some((program) => program.year1 !== null && program.year4 !== null) && <KeyItem mark={<circle className="first" cx="7" cy="7" r="4.5" />}>1 year out</KeyItem>}
-      {near.some((program) => program.year4 === null) && <KeyItem mark={<Dot step={null} r={7} x={7} y={7} />}>Not shown</KeyItem>}
+        )).toReversed()}
+        {near.some((program) => program.year4 === null) && (
+          <KeyItem width={8} mark={<Dot step={null} x={4} y={7} />}>
+            No pay figure
+          </KeyItem>
+        )}
+      </div>
     </div>
   )
 }

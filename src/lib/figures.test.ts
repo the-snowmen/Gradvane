@@ -5,14 +5,13 @@ import { describe, expect, it } from 'vitest'
 import { majorOf, majors, payOf, schools, states } from '../data/files'
 import type { Place } from '../data/types'
 import { boundsOf, circle, labelSpot, milesBetween, spread } from './geo'
-import { chartScale, colorSteps, listScale, money, stepNames, stepOf } from './pay'
+import { RANGES, chartScale, listScale, money, stepOf } from './pay'
 import { longerDistance, measured, programsOf, rated, shortName, withPay, within, type Near } from './programs'
 import { START } from './urlState'
-import { countLine, coversLine, milesText, offerLine, rateLine, stateCard } from './wording'
+import { campusLine, countLine, coversLine, milesText, offerLine, rateLine, stateCard } from './wording'
 
 const at = (id: string, place: Place): Near[] => measured(programsOf(payOf(id), schools), place)
 const RHINELANDER: Place = { label: 'Rhinelander, WI', lat: 45.64, lon: -89.41 }
-const stepsFor = (id: string) => colorSteps(payOf(id).flatMap((row) => row.year4 ?? []))
 
 describe('distance', () => {
   it('measures known distances', () => {
@@ -102,26 +101,20 @@ describe('the admission view', () => {
 })
 
 describe('pay', () => {
-  it('has the color steps of the mockup for accounting and business', () => {
-    expect(stepsFor('accounting')).toEqual([80, 75, 70, 65])
-    expect(stepsFor('business-administration')).toEqual([75, 70, 65, 60])
-    expect(stepNames([80, 75, 70, 65])).toEqual(['$80k+', '$75–80k', '$70–75k', '$65–70k', 'Under $65k'])
+  it('has four ranges that do not change with the major', () => {
+    expect(RANGES.map(({ name }) => name)).toEqual(['$90k or more', '$70k to $90k', '$50k to $70k', 'Under $50k'])
+    expect([120_000, 90_000, 89_000, 70_000, 69_000, 50_000, 49_000, 9_000].map(stepOf)).toEqual([1, 1, 2, 2, 3, 3, 4, 4])
   })
-
-  it('takes $10,000 steps where colleges are far apart', () => expect(stepsFor('computer-science')).toEqual([110, 100, 90, 80]))
 
   it('colors a figure by what is shown, not by what was rounded away', () => {
-    expect(money(74_600)).toBe('$75,000')
-    expect(stepOf(74_600, [80, 75, 70, 65])).toBe(2)
-    expect(stepOf(74_400, [80, 75, 70, 65])).toBe(3)
-    expect(stepOf(20_000, [80, 75, 70, 65])).toBe(5)
+    expect(money(69_600)).toBe('$70,000')
+    expect(stepOf(69_600)).toBe(2)
+    expect(stepOf(69_400)).toBe(3)
   })
 
-  it('has color steps and scales that work for every major', () => {
+  it('has scales that work for every major', () => {
     for (const major of majors) {
       const pays = payOf(major.id).flatMap((row) => row.year4 ?? [])
-      const steps = colorSteps(pays)
-      expect(steps.every((limit, i) => limit > (steps[i + 1] ?? 0)), major.id).toBe(true)
       if (pays.length === 0) continue
       for (const scale of [listScale(pays), chartScale(pays)]) {
         expect(scale.low, major.id).toBeLessThanOrEqual(Math.min(...pays) / 1000)
@@ -166,6 +159,14 @@ describe('sentences', () => {
     })
     const grouped = majors.find((major) => major.work.WI?.group)!
     expect(stateCard(grouped, grouped.work.WI, states.WI).who).toMatch(/^All .* majors\. Too few people for this major alone\. Based on \d+ people\.$/)
+  })
+
+  it('say that a figure is for several campuses, where there is one', () => {
+    const shared = at('nursing', START.from).find((program) => program.campuses > 1 && program.states > 1 && program.year4 !== null)!
+    expect(campusLine(shared)).toBe(`Covers ${shared.campuses} campuses, ${shared.states} states`)
+    expect(campusLine({ ...shared, states: 1 })).toMatch(/, 1 state$/)
+    expect(campusLine({ ...shared, year4: null })).toBeNull()
+    expect(campusLine({ ...shared, campuses: 1 })).toBeNull()
   })
 
   it('show short distances', () => expect([0.2, 0.6, 69.7].map(milesText)).toEqual(['<1', '1', '70']))

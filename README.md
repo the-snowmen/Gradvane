@@ -33,16 +33,22 @@ npm run build && npm run smoke   # drives the installed Chrome, saves screenshot
 | Where | What |
 |---|---|
 | `src/data/` | Reads the files in `public/data/` |
-| `src/lib/` | Search, distances, color steps, scales, sentences and the address, with their tests |
-| `src/map/` | The base map, and the circle and schools drawn over it |
+| `src/lib/` | Search, distances, the order of the list, color ranges, scales, sentences and the address, with their tests |
+| `src/map/` | The base map, the circle and schools drawn over it, and the menu to start from a spot |
 | `src/ui/` | The search fields, the list with its chart, the state card, the admission chart |
 
 - A search matches the starts of words in a major's everyday name, other common words and
   the federal names. When nothing matches, a typing mistake is allowed.
 - Distances are in a straight line. With fewer than 5 schools showing pay, the list offers
   the shortest longer distance that has 5.
-- Color steps are set for each major from all US colleges that teach it, so a color means
-  the same in every place. A step is $5,000, or $10,000 for majors where pay differs a lot.
+- Colors stand for four fixed pay ranges: under $50,000, $50,000 to $70,000, $70,000 to
+  $90,000, and $90,000 or more. They are the same for every major and place, so a color
+  always means the same pay. The figure as shown, rounded to $1,000, decides.
+- Pressing a column's name sorts the list by it, and pressing it again turns the order
+  around. A phone has a menu instead. Schools that show no pay come last in every order, and
+  a check box hides them from the list and the map.
+- A right-click on the map, or a press and hold on a phone, offers to start from that spot.
+  The spot takes the name of the nearest town, and the town's state decides the pay card.
 - What is on the screen is kept in the address, so a link opens the same view.
 
 ## The data

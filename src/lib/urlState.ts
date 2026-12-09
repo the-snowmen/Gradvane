@@ -1,6 +1,7 @@
 // What is on the screen, kept in the address, so a link opens the same view.
 
 import type { Place } from '../data/types'
+import { HIGHEST_PAY, orderFrom, orderKey, type Order } from './order'
 import { DISTANCE } from './programs'
 
 export interface AppState {
@@ -9,6 +10,9 @@ export interface AppState {
   miles: number
   view: 'near' | 'rate'
   school: string | null
+  order: Order
+  /** Whether schools that show no pay are left out of the list and the map. */
+  hide: boolean
 }
 
 /** What the page opens on. The point is the one the town list has for La Crosse. */
@@ -18,12 +22,16 @@ export const START: AppState = {
   miles: 100,
   view: 'near',
   school: null,
+  order: HIGHEST_PAY,
+  hide: false,
 }
 
 export function writeState(state: AppState): string {
   const out = new URLSearchParams({ major: state.major, from: state.from.label, at: `${state.from.lat},${state.from.lon}`, miles: String(state.miles) })
   if (state.view !== 'near') out.set('view', state.view)
   if (state.school) out.set('school', state.school)
+  if (orderKey(state.order) !== orderKey(HIGHEST_PAY)) out.set('sort', orderKey(state.order))
+  if (state.hide) out.set('nopay', 'hide')
   return `#${out}`
 }
 
@@ -41,5 +49,7 @@ export function readState(hash: string): AppState {
     miles: miles >= DISTANCE.low && miles <= DISTANCE.high && miles % DISTANCE.step === 0 ? miles : START.miles,
     view: given.get('view') === 'rate' ? 'rate' : 'near',
     school: /^\d{6,8}$/.test(given.get('school') ?? '') ? given.get('school') : null,
+    order: orderFrom(given.get('sort')) ?? HIGHEST_PAY,
+    hide: given.get('nopay') === 'hide',
   }
 }

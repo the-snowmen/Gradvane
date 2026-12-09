@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { loadBase, loadPay, type Base } from './data/load'
 import type { Major, Pay } from './data/types'
-import { colorSteps } from './lib/pay'
+import { inOrder, menuOrders, orderFrom, orderKey, orderName } from './lib/order'
 import { stateOf, townOf } from './lib/placeSearch'
 import { longerDistance, measured, programsOf, rated, within, type Near } from './lib/programs'
 import { useTheme } from './lib/theme'
@@ -12,7 +12,7 @@ import { sheetVisible, useSheetDrag } from './lib/useSheetDrag'
 import { countLine, coversLine, offerLine, rateLine, rateNote } from './lib/wording'
 import { MapView, type Inset } from './map/MapView'
 import { Fields } from './ui/Fields'
-import { ListKey } from './ui/Key'
+import { PayKey } from './ui/Key'
 import { RateChart } from './ui/RateChart'
 import { Rich } from './ui/Rich'
 import { SchoolList } from './ui/SchoolList'
@@ -20,6 +20,8 @@ import { StateCard } from './ui/StateCard'
 
 /** The panel's width with the gaps on both sides of it. app.css has the same numbers. */
 const PANEL = 620 + 2 * 16
+/** The height of the key over the map, with the gap above it. */
+const KEY = 64
 const NOTHING: readonly Near[] = []
 
 export function App() {
@@ -79,7 +81,10 @@ export function App() {
   const all = useMemo(() => programs && measured(programs, from), [programs, from])
   const near = useMemo(() => (all ? within(all, miles) : NOTHING), [all, miles])
   const offer = useMemo(() => all && longerDistance(all, miles), [all, miles])
-  const steps = useMemo(() => colorSteps(programs?.flatMap((program) => program.year4 ?? []) ?? []), [programs])
+  // The map keeps an order of its own, so its dots stay where they are when the list is sorted.
+  const { order, hide } = state
+  const shown = useMemo(() => (hide ? near.filter((program) => program.year4 !== null) : near), [near, hide])
+  const listed = useMemo(() => inOrder(shown, order), [shown, order])
   const colleges = useMemo(() => (all && base ? rated(all, base.states.states) : []), [all, base])
 
   const filedUnder = useCallback(
@@ -99,7 +104,7 @@ export function App() {
   }, [])
   // Pulled all the way up, the sheet leaves too little of the map to fit anything in.
   const shownSheet = sheetVisible(sheet.detent === 'full' ? 'half' : sheet.detent, height)
-  const inset = useMemo((): Inset => (sheetLayout ? { top: 80, left: 0, bottom: shownSheet } : { top: 0, left: PANEL - 16, bottom: 0 }), [sheetLayout, shownSheet])
+  const inset = useMemo((): Inset => (sheetLayout ? { top: 80, left: 0, bottom: shownSheet } : { top: KEY, left: PANEL - 16, bottom: 0 }), [sheetLayout, shownSheet])
 
   const changeRef = useRef<HTMLDialogElement>(null)
   const [openField, setOpenField] = useState<'major' | 'from' | null>(null)
@@ -151,11 +156,33 @@ export function App() {
         </div>
       )}
       {work && <StateCard major={major} work={work} state={base.states.states[stateCode]} />}
-      {!narrow && near.length > 0 && <ListKey steps={steps} near={near} />}
+      {sheetLayout && <PayKey near={shown} />}
       {near.length > 0 && (
+        <div className="tools">
+          <label>
+            <input type="checkbox" checked={hide} onChange={(event) => change({ hide: event.target.checked })} />
+            Hide schools without pay
+          </label>
+          {narrow && (
+            <label>
+              Sort by
+              <select value={orderKey(order)} onChange={(event) => change({ order: orderFrom(event.target.value) ?? order })}>
+                {menuOrders(order).map((choice) => (
+                  <option key={orderKey(choice)} value={orderKey(choice)}>
+                    {orderName(choice)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
+      )}
+      {near.length > 0 && shown.length === 0 && <p className="say">No school here shows pay, so there is nothing left to list.</p>}
+      {shown.length > 0 && (
         <SchoolList
-          near={near}
-          steps={steps}
+          near={listed}
+          order={order}
+          onOrder={(next) => change({ order: next })}
           us={major.us.year4}
           work={work}
           state={stateCode}
@@ -166,7 +193,6 @@ export function App() {
           onPoint={setPointed}
         />
       )}
-      {narrow && near.length > 0 && <ListKey steps={steps} near={near} />}
       <p className="foot foot--last">
         Medians for graduates with a bachelor’s degree who had federal aid, in 2024 dollars. They may work anywhere now. 1 and 4 years out are different classes, so the gap is not a raise.
         {work && ` ${stateCode} is from a Census Bureau sample.`}
@@ -184,7 +210,6 @@ export function App() {
           colleges={colleges}
           groups={major.admission.groups}
           miles={miles}
-          steps={steps}
           narrow={narrow}
           selected={state.school}
           pointed={pointed}
@@ -193,6 +218,7 @@ export function App() {
           onPoint={setPointed}
         />
       )}
+      {sheetLayout && <PayKey near={shown} />}
       {colleges.length > 0 && (
         <p className="card cause">
           This does not show that the college is the reason. Selective colleges enroll students with higher test scores and often more family money, and pay also depends on where graduates live.
@@ -208,15 +234,16 @@ export function App() {
         theme={theme}
         place={from}
         miles={miles}
-        near={near}
-        steps={steps}
+        near={shown}
         selected={state.school}
         pointed={pointed}
         filedUnder={filedUnder}
         inset={inset}
         onSelect={select}
         onPoint={setPointed}
+        onStart={(place) => change({ from: place })}
       />
+      {!sheetLayout && <PayKey near={shown} over />}
 
       {sheetLayout && (
         <header className="summary">

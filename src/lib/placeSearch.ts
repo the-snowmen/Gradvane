@@ -1,4 +1,5 @@
 import type { Place, School, Town } from '../data/types'
+import { milesBetween, type Point } from './geo'
 import { plain, wordsOf } from './words'
 
 const placeOf = (town: Town): Place => ({ label: `${town.name}, ${town.state}`, lat: town.lat, lon: town.lon })
@@ -54,6 +55,21 @@ export function findTowns(towns: readonly Town[], schools: Iterable<School>, sta
   })
   const places = [...order(withState.map(({ town }) => town), withState[0]?.name ?? ''), ...order(whole, typed)]
   return places.filter((place, i) => places.findIndex((other) => other.label === place.label) === i).slice(0, most)
+}
+
+/** Farther than this from every town is the sea, or another country. */
+const NEAR_A_TOWN = 100
+
+/** A spot on the map as a place to start: the spot itself, named for the nearest town. Null far from any. */
+export function placeAt(towns: readonly Town[], spot: Point): Place | null {
+  let best: Town | null = null
+  let least = NEAR_A_TOWN
+  for (const town of towns) {
+    const miles = milesBetween(spot, town)
+    if (miles < least) [best, least] = [town, miles]
+  }
+  const round = (degrees: number): number => Math.round(degrees * 1000) / 1000
+  return best && { label: placeOf(best).label, lat: round(spot.lat), lon: round(spot.lon) }
 }
 
 /** The town part of a label: "La Crosse" of "La Crosse, WI". */

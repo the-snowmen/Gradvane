@@ -1,6 +1,6 @@
 // Sentences that change with the figures. A part between ** marks is bold.
 
-import type { AdmissionGroup, Major, WorkPay } from '../data/types'
+import type { AdmissionGroup, Major, Program, WorkPay } from '../data/types'
 import { money } from './pay'
 import { withPay, type Near } from './programs'
 
@@ -75,6 +75,10 @@ export function rateLine(counted: number, groups: readonly AdmissionGroup[]): st
 
 export const rateNote = (major: Major): string =>
   `Typical is the median of the colleges’ own medians, 4 years after a bachelor’s degree, in 2024 dollars. ${major.admission.counted.toLocaleString('en-US')} of the ${major.admission.teach.toLocaleString('en-US')} colleges in the 50 states and DC that teach it are counted. The others show no earnings, share one figure between campuses, or have no admission rate.`
+
+/** That a school's figure is for several campuses. Null when it is the school's own, or there is none. */
+export const campusLine = ({ campuses, states, year4 }: Program): string | null =>
+  campuses > 1 && year4 !== null ? `Covers ${campuses} campuses, ${states} ${states === 1 ? 'state' : 'states'}` : null
 
 /** Miles as the list shows them. */
 export const milesText = (miles: number): string => (miles < 0.5 ? '<1' : String(Math.round(miles)))

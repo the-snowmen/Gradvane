@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { majors, schools, states, towns } from '../data/files'
 import { boldParts, findMajors } from './majorSearch'
-import { findTowns, stateOf, townOf } from './placeSearch'
+import { findTowns, placeAt, stateOf, townOf } from './placeSearch'
 import { lettersOff } from './words'
 
 const first = (typed: string): string | undefined => findMajors(majors, typed)[0]?.name
@@ -92,4 +92,12 @@ it('counts the letters that differ', () => {
   expect(lettersOff('nursing', 'nusring', 2)).toBe(1)
   expect(lettersOff('nursing', 'nrsing', 2)).toBe(1)
   expect(lettersOff('nursing', 'history', 2)).toBe(3)
+})
+
+describe('a spot on the map', () => {
+  it('is the start itself, with the name of the nearest town', () => {
+    expect(placeAt(towns, { lat: 42.961234, lon: -90.131234 })).toEqual({ label: 'Dodgeville, WI', lat: 42.961, lon: -90.131 })
+  })
+
+  it('is nothing far out at sea', () => expect(placeAt(towns, { lat: 35, lon: -45 })).toBeNull())
 })

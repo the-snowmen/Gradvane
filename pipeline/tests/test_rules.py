@@ -4,6 +4,7 @@ import pytest
 from pipeline.colleges import by_admission, rows_of, share_in_state
 from pipeline.majors import FIELD_GROUPS, MAJORS, Major, all_majors, tidy
 from pipeline.pay import estimate, figure, for_major, quantile
+from pipeline.towns import town_name
 
 
 def program(school, code, year4=None, year1=None, **more):
@@ -88,3 +89,12 @@ def test_the_table_of_majors():
 def test_tidy_keeps_the_capitals_of_names():
     assert tidy("American Indian/Native American Languages.") == "American Indian/Native American languages"
     assert tidy("Sales, Merchandising and  Marketing.") == "Sales, merchandising and marketing"
+
+
+@pytest.mark.parametrize("source, state, plain", [
+    ("La Crosse city", "WI", "La Crosse"), ("Kansas City city", "MO", "Kansas City"), ("Arden village", "DE", "Arden"),
+    ("Nashville-Davidson metropolitan government (balance)", "TN", "Nashville"), ("Abanda CDP", "AL", "Abanda"),
+    ("Indianapolis city (balance)", "IN", "Indianapolis"), ("Juneau city and borough", "AK", "Juneau"),
+    ("Athens-Clarke County unified government (balance)", "GA", "Athens")])
+def test_town_names(source, state, plain):
+    assert town_name(source, state) == plain

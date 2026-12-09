@@ -20,7 +20,7 @@ def check(out: Path) -> dict:
     need(len(states) == 51, "a state or DC has no price level")
     need(len({m["id"] for m in majors}) == len(majors), "two majors have the same id")
     need(len({m["name"] for m in majors}) == len(majors), "two majors have the same name")
-    codes = [c for m in majors for c in m["codes"]]
+    codes = [c for m in majors for c, _ in m["codes"]]
     need(len(set(codes)) == len(codes), "a code is in two majors")
     for s in schools.values():
         need(-15 < s["lat"] < 72 and (s["lon"] < -64 or s["lon"] > 130), f"{s['name']} is off the map")
@@ -34,7 +34,7 @@ def check(out: Path) -> dict:
         need(set(ids) <= schools.keys(), f"{m['name']} has a school that is not in the list")
         need(len(ids) == m["schools"], f"the count of {m['name']} is wrong")
         for r in table:
-            need(r["code"] in m["codes"], f"{m['name']} has a row of another major")
+            need(r["code"] in dict(m["codes"]), f"{m['name']} has a row of another major")
             for k in ("year1", "year4"):
                 need(r[k] is None or 5_000 < r[k] < 400_000, f"{m['name']} has pay of {r[k]}")
             need(r["in_state"] is None or 0 <= r["in_state"] <= 100, f"{m['name']} has an odd share")
@@ -42,5 +42,9 @@ def check(out: Path) -> dict:
         pay += sum(r["year4"] is not None for r in table)
         taught |= set(ids)
     need(taught == schools.keys(), "a school teaches no major")
-    return {"schools": len(schools), "majors": len(majors), "rows": rows, "rows_with_pay": pay,
+    towns = load(out / "towns.json")
+    need(len({(t["name"], t["state"]) for t in towns}) == len(towns), "a town is listed twice")
+    zips = [z for p in sorted((out / "zips").glob("*.json")) for z in json.loads(p.read_text()).values()]
+    need(len(zips) > 33_000, "ZIP codes are missing")
+    return {"towns": len(towns), "zips": len(zips), "schools": len(schools), "majors": len(majors), "rows": rows, "rows_with_pay": pay,
             "majors_with_state_pay": {st: sum(st in m["work"] for m in majors) for st in sorted({s for m in majors for s in m["work"]})}}

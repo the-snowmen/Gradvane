@@ -4,7 +4,7 @@ import shutil
 from importlib.metadata import version
 from pathlib import Path
 
-from . import colleges, pay, prices
+from . import colleges, pay, prices, towns
 from .config import (ADMIT_SPLITS, AGES, DOLLARS, MAX_MARGIN, MAX_RANGE_MARGIN, MIN_COLLEGES, MIN_PEOPLE,
                      OUT, SCHEMA_VERSION, SOURCES, TERRITORIES, WORK_STATES)
 from .majors import all_majors
@@ -44,7 +44,8 @@ def build(out: Path = OUT) -> None:
         work = {st: f for st in people if (f := pay.for_major(major, people[st]))}
         index.append({
             "id": major.id, "name": major.name, "also": list(major.also),
-            "codes": {c: by_code[c][0]["title"].rstrip(".") for c in major.codes if c in by_code},
+            # A list, because a browser sorts an object's number-like keys.
+            "codes": [[c, by_code[c][0]["title"].rstrip(".")] for c in major.codes if c in by_code],
             "schools": len(rows), "with_pay": sum(r["year4"] is not None for r in rows),
             "us": {k: next((p[f"us{k[-1]}"] for p in named if p[f"us{k[-1]}"]), None) for k in ("year1", "year4")},
             "work": work, "admission": colleges.by_admission(rows, by_id),
@@ -56,6 +57,10 @@ def build(out: Path = OUT) -> None:
         {**s, "lat": round(s["lat"], 5), "lon": round(s["lon"], 5)} for s in schools]))
     write(out / "states.json", {"price_year": int(year), "states": {
         abbr: {"name": name, "prices": levels[name]} for name, abbr in prices.STATES.items()}})
+
+    write(out / "towns.json", {"columns": ["name", "state", "lat", "lon"], "rows": towns.read_towns(fetch("towns"))})
+    for digit, zips in towns.read_zips(fetch("zips"), fetch("zip_counties")).items():
+        write(out / "zips" / f"{digit}.json", zips)
 
     counts = check(out)
     files = sorted(p for p in out.rglob("*.json"))

@@ -14,7 +14,7 @@ def checksum(path: Path) -> str:
 
 
 def fetch(key: str) -> Path:
-    """The CSV file of a source, downloaded and unpacked when it is not there yet."""
+    """The table of a source, downloaded and unpacked when it is not there yet."""
     source = SOURCES[key]
     CACHE.mkdir(parents=True, exist_ok=True)
     archive = CACHE / source["url"].rsplit("/", 1)[1]
@@ -32,6 +32,8 @@ def fetch(key: str) -> Path:
             "Delete it to download it again. If the source has published a new release, "
             "check the new figures and then change pipeline/config.py."
         )
+    if source["member"] is None:
+        return archive
     table = CACHE / source["member"]
     with zipfile.ZipFile(archive) as z:
         if not table.exists() or table.stat().st_size != z.getinfo(source["member"]).file_size:

@@ -70,3 +70,11 @@ def test_campuses_that_share_a_figure_are_marked():
 def test_prices():
     states = json.loads((OUT / "states.json").read_text())
     assert states["price_year"] == 2024 and states["states"]["WI"] == {"name": "Wisconsin", "prices": 94.095}
+
+
+def test_towns_and_zip_codes():
+    towns = {(t["name"], t["state"]): t for t in load(OUT / "towns.json")}
+    assert towns["La Crosse", "WI"]["lat"] == pytest.approx(43.825)
+    assert towns["San Francisco", "CA"]["lon"] == pytest.approx(-122.419)
+    assert json.loads((OUT / "zips" / "5.json").read_text())["54601"][2] == "WI"
+    assert json.loads((OUT / "zips" / "0.json").read_text())["00601"][2] == "PR"

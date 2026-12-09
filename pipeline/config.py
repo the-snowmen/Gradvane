@@ -42,6 +42,30 @@ SOURCES = {
         "member": "SARPP_STATE_2008_2024.csv",
         "sha256": "38713c6224c4c26ae020ffecd4549b82dca84f43d34f93dfdb43f4070cf011da",
     },
+    "towns": {
+        "title": "Gazetteer, places",
+        "publisher": "US Census Bureau",
+        "release": "2025",
+        "url": "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2025_Gazetteer/2025_Gaz_place_national.zip",
+        "member": "2025_Gaz_place_national.txt",
+        "sha256": "49644173a453469d9bd77fb7a493b027f87567e209edaf2078aac7543ac2ee29",
+    },
+    "zips": {
+        "title": "Gazetteer, ZIP code areas",
+        "publisher": "US Census Bureau",
+        "release": "2025",
+        "url": "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2025_Gazetteer/2025_Gaz_zcta_national.zip",
+        "member": "2025_Gaz_zcta_national.txt",
+        "sha256": "51516a4283bab5cd2376eec75609ddc4b363a18297e8adeeaac7b03cf7c84dbe",
+    },
+    "zip_counties": {
+        "title": "ZIP code areas and the counties they are in",
+        "publisher": "US Census Bureau",
+        "release": "2020",
+        "url": "https://www2.census.gov/geo/docs/maps-data/data/rel2020/zcta520/tab20_zcta520_county20_natl.txt",
+        "member": None,  # not an archive
+        "sha256": "3ed41278d637dc249e0323306f68be8a6c234e3090f4de88ef328dee71aeaaaf",
+    },
 }
 
 # Dollars of every earnings figure in the output.

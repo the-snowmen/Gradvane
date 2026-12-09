@@ -1,0 +1,91 @@
+// The shapes of the files in public/data. README.md says what each one holds.
+
+export interface WorkPay {
+  /** Set when the figure is for a group of majors, such as "computing". */
+  group?: string
+  people: number
+  median: number
+  margin: number
+  /** The 25th and 75th percentile. Left out when too uncertain. */
+  half?: [number, number]
+}
+
+export interface AdmissionGroup {
+  from: number
+  to: number
+  colleges: number
+  typical: number
+}
+
+export interface Major {
+  id: string
+  name: string
+  /** Other words people search for. */
+  also: string[]
+  /** Federal codes, each with its name. The first is the one the major is named for. */
+  codes: [code: string, name: string][]
+  schools: number
+  with_pay: number
+  us: { year1: number | null; year4: number | null }
+  /** Pay of young graduates who work in a state, by state. */
+  work: Record<string, WorkPay>
+  admission: { teach: number; counted: number; groups: AdmissionGroup[] }
+}
+
+export interface School {
+  id: string
+  name: string
+  city: string
+  state: string
+  lat: number
+  lon: number
+  /** Share of applicants admitted, 0 to 1. */
+  admits: number | null
+  /** How many campuses share the school's figures, and in how many states. */
+  campuses: number
+  states: number
+}
+
+/** A school's row for one major. */
+export interface Pay {
+  school: string
+  code: string
+  year1: number | null
+  year4: number | null
+  counted: number | null
+  /** Percent of graduates who work in the school's state. */
+  in_state: number | null
+}
+
+export interface States {
+  price_year: number
+  states: Record<string, { name: string; prices: number }>
+}
+
+/** A school that teaches the chosen major. */
+export interface Program extends School, Omit<Pay, 'school'> {}
+
+/** Where a search starts. */
+export interface Place {
+  /** "La Crosse, WI" or "54601, WI". */
+  label: string
+  lat: number
+  lon: number
+}
+
+export interface Town {
+  name: string
+  state: string
+  lat: number
+  lon: number
+}
+
+/** A file that lists its column names once. */
+export interface Table {
+  columns: string[]
+  rows: unknown[][]
+}
+
+export function unpack<T>(table: Table): T[] {
+  return table.rows.map((row) => Object.fromEntries(table.columns.map((column, i) => [column, row[i]])) as T)
+}

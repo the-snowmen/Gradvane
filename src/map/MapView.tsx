@@ -1,0 +1,284 @@
+import { AttributionControl, Map as MapLibreMap, NavigationControl, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl'
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { createPortal } from 'react-dom'
+
+import type { Place } from '../data/types'
+import { boundsOf, circle, labelSpot, spread } from '../lib/geo'
+import { stepOf, type Steps } from '../lib/pay'
+import { townOf } from '../lib/placeSearch'
+import type { Near } from '../lib/programs'
+import type { Theme } from '../lib/theme'
+import { prefersReducedMotion } from '../lib/useMediaQuery'
+import { Dot } from '../ui/Dot'
+import { SchoolTip } from '../ui/SchoolTip'
+import { DOTS, NO_DOTS, createMapStyle, townFilters } from './style'
+
+// MapLibre looks for its worker beside its own module, which a bundler moves.
+// Naming the file makes Vite ship it and hand back where it ended up.
+setWorkerUrl(workerUrl)
+
+const CREDIT = 'Data: College Scorecard, October 2026; Census Bureau; Bureau of Economic Analysis'
+
+/** Parts of the map the panel or the phone's header covers, in pixels. */
+export interface Inset {
+  top: number
+  left: number
+  bottom: number
+}
+
+interface Props {
+  theme: Theme
+  place: Place
+  miles: number
+  near: readonly Near[]
+  steps: Steps
+  /** The school that was pressed, and the one under the pointer. */
+  selected: string | null
+  pointed: string | null
+  /** The federal name a school's figure is filed under, for a major with several. */
+  filedUnder: (program: Near) => string | null
+  inset: Inset
+  onSelect: (id: string) => void
+  onPoint: (id: string | null) => void
+}
+
+export function MapView(props: Props) {
+  const { theme, place, miles, inset } = props
+  const boxRef = useRef<HTMLDivElement>(null)
+  const [map, setMap] = useState<MapLibreMap | null>(null)
+  const [failed, setFailed] = useState(false)
+  const applied = useRef({ theme, town: townOf(place) })
+  // Read through a ref where the map is built, so it is built only once.
+  const live = useRef(props)
+  live.current = props
+
+  const dotsRef = useRef(NO_DOTS)
+
+  const ring = useMemo(() => circle(place, miles), [place, miles])
+  const ringRef = useRef(ring)
+  ringRef.current = ring
+
+  const padding = useCallback(() => {
+    const now = live.current.inset
+    const width = boxRef.current?.clientWidth ?? 1000
+    const margin = width < 700 ? 14 : 40
+    return { top: now.top + margin, right: margin, bottom: now.bottom + margin, left: now.left + margin }
+  }, [])
+
+  useEffect(() => {
+    const container = boxRef.current
+    if (!container) return
+    let made: MapLibreMap
+    try {
+      made = new MapLibreMap({
+        container,
+        style: createMapStyle(applied.current.theme, applied.current.town, NO_DOTS),
+        bounds: boundsOf(ringRef.current),
+        fitBoundsOptions: { padding: padding() },
+        minZoom: 2.5,
+        maxZoom: 14,
+        attributionControl: false,
+        dragRotate: false,
+        pitchWithRotate: false,
+      })
+    } catch (error) {
+      console.warn('The map could not start', error)
+      setFailed(true)
+      return
+    }
+    // A handle for the smoke test.
+    Object.defineProperty(container, '__map', { value: made, configurable: true })
+    made.touchZoomRotate.disableRotation()
+    made.addControl(new NavigationControl({ showCompass: false }), 'top-right')
+    made.addControl(new AttributionControl({ customAttribution: CREDIT }), 'bottom-right')
+    // On a small map the credit is behind a button, and it starts open. Close it, or it covers the schools.
+    const credit = container.querySelector('.maplibregl-ctrl-attrib')
+    const closeCredit = () => {
+      if (!credit?.classList.contains('maplibregl-compact-show')) return
+      credit.classList.remove('maplibregl-compact-show')
+      credit.removeAttribute('open')
+      made.off('render', closeCredit)
+    }
+    made.on('render', closeCredit)
+    made.once('idle', () => made.off('render', closeCredit))
+    made.on('error', (event) => console.warn('Map error', event.error))
+    setMap(made)
+    return () => {
+      made.remove()
+      setMap(null)
+    }
+  }, [padding])
+
+  useEffect(() => {
+    if (!map) return
+    const town = townOf(place)
+    if (applied.current.theme !== theme) map.setStyle(createMapStyle(theme, town, dotsRef.current))
+    else if (applied.current.town !== town) {
+      const name = () => {
+        for (const [layer, filter] of Object.entries(townFilters(townOf(live.current.place)))) if (map.getLayer(layer)) map.setFilter(layer, filter)
+      }
+      if (map.isStyleLoaded()) name()
+      else map.once('idle', name)
+    }
+    applied.current = { theme, town }
+  }, [map, theme, place])
+
+  // Keep the whole circle in view, in the part of the map that nothing covers.
+  const fitted = useRef<string | null>(null)
+  useEffect(() => {
+    if (!map) return
+    const wanted = JSON.stringify([ring[0], inset])
+    const first = fitted.current === null
+    if (fitted.current === wanted) return
+    fitted.current = wanted
+    map.fitBounds(boundsOf(ring), { padding: padding(), duration: first || prefersReducedMotion() ? 0 : 500 })
+  }, [map, ring, inset, padding])
+
+  return (
+    <>
+      <div className="map" ref={boxRef} role="region" aria-label="Map of the schools" />
+      {map && createPortal(<Schools {...props} map={map} ring={ring} dotsRef={dotsRef} />, map.getCanvasContainer())}
+      {failed && <p className="map-failed">The map cannot be shown in this browser. The list still works.</p>}
+    </>
+  )
+}
+
+/** The circle, the starting town and the schools, drawn over the map and moved with it. */
+function Schools({ map, ring, place, near, steps, selected, pointed, filedUnder, inset, onSelect, onPoint, dotsRef }: Props & { map: MapLibreMap; ring: [number, number][]; dotsRef: RefObject<GeoJSON.FeatureCollection> }) {
+  const ringRef = useRef<SVGPathElement>(null)
+  const startRef = useRef<SVGGElement>(null)
+  const nameRef = useRef<SVGTextElement>(null)
+  const dotRefs = useRef(new Map<string, SVGGElement>())
+  const tipRef = useRef<HTMLDivElement>(null)
+  const pressedAt = useRef<[number, number]>([0, 0])
+
+  // Many schools get smaller dots, so a large city is not one blob.
+  const r = near.length > 60 ? 5.5 : 8
+  const shownId = pointed ?? selected
+  const shown = near.find((program) => program.id === shownId) ?? null
+
+  // Schools of one town are moved apart by a number of pixels that depends on the zoom only.
+  const shifts = useRef<{ zoom: number; near: readonly Near[]; by: [number, number][] } | null>(null)
+
+  const draw = useCallback(() => {
+    const xy = (lon: number, lat: number): [number, number] => {
+      const point = map.project([lon, lat])
+      return [point.x, point.y]
+    }
+    const start = xy(place.lon, place.lat)
+    const spots = near.map((program) => xy(program.lon, program.lat))
+    const zoom = map.getZoom()
+    if (shifts.current?.zoom !== zoom || shifts.current.near !== near) {
+      const apart = spread(spots, start, r * 2 + 3)
+      shifts.current = { zoom, near, by: apart.map(([x, y], i) => [x - spots[i][0], y - spots[i][1]]) }
+      const name = nameRef.current
+      if (name) {
+        const spot = labelSpot(start, name.getComputedTextLength(), apart, r)
+        name.setAttribute('x', String(spot.x))
+        name.setAttribute('y', String(spot.y))
+      }
+    }
+    const { by } = shifts.current
+    ringRef.current?.setAttribute('d', `M${ring.map(([lon, lat]) => xy(lon, lat).map((v) => v.toFixed(1)).join(' ')).join('L')}Z`)
+    startRef.current?.setAttribute('transform', `translate(${start.join(' ')})`)
+    near.forEach((program, i) => {
+      const [x, y] = [spots[i][0] + by[i][0], spots[i][1] + by[i][1]]
+      dotRefs.current.get(program.id)?.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`)
+      const tip = tipRef.current
+      if (!tip || program.id !== shown?.id) return
+      const { clientWidth: width, clientHeight: height } = map.getContainer()
+      const [w, h] = [tip.offsetWidth, tip.offsetHeight]
+      const [least, most] = [inset.left + 8, width - w - 8]
+      // Beside the dot where there is room, else under it or over it.
+      let [left, top] = [x + 18, y - 14]
+      if (left > most) left = x - 18 - w
+      if (left < least) {
+        left = Math.max(least, Math.min(x - w / 2, most))
+        top = y + 18 + h > height - inset.bottom ? y - 18 - h : y + 18
+      }
+      tip.style.transform = `translate(${Math.round(left)}px, ${Math.round(Math.max(inset.top + 4, top))}px)`
+    })
+  }, [map, ring, place, near, r, shown?.id, inset])
+
+  // Tell the base map where the dots are, so its labels keep clear of them.
+  useEffect(() => {
+    const tell = () => {
+      const points = [
+        ...near.map((program, i) => ({ at: map.project([program.lon, program.lat]), by: shifts.current?.by[i] ?? [0, 0] })),
+        { at: map.project([place.lon, place.lat]), by: [0, 0] },
+      ]
+      dotsRef.current = {
+        type: 'FeatureCollection',
+        features: points.map(({ at, by }) => {
+          const { lng, lat } = map.unproject([at.x + by[0], at.y + by[1]])
+          return { type: 'Feature', geometry: { type: 'Point', coordinates: [lng, lat] }, properties: { size: r * 2 + 4 } }
+        }),
+      }
+      map.getSource<GeoJSONSource>(DOTS)?.setData(dotsRef.current)
+    }
+    tell()
+    map.on('load', tell)
+    map.on('zoomend', tell)
+    return () => {
+      map.off('load', tell)
+      map.off('zoomend', tell)
+    }
+  }, [map, near, place, r, dotsRef])
+
+  useLayoutEffect(() => {
+    draw()
+    map.on('move', draw)
+    map.on('resize', draw)
+    return () => {
+      map.off('move', draw)
+      map.off('resize', draw)
+    }
+  }, [map, draw])
+
+  // Schools with pay over those without, and the one that is pressed on top.
+  const order = near.toSorted((a, b) => Number(a.id === shownId) - Number(b.id === shownId) || Number(a.year4 !== null) - Number(b.year4 !== null))
+
+  return (
+    <>
+      <svg className="schools" aria-hidden="true">
+        <path className="ring" ref={ringRef} />
+        {order.map((program) => (
+          <g
+            key={program.id}
+            className="school"
+            data-school={program.id}
+            ref={(node) => {
+              if (node) dotRefs.current.set(program.id, node)
+              else dotRefs.current.delete(program.id)
+            }}
+            onPointerEnter={(event) => event.pointerType === 'mouse' && onPoint(program.id)}
+            onPointerLeave={() => onPoint(null)}
+            onPointerDown={(event) => {
+              pressedAt.current = [event.clientX, event.clientY]
+            }}
+            onClick={(event) => {
+              // A dot goes along when the map is dragged by it. That is not a press.
+              if (Math.hypot(event.clientX - pressedAt.current[0], event.clientY - pressedAt.current[1]) < 5) onSelect(program.id)
+            }}
+          >
+            <circle className="reach" r={r + 4} />
+            <Dot step={program.year4 === null ? null : stepOf(program.year4, steps)} r={r} shared={program.campuses > 1} on={program.id === shownId} />
+          </g>
+        ))}
+        <g ref={startRef}>
+          <circle className="start" r="7" />
+          <circle className="start-dot" r="2.5" />
+          <text className="start-name" ref={nameRef}>
+            {townOf(place)}
+          </text>
+        </g>
+      </svg>
+      {shown && (
+        <div className="tip" ref={tipRef}>
+          <SchoolTip program={shown} filed={filedUnder(shown)} />
+        </div>
+      )}
+    </>
+  )
+}

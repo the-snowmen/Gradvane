@@ -1,0 +1,41 @@
+// Reads the files in public/data. Each is asked for once; a failed one can be asked for again.
+
+import { unpack, type Major, type Pay, type School, type States, type Table, type Town } from './types'
+
+const waiting = new Map<string, Promise<unknown>>()
+
+function once<T>(path: string, shape: (file: unknown) => T): Promise<T> {
+  let found = waiting.get(path) as Promise<T> | undefined
+  if (!found) {
+    found = fetch(`${import.meta.env.BASE_URL}data/${path}`).then(async (response) => {
+      if (!response.ok) throw new Error(`${path}: ${response.status}`)
+      return shape(await response.json())
+    })
+    found.catch(() => waiting.delete(path))
+    waiting.set(path, found)
+  }
+  return found
+}
+
+export interface Base {
+  majors: Major[]
+  schools: Map<string, School>
+  states: States
+}
+
+export async function loadBase(): Promise<Base> {
+  const [majors, schools, states] = await Promise.all([
+    once('majors.json', (file) => file as Major[]),
+    once('schools.json', (file) => new Map(unpack<School>(file as Table).map((school) => [school.id, school]))),
+    once('states.json', (file) => file as States),
+  ])
+  return { majors, schools, states }
+}
+
+export const loadPay = (major: string): Promise<Pay[]> => once(`majors/${major}.json`, (file) => unpack<Pay>(file as Table))
+
+export const loadTowns = (): Promise<Town[]> => once('towns.json', (file) => unpack<Town>(file as Table))
+
+/** The ZIP codes that start with a digit: latitude, longitude and state of each. */
+export const loadZips = (digit: string): Promise<Record<string, [number, number, string]>> =>
+  once(`zips/${digit}.json`, (file) => file as Record<string, [number, number, string]>)

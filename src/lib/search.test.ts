@@ -1,0 +1,89 @@
+import { describe, expect, it } from 'vitest'
+
+import { majors, schools, states, towns } from '../data/files'
+import { boldParts, findMajors } from './majorSearch'
+import { findTowns, stateOf, townOf } from './placeSearch'
+import { lettersOff } from './words'
+
+const first = (typed: string): string | undefined => findMajors(majors, typed)[0]?.name
+const town = (typed: string): string | undefined => findTowns(towns, schools.values(), states, typed)[0]?.label
+
+describe('finding a major', () => {
+  it('finds the three majors of the mockup, in its order', () => {
+    expect(findMajors(majors, 'information sci').map((major) => major.name)).toEqual([
+      'Computer science',
+      'Information systems',
+      'Computer and information sciences and support services, other',
+    ])
+  })
+
+  it.each([
+    ['computer science', 'Computer science'],
+    ['comp sci', 'Computer science'],
+    ['CS', 'Computer science'],
+    ['software engineer', 'Computer science'],
+    ['cpa', 'Accounting'],
+    ['Computer and Information Sciences, General', 'Computer science'],
+  ])('%s finds %s', (typed, name) => expect(first(typed)).toBe(name))
+
+  it.each([
+    ['acounting', 'Accounting'],
+    ['accuonting', 'Accounting'],
+    ['psycology', 'Psychology'],
+    ['nurse', 'Nursing'],
+  ])('%s, a typing mistake or another form, finds %s', (typed, name) => expect(first(typed)).toContain(name))
+
+  it('finds nothing for a word no name has', () => expect(findMajors(majors, 'zzzz')).toEqual([]))
+
+  it('lists every major, the most taught with pay first, when nothing is typed', () => {
+    const all = findMajors(majors, '  ')
+    expect(all).toHaveLength(majors.length)
+    expect(all[0].with_pay).toBe(Math.max(...majors.map((major) => major.with_pay)))
+  })
+
+  it('marks the starts of the words that were typed', () => {
+    expect(boldParts('Computer and Information Sciences, General', 'information sci')).toEqual(['Computer and ', 'Information', ' ', 'Sci', 'ences, General'])
+    expect(boldParts('Accounting', 'nursing')).toEqual(['Accounting'])
+  })
+})
+
+describe('finding a town', () => {
+  it.each([
+    ['la cros', 'La Crosse, WI'],
+    ['lacrosse', 'La Crosse, WI'],
+    ['madison', 'Madison, WI'],
+    ['madison al', 'Madison, AL'],
+    ['Portland, Ore', 'Portland, OR'],
+    ['portland maine', 'Portland, ME'],
+    ['st paul', 'St. Paul, MN'],
+    ['saint paul', 'St. Paul, MN'],
+    ['new york', 'New York, NY'],
+    ['charleston west virginia', 'Charleston, WV'],
+    ['nashville', 'Nashville, TN'],
+    ['honolulu', 'Honolulu, HI'],
+    ['san francisco', 'San Francisco, CA'],
+  ])('%s finds %s', (typed, label) => expect(town(typed)).toBe(label))
+
+  it('finds nothing for an empty text or a made-up name', () => {
+    expect(town('')).toBeUndefined()
+    expect(town('qqqqq')).toBeUndefined()
+  })
+
+  it('lists a place once, and no more than eight', () => {
+    const labels = findTowns(towns, schools.values(), states, 'washington').map((place) => place.label)
+    expect(new Set(labels).size).toBe(labels.length)
+    expect(labels).toHaveLength(8)
+  })
+
+  it('cuts a label into town and state', () => {
+    const place = { label: 'La Crosse, WI', lat: 0, lon: 0 }
+    expect([townOf(place), stateOf(place)]).toEqual(['La Crosse', 'WI'])
+  })
+})
+
+it('counts the letters that differ', () => {
+  expect(lettersOff('nursing', 'nursing', 2)).toBe(0)
+  expect(lettersOff('nursing', 'nusring', 2)).toBe(1)
+  expect(lettersOff('nursing', 'nrsing', 2)).toBe(1)
+  expect(lettersOff('nursing', 'history', 2)).toBe(3)
+})

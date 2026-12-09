@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0b1017" />
+    <script>
+      {
+        const dark = matchMedia('(prefers-color-scheme: dark)').matches
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+        document.querySelector('meta[name="theme-color"]').content = dark ? '#0b1017' : '#f6f8f7'
+      }
+    </script>
+    <title>Gradvane · College earnings by major</title>
+    <meta name="description" content="Pick a major and a place. See the colleges near it that teach the major and what their graduates earn." />
+    <meta property="og:title" content="Gradvane" />
+    <meta property="og:description" content="Pick a major and a place. See the colleges near it that teach the major and what their graduates earn." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin />
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <main style="max-width: 40rem; margin: 3rem auto; padding: 0 1.25rem; font: 16px/1.6 system-ui, sans-serif">
+        <h1>Gradvane</h1>
+        <p>Gradvane shows the colleges near a place that teach a major, and what their graduates earn. It needs JavaScript to run.</p>
+      </main>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

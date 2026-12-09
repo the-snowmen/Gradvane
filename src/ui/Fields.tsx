@@ -1,0 +1,170 @@
+import { Fragment, useEffect, useMemo, useState } from 'react'
+
+import { loadTowns, loadZips, type Base } from '../data/load'
+import type { Major, Place, Town } from '../data/types'
+import { boldParts, findMajors } from '../lib/majorSearch'
+import { findTowns } from '../lib/placeSearch'
+import { DISTANCE } from '../lib/programs'
+import { Picker } from './Picker'
+
+/** More than this is scrolling, not choosing. Typing narrows the list. */
+const MOST = 60
+
+function Marked({ text, typed }: { text: string; typed: string }) {
+  return boldParts(text, typed).map((part, i) => (i % 2 === 1 ? <mark key={i}>{part}</mark> : <Fragment key={i}>{part}</Fragment>))
+}
+
+function MajorChoice({ major, typed }: { major: Major; typed: string }) {
+  const pay = major.with_pay === 0 ? 'No school shows pay' : major.with_pay === 1 ? '1 school shows pay' : `${major.with_pay} schools show pay`
+  return (
+    <>
+      <b>{major.name}</b>
+      <small>{pay}</small>
+      <small className="found__more">
+        {major.codes.length > 1 ? 'Federal names: ' : 'Federal name: '}
+        {major.codes.map(([code, name], i) => (
+          <Fragment key={code}>
+            {i > 0 && '; '}
+            <Marked text={name} typed={typed} />
+          </Fragment>
+        ))}
+      </small>
+    </>
+  )
+}
+
+interface Props {
+  base: Base
+  major: Major
+  from: Place
+  miles: number
+  onMajor: (id: string) => void
+  onFrom: (place: Place) => void
+  onMiles: (miles: number) => void
+  /** Told which field is in use. */
+  onOpen?: (field: 'major' | 'from' | null) => void
+}
+
+/** The three things a search is made of. */
+export function Fields({ base, major, from, miles, onMajor, onFrom, onMiles, onOpen }: Props) {
+  const [majorText, setMajorText] = useState('')
+  const majors = useMemo(() => findMajors(base.majors, majorText), [base, majorText])
+
+  return (
+    <div className="fields">
+      <Picker
+        label="Major"
+        menu
+        value={major.name}
+        choices={majors.slice(0, MOST).map((found) => ({ id: found.id, content: <MajorChoice major={found} typed={majorText} /> }))}
+        hint={
+          majors.length === 0
+            ? 'No major has a name like that. Try one word of it.'
+            : `Search by the everyday name or by the name the government uses.${majors.length > MOST ? ` ${majors.length - MOST} more majors are not listed here.` : ''}`
+        }
+        onType={setMajorText}
+        onPick={onMajor}
+        onOpen={(open) => onOpen?.(open ? 'major' : null)}
+      />
+      <FromField base={base} from={from} onFrom={onFrom} onOpen={(open) => onOpen?.(open ? 'from' : null)} />
+      <label className="distance">
+        <span className="distance__top">
+          <span className="label">Distance</span>
+          <span>{miles} miles</span>
+        </span>
+        <input
+          type="range"
+          min={DISTANCE.low}
+          max={DISTANCE.high}
+          step={DISTANCE.step}
+          value={miles}
+          aria-valuetext={`${miles} miles`}
+          onChange={(event) => onMiles(Number(event.target.value))}
+        />
+      </label>
+    </div>
+  )
+}
+
+type Zips = Record<string, [number, number, string]>
+
+function FromField({ base, from, onFrom, onOpen }: { base: Base; from: Place; onFrom: (place: Place) => void; onOpen: (open: boolean) => void }) {
+  const [typed, setTyped] = useState('')
+  const [used, setUsed] = useState(false)
+  const [towns, setTowns] = useState<Town[] | null>(null)
+  const [zips, setZips] = useState<{ digit: string; list: Zips } | null>(null)
+  const [failed, setFailed] = useState(false)
+
+  const text = typed.trim()
+  const isZip = /^\d/.test(text)
+  const zip = /^\d{5}/.exec(text)?.[0] ?? null
+  const digit = zip?.[0] ?? null
+
+  // The lists come when the field is first used. Most visitors to a link never need them.
+  useEffect(() => {
+    if (!used || towns) return
+    let gone = false
+    loadTowns().then(
+      (list) => !gone && (setTowns(list), setFailed(false)),
+      () => !gone && setFailed(true),
+    )
+    return () => {
+      gone = true
+    }
+  }, [used, towns, typed])
+  useEffect(() => {
+    if (!digit || zips?.digit === digit) return
+    let gone = false
+    loadZips(digit).then(
+      (list) => !gone && (setZips({ digit, list }), setFailed(false)),
+      () => !gone && setFailed(true),
+    )
+    return () => {
+      gone = true
+    }
+  }, [digit, zips])
+
+  const places = useMemo((): Place[] | null => {
+    if (!text) return []
+    if (isZip) {
+      if (!zip) return []
+      if (zips?.digit !== zip[0]) return null
+      const found = zips.list[zip]
+      return found ? [{ label: `${zip}, ${found[2]}`, lat: found[0], lon: found[1] }] : []
+    }
+    return towns ? findTowns(towns, base.schools.values(), base.states.states, text) : null
+  }, [base, towns, zips, text, isZip, zip])
+
+  const hint = !text
+    ? 'Type a town or a ZIP code.'
+    : places === null
+      ? failed
+        ? 'The list of places did not load. Check the connection and type again.'
+        : 'Loading the list of places.'
+      : places.length > 0
+        ? 'Distances are in a straight line.'
+        : isZip
+          ? zip
+            ? 'No ZIP code area has that number. Try a town.'
+            : 'A ZIP code has five digits.'
+          : 'No town has a name that starts like that.'
+
+  return (
+    <Picker
+      label="Start from"
+      value={from.label}
+      placeholder="Town or ZIP code"
+      choices={places?.map((place) => ({ id: place.label, content: <b>{place.label}</b> })) ?? null}
+      hint={hint}
+      onType={setTyped}
+      onPick={(label) => {
+        const place = places?.find((found) => found.label === label)
+        if (place) onFrom(place)
+      }}
+      onOpen={(open) => {
+        if (open) setUsed(true)
+        onOpen(open)
+      }}
+    />
+  )
+}

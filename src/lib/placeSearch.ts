@@ -1,0 +1,63 @@
+import type { Place, School, Town } from '../data/types'
+import { plain, wordsOf } from './words'
+
+const placeOf = (town: Town): Place => ({ label: `${town.name}, ${town.state}`, lat: town.lat, lon: town.lon })
+
+/** "St. Paul" and "Saint Paul" are one name, and so are "La Crosse" and "LaCrosse". */
+const key = (name: string): string =>
+  wordsOf(name)
+    .map((word) => ({ st: 'saint', ft: 'fort', mt: 'mount' })[word] ?? word)
+    .join('')
+
+/**
+ * The towns whose name starts with what was typed, with a state after it or not:
+ * "la cros", "madison wi", "Portland, Oregon". A name typed in full comes first, then
+ * towns with more colleges, then larger ones, which is the order of the file.
+ */
+export function findTowns(towns: readonly Town[], schools: Iterable<School>, states: Record<string, { name: string }>, typed: string, most = 8): Place[] {
+  const colleges = new Map<string, number>()
+  for (const school of schools) {
+    const town = `${key(school.city)},${school.state}`
+    colleges.set(town, (colleges.get(town) ?? 0) + 1)
+  }
+  const search = (name: string, state: (code: string) => boolean): Town[] => {
+    const start = key(name)
+    if (!start) return []
+    return towns.filter((town) => state(town.state) && key(town.name).startsWith(start))
+  }
+  const score = (town: Town, name: string): number => (key(town.name) === key(name) ? 1000 : 0) + (colleges.get(`${key(town.name)},${town.state}`) ?? 0)
+  const order = (found: Town[], name: string): Place[] =>
+    found
+      .map((town) => ({ town, score: score(town, name) }))
+      .toSorted((a, b) => b.score - a.score)
+      .slice(0, most)
+      .map(({ town }) => placeOf(town))
+
+  // The last words may be a state. A comma says where the name ends.
+  const cuts: [string, string][] = []
+  const comma = typed.indexOf(',')
+  if (comma !== -1) cuts.push([typed.slice(0, comma), typed.slice(comma + 1)])
+  else {
+    const words = typed.trim().split(/\s+/)
+    for (let last = 1; last <= Math.min(3, words.length - 1); last++) cuts.push([words.slice(0, -last).join(' '), words.slice(-last).join(' ')])
+  }
+  const whole = comma === -1 ? search(typed, () => true) : []
+  const withState = cuts.flatMap(([name, rest]) => {
+    const state = plain(rest).trim()
+    if (!state) return search(name, () => true).map((town) => ({ town, name }))
+    // After a comma a state can be half typed. Without one, only a whole code or name is a state.
+    const isState = (code: string): boolean => {
+      const full = plain(states[code]?.name ?? '')
+      return comma === -1 ? code.toLowerCase() === state || full === state : code.toLowerCase().startsWith(state) || full.startsWith(state)
+    }
+    return search(name, isState).map((town) => ({ town, name }))
+  })
+  const places = [...order(withState.map(({ town }) => town), withState[0]?.name ?? ''), ...order(whole, typed)]
+  return places.filter((place, i) => places.findIndex((other) => other.label === place.label) === i).slice(0, most)
+}
+
+/** The town part of a label: "La Crosse" of "La Crosse, WI". */
+export const townOf = (place: Place): string => place.label.replace(/, [A-Z]{2}$/, '')
+
+/** The state code at the end of a label. */
+export const stateOf = (place: Place): string => /, ([A-Z]{2})$/.exec(place.label)?.[1] ?? ''

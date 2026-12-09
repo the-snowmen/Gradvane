@@ -1,0 +1,36 @@
+{
+  "name": "gradvane",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "What graduates of the colleges near a place earn, by major.",
+  "author": "Mike Debao Huang",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint --report-unused-disable-directives --deny-warnings src scripts vite.config.ts",
+    "test": "vitest run",
+    "smoke": "node scripts/smoke.mjs",
+    "tokens": "git -C '../Drafting Table' show HEAD:tokens/tokens.css > src/styles/tokens.css"
+  },
+  "dependencies": {
+    "maplibre-gl": "^6.20.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "oxlint": "^1.96.0",
+    "playwright-core": "^1.65.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}

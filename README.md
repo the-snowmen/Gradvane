@@ -3,12 +3,52 @@
 Pick a major and a place, and see which colleges near it teach the major and what their
 graduates earn.
 
-**The app is not built yet.** This repo holds the data and the pipeline that makes it.
+The map and the list show the same schools, colored by median pay 4 years after a bachelor's
+degree. A second view compares pay with the share of applicants each US college admits. For
+a start in Wisconsin, a card shows what graduates aged 24 to 28 who work in the state earn.
+
+It is a static page. What a person types stays in the page: towns and ZIP codes are found in
+files that come with it. The only other site it calls is OpenFreeMap, for the base map.
+
+## Run it
+
+Needs Node 22.
+
+```sh
+npm install
+npm run dev        # http://localhost:5184
+```
+
+Checks:
+
+```sh
+npm run typecheck
+npm run lint
+npm test
+npm run build && npm run smoke   # drives the installed Chrome, saves screenshots in scripts/out/
+```
+
+## How the app works
+
+| Where | What |
+|---|---|
+| `src/data/` | Reads the files in `public/data/` |
+| `src/lib/` | Search, distances, color steps, scales, sentences and the address, with their tests |
+| `src/map/` | The base map, and the circle and schools drawn over it |
+| `src/ui/` | The search fields, the list with its chart, the state card, the admission chart |
+
+- A search matches the starts of words in a major's everyday name, other common words and
+  the federal names. When nothing matches, a typing mistake is allowed.
+- Distances are in a straight line. With fewer than 5 schools showing pay, the list offers
+  the shortest longer distance that has 5.
+- Color steps are set for each major from all US colleges that teach it, so a color means
+  the same in every place. A step is $5,000, or $10,000 for majors where pay differs a lot.
+- What is on the screen is kept in the address, so a link opens the same view.
 
 ## The data
 
-A Python pipeline run offline turns four public files into small JSON files in
-`public/data/`. The app will be static files that read them, with no server.
+A Python pipeline run offline turns seven public files into small JSON files in
+`public/data/`.
 
 | Source | What it gives |
 |---|---|
@@ -16,6 +56,8 @@ A Python pipeline run offline turns four public files into small JSON files in
 | College Scorecard, schools (November 2026), US Department of Education | Where a school is, and the share of applicants it admits |
 | American Community Survey public use sample, Wisconsin, 2020 to 2024, US Census Bureau | Pay of graduates aged 24 to 28 who live and work in Wisconsin |
 | Regional price parities by state (2024), US Bureau of Economic Analysis | Each state's price level, with the US at 100 |
+| Gazetteer (2025), US Census Bureau: places, and ZIP code areas | Where towns and ZIP codes are |
+| ZIP code areas and their counties (2020), US Census Bureau | The state of each ZIP code |
 
 | File | What is in it |
 |---|---|
@@ -23,9 +65,11 @@ A Python pipeline run offline turns four public files into small JSON files in
 | `majors/<id>.json` | One row for each school that teaches the major |
 | `schools.json` | 2,142 schools: place, admission rate, and how many campuses share its figures |
 | `states.json` | The price level of each state |
+| `towns.json` | 32,125 towns a search can start from. Loaded when the field is first used |
+| `zips/<digit>.json` | 33,791 ZIP codes, by first digit |
 | `manifest.json` | Sources with their checksums, the rules used, and counts |
 
-The folder is 2.3 MB. Every pay figure is in 2024 dollars.
+The folder is 4.4 MB. The first screen loads about 100 KB of it, packed. Every pay figure is in 2024 dollars.
 
 ### What to know about the figures
 

@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "react"],
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    // The app keeps the latest props in a ref for the map's callbacks and resets
+    // state from effects in a few places. Both are on purpose. These two rules
+    // flag every one of them, so they stay off until that code is reworked.
+    "react/refs": "off",
+    "react/set-state-in-effect": "off"
+  },
+  "env": {
+    "builtin": true,
+    "browser": true
+  },
+  "ignorePatterns": ["dist", "scripts/out", "public", "pipeline", ".venv"]
+}

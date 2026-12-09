@@ -1,0 +1,170 @@
+// Distances, scales and sentences, checked against the real data files.
+
+import { describe, expect, it } from 'vitest'
+
+import { majorOf, majors, payOf, schools, states } from '../data/files'
+import type { Place } from '../data/types'
+import { boundsOf, circle, labelSpot, milesBetween, spread } from './geo'
+import { chartScale, colorSteps, listScale, money, stepNames, stepOf } from './pay'
+import { longerDistance, measured, programsOf, rated, shortName, withPay, within, type Near } from './programs'
+import { START } from './urlState'
+import { countLine, coversLine, milesText, offerLine, rateLine, stateCard } from './wording'
+
+const at = (id: string, place: Place): Near[] => measured(programsOf(payOf(id), schools), place)
+const RHINELANDER: Place = { label: 'Rhinelander, WI', lat: 45.64, lon: -89.41 }
+const stepsFor = (id: string) => colorSteps(payOf(id).flatMap((row) => row.year4 ?? []))
+
+describe('distance', () => {
+  it('measures known distances', () => {
+    expect(milesBetween({ lat: 40.7128, lon: -74.006 }, { lat: 34.0522, lon: -118.2437 })).toBeCloseTo(2445, -1)
+    expect(milesBetween(START.from, START.from)).toBe(0)
+  })
+
+  it('draws a circle that far around a point', () => {
+    const ring = circle(START.from, 100)
+    for (const [lon, lat] of ring) expect(milesBetween(START.from, { lat, lon })).toBeCloseTo(100, 6)
+    const [west, south, east, north] = boundsOf(ring)
+    expect(west).toBeLessThan(START.from.lon)
+    expect(east).toBeGreaterThan(START.from.lon)
+    expect(north - south).toBeCloseTo(200 / 69.1, 1)
+  })
+
+  it('moves dots in one spot apart, and not far', () => {
+    const points: [number, number][] = [[100, 100], [100, 100], [103, 101], [400, 400]]
+    const moved = spread(points, [10, 10], 19)
+    expect(Math.hypot(moved[0][0] - moved[1][0], moved[0][1] - moved[1][1])).toBeGreaterThan(18)
+    expect(moved[3]).toEqual([400, 400])
+    const crowd = Array.from({ length: 200 }, (): [number, number] => [50, 50])
+    for (const [x, y] of spread(crowd, [500, 500], 13)) expect(Math.hypot(x - 50, y - 50)).toBeLessThanOrEqual(26.001)
+  })
+})
+
+it('puts the label of the start where the fewest dots cover it', () => {
+  expect(labelSpot([100, 100], 60, [], 8)).toEqual({ x: 0, y: 26 })
+  expect(labelSpot([100, 100], 60, [[90, 122]], 8)).toEqual({ x: 0, y: -15 })
+  expect(labelSpot([100, 100], 60, [[90, 122], [110, 82]], 8).x).toBeGreaterThan(30)
+})
+
+describe('the schools near a place', () => {
+  const near = within(at('accounting', START.from), 100)
+
+  it('are the 13 of the mockup, highest pay first', () => {
+    expect(near).toHaveLength(13)
+    expect(withPay(near)).toBe(12)
+    expect(near.slice(0, 3).map((program) => shortName(program.name))).toEqual(['Wartburg College', 'UW-Eau Claire', 'UW-La Crosse'])
+    expect(near.at(-1)!.year4).toBeNull()
+  })
+
+  it('come with an offer of a longer distance only when few show pay', () => {
+    expect(longerDistance(at('accounting', START.from), 100)).toBeNull()
+    const far = at('business-administration', RHINELANDER)
+    const offer = longerDistance(far, 100)!
+    expect(withPay(within(far, offer.miles))).toBe(offer.schools)
+    expect(offer.schools).toBeGreaterThanOrEqual(5)
+    expect(withPay(within(far, offer.miles - 25))).toBeLessThan(5)
+  })
+
+  it('offer nothing at the longest distance, or when no school shows pay', () => {
+    expect(longerDistance(at('business-administration', RHINELANDER), 300)).toBeNull()
+    const none = majors.find((major) => major.with_pay === 0)!
+    expect(longerDistance(at(none.id, RHINELANDER), 25)).toBeNull()
+  })
+})
+
+describe('the admission view', () => {
+  it('counts the same colleges as the pipeline, for every major', () => {
+    for (const major of majors) expect(rated(at(major.id, START.from), states), major.id).toHaveLength(major.admission.counted)
+  })
+
+  it('has the typical pay the pipeline worked out', () => {
+    const { groups } = majorOf('accounting').admission
+    const colleges = rated(at('accounting', START.from), states)
+    for (const group of groups) {
+      const pay = colleges.filter((c) => c.admits >= group.from && (c.admits < group.to || group.to === 1)).map((c) => c.year4).toSorted((a, b) => a - b)
+      expect(pay).toHaveLength(group.colleges)
+      const middle = (pay[Math.floor((pay.length - 1) / 2)] + pay[Math.ceil((pay.length - 1) / 2)]) / 2
+      expect(Math.abs(middle - group.typical)).toBeLessThanOrEqual(1)
+    }
+  })
+
+  it('says what it shows, with four groups, two, or none', () => {
+    const { admission } = majorOf('accounting')
+    expect(rateLine(admission.counted, admission.groups)).toBe(
+      'Typical pay 4 years out is **$109,000** at colleges that admit under 30% of applicants, and **$73,000** at colleges that admit 75% or more.',
+    )
+    const two = majors.find((major) => major.admission.groups.length === 2)!
+    expect(rateLine(two.admission.counted, two.admission.groups)).toMatch(/under 50% of applicants, and .* admit 50% or more\.$/)
+    expect(rateLine(12, [])).toMatch(/^Too few/)
+    expect(rateLine(0, [])).toMatch(/^No college/)
+  })
+})
+
+describe('pay', () => {
+  it('has the color steps of the mockup for accounting and business', () => {
+    expect(stepsFor('accounting')).toEqual([80, 75, 70, 65])
+    expect(stepsFor('business-administration')).toEqual([75, 70, 65, 60])
+    expect(stepNames([80, 75, 70, 65])).toEqual(['$80k+', '$75–80k', '$70–75k', '$65–70k', 'Under $65k'])
+  })
+
+  it('takes $10,000 steps where colleges are far apart', () => expect(stepsFor('computer-science')).toEqual([110, 100, 90, 80]))
+
+  it('colors a figure by what is shown, not by what was rounded away', () => {
+    expect(money(74_600)).toBe('$75,000')
+    expect(stepOf(74_600, [80, 75, 70, 65])).toBe(2)
+    expect(stepOf(74_400, [80, 75, 70, 65])).toBe(3)
+    expect(stepOf(20_000, [80, 75, 70, 65])).toBe(5)
+  })
+
+  it('has color steps and scales that work for every major', () => {
+    for (const major of majors) {
+      const pays = payOf(major.id).flatMap((row) => row.year4 ?? [])
+      const steps = colorSteps(pays)
+      expect(steps.every((limit, i) => limit > (steps[i + 1] ?? 0)), major.id).toBe(true)
+      if (pays.length === 0) continue
+      for (const scale of [listScale(pays), chartScale(pays)]) {
+        expect(scale.low, major.id).toBeLessThanOrEqual(Math.min(...pays) / 1000)
+        expect(scale.high, major.id).toBeGreaterThanOrEqual(Math.max(...pays) / 1000)
+        expect(scale.ticks.length, major.id).toBeGreaterThanOrEqual(1)
+        expect(scale.ticks.every((tick) => tick >= scale.low && tick <= scale.high), major.id).toBe(true)
+      }
+    }
+  })
+})
+
+describe('sentences', () => {
+  const near = within(at('accounting', START.from), 100)
+  const cs = within(at('computer-science', START.from), 100)
+
+  it('count the schools', () => {
+    expect(countLine(near, 100, false)).toBe('**13 schools** teach it. 12 show earnings.')
+    expect(countLine(near, 100, true)).toBe('**13 schools** within 100 miles teach it. 12 show earnings.')
+    expect(countLine(near.slice(0, 12), 100, false)).toBe('**12 schools** teach it. All show earnings.')
+    expect(countLine(near.slice(-2), 100, false)).toBe('**2 schools** teach it. 1 shows earnings.')
+    expect(countLine(near.slice(-1), 100, false)).toBe('**1 school** teaches it. It does not show earnings.')
+    expect(countLine([], 25, false)).toBe('**No school** within 25 miles teaches it.')
+    expect(offerLine({ miles: 125, schools: 1 })).toBe('Within 125 miles, 1 school shows earnings.')
+  })
+
+  it('name the federal names of a combined major only', () => {
+    expect(coversLine(majorOf('computer-science'), cs)).toBe(
+      'Covers two federal names: **Computer Science**, and **Computer and Information Sciences, General**. 5 of the 6 schools with earnings here use the second.',
+    )
+    expect(coversLine(majorOf('computer-science'), [])).toMatch(/General\*\*\.$/)
+    expect(majors.filter((major) => coversLine(major, []) !== null)).toHaveLength(12)
+  })
+
+  it('describe pay in the state as drawn', () => {
+    expect(stateCard(majorOf('accounting'), majorOf('accounting').work.WI, states.WI)).toEqual({
+      title: 'Working in Wisconsin, ages 24 to 28',
+      who: 'Accounting graduates of any school. Based on 86 people.',
+      pay: '$64,000',
+      margin: 'margin of error ±$4,000',
+      half: 'Half earn between about **$50,000 and $75,000**. A quarter earn less, and a quarter earn more.',
+      prices: 'Prices in Wisconsin are about 6% below the US average, so this buys what $68,000 buys at US average prices.',
+    })
+    const grouped = majors.find((major) => major.work.WI?.group)!
+    expect(stateCard(grouped, grouped.work.WI, states.WI).who).toMatch(/^All .* majors\. Too few people for this major alone\. Based on \d+ people\.$/)
+  })
+
+  it('show short distances', () => expect([0.2, 0.6, 69.7].map(milesText)).toEqual(['<1', '1', '70']))
+})

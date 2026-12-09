@@ -1,0 +1,15 @@
+// Reads public/data from disk, for the tests. The app uses load.ts.
+
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+
+import { unpack, type Major, type Pay, type School, type States, type Table, type Town } from './types'
+
+const read = (file: string): unknown => JSON.parse(readFileSync(path.resolve(import.meta.dirname, '../../public/data', file), 'utf8'))
+
+export const majors = read('majors.json') as Major[]
+export const schools = new Map(unpack<School>(read('schools.json') as Table).map((school) => [school.id, school]))
+export const states = (read('states.json') as States).states
+export const towns = unpack<Town>(read('towns.json') as Table)
+export const payOf = (id: string): Pay[] => unpack<Pay>(read(`majors/${id}.json`) as Table)
+export const majorOf = (id: string): Major => majors.find((major) => major.id === id)!

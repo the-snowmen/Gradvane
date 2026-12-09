@@ -151,7 +151,7 @@ export function StartMenu({ map, inset, onStart }: Props) {
             setSpot(null)
           }}
         >
-          <b>Start from here</b>
+          <b>Live or work near here</b>
           <small>
             {place ? `Nearest town: ${place.label}` : failed ? 'The list of towns did not load.' : towns ? 'No US town is near this spot.' : 'Finding the nearest town.'}
           </small>

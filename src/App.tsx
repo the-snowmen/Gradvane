@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import { loadBase, loadPay, loadWork, type Base } from './data/load'
-import type { Major, Pay, Place, StateWork } from './data/types'
+import { loadBase, loadPay, loadUsWork, loadWork, type Base } from './data/load'
+import type { Major, Pay, Place, StateWork, UsWork } from './data/types'
 import { US48, circle } from './lib/geo'
 import { inOrder, menuOrders, orderFor, orderFrom, orderKey, orderName } from './lib/order'
 import { stateOf, townOf } from './lib/placeSearch'
@@ -10,7 +10,7 @@ import { useTheme } from './lib/theme'
 import { START, hides, isWhole, readState, writeState, type AppState } from './lib/urlState'
 import { NARROW_QUERY, SHEET_QUERY, useMediaQuery } from './lib/useMediaQuery'
 import { sheetVisible, useSheetDrag } from './lib/useSheetDrag'
-import { AWAY, FIGURES, acrossLine, awayLine, countLine, coversLine, noWorkLine, offerLine, rateLine, rateNote } from './lib/wording'
+import { AWAY, FIGURES, acrossLine, awayLine, countLine, coversLine, noWorkLine, offerLine, rateLine, rateNote, usFigure } from './lib/wording'
 import { MapView, type Inset } from './map/MapView'
 import { Fields } from './ui/Fields'
 import { Finder } from './ui/Finder'
@@ -85,18 +85,26 @@ export function App() {
   const stateCode = from ? stateOf(from) : ''
   const hasWork = base !== null && !whole && stateCode in base.states.states
   const [works, setWorks] = useState<Record<string, StateWork>>({})
-  const workRead = stateCode in works
+  // The same people in all states together, to set the state beside.
+  const [usWork, setUsWork] = useState<UsWork | null>(null)
+  const workRead = stateCode in works && usWork !== null
   useEffect(() => {
     if (!hasWork || workRead) return
     let gone = false
-    loadWork(stateCode).then(
-      (figures) => !gone && setWorks((now) => ({ ...now, [stateCode]: figures })),
+    Promise.all([loadWork(stateCode), loadUsWork()]).then(
+      ([figures, us]) => {
+        if (gone) return
+        setWorks((now) => ({ ...now, [stateCode]: figures }))
+        setUsWork(us)
+      },
       () => !gone && setFailed(true),
     )
     return () => {
       gone = true
     }
   }, [hasWork, workRead, stateCode, attempt])
+  // Whether the card shows its details. Kept while the page is open.
+  const [details, setDetails] = useState(false)
   const hide = hides(state)
   const ready = base !== null && pay !== null && pay.major === majorId
   // The list waits for the state's pay, so its scale does not move when the pay arrives.
@@ -232,7 +240,7 @@ export function App() {
           </button>
         </div>
       )}
-      {work && <StateCard major={major} work={work} state={base.states.states[stateCode]} />}
+      {work && <StateCard major={major} work={work} us={usWork && usFigure(major, work, usWork)} state={base.states.states[stateCode]} open={details} onOpen={setDetails} />}
       {!work && !whole && from && <p className="covers no-work">{noWorkLine(major, stateName, hasWork)}</p>}
       {whole && !focus && major.across && (
         <p className="say say--across">

@@ -1,6 +1,6 @@
 // Sentences that change with the figures. A part between ** marks is bold.
 
-import type { AdmissionGroup, Major, Program, WorkPay } from '../data/types'
+import type { AdmissionGroup, Major, Program, UsWork, WorkPay } from '../data/types'
 import { money } from './pay'
 import { withPay, type Near } from './programs'
 import { lowerFirst } from './words'
@@ -44,23 +44,50 @@ export function coversLine(major: Major, near: readonly Near[]): string | null {
 
 export interface StateCard {
   title: string
-  who: string
+  /** The state's name and figure, and the figure of all states together when there is one. */
+  place: string
   pay: string
-  margin: string
+  us: string | null
+  /** Who the figures are for, and how the state compares. */
+  who: string
+  /** Shown when the card is opened. */
+  ranges: string
   half: string | null
   prices: string | null
 }
 
-/** Pay of young graduates who work in a state. `prices` is the state's price level, with the US at 100. */
-export function stateCard(major: Major, work: WorkPay, state: { name: string; prices: number }): StateCard {
+/** The 90% margin of error, said as the range it gives. */
+const likely = (work: WorkPay): string => `${money(work.median - work.margin)} and ${money(work.median + work.margin)}`
+const count = (people: number): string => people.toLocaleString('en-US')
+
+/**
+ * How pay in a state compares with all states together. A difference counts when it is
+ * larger than the two margins of error taken together.
+ */
+export function against(work: WorkPay, us: WorkPay): string {
+  const percent = Math.round((work.median / us.median - 1) * 100)
+  const clear = Math.abs(work.median - us.median) > Math.hypot(work.margin, us.margin)
+  return clear && percent !== 0 ? `About ${Math.abs(percent)}% ${percent > 0 ? 'higher' : 'lower'} than the US.` : 'No clear difference from the US.'
+}
+
+/** The figure of all states together that matches a state's: of the major itself, or of the same group of majors. */
+export const usFigure = (major: Major, work: WorkPay, us: UsWork): WorkPay | null => (work.group ? us.groups[work.group] : us.majors[major.id]) ?? null
+
+/**
+ * Pay of young graduates who work in a state, beside the same people in all states.
+ * `prices` is the state's price level, with the US at 100.
+ */
+export function stateCard(major: Major, work: WorkPay, us: WorkPay | null, state: { name: string; prices: number }): StateCard {
   const round = (pay: number): string => money(Math.round(pay / 5000) * 5000)
   const off = Math.round(Math.abs(100 - state.prices))
+  const who = work.group ? `All ${work.group} majors, not ${lowerFirst(major.name)} alone.` : `${major.name} graduates.`
   return {
     title: `Working in ${state.name}, ages 24 to 28`,
-    who: `${work.group ? `All ${work.group} majors. Too few people for this major alone.` : `${major.name} graduates of any school.`} Based on ${work.people.toLocaleString('en-US')} people.`,
+    place: state.name,
     pay: money(work.median),
-    // The 90% margin of error, said as the range it gives.
-    margin: `median, likely between ${money(work.median - work.margin)} and ${money(work.median + work.margin)}`,
+    us: us && money(us.median),
+    who: us ? `${who} ${against(work, us)}` : who,
+    ranges: `${state.name}: median likely between ${likely(work)}, from ${count(work.people)} people.${us ? ` All US: between ${likely(us)}, from ${count(us.people)} people.` : ''}`,
     half: work.half ? `Half earn between about **${round(work.half[0])} and ${round(work.half[1])}**. A quarter earn less, and a quarter earn more.` : null,
     prices:
       off === 0

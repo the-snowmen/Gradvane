@@ -7,7 +7,7 @@ from pathlib import Path
 from . import colleges, pay, prices, towns
 from .config import (ACROSS_ENDS, ADMIT_SPLITS, AGES, DOLLARS, MAX_MARGIN, MAX_RANGE_MARGIN, MIN_ACROSS, MIN_COLLEGES, MIN_PEOPLE,
                      OUT, SCHEMA_VERSION, SOURCES, TERRITORIES)
-from .majors import all_majors
+from .majors import FIELD_GROUPS, all_majors
 from .sources import checksum, fetch
 from .validate import check
 
@@ -39,6 +39,9 @@ def build(out: Path = OUT) -> None:
     index = []
     taught: dict[str, list[dict]] = {}
     work: dict[str, dict[str, dict]] = {state: {} for state in people}
+    # The same people in all states together, so a state can be set beside the US.
+    us_people = pay.everywhere(people)
+    us: dict[str, dict[str, dict]] = {"majors": {}, "groups": {name: f for code, name in FIELD_GROUPS.items() if (f := pay.of_group(code, us_people))}}
     groups: dict[str, dict] = {state: {} for state in people}
     for major in all_majors({c: ps[0]["title"] for c, ps in by_code.items()}):
         rows = colleges.rows_of(major, by_code)
@@ -48,6 +51,8 @@ def build(out: Path = OUT) -> None:
         for state in people:
             if found := pay.for_major(major, people[state], groups[state]):
                 work[state][major.id] = found
+        if major.fields and (found := pay.figure([p for f in major.fields for p in us_people.get(f, [])])):
+            us["majors"][major.id] = found
         index.append({
             "id": major.id, "name": major.name, "also": list(major.also),
             # A list, because a browser sorts an object's number-like keys.
@@ -63,6 +68,7 @@ def build(out: Path = OUT) -> None:
     write(out / "majors.json", index)
     for state, figures in work.items():
         write(out / "work" / f"{state}.json", figures)
+    write(out / "us.json", us)
     for school, rows in taught.items():
         write(out / "schools" / f"{school}.json", table(SCHOOL_ROW_COLUMNS, rows))
     write(out / "schools.json", table(SCHOOL_COLUMNS, [

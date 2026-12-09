@@ -2,13 +2,13 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { majorOf, majors, payOf, schools, states, workIn } from '../data/files'
+import { majorOf, majors, payOf, schools, states, usWork, workIn } from '../data/files'
 import type { Place } from '../data/types'
 import { boundsOf, circle, labelSpot, milesBetween, spread } from './geo'
 import { RANGES, chartScale, listScale, money, stepOf } from './pay'
 import { longerDistance, measured, programsOf, rated, shortName, withPay, within, type Near } from './programs'
 
-import { acrossLine, awayLine, campusLine, countLine, coversLine, milesText, offerLine, noWorkLine, rateLine, rateNote, schoolLine, schoolNote, stateCard } from './wording'
+import { acrossLine, against, awayLine, campusLine, countLine, coversLine, milesText, offerLine, noWorkLine, rateLine, rateNote, schoolLine, schoolNote, stateCard, usFigure } from './wording'
 
 const at = (id: string, place: Place): Near[] => measured(programsOf(payOf(id), schools), place)
 const LA_CROSSE: Place = { label: 'La Crosse, WI', lat: 43.825, lon: -91.225 }
@@ -166,17 +166,46 @@ describe('sentences', () => {
     expect(majors.filter((major) => coversLine(major, []) !== null)).toHaveLength(12)
   })
 
-  it('describe pay in the state as drawn', () => {
-    expect(stateCard(majorOf('accounting'), workIn('WI').accounting, states.WI)).toEqual({
+  it('describe pay in the state beside the same people in the US', () => {
+    const [accounting, work] = [majorOf('accounting'), workIn('WI').accounting]
+    expect(stateCard(accounting, work, usFigure(accounting, work, usWork), states.WI)).toEqual({
       title: 'Working in Wisconsin, ages 24 to 28',
-      who: 'Accounting graduates of any school. Based on 89 people.',
+      place: 'Wisconsin',
       pay: '$64,000',
-      margin: 'median, likely between $60,000 and $68,000',
+      us: '$67,000',
+      who: 'Accounting graduates. No clear difference from the US.',
+      ranges: 'Wisconsin: median likely between $60,000 and $68,000, from 89 people. All US: between $65,000 and $68,000, from 4,881 people.',
       half: 'Half earn between about **$50,000 and $75,000**. A quarter earn less, and a quarter earn more.',
       prices: 'Prices in Wisconsin are about 6% below the US average, so this buys what $68,000 buys at US average prices.',
     })
-    const grouped = majors.find((major) => workIn('WI')[major.id]?.group)!
-    expect(stateCard(grouped, workIn('WI')[grouped.id], states.WI).who).toMatch(/^All .* majors\. Too few people for this major alone\. Based on \d+ people\.$/)
+    const [business, ny] = [majorOf('business-administration'), workIn('NY')['business-administration']]
+    expect(stateCard(business, ny, usFigure(business, ny, usWork), states.NY).who).toBe('Business administration graduates. About 14% higher than the US.')
+  })
+
+  it('compare a group of majors with the same group in the US', () => {
+    const [anthropology, work] = [majorOf('anthropology'), workIn('WI').anthropology]
+    expect(work.group).toBe('social science')
+    expect(usFigure(anthropology, work, usWork)).toBe(usWork.groups['social science'])
+    const card = stateCard(anthropology, work, usFigure(anthropology, work, usWork), states.WI)
+    expect(card.who).toBe('All social science majors, not anthropology alone. About 16% lower than the US.')
+    expect(card.us).toBe('$58,000')
+  })
+
+  it('leave the US out of the card when it has no figure for the same people', () => {
+    const [microbiology, work] = [majorOf('microbiology'), workIn('CA').microbiology]
+    expect(usFigure(microbiology, work, usWork)).toBeNull()
+    const card = stateCard(microbiology, work, null, states.CA)
+    expect([card.us, card.who]).toEqual([null, 'Microbiology graduates.'])
+    expect(card.ranges).toBe('California: median likely between $62,000 and $83,000, from 49 people.')
+  })
+
+  it('call a difference clear only when it is larger than both margins together', () => {
+    const figure = (median: number, margin: number) => ({ people: 100, median, margin })
+    expect(against(figure(60_000, 3_000), figure(50_000, 4_000))).toBe('About 20% higher than the US.')
+    expect(against(figure(40_000, 3_000), figure(50_000, 4_000))).toBe('About 20% lower than the US.')
+    expect(against(figure(54_000, 3_000), figure(50_000, 4_000))).toBe('No clear difference from the US.')
+    // Larger than the margins, and still under half a percent.
+    expect(against(figure(50_200, 50), figure(50_000, 50))).toBe('No clear difference from the US.')
   })
 
   it('say why there is no card of pay in the state', () => {
@@ -190,7 +219,7 @@ describe('sentences', () => {
     for (const state of Object.keys(states)) expect(Object.keys(workIn(state)).every((id) => ids.has(id))).toBe(true)
     expect(Object.keys(states)).toHaveLength(51)
     expect(workIn('CA')['computer-science'].median).toBe(104947)
-    expect(stateCard(majorOf('computer-science'), workIn('CA')['computer-science'], states.CA).who).toBe('Computer science graduates of any school. Based on 1,666 people.')
+    expect(stateCard(majorOf('computer-science'), workIn('CA')['computer-science'], null, states.CA).ranges).toBe('California: median likely between $102,000 and $108,000, from 1,666 people.')
     expect(Object.keys(workIn('AK'))).toHaveLength(0)
   })
 

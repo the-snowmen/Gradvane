@@ -6,8 +6,8 @@ a place, and the list narrows to the colleges near it.
 The map and the list show the same schools, colored by median pay 4 years after a bachelor's
 degree. A sentence says where 8 of 10 schools are. A second view compares pay with the share
 of applicants each US college admits. Each school has a page with all its majors, beside the
-US median and the range across schools. For a start in Wisconsin, a card shows what
-graduates aged 24 to 28 who work in the state earn.
+US median and the range across schools. A card shows what graduates aged 24 to 28 who work
+in the place's state earn, beside the same people in the whole US.
 
 It is a static page. What a person types stays in the page: towns and ZIP codes are found in
 files that come with it. The only other site it calls is OpenFreeMap, for the base map.
@@ -36,7 +36,7 @@ npm run build && npm run smoke   # drives the installed Chrome, saves screenshot
 |---|---|
 | `src/data/` | Reads the files in `public/data/` |
 | `src/lib/` | Search, distances, the order of the list, color ranges, scales, sentences and the address, with their tests |
-| `src/map/` | The base map, the circle and schools drawn over it, and the menu to start from a spot |
+| `src/map/` | The base map, the circle and schools drawn over it, and the menu to move the place to a spot |
 | `src/ui/` | The search fields, the list with its chart, the state card, the admission chart, a school's page |
 
 - A search matches the starts of words in a major's everyday name, other common words and
@@ -61,8 +61,10 @@ npm run build && npm run smoke   # drives the installed Chrome, saves screenshot
 - Pressing a column's name sorts the list by it, and pressing it again turns the order
   around. A phone has a menu instead. Schools that show no pay come last in every order, and
   a check box hides them from the list and the map.
-- A right-click on the map, or a press and hold on a phone, offers to start from that spot.
-  The spot takes the name of the nearest town, and the town's state decides the pay card.
+- A right-click on the map, or a press and hold on a phone, offers to use that spot as the
+  place. The spot takes the name of the nearest town, and the town's state decides the pay card.
+- The pay card is short: the state's figure, the US figure for the same people, and how they
+  compare. "Details" opens the ranges, the number of people, what half earn and the prices.
 - What is on the screen is kept in the address, so a link opens the same view.
 
 ## The data
@@ -86,6 +88,7 @@ A Python pipeline run offline turns seven public sources into small JSON files i
 | `schools.json` | 2,142 schools: place, admission rate, how many campuses share its figures, and how many majors it teaches |
 | `schools/<id>.json` | One row for each major a school teaches, for its page |
 | `states.json` | The price level of each state |
+| `us.json` | Pay of young graduates in all states together, by major and by group of majors. Loaded with the first state |
 | `work/<state>.json` | Pay of young graduates who work in the state, by major. Loaded for the state a search starts from |
 | `towns.json` | 32,125 towns a search can start from. Loaded when the field is first used |
 | `zips/<digit>.json` | 33,791 ZIP codes, by first digit |
@@ -116,6 +119,14 @@ The folder is 6.7 MB. The first screen loads about 100 KB of it, packed. Every p
 - The Census file has no margin of error column. The pipeline works it out from the file's
   80 replicate weights, by the Census Bureau's method, at 90% confidence. The card says it as
   the range it gives: "likely between $60,000 and $68,000".
+- The US figure on the card is for the same people as the state's: the same major or group
+  of majors, ages and rules, in all 50 states and DC together. The card calls the state higher
+  or lower only when the difference is larger than the two margins of error taken together
+  (the square root of the sum of their squares). Otherwise it says "No clear difference from
+  the US", which is the case for 6 of 10 figures of a major's own field.
+- The mark on the list's scale is another measure: the median of the major's graduates from
+  all schools, 4 years out, from College Scorecard. It is named "All schools", so it is not
+  read as the card's US figure.
 - The range across schools uses the schools' own medians 4 years out: the lowest, the
   highest, and the two that leave out a tenth of the schools at each end. A major needs 10
   schools with pay for it; 173 have that.

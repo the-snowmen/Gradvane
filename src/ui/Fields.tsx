@@ -68,7 +68,7 @@ export function Fields({ base, major, from, miles, onMajor, onFrom, onMiles, onO
         onOpen={(open) => onOpen?.(open ? 'major' : null)}
       />
       <FromField base={base} from={from} onFrom={onFrom} onOpen={(open) => onOpen?.(open ? 'from' : null)} />
-      <label className={`distance${from ? '' : ' is-off'}`} title={from ? undefined : 'Choose a place to start from, then a distance'}>
+      <label className={`distance${from ? '' : ' is-off'}`} title={from ? undefined : 'Choose a place, then a distance'}>
         <span className="distance__top">
           <span className="label">Distance</span>
           <span>{shown}</span>
@@ -154,7 +154,7 @@ function FromField({ base, from, onFrom, onOpen }: { base: Base; from: Place | n
 
   return (
     <Picker
-      label="Start from"
+      label="Live or work near"
       value={from?.label ?? ''}
       placeholder="Town or ZIP code"
       choices={places?.map((place) => ({ id: place.label, content: <b>{place.label}</b> })) ?? null}

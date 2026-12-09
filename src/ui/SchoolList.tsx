@@ -155,11 +155,18 @@ function Head({ by, mark, over, order, onOrder }: {
   )
 }
 
+/**
+ * The name of the mark for the major's median over all schools. Not "US": the card of pay
+ * in a state has a US figure of its own, for other people.
+ */
+const ALL_SCHOOLS = 'All schools'
+
 function Axis({ scale, width, us, work, state, short }: { scale: Scale; width: number; us: number | null; work: WorkPay | null; state: string; short: boolean }) {
   const say = short ? shortMoney : money
-  // Widths of the words at the size they are set in.
-  const label = (name: string, pay: number) => ({ text: `${name} ${say(pay)}`, x: along(pay, scale, PAD, width - PAD), width: (pay >= 99_500 ? 6 : 0) + (short ? 45 : 59) })
-  const labels = apart([...(work ? [label(state, work.median)] : []), ...(us === null ? [] : [label('US', us)])], -6, width + 6)
+  // Widths of the words at the size they are set in: a state's two letters, and the longer name of the other mark.
+  const label = (name: string, pay: number, longer = 0) => ({ text: `${name} ${say(pay)}`, x: along(pay, scale, PAD, width - PAD), width: (pay >= 99_500 ? 6 : 0) + (short ? 45 : 59) + longer })
+  // The two names are wider than the scale. They run out to the left, where the row of headings is empty.
+  const labels = apart([...(work ? [label(state, work.median)] : []), ...(us === null ? [] : [label(ALL_SCHOOLS, us, 47)])], -30, width + 6)
   return (
     <svg width={width} height="32" aria-hidden="true">
       {scale.ticks.map((tick) => (
@@ -168,7 +175,7 @@ function Axis({ scale, width, us, work, state, short }: { scale: Scale; width: n
         </text>
       ))}
       {labels.map(({ text, x }) => (
-        <text key={text} className={text.startsWith('US') ? 'mark-name' : 'mark-name mark-name--state'} x={x} y="11">
+        <text key={text} className={text.startsWith(ALL_SCHOOLS) ? 'mark-name' : 'mark-name mark-name--state'} x={x} y="11">
           {text}
         </text>
       ))}

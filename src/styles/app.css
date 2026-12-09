@@ -589,20 +589,52 @@ input {
   font-size: var(--text-xs);
   line-height: 1.35;
 }
-.here__pay {
+.here__figures {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 14px;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+.here__figures b {
+  margin-left: 4px;
+  color: var(--ink);
+  font-size: var(--text-md);
+}
+.here__figures .here__state b {
   font-size: var(--text-lg);
-  line-height: 1.3;
-  text-align: right;
 }
-.here__margin {
-  /* "median, likely between" over the range, so the title beside it keeps its room. */
-  max-width: 140px;
+.here__more {
+  display: flex;
+  align-items: center;
   justify-self: end;
-  text-align: right;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: 600 var(--text-xs) / 1.35 var(--sans);
+  white-space: nowrap;
+  cursor: pointer;
 }
-.here__wide {
+.here__more svg {
+  fill: currentColor;
+}
+.here__more:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+.here__details {
+  display: grid;
   grid-column: 1 / -1;
+  gap: 4px;
   margin-top: 4px;
+}
+.here__details[hidden] {
+  display: none;
 }
 .here .here__half {
   color: var(--ink);
@@ -1078,8 +1110,14 @@ button.row:focus-visible {
   .seg button:last-child {
     flex: 1 1 0;
   }
-  .here {
-    align-items: start;
+  /* The figures get a line of their own under the title. */
+  .here h2,
+  .here__figures {
+    grid-column: 1 / -1;
+  }
+  .here__figures {
+    justify-content: flex-start;
+    margin: 2px 0;
   }
 }
 

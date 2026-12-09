@@ -48,6 +48,20 @@ def read_people(table: Path) -> dict[str, dict[str, list[Person]]]:
     return people
 
 
+def everywhere(people: dict[str, dict[str, list[Person]]]) -> dict[str, list[Person]]:
+    """The workers of all states together, by field of degree."""
+    us: dict[str, list[Person]] = {}
+    for fields in people.values():
+        for field, found in fields.items():
+            us.setdefault(field, []).extend(found)
+    return us
+
+
+def of_group(group: str, people: dict[str, list[Person]]) -> dict | None:
+    """The figure of every field in a group of majors."""
+    return figure([p for f, ps in people.items() if f[:2] == group for p in ps])
+
+
 def figure(people: list[Person]) -> dict | None:
     """The figures for these people, or None when they are too few or too uncertain."""
     if len(people) < MIN_PEOPLE:
@@ -75,5 +89,5 @@ def for_major(major: Major, people: dict[str, list[Person]], groups: dict[str, d
         return None
     groups = {} if groups is None else groups
     if group not in groups:
-        groups[group] = figure([p for f, ps in people.items() if f[:2] == group for p in ps])
+        groups[group] = of_group(group, people)
     return groups[group] and {"group": FIELD_GROUPS[group], **groups[group]}

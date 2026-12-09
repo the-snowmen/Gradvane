@@ -13,6 +13,12 @@ export interface WorkPay {
 /** Pay of young graduates who work in one state, by the id of the major. From the state's own file. */
 export type StateWork = Record<string, WorkPay>
 
+/** The same for all states together: by the id of the major, and by the name of a group of majors. */
+export interface UsWork {
+  majors: Record<string, WorkPay>
+  groups: Record<string, WorkPay>
+}
+
 export interface AdmissionGroup {
   from: number
   to: number

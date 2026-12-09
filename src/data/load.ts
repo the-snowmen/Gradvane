@@ -1,6 +1,6 @@
 // Reads the files in public/data. Each is asked for once; a failed one can be asked for again.
 
-import { unpack, type Major, type Pay, type School, type StateWork, type States, type Table, type Taught, type Town } from './types'
+import { unpack, type Major, type Pay, type School, type StateWork, type States, type Table, type Taught, type Town, type UsWork } from './types'
 
 const waiting = new Map<string, Promise<unknown>>()
 
@@ -38,6 +38,8 @@ export const loadSchool = (school: string): Promise<Taught[]> => once(`schools/$
 
 /** A state's file. Only the 50 states and DC have one. */
 export const loadWork = (state: string): Promise<StateWork> => once(`work/${state}.json`, (file) => file as StateWork)
+
+export const loadUsWork = (): Promise<UsWork> => once('us.json', (file) => file as UsWork)
 
 export const loadTowns = (): Promise<Town[]> => once('towns.json', (file) => unpack<Town>(file as Table))
 

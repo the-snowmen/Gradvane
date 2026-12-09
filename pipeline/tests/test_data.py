@@ -49,6 +49,18 @@ def test_pay_of_young_graduates_working_in_a_state(state, major, people, median,
     assert got["margin"] == pytest.approx(margin, abs=1)
 
 
+def test_the_same_people_in_all_states_together():
+    us = json.loads((OUT / "us.json").read_text(encoding="utf-8"))
+    # Worked out a second way, with one query over the Census Bureau's files of all states.
+    accounting, social = us["majors"][MAJORS["Accounting"]["id"]], us["groups"]["social science"]
+    assert (accounting["people"], accounting["median"], accounting["margin"]) == (4881, 66821, 1542)
+    assert (social["people"], social["median"], social["margin"]) == (13030, 58094, 1127)
+    assert len(us["majors"]) == 97 and len(us["groups"]) == 19
+    # Every figure of a group of majors in a state has the same group in the US to stand beside.
+    groups = {f["group"] for p in (OUT / "work").glob("*.json") for f in json.loads(p.read_text()).values() if "group" in f}
+    assert groups <= us["groups"].keys()
+
+
 def test_the_middle_half_is_left_out_when_it_is_too_uncertain():
     assert work("WI", "Accounting")["half"] == [51778, 76144]
     assert all("half" not in work("WI", m) for m in ("Mechanical engineering", "Psychology", "Finance"))

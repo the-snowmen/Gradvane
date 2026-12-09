@@ -1,0 +1,37 @@
+# Web app
+node_modules/
+dist/
+*.local
+.vite/
+
+# Pipeline
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+pipeline/.cache/
+pipeline/.work/
+
+# Smoke test output
+scripts/out/
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+.playwright-mcp/
+
+# Local settings and secrets
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+*.log
+# Maintainer notes and review output (local only)
+/logbook/
+/fresh-eyes/
+
+# public/data/ IS tracked: it is the dataset the site serves.
+
+# Wrangler writes its local state here
+.wrangler/

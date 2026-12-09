@@ -1,0 +1,198 @@
+/*
+ * Design tokens shared by every app in the portfolio.
+ * This file is the single source: an app copies it, it never edits its own copy.
+ * Color values start from the portfolio site (dark is the default, light is opt-in
+ * through data-theme="light" on the root element).
+ */
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./fonts/inter-latin-wght.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./fonts/fraunces-latin-wght.woff2') format('woff2');
+}
+
+:root {
+  color-scheme: dark;
+
+  /* surfaces */
+  --bg: #0b1017;
+  --panel: rgba(13, 18, 25, 0.9);
+  --panel-solid: #0f151d;
+  --wash: rgba(233, 237, 242, 0.05);
+  --wash-strong: rgba(233, 237, 242, 0.1);
+
+  /* lines */
+  --line: rgba(233, 237, 242, 0.11);
+  --line-strong: rgba(233, 237, 242, 0.22);
+
+  /* text */
+  --ink: #e9edf2;
+  --muted: #a8b3c0;
+  --faint: #8591a0;
+
+  /* accent */
+  --accent: #ff8a3d;
+  --accent-ink: #1c0f05;
+  --button-hover: #ffa15f;
+  --focus: #ffb37f;
+
+  /* status */
+  --ok: #5fd08a;
+  --warn: #f2c14e;
+  --danger: #ff7b72;
+  --info: #7cc4ff;
+
+  /* map chrome */
+  --pin-bg: rgba(11, 16, 23, 0.88);
+  --credit-bg: rgba(11, 16, 23, 0.82);
+  --map-land: #121a24;
+  --map-water: #0c2233;
+  --map-road: #2a3644;
+  --shadow: rgba(0, 0, 0, 0.45);
+  --scrim: rgba(5, 8, 12, 0.55);
+
+  /* a base map the app draws itself, layer by layer */
+  --basemap-land: #1b2330;
+  --basemap-water: #0a0f16;
+  --basemap-green: #1b2a31;
+  --basemap-road-minor: #252e3b;
+  --basemap-road-major: #323d4c;
+  --basemap-motorway: #435164;
+  --basemap-rail: #343e4c;
+  --basemap-building: #222b38;
+  --basemap-boundary: #6b7889;
+  --basemap-label: #9aa7b6;
+  --basemap-label-dim: #77838f;
+  --basemap-water-label: #4f6177;
+  --basemap-halo: #0b1017;
+
+  /* data drawn on a map. The ramp is one hue in five steps, strongest first. */
+  --ramp-1: #b6d5f8;
+  --ramp-2: #84b9f3;
+  --ramp-3: #519ced;
+  --ramp-4: #257de0;
+  --ramp-5: #1757ac;
+  /* How many, by area: the map ink in five strengths, weakest first. The map shows through. */
+  --density-1: rgba(243, 246, 249, 0.1);
+  --density-2: rgba(243, 246, 249, 0.2);
+  --density-3: rgba(243, 246, 249, 0.32);
+  --density-4: rgba(243, 246, 249, 0.46);
+  --density-5: rgba(243, 246, 249, 0.6);
+  --point-ring: #121923;
+  --network: #ff8a3d;
+  --network-casing: #0b1017;
+  --node-fill: #0f151d;
+  --node-line: #ffa15f;
+  --node-idle: #7d6a5c;
+  --footprint: #3c4a5d;
+  --footprint-line: #5f7088;
+  --map-ink: #f3f6f9;
+  --map-ink-casing: #0b1017;
+  --marker-fill: #0f151d;
+
+  /* type */
+  --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 15px;
+  --text-lg: 18px;
+  --text-xl: 24px;
+  --text-2xl: 32px;
+
+  /* space and shape */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --radius-sm: 5px;
+  --radius: 8px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+  --panel-w: 400px;
+  --gap: 16px;
+  --tap: 44px;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #f6f8f7;
+  --panel: rgba(255, 255, 253, 0.95);
+  --panel-solid: #fffffd;
+  --wash: rgba(50, 79, 65, 0.07);
+  --wash-strong: rgba(50, 79, 65, 0.13);
+
+  --line: #d7dfda;
+  --line-strong: #a9b8b2;
+
+  --ink: #20352f;
+  --muted: #465c55;
+  --faint: #566a64;
+
+  --accent: #994118;
+  --accent-ink: #fffaf4;
+  --button-hover: #80340f;
+  --focus: #994118;
+
+  --ok: #1f6f43;
+  --warn: #7a5200;
+  --danger: #a3261f;
+  --info: #1d5f8f;
+
+  --pin-bg: rgba(255, 255, 253, 0.96);
+  --credit-bg: rgba(255, 255, 253, 0.9);
+  --map-land: #eef2ee;
+  --map-water: #cfe2ea;
+  --map-road: #ffffff;
+  --shadow: rgba(32, 59, 48, 0.15);
+  --scrim: rgba(5, 8, 12, 0.55);
+
+  --basemap-land: #eff1e8;
+  --basemap-water: #a9cdde;
+  --basemap-green: #d3e0cd;
+  --basemap-road-minor: #dcd8ce;
+  --basemap-road-major: #cbbba5;
+  --basemap-motorway: #b9a184;
+  --basemap-rail: #9b9994;
+  --basemap-building: #dfdbd0;
+  --basemap-boundary: #6f8279;
+  --basemap-label: #39494c;
+  --basemap-label-dim: #566a6d;
+  --basemap-water-label: #46697b;
+  --basemap-halo: #f7f8f1;
+
+  --ramp-1: #0e3d7e;
+  --ramp-2: #1757ac;
+  --ramp-3: #2370cd;
+  --ramp-4: #338ced;
+  --ramp-5: #6aabf1;
+  --density-1: rgba(29, 43, 40, 0.12);
+  --density-2: rgba(29, 43, 40, 0.26);
+  --density-3: rgba(29, 43, 40, 0.42);
+  --density-4: rgba(29, 43, 40, 0.6);
+  --density-5: rgba(29, 43, 40, 0.8);
+  --point-ring: #f7f8f1;
+  --network: #b3480f;
+  --network-casing: #fffaf4;
+  --node-fill: #fffdf8;
+  --node-line: #8f3a0c;
+  --node-idle: #a58f80;
+  --footprint: #b9ad98;
+  --footprint-line: #8d806b;
+  --map-ink: #1d2b28;
+  --map-ink-casing: #ffffff;
+  --marker-fill: #ffffff;
+}

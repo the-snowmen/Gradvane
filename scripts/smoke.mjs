@@ -129,6 +129,11 @@ async function desktop(browser, colorScheme) {
     await page.getByRole('button', { name: by, exact: true }).click()
     const after = await page.locator('.row--head').evaluate((head) => head.offsetHeight)
     check(before === after && page.url().includes('sort=') !== (by === '4 years out'), `sorting by ${by} keeps the height of the header`)
+    const gap = await page.locator('.head__end').evaluateAll((ends) => {
+      const names = ends.map((end) => end.parentElement.getBoundingClientRect())
+      return Math.min(...names.slice(1).map((name, i) => name.left - names[i].right))
+    })
+    check(gap >= 6, `and the names of the columns do not touch: ${gap.toFixed(0)} pixels`)
   }
   await page.getByRole('button', { name: /^Miles/ }).click()
   await page.getByRole('checkbox', { name: 'Hide schools without pay' }).check()

@@ -5,11 +5,10 @@ import type { Major } from '../data/types'
 import { money } from '../lib/pay'
 import { shortName, type Near } from '../lib/programs'
 import { findSchools, findStates } from '../lib/schoolSearch'
+import { lowerFirst } from '../lib/words'
 import { Marked } from './Marked'
 import { Picker } from './Picker'
 
-/** "accounting" from "Accounting", but "American Indian/Native American languages" stays. */
-export const lowerFirst = (name: string): string => (/^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name)
 
 interface Props {
   base: Base

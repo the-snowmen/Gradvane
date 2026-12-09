@@ -37,3 +37,6 @@ export function nearlyStarts(word: string, typed: string): boolean {
   }
   return false
 }
+
+/** "accounting" from "Accounting", but "American Indian/Native American languages" stays. */
+export const lowerFirst = (name: string): string => (/^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name)

@@ -8,7 +8,7 @@ import { boundsOf, circle, labelSpot, milesBetween, spread } from './geo'
 import { RANGES, chartScale, listScale, money, stepOf } from './pay'
 import { longerDistance, measured, programsOf, rated, shortName, withPay, within, type Near } from './programs'
 
-import { acrossLine, awayLine, campusLine, countLine, coversLine, milesText, offerLine, rateLine, rateNote, schoolLine, schoolNote, stateCard } from './wording'
+import { acrossLine, awayLine, campusLine, countLine, coversLine, milesText, offerLine, noWorkLine, rateLine, rateNote, schoolLine, schoolNote, stateCard } from './wording'
 
 const at = (id: string, place: Place): Near[] => measured(programsOf(payOf(id), schools), place)
 const LA_CROSSE: Place = { label: 'La Crosse, WI', lat: 43.825, lon: -91.225 }
@@ -177,6 +177,12 @@ describe('sentences', () => {
     })
     const grouped = majors.find((major) => major.work.WI?.group)!
     expect(stateCard(grouped, grouped.work.WI, states.WI).who).toMatch(/^All .* majors\. Too few people for this major alone\. Based on \d+ people\.$/)
+  })
+
+  it('say why there is no card of pay in the state', () => {
+    expect(noWorkLine(majorOf('history'), 'Wisconsin', true)).toBe('Too few history graduates in the Census sample to show pay in Wisconsin.')
+    expect(noWorkLine(majorOf('accounting'), 'Minnesota', false)).toBe('No pay for working in Minnesota yet.')
+    expect(majorOf('history').work.WI).toBeUndefined()
   })
 
   it('say that a figure is for several campuses, where there is one', () => {

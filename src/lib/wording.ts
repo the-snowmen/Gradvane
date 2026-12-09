@@ -3,6 +3,7 @@
 import type { AdmissionGroup, Major, Program, WorkPay } from '../data/types'
 import { money } from './pay'
 import { withPay, type Near } from './programs'
+import { lowerFirst } from './words'
 
 const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six']
 const ORDER = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth']
@@ -67,6 +68,13 @@ export function stateCard(major: Major, work: WorkPay, state: { name: string; pr
         : `Prices in ${state.name} are about ${off}% ${state.prices < 100 ? 'below' : 'above'} the US average, so this buys what ${money((work.median / state.prices) * 100)} buys at US average prices.`,
   }
 }
+
+/**
+ * Why there is no card of pay in the state a search starts from: the state has no Census
+ * figures in the app yet, or too few graduates of the major were in the sample there.
+ */
+export const noWorkLine = (major: Major, state: string, hasFigures: boolean): string =>
+  hasFigures ? `Too few ${lowerFirst(major.name)} graduates in the Census sample to show pay in ${state}.` : `No pay for working in ${state} yet.`
 
 /** What the admission chart shows, in one sentence. */
 export function rateLine(counted: number, groups: readonly AdmissionGroup[]): string {

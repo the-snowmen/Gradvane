@@ -10,7 +10,7 @@ import { useTheme } from './lib/theme'
 import { START, hides, isWhole, readState, writeState, type AppState } from './lib/urlState'
 import { NARROW_QUERY, SHEET_QUERY, useMediaQuery } from './lib/useMediaQuery'
 import { sheetVisible, useSheetDrag } from './lib/useSheetDrag'
-import { AWAY, FIGURES, acrossLine, awayLine, countLine, coversLine, offerLine, rateLine, rateNote } from './lib/wording'
+import { AWAY, FIGURES, acrossLine, awayLine, countLine, coversLine, noWorkLine, offerLine, rateLine, rateNote } from './lib/wording'
 import { MapView, type Inset } from './map/MapView'
 import { Fields } from './ui/Fields'
 import { Finder } from './ui/Finder'
@@ -139,6 +139,9 @@ export function App() {
   const stateCode = from ? stateOf(from) : ''
   // Pay in one state says little beside a school in another, so the whole US has none.
   const work = whole ? null : (major?.work[stateCode] ?? null)
+  // Whether any major has pay for working in the state: if not, the state is not in the app yet.
+  const stateHasFigures = useMemo(() => base?.majors.some((one) => stateCode in one.work) ?? false, [base, stateCode])
+  const stateName = base?.states.states[stateCode]?.name ?? AWAY[stateCode] ?? stateCode
   const page = state.view === 'school' && state.school ? (base?.schools.get(state.school) ?? null) : null
   const where = whole ? 'Whole US' : `${miles} miles from ${from!.label}`
   const focusName = focus ? (base?.states.states[focus]?.name ?? AWAY[focus]?.replace(/^the /, '') ?? focus) : null
@@ -214,6 +217,7 @@ export function App() {
         </div>
       )}
       {work && <StateCard major={major} work={work} state={base.states.states[stateCode]} />}
+      {!work && !whole && from && <p className="covers no-work">{noWorkLine(major, stateName, stateHasFigures)}</p>}
       {whole && !focus && major.across && (
         <p className="say say--across">
           <Rich text={acrossLine(major.across)} />

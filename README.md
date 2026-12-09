@@ -194,7 +194,7 @@ and serves the latest one that passes on a private network, so a change can be t
 a release. It does not run the linter, the pipeline's tests or the smoke test.
 
 `wrangler.jsonc` sets the app up to be served by Cloudflare Workers, as static files, at
-`https://gradvane.mikehuang.dev`. **It has not been released yet.** To release, merge `dev`
+`https://gradvane.mikehuang.dev`. To release, merge `dev`
 into `main` and push `main`. The upload is then done by hand, from a clean checkout of that
 commit on `main`, with a Cloudflare account that manages `mikehuang.dev`:
 

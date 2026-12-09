@@ -105,6 +105,9 @@ The folder is 6.5 MB. The first screen loads about 100 KB of it, packed. Every p
   within 15% of the median. A major that misses gets the figure of its group of majors,
   marked as such, or none. The range that half of them earn is left out when either end
   has a margin over 20%.
+- The Census file has no margin of error column. The pipeline works it out from the file's
+  80 replicate weights, by the Census Bureau's method, at 90% confidence. The card says it as
+  the range it gives: "likely between $60,000 and $68,000".
 - The range across schools uses the schools' own medians 4 years out: the lowest, the
   highest, and the two that leave out a tenth of the schools at each end. A major needs 10
   schools with pay for it; 173 have that.

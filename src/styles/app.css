@@ -595,6 +595,9 @@ input {
   text-align: right;
 }
 .here__margin {
+  /* "median, likely between" over the range, so the title beside it keeps its room. */
+  max-width: 140px;
+  justify-self: end;
   text-align: right;
 }
 .here__wide {

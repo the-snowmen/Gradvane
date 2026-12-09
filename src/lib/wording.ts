@@ -58,7 +58,8 @@ export function stateCard(major: Major, work: WorkPay, state: { name: string; pr
     title: `Working in ${state.name}, ages 24 to 28`,
     who: `${work.group ? `All ${work.group} majors. Too few people for this major alone.` : `${major.name} graduates of any school.`} Based on ${work.people} people.`,
     pay: money(work.median),
-    margin: `median, margin of error ±${money(work.margin)}`,
+    // The 90% margin of error, said as the range it gives.
+    margin: `median, likely between ${money(work.median - work.margin)} and ${money(work.median + work.margin)}`,
     half: work.half ? `Half earn between about **${round(work.half[0])} and ${round(work.half[1])}**. A quarter earn less, and a quarter earn more.` : null,
     prices:
       off === 0

@@ -164,7 +164,7 @@ describe('sentences', () => {
       title: 'Working in Wisconsin, ages 24 to 28',
       who: 'Accounting graduates of any school. Based on 86 people.',
       pay: '$64,000',
-      margin: 'median, margin of error ±$4,000',
+      margin: 'median, likely between $60,000 and $68,000',
       half: 'Half earn between about **$50,000 and $75,000**. A quarter earn less, and a quarter earn more.',
       prices: 'Prices in Wisconsin are about 6% below the US average, so this buys what $68,000 buys at US average prices.',
     })

@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4"],"rows":[["business-administration",50181,null],["computer-science",61118,null],["electrical-electronic-engineering-technologies-technicians-1503",66635,80943],["medical-imaging-and-therapy",83411,89532],["nursing",84466,null]]}
+{"columns":["major","year1","year4","counted"],"rows":[["business-administration",50181,null,null],["computer-science",61118,null,null],["electrical-electronic-engineering-technologies-technicians-1503",66635,80943,26],["medical-imaging-and-therapy",83411,89532,62],["nursing",84466,null,null]]}

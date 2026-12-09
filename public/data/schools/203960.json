@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4"],"rows":[["biology",null,null],["health-sciences",84987,80420],["nursing",80763,75648]]}
+{"columns":["major","year1","year4","counted"],"rows":[["biology",null,null,null],["health-sciences",84987,80420,38],["nursing",80763,75648,153]]}

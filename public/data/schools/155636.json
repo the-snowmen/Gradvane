@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4"],"rows":[["elementary-and-secondary-education",45823,50010],["nursing",79078,92782],["subject-teaching",null,null]]}
+{"columns":["major","year1","year4","counted"],"rows":[["elementary-and-secondary-education",45823,50010,32],["nursing",79078,92782,28],["subject-teaching",null,null,null]],"campuses":[["155627","Ottawa University-Ottawa","KS",1],["155636","Ottawa University-Kansas City","KS",1],["428259","Ottawa University-Milwaukee","WI",1],["454582","Ottawa University-Online","KS",1],["464226","Ottawa University-Surprise","AZ",1]]}

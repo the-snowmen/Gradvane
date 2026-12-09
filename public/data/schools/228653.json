@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4"],"rows":[["medical-imaging-and-therapy",86507,80720],["medical-laboratory-science",68172,74831],["nursing",84918,91723]]}
+{"columns":["major","year1","year4","counted"],"rows":[["medical-imaging-and-therapy",86507,80720,29],["medical-laboratory-science",68172,74831,64],["nursing",84918,91723,428]]}

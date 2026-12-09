@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4"],"rows":[["agricultural-production-operations-0103",null,null],["business-administration",47289,59398],["dental-hygiene",null,65179],["elementary-and-secondary-education",46047,null],["information-technology",null,null]]}
+{"columns":["major","year1","year4","counted"],"rows":[["agricultural-production-operations-0103",null,null,null],["business-administration",47289,59398,22],["dental-hygiene",null,65179,16],["elementary-and-secondary-education",46047,null,null],["information-technology",null,null,null]]}

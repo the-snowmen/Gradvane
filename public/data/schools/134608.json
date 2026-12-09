@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4"],"rows":[["accounting",49070,61675],["biology",35962,45068],["business-administration",44128,50328],["graphic-communications-1003",25764,34741],["human-services",37194,44549],["subject-teaching",null,52554]]}
+{"columns":["major","year1","year4","counted"],"rows":[["accounting",49070,61675,60],["biology",35962,45068,52],["business-administration",44128,50328,240],["graphic-communications-1003",25764,34741,44],["human-services",37194,44549,136],["subject-teaching",null,52554,20]]}

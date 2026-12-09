@@ -7,13 +7,13 @@ from pathlib import Path
 from . import areas, colleges, pay, prices, towns
 from .config import (ACROSS_ENDS, ADMIT_SPLITS, AGES, DOLLARS, MAX_MARGIN, MAX_RANGE_MARGIN, MIN_ACROSS, MIN_COLLEGES, MIN_PEOPLE,
                      OUT, SCHEMA_VERSION, SOURCES, TERRITORIES)
-from .majors import FIELD_GROUPS, all_majors
+from .majors import FIELD_GROUPS, all_majors, family_names, family_of
 from .sources import checksum, fetch
 from .validate import check
 
 SCHOOL_COLUMNS = ["id", "name", "city", "state", "lat", "lon", "admits", "campuses", "states", "majors"]
 ROW_COLUMNS = ["school", "code", "year1", "year4", "counted", "in_state"]
-SCHOOL_ROW_COLUMNS = ["major", "year1", "year4"]
+SCHOOL_ROW_COLUMNS = ["major", "year1", "year4", "counted"]
 
 
 def write(path: Path, data) -> None:
@@ -31,6 +31,7 @@ def build(out: Path = OUT) -> None:
     by_code: dict[str, list[dict]] = {}
     for p in programs:
         by_code.setdefault(p["code"], []).append(p)
+    families = family_names(fetch("families"))
     people = pay.read_people(fetch("people"))
     year, levels = prices.read(fetch("prices"))
     area_year, metros = areas.read(fetch("area_prices"))
@@ -57,7 +58,7 @@ def build(out: Path = OUT) -> None:
         if major.fields and (found := pay.figure([p for f in major.fields for p in us_people.get(f, [])])):
             us["majors"][major.id] = found
         index.append({
-            "id": major.id, "name": major.name, "also": list(major.also),
+            "id": major.id, "name": major.name, "also": list(major.also), "family": family_of(major, families),
             # A list, because a browser sorts an object's number-like keys.
             "codes": [[c, by_code[c][0]["title"].rstrip(".")] for c in major.codes if c in by_code],
             "schools": len(rows), "with_pay": sum(r["year4"] is not None for r in rows),
@@ -67,13 +68,15 @@ def build(out: Path = OUT) -> None:
         write(out / "majors" / f"{major.id}.json",
               table(ROW_COLUMNS, [{**r, "in_state": colleges.share_in_state(r)} for r in rows]))
         for r in rows:
-            taught.setdefault(r["school"], []).append({"major": major.id, "year1": r["year1"], "year4": r["year4"]})
+            taught.setdefault(r["school"], []).append({"major": major.id, "year1": r["year1"], "year4": r["year4"], "counted": r["counted"]})
     write(out / "majors.json", index)
     for state, figures in work.items():
         write(out / "work" / f"{state}.json", figures)
     write(out / "us.json", us)
     for school, rows in taught.items():
-        write(out / "schools" / f"{school}.json", table(SCHOOL_ROW_COLUMNS, rows))
+        # The campuses that share the school's figures, when there are others: id, name, state, and 1 when open.
+        shared = by_id[school]["shared"]
+        write(out / "schools" / f"{school}.json", {**table(SCHOOL_ROW_COLUMNS, rows), **({"campuses": shared} if shared else {})})
     write(out / "schools.json", table(SCHOOL_COLUMNS, [
         {**s, "lat": round(s["lat"], 5), "lon": round(s["lon"], 5), "majors": len(taught[s["id"]])} for s in schools]))
     write(out / "states.json", {"price_year": int(year), "states": {

@@ -40,6 +40,16 @@ SCHOOLS = """
 """
 
 
+# Every campus under the federal ID of a school on the map, the main one first. A campus
+# can be on the list without being on the map: it has closed, or teaches no bachelor's degree.
+CAMPUSES = """
+    SELECT s.UNITID, list([c.UNITID, c.INSTNM, c.STABBR, (c.CURROPER = '1')::INT::VARCHAR] ORDER BY c.MAIN DESC, c.INSTNM, c.UNITID::INT)
+    FROM all_schools s JOIN all_schools c USING (OPEID6)
+    WHERE s.UNITID IN (SELECT school FROM programs)
+    GROUP BY 1 HAVING count(*) > 1
+"""
+
+
 def read(programs: Path, schools: Path) -> tuple[list[dict], list[dict]]:
     db = duckdb.connect()
     db.execute(f"CREATE TABLE all_schools AS FROM read_csv('{schools}', all_varchar = true)")
@@ -48,8 +58,10 @@ def read(programs: Path, schools: Path) -> tuple[list[dict], list[dict]]:
     def rows(sql: str, names: str) -> list[dict]:
         return [dict(zip(names.split(), r)) for r in db.execute(sql).fetchall()]
 
+    shared = {school: [[unit, name, state, int(is_open)] for unit, name, state, is_open in campuses]
+              for school, campuses in db.execute(CAMPUSES).fetchall()}
     return (
-        rows(SCHOOLS, "id name city state lat lon admits campuses states"),
+        [{**s, "shared": shared.get(s["id"])} for s in rows(SCHOOLS, "id name city state lat lon admits campuses states")],
         rows("SELECT * FROM programs ORDER BY code, school::INT", "school code title year1 year4 counted in_state us1 us4"),
     )
 

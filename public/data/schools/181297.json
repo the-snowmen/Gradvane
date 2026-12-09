@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4"],"rows":[["health-care-administration",null,null],["health-sciences",null,null],["medical-imaging-and-therapy",71355,null],["nursing",81083,76879]]}
+{"columns":["major","year1","year4","counted"],"rows":[["health-care-administration",null,null,null],["health-sciences",null,null,null],["medical-imaging-and-therapy",71355,null,null],["nursing",81083,76879,249]]}

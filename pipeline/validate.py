@@ -20,6 +20,7 @@ def check(out: Path) -> dict:
     need(len(states) == 51, "a state or DC has no price level")
     need(len({m["id"] for m in majors}) == len(majors), "two majors have the same id")
     need(len({m["name"] for m in majors}) == len(majors), "two majors have the same name")
+    need(all(m["family"] and m["family"][0].isupper() and not m["family"].isupper() for m in majors), "a major has no family, or one in capitals")
     codes = [c for m in majors for c, _ in m["codes"]]
     need(len(set(codes)) == len(codes), "a code is in two majors")
     for s in schools.values():
@@ -39,7 +40,8 @@ def check(out: Path) -> dict:
             need(m["across"] == sorted(m["across"]), f"the range of {m['name']} is not in order")
         for r in table:
             its = by_school[r["school"]].get(m["id"])
-            need(its is not None and (its["year1"], its["year4"]) == (r["year1"], r["year4"]), f"{m['name']} differs in the file of a school")
+            need(its is not None and (its["year1"], its["year4"], its["counted"]) == (r["year1"], r["year4"], r["counted"]), f"{m['name']} differs in the file of a school")
+            need((r["year4"] is None) == (r["counted"] is None), f"{m['name']} has pay without a count of graduates, or a count without pay")
             need(r["code"] in dict(m["codes"]), f"{m['name']} has a row of another major")
             for k in ("year1", "year4"):
                 need(r[k] is None or 5_000 < r[k] < 400_000, f"{m['name']} has pay of {r[k]}")
@@ -50,6 +52,12 @@ def check(out: Path) -> dict:
     need(taught == schools.keys(), "a school teaches no major")
     need(sum(map(len, by_school.values())) == rows, "the files of the schools have other rows")
     need(all(len(by_school[s]) == schools[s]["majors"] for s in schools), "a count of majors is wrong")
+    for s in schools.values():
+        named = json.loads((out / "schools" / f"{s['id']}.json").read_text(encoding="utf-8")).get("campuses")
+        need((named is None) == (s["campuses"] == 1), f"{s['name']} shares its figures and names no campus, or the other way around")
+        if named:
+            need(len(named) == s["campuses"] and len({state for _, _, state, _ in named}) == s["states"], f"the campuses of {s['name']} do not match their count")
+            need([unit for unit, _, _, _ in named].count(s["id"]) == 1, f"{s['name']} is not among its own campuses")
     towns = load(out / "towns.json")
     need(len({(t["name"], t["state"]) for t in towns}) == len(towns), "a town is listed twice")
     zips = [z for p in sorted((out / "zips").glob("*.json")) for z in json.loads(p.read_text()).values()]

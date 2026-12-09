@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4"],"rows":[["biology",null,null],["health-professions-and-related-clinical-sciences-other-5199",null,null],["medical-imaging-and-therapy",80562,73221],["nursing",78670,75490]]}
+{"columns":["major","year1","year4","counted"],"rows":[["biology",null,null,null],["health-professions-and-related-clinical-sciences-other-5199",null,null,null],["medical-imaging-and-therapy",80562,73221,26],["nursing",78670,75490,146]]}

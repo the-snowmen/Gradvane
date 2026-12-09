@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4"],"rows":[["biology",null,29249],["business-administration",null,45474],["english",null,null],["kinesiology-and-exercise-science",null,null],["mathematics",null,null],["music",null,null],["religious-studies",null,null]]}
+{"columns":["major","year1","year4","counted"],"rows":[["biology",null,29249,20],["business-administration",null,45474,23],["english",null,null,null],["kinesiology-and-exercise-science",null,null,null],["mathematics",null,null,null],["music",null,null,null],["religious-studies",null,null,null]]}

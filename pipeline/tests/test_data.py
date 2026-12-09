@@ -139,3 +139,33 @@ def test_each_school_has_a_file_of_its_majors():
     assert madison["majors"] == len(own) == 97
     assert sum(r["year4"] is not None for r in own.values()) == 70
     assert own["computer-science"]["year4"] == 119655
+
+
+def test_each_major_names_its_federal_family():
+    assert MAJORS["Music"]["family"] == "Visual and performing arts"
+    assert MAJORS["Accounting"]["family"] == "Business, management, marketing, and related support services"
+    # Joined from codes of two families: it has the family of the code it is named for.
+    assert [code[:2] for code, _ in MAJORS["Information systems"]["codes"]] == ["52", "11"]
+    assert MAJORS["Information systems"]["family"] == MAJORS["Accounting"]["family"]
+    assert len({m["family"] for m in MAJORS.values()}) == 38
+
+
+def school_file(name):
+    return json.loads((OUT / "schools" / f"{SCHOOLS[name]['id']}.json").read_text(encoding="utf-8"))
+
+
+def test_a_school_that_shares_its_figures_names_the_campuses():
+    milwaukee = school_file("University of Wisconsin-Milwaukee")["campuses"]
+    assert [name for _, name, _, _ in milwaukee] == ["University of Wisconsin-Milwaukee", "University of Wisconsin-Milwaukee Flex"]
+    assert milwaukee[0][0] == SCHOOLS["University of Wisconsin-Milwaukee"]["id"]
+    herzing = school_file("Herzing University-Madison")["campuses"]
+    assert (len(herzing), len({state for _, _, state, _ in herzing})) == (12, 8)
+    assert "campuses" not in school_file("University of Wisconsin-Madison")
+    # A campus that has closed is still named, and marked.
+    shared = [c for s in SCHOOLS.values() if s["campuses"] > 1 for c in school_file(s["name"])["campuses"]]
+    assert {is_open for _, _, _, is_open in shared} == {0, 1}
+
+
+def test_a_school_file_counts_the_graduates_behind_each_figure():
+    its = {r["major"]: r for r in load(OUT / "schools" / f"{SCHOOLS['University of Wisconsin-Milwaukee']['id']}.json")}
+    assert its["accounting"]["counted"] == at("Accounting", "University of Wisconsin-Milwaukee")["counted"] == 145

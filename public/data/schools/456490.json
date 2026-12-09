@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4"],"rows":[["civil-engineering",37594,null],["electrical-engineering",47386,null],["mechanical-engineering",45286,null]]}
+{"columns":["major","year1","year4","counted"],"rows":[["civil-engineering",37594,null,null],["electrical-engineering",47386,null,null],["mechanical-engineering",45286,null,null]],"campuses":[["243577","Universidad Politecnica de Puerto Rico","PR",1],["456481","Polytechnic University of Puerto Rico-Miami","FL",0],["456490","Polytechnic University of Puerto Rico-Orlando","FL",1]]}

@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4"],"rows":[["engineering-engineering-related-technologies-technicians-other-1599",60468,75677],["hospitality-management",46334,null],["medical-imaging-and-therapy",null,51385]]}
+{"columns":["major","year1","year4","counted"],"rows":[["engineering-engineering-related-technologies-technicians-other-1599",60468,75677,43],["hospitality-management",46334,null,null],["medical-imaging-and-therapy",null,51385,21]],"campuses":[["201441","Bowling Green State University-Main Campus","OH",1],["201432","Bowling Green State University-Firelands","OH",1]]}

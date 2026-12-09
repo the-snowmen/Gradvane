@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4"],"rows":[["dental-hygiene",null,74215],["medical-laboratory-science",null,null],["nursing",82566,89750]]}
+{"columns":["major","year1","year4","counted"],"rows":[["dental-hygiene",null,74215,23],["medical-laboratory-science",null,null,null],["nursing",82566,89750,429]]}

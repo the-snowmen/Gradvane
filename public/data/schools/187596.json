@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4"],"rows":[["biology",null,null],["computer-science",null,null],["electrical-engineering",null,null],["environmental-science",null,null],["ethnic-and-gender-studies",null,null],["industrial-engineering",null,null]]}
+{"columns":["major","year1","year4","counted"],"rows":[["biology",null,null,null],["computer-science",null,null,null],["electrical-engineering",null,null,null],["environmental-science",null,null,null],["ethnic-and-gender-studies",null,null,null],["industrial-engineering",null,null,null]]}

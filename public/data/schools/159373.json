@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4"],"rows":[["dental-hygiene",72209,67665],["medical-imaging-and-therapy",66426,71726],["medical-laboratory-science",65675,65640],["nursing",81112,81519]]}
+{"columns":["major","year1","year4","counted"],"rows":[["dental-hygiene",72209,67665,54],["medical-imaging-and-therapy",66426,71726,25],["medical-laboratory-science",65675,65640,35],["nursing",81112,81519,266]]}

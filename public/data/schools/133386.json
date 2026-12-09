@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4"],"rows":[["computer-science",48619,69567],["elementary-and-secondary-education",50419,50619],["engineering-general",62328,null],["nursing",84812,91166],["special-education",null,null],["subject-teaching",null,null]]}
+{"columns":["major","year1","year4","counted"],"rows":[["computer-science",48619,69567,27],["elementary-and-secondary-education",50419,50619,48],["engineering-general",62328,null,null],["nursing",84812,91166,116],["special-education",null,null,null],["subject-teaching",null,null,null]]}

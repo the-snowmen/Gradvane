@@ -5,7 +5,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / "pipeline" / ".cache"
 OUT = ROOT / "public" / "data"
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 # The checksum is of the file the numbers in the tests were worked out from. When a
 # source publishes a new release, change the address and the checksum together.
@@ -25,6 +25,14 @@ SOURCES = {
         "url": "https://ed-public-download.scorecard.network/downloads/Most-Recent-Cohorts-Institution_11022026.zip",
         "member": "Most-Recent-Cohorts-Institution.csv",
         "sha256": "4c31be45bb6defc17a972a8084a88d3d7ba4a4044884ea9529c03c7570a7305d",
+    },
+    "families": {
+        "title": "Classification of Instructional Programs",
+        "publisher": "National Center for Education Statistics",
+        "release": "2020",
+        "url": "https://nces.ed.gov/ipeds/cipcode/Files/CIPCode2020.csv",
+        "member": None,  # not an archive
+        "sha256": "6cf0882c1f5beb94981d0a1a72285ab5cf633759f45433fb909afbfb6d6b2657",
     },
     # Too large to read on every build: 51 zips, 2.3 GB. pipeline/people.py makes one small
     # file of them, and the checksum is of the rows in it.

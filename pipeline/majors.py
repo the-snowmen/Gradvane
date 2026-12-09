@@ -22,7 +22,9 @@ Looked at and kept apart:
 young graduates who work in a state. Codes not listed here are majors of their own, with
 the name the source gives and no Census figure.
 """
+import csv
 import re
+from pathlib import Path
 from typing import NamedTuple
 
 
@@ -177,6 +179,20 @@ def tidy(title: str) -> str:
     title = re.sub(r"\s+", " ", title).strip().rstrip(".")
     return title[:1] + re.sub(r"[A-Za-z]+", lambda w: w[0] if w[0] in PROPER or w[0].isupper() and len(w[0]) > 1 and w[0][1].isupper()
                               else w[0].lower(), " " + title)[2:]
+
+
+def family_names(path: Path) -> dict[str, str]:
+    """The federal families of majors, by the two digits a code starts with: "50" is
+    "Visual and performing arts". The source writes them in capitals, and its codes as
+    ="50" so that a spreadsheet keeps the zero."""
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        rows = [(r["CIPCode"].strip('="'), r["CIPTitle"]) for r in csv.DictReader(f)]
+    return {code: re.sub(r"\s+", " ", title).strip().rstrip(".").capitalize() for code, title in rows if len(code) == 2}
+
+
+def family_of(major: Major, names: dict[str, str]) -> str:
+    """The family of the code the major is named for. Five majors join codes of two families."""
+    return names[major.codes[0][:2]]
 
 
 def all_majors(titles: dict[str, str]) -> list[Major]:

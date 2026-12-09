@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4"],"rows":[["health-care-administration",null,50009],["nursing",76437,71148],["pre-health-programs",null,null],["public-health",null,null]]}
+{"columns":["major","year1","year4","counted"],"rows":[["health-care-administration",null,50009,16],["nursing",76437,71148,239],["pre-health-programs",null,null,null],["public-health",null,null,null]]}

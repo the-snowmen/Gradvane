@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4"],"rows":[["business-administration",null,56375],["computer-science",null,null],["elementary-and-secondary-education",null,null],["ethnic-and-gender-studies",null,null],["natural-sciences-3018",null,null],["social-work",null,null]]}
+{"columns":["major","year1","year4","counted"],"rows":[["business-administration",null,56375,28],["computer-science",null,null,null],["elementary-and-secondary-education",null,null,null],["ethnic-and-gender-studies",null,null,null],["natural-sciences-3018",null,null,null],["social-work",null,null,null]]}

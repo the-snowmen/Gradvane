@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4"],"rows":[["biology",39693,82769],["health-care-administration",null,null],["nursing",87471,86383]]}
+{"columns":["major","year1","year4","counted"],"rows":[["biology",39693,82769,82],["health-care-administration",null,null,null],["nursing",87471,86383,202]],"campuses":[["215770","Saint Joseph's University - Philadelphia","PA",1],["442356","Saint Joseph's University - Lancaster","PA",1]]}

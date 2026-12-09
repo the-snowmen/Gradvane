@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4"],"rows":[["art",null,null],["ecology-and-evolution",36862,44652],["environmental-science",45263,53934],["wildlife-management",36614,39017]]}
+{"columns":["major","year1","year4","counted"],"rows":[["art",null,null,null],["ecology-and-evolution",36862,44652,19],["environmental-science",45263,53934,72],["wildlife-management",36614,39017,59]],"campuses":[["161572","Unity Environmental University","ME",1],["16157202","Unity Environmental University - Unity","ME",1]]}

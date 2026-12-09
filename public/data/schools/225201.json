@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4"],"rows":[["business-administration",47796,48295],["information-technology",43373,58501],["nursing",76005,null]]}
+{"columns":["major","year1","year4","counted"],"rows":[["business-administration",47796,48295,50],["information-technology",43373,58501,71],["nursing",76005,null,null]]}

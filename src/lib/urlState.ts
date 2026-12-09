@@ -2,36 +2,50 @@
 
 import type { Place } from '../data/types'
 import { HIGHEST_PAY, orderFrom, orderKey, type Order } from './order'
-import { DISTANCE } from './programs'
+import { DISTANCE, WHOLE_US } from './programs'
 
 export interface AppState {
   major: string
-  from: Place
+  /** Null for the whole US. */
+  from: Place | null
+  /** WHOLE_US for every school, even with a place. */
   miles: number
-  view: 'near' | 'rate'
+  /** The list of schools, colleges by admission rate, or the page of one school. */
+  view: 'near' | 'rate' | 'school'
   school: string | null
   order: Order
-  /** Whether schools that show no pay are left out of the list and the map. */
-  hide: boolean
+  /** Whether schools that show no pay are left out of the list and the map. Null for the default: left out in the whole US. */
+  hide: boolean | null
 }
 
-/** What the page opens on. The point is the one the town list has for La Crosse. */
+/** What the page opens on: the whole US. */
 export const START: AppState = {
   major: 'accounting',
-  from: { label: 'La Crosse, WI', lat: 43.825, lon: -91.225 },
+  from: null,
   miles: 100,
   view: 'near',
   school: null,
   order: HIGHEST_PAY,
-  hide: false,
+  hide: null,
 }
 
+/** Whether every school in the US is listed. */
+export const isWhole = ({ from, miles }: Pick<AppState, 'from' | 'miles'>): boolean => from === null || miles === WHOLE_US
+
+/** Whether schools without pay are left out. */
+export const hides = (state: AppState): boolean => state.hide ?? isWhole(state)
+
 export function writeState(state: AppState): string {
-  const out = new URLSearchParams({ major: state.major, from: state.from.label, at: `${state.from.lat},${state.from.lon}`, miles: String(state.miles) })
+  const out = new URLSearchParams({ major: state.major })
+  if (state.from) {
+    out.set('from', state.from.label)
+    out.set('at', `${state.from.lat},${state.from.lon}`)
+    out.set('miles', String(state.miles))
+  }
   if (state.view !== 'near') out.set('view', state.view)
   if (state.school) out.set('school', state.school)
   if (orderKey(state.order) !== orderKey(HIGHEST_PAY)) out.set('sort', orderKey(state.order))
-  if (state.hide) out.set('nopay', 'hide')
+  if (state.hide !== null) out.set('nopay', state.hide ? 'hide' : 'show')
   return `#${out}`
 }
 
@@ -46,10 +60,10 @@ export function readState(hash: string): AppState {
   return {
     major: /^[a-z0-9-]{1,120}$/.test(given.get('major') ?? '') ? given.get('major')! : START.major,
     from: goodPlace ? { label, lat, lon } : START.from,
-    miles: miles >= DISTANCE.low && miles <= DISTANCE.high && miles % DISTANCE.step === 0 ? miles : START.miles,
-    view: given.get('view') === 'rate' ? 'rate' : 'near',
+    miles: miles >= DISTANCE.low && miles <= WHOLE_US && miles % DISTANCE.step === 0 ? miles : START.miles,
+    view: given.get('view') === 'rate' ? 'rate' : given.get('view') === 'school' && /^\d{6,8}$/.test(given.get('school') ?? '') ? 'school' : 'near',
     school: /^\d{6,8}$/.test(given.get('school') ?? '') ? given.get('school') : null,
     order: orderFrom(given.get('sort')) ?? HIGHEST_PAY,
-    hide: given.get('nopay') === 'hide',
+    hide: given.get('nopay') === 'hide' ? true : given.get('nopay') === 'show' ? false : null,
   }
 }

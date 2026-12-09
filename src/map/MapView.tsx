@@ -1,10 +1,10 @@
 import { AttributionControl, Map as MapLibreMap, NavigationControl, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 
 import type { Place } from '../data/types'
-import { boundsOf, circle, labelSpot, spread } from '../lib/geo'
+import { boundsOf, labelSpot, spread } from '../lib/geo'
 import { stepOf } from '../lib/pay'
 import { townOf } from '../lib/placeSearch'
 import type { Near } from '../lib/programs'
@@ -30,9 +30,15 @@ export interface Inset {
 
 interface Props {
   theme: Theme
-  place: Place
-  miles: number
+  /** Where a search starts. Null for the whole US. */
+  place: Place | null
+  /** The circle of the distance, when there is one. */
+  ring: [number, number][] | null
+  /** What the map keeps in view. */
+  area: [number, number][]
   near: readonly Near[]
+  /** A state whose schools stand out. The others are faint. */
+  focus: string | null
   /** The school that was pressed, and the one under the pointer. */
   selected: string | null
   pointed: string | null
@@ -46,20 +52,19 @@ interface Props {
 }
 
 export function MapView(props: Props) {
-  const { theme, place, miles, inset } = props
+  const { theme, place, area, inset } = props
   const boxRef = useRef<HTMLDivElement>(null)
   const [map, setMap] = useState<MapLibreMap | null>(null)
   const [failed, setFailed] = useState(false)
-  const applied = useRef({ theme, town: townOf(place) })
+  const applied = useRef({ theme, town: place ? townOf(place) : '' })
   // Read through a ref where the map is built, so it is built only once.
   const live = useRef(props)
   live.current = props
 
   const dotsRef = useRef(NO_DOTS)
 
-  const ring = useMemo(() => circle(place, miles), [place, miles])
-  const ringRef = useRef(ring)
-  ringRef.current = ring
+  const areaRef = useRef(area)
+  areaRef.current = area
 
   const padding = useCallback(() => {
     const now = live.current.inset
@@ -76,7 +81,7 @@ export function MapView(props: Props) {
       made = new MapLibreMap({
         container,
         style: createMapStyle(applied.current.theme, applied.current.town, NO_DOTS),
-        bounds: boundsOf(ringRef.current),
+        bounds: boundsOf(areaRef.current),
         fitBoundsOptions: { padding: padding() },
         minZoom: 2.5,
         maxZoom: 14,
@@ -114,11 +119,12 @@ export function MapView(props: Props) {
 
   useEffect(() => {
     if (!map) return
-    const town = townOf(place)
+    const town = place ? townOf(place) : ''
     if (applied.current.theme !== theme) map.setStyle(createMapStyle(theme, town, dotsRef.current))
     else if (applied.current.town !== town) {
       const name = () => {
-        for (const [layer, filter] of Object.entries(townFilters(townOf(live.current.place)))) if (map.getLayer(layer)) map.setFilter(layer, filter)
+        const now = live.current.place
+        for (const [layer, filter] of Object.entries(townFilters(now ? townOf(now) : ''))) if (map.getLayer(layer)) map.setFilter(layer, filter)
       }
       if (map.isStyleLoaded()) name()
       else map.once('idle', name)
@@ -126,21 +132,21 @@ export function MapView(props: Props) {
     applied.current = { theme, town }
   }, [map, theme, place])
 
-  // Keep the whole circle in view, in the part of the map that nothing covers.
+  // Keep the whole circle, or the 48 states, in view, in the part of the map that nothing covers.
   const fitted = useRef<string | null>(null)
   useEffect(() => {
     if (!map) return
-    const wanted = JSON.stringify([ring[0], inset])
+    const wanted = JSON.stringify([area[0], area.length, inset])
     const first = fitted.current === null
     if (fitted.current === wanted) return
     fitted.current = wanted
-    map.fitBounds(boundsOf(ring), { padding: padding(), duration: first || prefersReducedMotion() ? 0 : 500 })
-  }, [map, ring, inset, padding])
+    map.fitBounds(boundsOf(area), { padding: padding(), duration: first || prefersReducedMotion() ? 0 : 500 })
+  }, [map, area, inset, padding])
 
   return (
     <>
       <div className="map" ref={boxRef} role="region" aria-label="Map of the schools" />
-      {map && createPortal(<Schools {...props} map={map} ring={ring} dotsRef={dotsRef} />, map.getCanvasContainer())}
+      {map && createPortal(<Schools {...props} map={map} dotsRef={dotsRef} />, map.getCanvasContainer())}
       {map && <StartMenu map={map} inset={inset} onStart={props.onStart} />}
       {failed && <p className="map-failed">The map cannot be shown in this browser. The list still works.</p>}
     </>
@@ -148,7 +154,7 @@ export function MapView(props: Props) {
 }
 
 /** The circle, the starting town and the schools, drawn over the map and moved with it. */
-function Schools({ map, ring, place, near, selected, pointed, filedUnder, inset, onSelect, onPoint, dotsRef }: Props & { map: MapLibreMap; ring: [number, number][]; dotsRef: RefObject<GeoJSON.FeatureCollection> }) {
+function Schools({ map, ring, place, near, focus, selected, pointed, filedUnder, inset, onSelect, onPoint, dotsRef }: Props & { map: MapLibreMap; dotsRef: RefObject<GeoJSON.FeatureCollection> }) {
   const ringRef = useRef<SVGPathElement>(null)
   const startRef = useRef<SVGGElement>(null)
   const nameRef = useRef<SVGTextElement>(null)
@@ -157,7 +163,7 @@ function Schools({ map, ring, place, near, selected, pointed, filedUnder, inset,
   const pressedAt = useRef<[number, number]>([0, 0])
 
   // Many schools get smaller dots, so a large city is not one blob.
-  const r = near.length > 60 ? 5.5 : 8
+  const r = near.length > 300 ? 4 : near.length > 60 ? 5.5 : 8
   const shownId = pointed ?? selected
   const shown = near.find((program) => program.id === shownId) ?? null
 
@@ -169,22 +175,24 @@ function Schools({ map, ring, place, near, selected, pointed, filedUnder, inset,
       const point = map.project([lon, lat])
       return [point.x, point.y]
     }
-    const start = xy(place.lon, place.lat)
+    const start = place ? xy(place.lon, place.lat) : null
     const spots = near.map((program) => xy(program.lon, program.lat))
     const zoom = map.getZoom()
-    if (shifts.current?.zoom !== zoom || shifts.current.near !== near) {
+    // While the map zooms, the dots keep the shifts they had: with a thousand of them, working
+    // them out for every frame would make it stutter. They are worked out again when it stops.
+    if (!shifts.current || shifts.current.near !== near || (shifts.current.zoom !== zoom && !map.isZooming())) {
       const apart = spread(spots, start, r * 2 + 3)
       shifts.current = { zoom, near, by: apart.map(([x, y], i) => [x - spots[i][0], y - spots[i][1]]) }
       const name = nameRef.current
-      if (name) {
+      if (name && start) {
         const spot = labelSpot(start, name.getComputedTextLength(), apart, r)
         name.setAttribute('x', String(spot.x))
         name.setAttribute('y', String(spot.y))
       }
     }
     const { by } = shifts.current
-    ringRef.current?.setAttribute('d', `M${ring.map(([lon, lat]) => xy(lon, lat).map((v) => v.toFixed(1)).join(' ')).join('L')}Z`)
-    startRef.current?.setAttribute('transform', `translate(${start.join(' ')})`)
+    if (ring) ringRef.current?.setAttribute('d', `M${ring.map(([lon, lat]) => xy(lon, lat).map((v) => v.toFixed(1)).join(' ')).join('L')}Z`)
+    if (start) startRef.current?.setAttribute('transform', `translate(${start.join(' ')})`)
     near.forEach((program, i) => {
       const [x, y] = [spots[i][0] + by[i][0], spots[i][1] + by[i][1]]
       dotRefs.current.get(program.id)?.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`)
@@ -209,7 +217,7 @@ function Schools({ map, ring, place, near, selected, pointed, filedUnder, inset,
     const tell = () => {
       const points = [
         ...near.map((program, i) => ({ at: map.project([program.lon, program.lat]), by: shifts.current?.by[i] ?? [0, 0] })),
-        { at: map.project([place.lon, place.lat]), by: [0, 0] },
+        ...(place ? [{ at: map.project([place.lon, place.lat]), by: [0, 0] }] : []),
       ]
       dotsRef.current = {
         type: 'FeatureCollection',
@@ -232,9 +240,11 @@ function Schools({ map, ring, place, near, selected, pointed, filedUnder, inset,
   useLayoutEffect(() => {
     draw()
     map.on('move', draw)
+    map.on('zoomend', draw)
     map.on('resize', draw)
     return () => {
       map.off('move', draw)
+      map.off('zoomend', draw)
       map.off('resize', draw)
     }
   }, [map, draw])
@@ -245,11 +255,11 @@ function Schools({ map, ring, place, near, selected, pointed, filedUnder, inset,
   return (
     <>
       <svg className="schools" aria-hidden="true">
-        <path className="ring" ref={ringRef} />
+        {ring && <path className="ring" ref={ringRef} />}
         {order.map((program) => (
           <g
             key={program.id}
-            className="school"
+            className={focus && program.state !== focus ? 'school is-faint' : 'school'}
             data-school={program.id}
             ref={(node) => {
               if (node) dotRefs.current.set(program.id, node)
@@ -269,13 +279,15 @@ function Schools({ map, ring, place, near, selected, pointed, filedUnder, inset,
             <Dot step={program.year4 === null ? null : stepOf(program.year4)} r={r} on={program.id === shownId} />
           </g>
         ))}
-        <g ref={startRef}>
-          <circle className="start" r="7" />
-          <circle className="start-dot" r="2.5" />
-          <text className="start-name" ref={nameRef}>
-            {townOf(place)}
-          </text>
-        </g>
+        {place && (
+          <g ref={startRef}>
+            <circle className="start" r="7" />
+            <circle className="start-dot" r="2.5" />
+            <text className="start-name" ref={nameRef}>
+              {townOf(place)}
+            </text>
+          </g>
+        )}
       </svg>
       {shown && (
         <div className="tip" ref={tipRef}>

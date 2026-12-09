@@ -15,7 +15,8 @@ const REACH = 14
 interface Props {
   colleges: readonly Rated[]
   groups: readonly AdmissionGroup[]
-  miles: number
+  /** Null in the whole US: every college is drawn as near. */
+  miles: number | null
   narrow: boolean
   selected: string | null
   pointed: string | null
@@ -25,6 +26,9 @@ interface Props {
 }
 
 /** Every college as a dot: pay against the share of applicants it admits. */
+/** Whether a college is within the distance, or there is none. */
+const within = (college: Near, miles: number | null): boolean => miles === null || (college.miles !== null && college.miles <= miles)
+
 export function RateChart({ colleges, groups, miles, narrow, selected, pointed, filedUnder, onSelect, onPoint }: Props) {
   const boxRef = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ width: 0, height: 0 })
@@ -56,7 +60,7 @@ export function RateChart({ colleges, groups, miles, narrow, selected, pointed, 
     let best: { id: string; off: number } | null = null
     for (const spot of spots) {
       // Nearby colleges have larger dots, drawn over the others, so they win when both are close.
-      const off = Math.hypot(spot.x - x, spot.y - y) - (spot.college.miles <= miles ? 4 : 0)
+      const off = Math.hypot(spot.x - x, spot.y - y) - (within(spot.college, miles) ? 4 : 0)
       if (off < REACH && (!best || off < best.off)) best = { id: spot.college.id, off }
     }
     return best?.id ?? null
@@ -108,11 +112,11 @@ export function RateChart({ colleges, groups, miles, narrow, selected, pointed, 
             </text>
             <Far spots={spots} miles={miles} r={dot} />
             {spots
-              .filter(({ college }) => college.miles <= miles || college.id === shown?.college.id)
+              .filter(({ college }) => within(college, miles) || college.id === shown?.college.id)
               .toSorted((a, b) => Number(a === shown) - Number(b === shown))
               .map(({ college, x, y }) =>
-                college.miles <= miles ? (
-                  <Dot key={college.id} step={stepOf(college.year4)} r={dot + 3} on={college.id === shown?.college.id} x={x} y={y} />
+                within(college, miles) ? (
+                  <Dot key={college.id} step={stepOf(college.year4)} r={miles === null ? dot + 0.5 : dot + 3} on={college.id === shown?.college.id} x={x} y={y} />
                 ) : (
                   <g key={college.id}>
                     <circle className="dot-on" cx={x} cy={y} r={dot + 5} />
@@ -134,7 +138,7 @@ export function RateChart({ colleges, groups, miles, narrow, selected, pointed, 
           </svg>
         )}
         {/* A college nearby has its label on the map, unless the pointer is on the chart. */}
-        {shown && (pointed !== null || shown.college.miles > miles) && (
+        {shown && (pointed !== null || !within(shown.college, miles)) && (
           <div
             className={`tip tip--chart${shown.x > width / 2 ? ' tip--left' : ''}`}
             style={{ [shown.x > width / 2 ? 'right' : 'left']: (shown.x > width / 2 ? width - shown.x : shown.x) + 14, top: Math.max(0, shown.y - 14) }}
@@ -149,15 +153,19 @@ export function RateChart({ colleges, groups, miles, narrow, selected, pointed, 
 }
 
 /** The colleges farther away. There can be over a thousand, so they are drawn once. */
-const Far = memo(function Far({ spots, miles, r }: { spots: readonly { college: Rated; x: number; y: number }[]; miles: number; r: number }) {
-  return spots.filter(({ college }) => college.miles > miles).map(({ college, x, y }) => <circle key={college.id} className="far" cx={x} cy={y} r={r} />)
+const Far = memo(function Far({ spots, miles, r }: { spots: readonly { college: Rated; x: number; y: number }[]; miles: number | null; r: number }) {
+  return spots.filter(({ college }) => !within(college, miles)).map(({ college, x, y }) => <circle key={college.id} className="far" cx={x} cy={y} r={r} />)
 })
 
-function RateKey({ miles, groups }: { miles: number; groups: boolean }) {
+function RateKey({ miles, groups }: { miles: number | null; groups: boolean }) {
   return (
     <div className="key">
-      <KeyItem mark={<circle className="plain" cx="7" cy="7" r="6" />}>Within {miles} miles</KeyItem>
-      <KeyItem mark={<circle className="far" cx="7" cy="7" r="3.5" />}>Other US colleges</KeyItem>
+      {miles !== null && (
+        <>
+          <KeyItem mark={<circle className="plain" cx="7" cy="7" r="6" />}>Within {miles} miles</KeyItem>
+          <KeyItem mark={<circle className="far" cx="7" cy="7" r="3.5" />}>Other US colleges</KeyItem>
+        </>
+      )}
       {groups && (
         <KeyItem width={18} mark={<line className="typical" x1="2" x2="16" y1="7" y2="7" />}>
           Typical college in the group

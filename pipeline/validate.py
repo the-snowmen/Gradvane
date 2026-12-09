@@ -26,6 +26,8 @@ def check(out: Path) -> dict:
         need(-15 < s["lat"] < 72 and (s["lon"] < -64 or s["lon"] > 130), f"{s['name']} is off the map")
         need(s["admits"] is None or 0 < s["admits"] <= 1, f"{s['name']} has an odd admission rate")
     rows = pay = 0
+    by_school = {p.stem: {r["major"]: r for r in load(p)} for p in (out / "schools").glob("*.json")}
+    need(by_school.keys() == schools.keys(), "a school has no file, or a file has no school")
     taught: set[str] = set()
     for m in majors:
         table = load(out / "majors" / f"{m['id']}.json")
@@ -33,7 +35,11 @@ def check(out: Path) -> dict:
         need(len(set(ids)) == len(ids), f"a school is in {m['name']} twice")
         need(set(ids) <= schools.keys(), f"{m['name']} has a school that is not in the list")
         need(len(ids) == m["schools"], f"the count of {m['name']} is wrong")
+        if m["across"]:
+            need(m["across"] == sorted(m["across"]), f"the range of {m['name']} is not in order")
         for r in table:
+            its = by_school[r["school"]].get(m["id"])
+            need(its is not None and (its["year1"], its["year4"]) == (r["year1"], r["year4"]), f"{m['name']} differs in the file of a school")
             need(r["code"] in dict(m["codes"]), f"{m['name']} has a row of another major")
             for k in ("year1", "year4"):
                 need(r[k] is None or 5_000 < r[k] < 400_000, f"{m['name']} has pay of {r[k]}")
@@ -42,6 +48,8 @@ def check(out: Path) -> dict:
         pay += sum(r["year4"] is not None for r in table)
         taught |= set(ids)
     need(taught == schools.keys(), "a school teaches no major")
+    need(sum(map(len, by_school.values())) == rows, "the files of the schools have other rows")
+    need(all(len(by_school[s]) == schools[s]["majors"] for s in schools), "a count of majors is wrong")
     towns = load(out / "towns.json")
     need(len({(t["name"], t["state"]) for t in towns}) == len(towns), "a town is listed twice")
     zips = [z for p in sorted((out / "zips").glob("*.json")) for z in json.loads(p.read_text()).values()]

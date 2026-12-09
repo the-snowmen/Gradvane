@@ -5,14 +5,15 @@ from importlib.metadata import version
 from pathlib import Path
 
 from . import colleges, pay, prices, towns
-from .config import (ADMIT_SPLITS, AGES, DOLLARS, MAX_MARGIN, MAX_RANGE_MARGIN, MIN_COLLEGES, MIN_PEOPLE,
+from .config import (ACROSS_ENDS, ADMIT_SPLITS, AGES, DOLLARS, MAX_MARGIN, MAX_RANGE_MARGIN, MIN_ACROSS, MIN_COLLEGES, MIN_PEOPLE,
                      OUT, SCHEMA_VERSION, SOURCES, TERRITORIES, WORK_STATES)
 from .majors import all_majors
 from .sources import checksum, fetch
 from .validate import check
 
-SCHOOL_COLUMNS = ["id", "name", "city", "state", "lat", "lon", "admits", "campuses", "states"]
+SCHOOL_COLUMNS = ["id", "name", "city", "state", "lat", "lon", "admits", "campuses", "states", "majors"]
 ROW_COLUMNS = ["school", "code", "year1", "year4", "counted", "in_state"]
+SCHOOL_ROW_COLUMNS = ["major", "year1", "year4"]
 
 
 def write(path: Path, data) -> None:
@@ -36,6 +37,7 @@ def build(out: Path = OUT) -> None:
     if out.exists():
         shutil.rmtree(out)
     index = []
+    taught: dict[str, list[dict]] = {}
     for major in all_majors({c: ps[0]["title"] for c, ps in by_code.items()}):
         rows = colleges.rows_of(major, by_code)
         if not rows:
@@ -48,13 +50,17 @@ def build(out: Path = OUT) -> None:
             "codes": [[c, by_code[c][0]["title"].rstrip(".")] for c in major.codes if c in by_code],
             "schools": len(rows), "with_pay": sum(r["year4"] is not None for r in rows),
             "us": {k: next((p[f"us{k[-1]}"] for p in named if p[f"us{k[-1]}"]), None) for k in ("year1", "year4")},
-            "work": work, "admission": colleges.by_admission(rows, by_id),
+            "across": colleges.across(rows), "work": work, "admission": colleges.by_admission(rows, by_id),
         })
         write(out / "majors" / f"{major.id}.json",
               table(ROW_COLUMNS, [{**r, "in_state": colleges.share_in_state(r)} for r in rows]))
+        for r in rows:
+            taught.setdefault(r["school"], []).append({"major": major.id, "year1": r["year1"], "year4": r["year4"]})
     write(out / "majors.json", index)
+    for school, rows in taught.items():
+        write(out / "schools" / f"{school}.json", table(SCHOOL_ROW_COLUMNS, rows))
     write(out / "schools.json", table(SCHOOL_COLUMNS, [
-        {**s, "lat": round(s["lat"], 5), "lon": round(s["lon"], 5)} for s in schools]))
+        {**s, "lat": round(s["lat"], 5), "lon": round(s["lon"], 5), "majors": len(taught[s["id"]])} for s in schools]))
     write(out / "states.json", {"price_year": int(year), "states": {
         abbr: {"name": name, "prices": levels[name]} for name, abbr in prices.STATES.items()}})
 
@@ -70,7 +76,8 @@ def build(out: Path = OUT) -> None:
         "sources": {k: {n: v for n, v in s.items() if n != "member"} for k, s in SOURCES.items()},
         "rules": {
             "ages": AGES, "min_people": MIN_PEOPLE, "max_margin": MAX_MARGIN, "max_range_margin": MAX_RANGE_MARGIN,
-            "admit_splits": ADMIT_SPLITS, "min_colleges": MIN_COLLEGES, "left_out_of_admission": TERRITORIES,
+            "admit_splits": ADMIT_SPLITS, "min_colleges": MIN_COLLEGES,
+            "across_ends": ACROSS_ENDS, "min_across": MIN_ACROSS, "left_out_of_admission": TERRITORIES,
         },
         "counts": counts,
         "tools": {"duckdb": version("duckdb")},

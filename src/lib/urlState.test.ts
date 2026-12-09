@@ -1,21 +1,33 @@
 import { describe, expect, it } from 'vitest'
 
-import { towns } from '../data/files'
-import { START, readState, writeState, type AppState } from './urlState'
+import { WHOLE_US } from './programs'
+import { START, hides, isWhole, readState, writeState, type AppState } from './urlState'
 
 describe('the address', () => {
   it('gives back what was written', () => {
     const state: AppState = { major: 'computer-science', from: { label: "Coeur d'Alene, ID", lat: 47.694, lon: -116.79 }, miles: 250, view: 'rate', school: '240268', order: { by: 'miles', up: false }, hide: true }
     expect(readState(writeState(state))).toEqual(state)
     expect(readState(writeState(START))).toEqual(START)
+    expect(readState(writeState({ ...START, hide: false }))).toEqual({ ...START, hide: false })
+    expect(writeState(START)).toBe('#major=accounting')
   })
 
   it.each(['', '#', '#major=../x&miles=7&at=a,b&from=x&school=<b>&sort=lat-up&nopay=1', '#miles=1e9&at=99,400&from=Nowhere, ZZ', '#%E0%A4%A'])('opens on the example for %s', (hash) => {
     expect(readState(hash)).toEqual(START)
   })
 
-  it('opens on the point the town list has for La Crosse', () => {
-    const town = towns.find((t) => t.name === 'La Crosse' && t.state === 'WI')!
-    expect([town.lat, town.lon]).toEqual([START.from.lat, START.from.lon])
+  it('opens on the whole US, and keeps a place from an older link', () => {
+    expect(isWhole(START)).toBe(true)
+    const old = readState('#major=accounting&from=La+Crosse%2C+WI&at=43.825%2C-91.225&miles=100')
+    expect(old.from).toEqual({ label: 'La Crosse, WI', lat: 43.825, lon: -91.225 })
+    expect([isWhole(old), hides(old)]).toEqual([false, false])
+    expect(isWhole({ ...old, miles: WHOLE_US })).toBe(true)
+    expect(hides(START)).toBe(true)
+    expect(hides({ ...START, hide: false })).toBe(false)
+  })
+
+  it('opens the page of a school only with a school', () => {
+    expect(readState('#view=school&school=240444')).toMatchObject({ view: 'school', school: '240444' })
+    expect(readState('#view=school').view).toBe('near')
   })
 })

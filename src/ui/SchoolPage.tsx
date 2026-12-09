@@ -1,0 +1,218 @@
+import { useEffect, useMemo, useState } from 'react'
+
+import { loadSchool, type Base } from '../data/load'
+import type { Major, School, Taught } from '../data/types'
+import { along } from '../lib/axis'
+import { listScale, money, shortMoney, stepOf, type Scale } from '../lib/pay'
+import { shortName } from '../lib/programs'
+import { admitsText, schoolLine, schoolNote } from '../lib/wording'
+import { plain } from '../lib/words'
+import { Dot } from './Dot'
+import { lowerFirst } from './Finder'
+import { KeyItem } from './Key'
+import { Rich } from './Rich'
+
+const PAD = 10
+
+interface Line extends Taught {
+  of: Major
+}
+
+interface Props {
+  base: Base
+  school: School
+  /** The major the list was showing, to go back to. */
+  major: Major
+  narrow: boolean
+  onBack: () => void
+  /** A major was pressed: show its list. */
+  onMajor: (id: string) => void
+}
+
+/** One school with all its majors: its pay, the US median, and where 8 of 10 schools are. */
+export function SchoolPage({ base, school, major, narrow, onBack, onMajor }: Props) {
+  const [taught, setTaught] = useState<{ id: string; rows: Taught[] } | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const [typed, setTyped] = useState('')
+  const [hide, setHide] = useState(true)
+
+  useEffect(() => {
+    let gone = false
+    setFailed(false)
+    loadSchool(school.id).then(
+      (rows) => !gone && setTaught({ id: school.id, rows }),
+      () => !gone && setFailed(true),
+    )
+    return () => {
+      gone = true
+    }
+  }, [school.id, attempt])
+
+  const majors = useMemo(() => new Map(base.majors.map((one) => [one.id, one])), [base])
+  const all = useMemo(
+    (): Line[] =>
+      taught?.id === school.id
+        ? taught.rows.flatMap((row) => (majors.has(row.major) ? [{ ...row, of: majors.get(row.major)! }] : []))
+        : [],
+    [taught, school.id, majors],
+  )
+  const paid = useMemo(() => all.filter((line) => line.year4 !== null), [all])
+  const compared = paid.filter((line) => line.of.us.year4 !== null)
+  const above = compared.filter((line) => line.year4! > line.of.us.year4!).length
+
+  const words = plain(typed).trim()
+  const lines = useMemo(
+    () =>
+      all
+        .filter((line) => (!hide || line.year4 !== null) && (!words || plain(`${line.of.name} ${line.of.also.join(' ')}`).includes(words)))
+        .toSorted((a, b) => Number(a.year4 === null) - Number(b.year4 === null) || (b.year4 ?? 0) - (a.year4 ?? 0) || a.of.name.localeCompare(b.of.name)),
+    [all, hide, words],
+  )
+
+  const scale = useMemo((): Scale | null => {
+    const pays = paid.flatMap((line) => [line.year4!, ...(line.of.us.year4 === null ? [] : [line.of.us.year4]), ...(line.of.across ? [line.of.across[1], line.of.across[2]] : [])])
+    return pays.length > 0 ? listScale(pays) : null
+  }, [paid])
+
+  const width = narrow ? 116 : 150
+  const ready = taught?.id === school.id
+
+  return (
+    <>
+      <button type="button" className="back" onClick={onBack}>
+        ‹ Back to {lowerFirst(major.name)}
+      </button>
+      <div className="page__name">
+        <h2>{shortName(school.name)}</h2>
+        <span>
+          {school.city}, {school.state}
+          {school.admits !== null && ` · ${admitsText(school.admits)} of applicants`}
+        </span>
+      </div>
+      {failed && !ready ? (
+        <div className="card offer" role="alert">
+          <span>This school’s majors did not load. Check the connection.</span>
+          <button type="button" className="button" onClick={() => setAttempt((now) => now + 1)}>
+            Try again
+          </button>
+        </div>
+      ) : !ready ? (
+        <p className="loading" role="status">
+          Loading the majors.
+        </p>
+      ) : (
+        <>
+          <p className="say">
+            <Rich text={schoolLine(above, compared.length)} />
+          </p>
+          {scale && (
+            <div className="key">
+              <KeyItem mark={<circle className="plain" cx="7" cy="7" r="6" />}>This school</KeyItem>
+              <KeyItem width={6} mark={<line className="us-tick" x1="3" x2="3" y1="0" y2="14" />}>
+                US median for the major
+              </KeyItem>
+              <KeyItem width={20} mark={<rect className="across" x="1" y="3" width="18" height="8" rx="2" />}>
+                Where 8 of 10 schools are
+              </KeyItem>
+            </div>
+          )}
+          <div className="tools">
+            <input className="input find" type="search" placeholder="Find a major" aria-label="Find a major" value={typed} onChange={(event) => setTyped(event.target.value)} />
+            <label>
+              <input type="checkbox" checked={hide} onChange={(event) => setHide(event.target.checked)} />
+              Hide majors without pay
+            </label>
+          </div>
+          {lines.length === 0 ? (
+            <p className="say">{words ? 'No major here has a name like that.' : 'No major here shows pay.'}</p>
+          ) : (
+            <div className={`rows rows--page${narrow ? ' rows--narrow' : ''}`}>
+              <div className="row row--head">
+                <span>Major</span>
+                {scale ? <Ticks scale={scale} width={width} /> : <span />}
+                {!narrow && <span className="num">1 year out</span>}
+                <span className="num">
+                  {narrow ? (
+                    <>
+                      <small>Median</small>
+                      4 years out
+                      <small>US median</small>
+                    </>
+                  ) : (
+                    '4 years out'
+                  )}
+                </span>
+                {!narrow && <span className="num">US median</span>}
+              </div>
+              <ul>
+                {lines.map((line) => (
+                  <PageRow key={line.major} line={line} scale={scale} width={width} narrow={narrow} onMajor={onMajor} />
+                ))}
+              </ul>
+            </div>
+          )}
+          <p className="foot foot--last">
+            Medians, 4 years after a bachelor’s degree, for graduates who had federal aid, in 2024 dollars. {schoolNote(all.length, paid.length)}
+          </p>
+        </>
+      )}
+    </>
+  )
+}
+
+function Ticks({ scale, width }: { scale: Scale; width: number }) {
+  return (
+    <svg width={width} height="16" aria-hidden="true">
+      {scale.ticks.map((tick) => (
+        <text key={tick} className="tick" x={along(tick * 1000, scale, PAD, width - PAD)} y="12">
+          {shortMoney(tick * 1000)}
+        </text>
+      ))}
+    </svg>
+  )
+}
+
+function PageRow({ line, scale, width, narrow, onMajor }: { line: Line; scale: Scale | null; width: number; narrow: boolean; onMajor: (id: string) => void }) {
+  const { of, year1, year4 } = line
+  const us = of.us.year4
+  const x = (pay: number): number => (scale ? along(pay, scale, PAD, width - PAD) : 0)
+  const height = narrow ? 40 : 29
+  const y = height / 2
+  const spoken = [
+    of.name,
+    year4 === null ? 'earnings not shown' : `${money(year4)} 4 years out`,
+    year4 !== null && year1 !== null && `${money(year1)} 1 year out`,
+    us !== null && `US median ${money(us)}`,
+    of.across && `8 of 10 schools between ${money(of.across[1])} and ${money(of.across[2])}`,
+  ]
+  return (
+    <li>
+      <button type="button" className="row" style={{ height }} aria-label={`${spoken.filter(Boolean).join(', ')}. Show the schools that teach it.`} onClick={() => onMajor(of.id)}>
+        <span className="row__name">
+          <b title={of.name}>{of.name}</b>
+        </span>
+        {scale && year4 !== null ? (
+          <svg width={width} height={height}>
+            <line className="track" x1="0" x2={width} y1={y} y2={y} />
+            {of.across && <rect className="across" x={x(of.across[1])} width={x(of.across[2]) - x(of.across[1])} y={y - 6} height="12" rx="2" />}
+            {us !== null && <line className="us-tick" x1={x(us)} x2={x(us)} y1={y - 8} y2={y + 8} />}
+            <Dot step={stepOf(year4)} r={7} x={x(year4)} y={y} />
+          </svg>
+        ) : (
+          <span />
+        )}
+        {!narrow && (year4 === null || year1 === null ? <span className="num dim">–</span> : <span className="num">{money(year1)}</span>)}
+        {year4 === null ? (
+          <span className="num dim">Not shown</span>
+        ) : (
+          <span className="num pay">
+            {money(year4)}
+            {narrow && us !== null && <small>US {shortMoney(us)}</small>}
+          </span>
+        )}
+        {!narrow && (us === null ? <span className="num dim">–</span> : <span className="num">{money(us)}</span>)}
+      </button>
+    </li>
+  )
+}

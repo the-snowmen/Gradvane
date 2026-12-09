@@ -1,21 +1,24 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { loadBase, loadPay, type Base } from './data/load'
-import type { Major, Pay } from './data/types'
-import { inOrder, menuOrders, orderFrom, orderKey, orderName } from './lib/order'
+import type { Major, Pay, Place } from './data/types'
+import { US48, circle } from './lib/geo'
+import { inOrder, menuOrders, orderFor, orderFrom, orderKey, orderName } from './lib/order'
 import { stateOf, townOf } from './lib/placeSearch'
-import { longerDistance, measured, programsOf, rated, within, type Near } from './lib/programs'
+import { WHOLE_US, longerDistance, measured, programsOf, rated, shortName, within, type Near } from './lib/programs'
 import { useTheme } from './lib/theme'
-import { START, readState, writeState, type AppState } from './lib/urlState'
+import { START, hides, isWhole, readState, writeState, type AppState } from './lib/urlState'
 import { NARROW_QUERY, SHEET_QUERY, useMediaQuery } from './lib/useMediaQuery'
 import { sheetVisible, useSheetDrag } from './lib/useSheetDrag'
-import { countLine, coversLine, offerLine, rateLine, rateNote } from './lib/wording'
+import { AWAY, FIGURES, acrossLine, awayLine, countLine, coversLine, offerLine, rateLine, rateNote } from './lib/wording'
 import { MapView, type Inset } from './map/MapView'
 import { Fields } from './ui/Fields'
+import { Finder } from './ui/Finder'
 import { PayKey } from './ui/Key'
 import { RateChart } from './ui/RateChart'
 import { Rich } from './ui/Rich'
 import { SchoolList } from './ui/SchoolList'
+import { SchoolPage } from './ui/SchoolPage'
 import { StateCard } from './ui/StateCard'
 
 /** The panel's width with the gaps on both sides of it. app.css has the same numbers. */
@@ -76,14 +79,23 @@ export function App() {
 
   // ---- what is near ------------------------------------------------------------ //
   const { from, miles } = state
+  const whole = isWhole(state)
+  const hide = hides(state)
   const ready = base !== null && pay !== null && pay.major === majorId
   const programs = useMemo(() => (ready ? programsOf(pay.rows, base.schools) : null), [ready, pay, base])
   const all = useMemo(() => programs && measured(programs, from), [programs, from])
-  const near = useMemo(() => (all ? within(all, miles) : NOTHING), [all, miles])
-  const offer = useMemo(() => all && longerDistance(all, miles), [all, miles])
+  const byId = useMemo(() => new Map((all ?? []).map((program) => [program.id, program])), [all])
+  const area = useMemo(() => (all ? within(all, whole ? null : miles) : NOTHING), [all, whole, miles])
+  const offer = useMemo(() => (all && !whole ? longerDistance(all, miles) : null), [all, whole, miles])
+
+  // The field over the list can narrow it to one state.
+  const [focus, setFocus] = useState<string | null>(null)
+  const [found, setFound] = useState<string | null>(null)
+  const near = useMemo(() => (focus ? area.filter((program) => program.state === focus) : area), [area, focus])
   // The map keeps an order of its own, so its dots stay where they are when the list is sorted.
-  const { order, hide } = state
+  const order = orderFor(state.order, whole)
   const shown = useMemo(() => (hide ? near.filter((program) => program.year4 !== null) : near), [near, hide])
+  const mapped = useMemo(() => (hide ? area.filter((program) => program.year4 !== null) : area), [area, hide])
   const listed = useMemo(() => inOrder(shown, order), [shown, order])
   const colleges = useMemo(() => (all && base ? rated(all, base.states.states) : []), [all, base])
 
@@ -94,6 +106,17 @@ export function App() {
 
   const [pointed, setPointed] = useState<string | null>(null)
   const select = useCallback((id: string) => setState((now) => ({ ...now, school: now.school === id ? null : id })), [])
+  const openPage = useCallback((id: string) => setState((now) => ({ ...now, view: 'school', school: id })), [])
+  /** A new place, or none: a place from the whole US starts at 100 miles. */
+  const startFrom = useCallback(
+    (place: Place | null) =>
+      setState((now) => ({
+        ...now,
+        from: place,
+        miles: place && now.miles === WHOLE_US ? START.miles : now.miles,
+      })),
+    [],
+  )
 
   // ---- what the map must keep clear of ------------------------------------------ //
   const [height, setHeight] = useState(window.innerHeight)
@@ -112,9 +135,33 @@ export function App() {
     if (!sheetLayout) changeRef.current?.close()
   }, [sheetLayout])
 
-  const town = townOf(from)
-  const stateCode = stateOf(from)
-  const work = major?.work[stateCode] ?? null
+  const town = from ? townOf(from) : ''
+  const stateCode = from ? stateOf(from) : ''
+  // Pay in one state says little beside a school in another, so the whole US has none.
+  const work = whole ? null : (major?.work[stateCode] ?? null)
+  const page = state.view === 'school' && state.school ? (base?.schools.get(state.school) ?? null) : null
+  const where = whole ? 'Whole US' : `${miles} miles from ${from!.label}`
+  const focusName = focus ? (base?.states.states[focus]?.name ?? AWAY[focus]?.replace(/^the /, '') ?? focus) : null
+  const away = whole && !page ? awayLine(mapped) : null
+
+  // What the map draws and keeps in view.
+  const pageSchool = useMemo((): Near[] => {
+    if (!page) return NOTHING as Near[]
+    const own = byId.get(page.id)
+    return [
+      own ?? {
+        ...page,
+        code: '',
+        year1: null,
+        year4: null,
+        counted: null,
+        in_state: null,
+        miles: null,
+      },
+    ]
+  }, [page, byId])
+  const ring = useMemo(() => (from && !whole && !page ? circle(from, miles) : null), [from, whole, miles, page])
+  const area48 = useMemo(() => (page ? circle(page, 100, 24) : (ring ?? US48)), [page, ring])
 
   const fields = base && major && (
     <Fields
@@ -122,8 +169,11 @@ export function App() {
       major={major}
       from={from}
       miles={miles}
-      onMajor={(id) => change({ major: id })}
-      onFrom={(place) => change({ from: place })}
+      onMajor={(id) => setState((now) => ({ ...now, major: id, view: now.view === 'school' ? 'near' : now.view }))}
+      onFrom={(place) => {
+        setState((now) => ({ ...now, view: now.view === 'school' ? 'near' : now.view }))
+        startFrom(place)
+      }}
       onMiles={(next) => change({ miles: next })}
       onOpen={setOpenField}
     />
@@ -132,7 +182,7 @@ export function App() {
   const views = (
     <div className="seg" role="group" aria-label="View">
       <button type="button" aria-pressed={state.view === 'near'} onClick={() => change({ view: 'near' })}>
-        Near {town}
+        {whole ? 'Whole US' : `Near ${town}`}
       </button>
       <button type="button" aria-pressed={state.view === 'rate'} onClick={() => change({ view: 'rate' })}>
         By admission rate
@@ -147,6 +197,14 @@ export function App() {
           <Rich text={coversLine(major, near)!} />
         </p>
       )}
+      {sheetLayout && !from && (
+        <div className="card offer">
+          <span>Add a town to see only the schools near it.</span>
+          <button type="button" className="button" onClick={() => changeRef.current?.showModal()}>
+            Add a town
+          </button>
+        </div>
+      )}
       {offer && (
         <div className="card offer">
           <span>{offerLine(offer)}</span>
@@ -156,9 +214,36 @@ export function App() {
         </div>
       )}
       {work && <StateCard major={major} work={work} state={base.states.states[stateCode]} />}
-      {sheetLayout && <PayKey near={shown} />}
-      {near.length > 0 && (
+      {whole && !focus && major.across && (
+        <p className="say say--across">
+          <Rich text={acrossLine(major.across)} />
+        </p>
+      )}
+      {sheetLayout && <PayKey near={mapped} note={away} />}
+      {area.length > 0 && (
         <div className="tools">
+          <Finder
+            base={base}
+            major={major}
+            programs={byId}
+            value={focusName ?? (found && found === state.school ? shortName(base.schools.get(found)?.name ?? '') : '')}
+            onState={(code) => {
+              setFocus(code)
+              setFound(null)
+            }}
+            onSchool={(id) => {
+              setFocus(null)
+              setFound(id)
+              const program = byId.get(id)
+              const inList = program && area.includes(program) && (!hide || program.year4 !== null)
+              if (inList) change({ school: id })
+              else openPage(id)
+            }}
+            onClear={() => {
+              setFocus(null)
+              setFound(null)
+            }}
+          />
           <label>
             <input type="checkbox" checked={hide} onChange={(event) => change({ hide: event.target.checked })} />
             Hide schools without pay
@@ -167,7 +252,7 @@ export function App() {
             <label>
               Sort by
               <select value={orderKey(order)} onChange={(event) => change({ order: orderFrom(event.target.value) ?? order })}>
-                {menuOrders(order).map((choice) => (
+                {menuOrders(order, whole).map((choice) => (
                   <option key={orderKey(choice)} value={orderKey(choice)}>
                     {orderName(choice)}
                   </option>
@@ -178,6 +263,12 @@ export function App() {
         </div>
       )}
       {near.length > 0 && shown.length === 0 && <p className="say">No school here shows pay, so there is nothing left to list.</p>}
+      {focus && near.length === 0 && (
+        <p className="say">
+          No school in {focusName} teaches it
+          {whole ? '' : ` within ${miles} miles`}.
+        </p>
+      )}
       {shown.length > 0 && (
         <SchoolList
           near={listed}
@@ -186,15 +277,17 @@ export function App() {
           us={major.us.year4}
           work={work}
           state={stateCode}
+          whole={whole}
           narrow={narrow}
           selected={state.school}
           pointed={pointed}
           onSelect={select}
           onPoint={setPointed}
+          onPage={openPage}
         />
       )}
       <p className="foot foot--last">
-        Medians for graduates with a bachelor’s degree who had federal aid, in 2024 dollars. They may work anywhere now. 1 and 4 years out are different classes, so the gap is not a raise.
+        {FIGURES}
         {work && ` ${stateCode} is from a Census Bureau sample.`}
       </p>
     </>
@@ -209,7 +302,7 @@ export function App() {
         <RateChart
           colleges={colleges}
           groups={major.admission.groups}
-          miles={miles}
+          miles={whole ? null : miles}
           narrow={narrow}
           selected={state.school}
           pointed={pointed}
@@ -232,26 +325,32 @@ export function App() {
     <div className="stage">
       <MapView
         theme={theme}
-        place={from}
-        miles={miles}
-        near={shown}
-        selected={state.school}
-        pointed={pointed}
+        place={page ? null : from}
+        ring={ring}
+        area={area48}
+        near={page ? pageSchool : mapped}
+        focus={page ? null : focus}
+        selected={page ? null : state.school}
+        pointed={page ? null : pointed}
         filedUnder={filedUnder}
         inset={inset}
-        onSelect={select}
+        onSelect={page ? () => {} : select}
         onPoint={setPointed}
-        onStart={(place) => change({ from: place })}
+        onStart={(place) => {
+          setState((now) => ({
+            ...now,
+            view: now.view === 'school' ? 'near' : now.view,
+          }))
+          startFrom(place)
+        }}
       />
-      {!sheetLayout && <PayKey near={shown} over />}
+      {!sheetLayout && <PayKey near={page ? pageSchool : mapped} note={away} over />}
 
       {sheetLayout && (
         <header className="summary">
           <span>
-            <b>{major?.name ?? 'Gradvane'}</b>
-            <span>
-              {miles} miles from {from.label}
-            </span>
+            <b>{page ? shortName(page.name) : (major?.name ?? 'Gradvane')}</b>
+            <span>{page ? 'All majors' : where}</span>
           </span>
           <button type="button" className="button button--tap" disabled={!fields} onClick={() => changeRef.current?.showModal()}>
             Change
@@ -271,44 +370,60 @@ export function App() {
           />
         )}
         <div className="panel__body">
-          <div className="name">
-            <h1>Gradvane</h1>
-            <span>College earnings by major</span>
-          </div>
-          {!sheetLayout && fields}
-          {failed && !(ready && major) ? (
-            <div className="card offer" role="alert">
-              <span>The data did not load. Check the connection.</span>
-              <button
-                type="button"
-                className="button"
-                onClick={() => {
-                  setFailed(false)
-                  setAttempt((now) => now + 1)
-                }}
-              >
-                Try again
-              </button>
-            </div>
-          ) : !ready || !major ? (
-            <p className="loading" role="status">
-              Loading the schools.
-            </p>
+          {page && base && major ? (
+            <SchoolPage
+              base={base}
+              school={page}
+              major={major}
+              narrow={narrow}
+              onBack={() => change({ view: 'near' })}
+              onMajor={(id) => {
+                setFocus(null)
+                change({ major: id, view: 'near' })
+              }}
+            />
           ) : (
             <>
-              <div className="bar">
-                <p data-testid="count" role="status">
-                  {state.view === 'near' ? (
-                    <Rich text={countLine(near, miles, sheetLayout)} />
-                  ) : (
-                    <>
-                      <b>{major.name}</b>, all US colleges
-                    </>
-                  )}
-                </p>
-                {views}
+              <div className="name">
+                <h1>Gradvane</h1>
+                <span>College earnings by major</span>
               </div>
-              {state.view === 'near' ? nearView : rateView}
+              {!sheetLayout && fields}
+              {failed && !(ready && major) ? (
+                <div className="card offer" role="alert">
+                  <span>The data did not load. Check the connection.</span>
+                  <button
+                    type="button"
+                    className="button"
+                    onClick={() => {
+                      setFailed(false)
+                      setAttempt((now) => now + 1)
+                    }}
+                  >
+                    Try again
+                  </button>
+                </div>
+              ) : !ready || !major ? (
+                <p className="loading" role="status">
+                  Loading the schools.
+                </p>
+              ) : (
+                <>
+                  <div className="bar">
+                    <p data-testid="count" role="status">
+                      {state.view === 'near' ? (
+                        <Rich text={countLine(near, [focus && `in ${focusName}`, sheetLayout && !whole && `within ${miles} miles`].filter(Boolean).join(' '))} />
+                      ) : (
+                        <>
+                          <b>{major.name}</b>, all US colleges
+                        </>
+                      )}
+                    </p>
+                    {views}
+                  </div>
+                  {state.view === 'rate' ? rateView : nearView}
+                </>
+              )}
             </>
           )}
         </div>

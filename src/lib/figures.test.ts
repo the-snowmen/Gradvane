@@ -7,24 +7,25 @@ import type { Place } from '../data/types'
 import { boundsOf, circle, labelSpot, milesBetween, spread } from './geo'
 import { RANGES, chartScale, listScale, money, stepOf } from './pay'
 import { longerDistance, measured, programsOf, rated, shortName, withPay, within, type Near } from './programs'
-import { START } from './urlState'
-import { campusLine, countLine, coversLine, milesText, offerLine, rateLine, stateCard } from './wording'
+
+import { acrossLine, awayLine, campusLine, countLine, coversLine, milesText, offerLine, rateLine, schoolLine, schoolNote, stateCard } from './wording'
 
 const at = (id: string, place: Place): Near[] => measured(programsOf(payOf(id), schools), place)
+const LA_CROSSE: Place = { label: 'La Crosse, WI', lat: 43.825, lon: -91.225 }
 const RHINELANDER: Place = { label: 'Rhinelander, WI', lat: 45.64, lon: -89.41 }
 
 describe('distance', () => {
   it('measures known distances', () => {
     expect(milesBetween({ lat: 40.7128, lon: -74.006 }, { lat: 34.0522, lon: -118.2437 })).toBeCloseTo(2445, -1)
-    expect(milesBetween(START.from, START.from)).toBe(0)
+    expect(milesBetween(LA_CROSSE, LA_CROSSE)).toBe(0)
   })
 
   it('draws a circle that far around a point', () => {
-    const ring = circle(START.from, 100)
-    for (const [lon, lat] of ring) expect(milesBetween(START.from, { lat, lon })).toBeCloseTo(100, 6)
+    const ring = circle(LA_CROSSE, 100)
+    for (const [lon, lat] of ring) expect(milesBetween(LA_CROSSE, { lat, lon })).toBeCloseTo(100, 6)
     const [west, south, east, north] = boundsOf(ring)
-    expect(west).toBeLessThan(START.from.lon)
-    expect(east).toBeGreaterThan(START.from.lon)
+    expect(west).toBeLessThan(LA_CROSSE.lon)
+    expect(east).toBeGreaterThan(LA_CROSSE.lon)
     expect(north - south).toBeCloseTo(200 / 69.1, 1)
   })
 
@@ -35,6 +36,16 @@ describe('distance', () => {
     expect(moved[3]).toEqual([400, 400])
     const crowd = Array.from({ length: 200 }, (): [number, number] => [50, 50])
     for (const [x, y] of spread(crowd, [500, 500], 13)) expect(Math.hypot(x - 50, y - 50)).toBeLessThanOrEqual(26.001)
+    // Every school that teaches business administration, as a map of the 48 states draws them.
+    const many = measured(programsOf(payOf('business-administration'), schools), null).map(({ lon, lat }): [number, number] => [(lon + 125) * 11, (50 - lat) * 14])
+    const started = performance.now()
+    const apart = spread(many, null, 11)
+    expect(performance.now() - started).toBeLessThan(150)
+    let closest = Infinity
+    for (let i = 0; i < apart.length; i++) for (let j = 0; j < i; j++) closest = Math.min(closest, Math.hypot(apart[i][0] - apart[j][0], apart[i][1] - apart[j][1]))
+    // A crowded city cannot spread farther than its points may move.
+    expect(apart.every(([x, y], i) => Math.hypot(x - many[i][0], y - many[i][1]) <= 22.001)).toBe(true)
+    expect(closest).toBeGreaterThan(0)
   })
 })
 
@@ -47,7 +58,7 @@ it('puts the label of the start where the fewest dots cover it', () => {
 })
 
 describe('the schools near a place', () => {
-  const near = within(at('accounting', START.from), 100)
+  const near = within(at('accounting', LA_CROSSE), 100)
 
   it('are the 13 of the mockup, highest pay first', () => {
     expect(near).toHaveLength(13)
@@ -57,7 +68,7 @@ describe('the schools near a place', () => {
   })
 
   it('come with an offer of a longer distance only when few show pay', () => {
-    expect(longerDistance(at('accounting', START.from), 100)).toBeNull()
+    expect(longerDistance(at('accounting', LA_CROSSE), 100)).toBeNull()
     const far = at('business-administration', RHINELANDER)
     const offer = longerDistance(far, 100)!
     expect(withPay(within(far, offer.miles))).toBe(offer.schools)
@@ -74,12 +85,12 @@ describe('the schools near a place', () => {
 
 describe('the admission view', () => {
   it('counts the same colleges as the pipeline, for every major', () => {
-    for (const major of majors) expect(rated(at(major.id, START.from), states), major.id).toHaveLength(major.admission.counted)
+    for (const major of majors) expect(rated(at(major.id, LA_CROSSE), states), major.id).toHaveLength(major.admission.counted)
   })
 
   it('has the typical pay the pipeline worked out', () => {
     const { groups } = majorOf('accounting').admission
-    const colleges = rated(at('accounting', START.from), states)
+    const colleges = rated(at('accounting', LA_CROSSE), states)
     for (const group of groups) {
       const pay = colleges.filter((c) => c.admits >= group.from && (c.admits < group.to || group.to === 1)).map((c) => c.year4).toSorted((a, b) => a - b)
       expect(pay).toHaveLength(group.colleges)
@@ -127,16 +138,16 @@ describe('pay', () => {
 })
 
 describe('sentences', () => {
-  const near = within(at('accounting', START.from), 100)
-  const cs = within(at('computer-science', START.from), 100)
+  const near = within(at('accounting', LA_CROSSE), 100)
+  const cs = within(at('computer-science', LA_CROSSE), 100)
 
   it('count the schools', () => {
-    expect(countLine(near, 100, false)).toBe('**13 schools** teach it. 12 show earnings.')
-    expect(countLine(near, 100, true)).toBe('**13 schools** within 100 miles teach it. 12 show earnings.')
-    expect(countLine(near.slice(0, 12), 100, false)).toBe('**12 schools** teach it. All show earnings.')
-    expect(countLine(near.slice(-2), 100, false)).toBe('**2 schools** teach it. 1 shows earnings.')
-    expect(countLine(near.slice(-1), 100, false)).toBe('**1 school** teaches it. It does not show earnings.')
-    expect(countLine([], 25, false)).toBe('**No school** within 25 miles teaches it.')
+    expect(countLine(near, '')).toBe('**13 schools** teach it. 12 show earnings.')
+    expect(countLine(near, 'within 100 miles')).toBe('**13 schools** within 100 miles teach it. 12 show earnings.')
+    expect(countLine(near.slice(0, 12), '')).toBe('**12 schools** teach it. All show earnings.')
+    expect(countLine(near.slice(-2), '')).toBe('**2 schools** teach it. 1 shows earnings.')
+    expect(countLine(near.slice(-1), '')).toBe('**1 school** teaches it. It does not show earnings.')
+    expect(countLine([], 'within 25 miles')).toBe('**No school** within 25 miles teaches it.')
     expect(offerLine({ miles: 125, schools: 1 })).toBe('Within 125 miles, 1 school shows earnings.')
   })
 
@@ -153,7 +164,7 @@ describe('sentences', () => {
       title: 'Working in Wisconsin, ages 24 to 28',
       who: 'Accounting graduates of any school. Based on 86 people.',
       pay: '$64,000',
-      margin: 'margin of error ±$4,000',
+      margin: 'median, margin of error ±$4,000',
       half: 'Half earn between about **$50,000 and $75,000**. A quarter earn less, and a quarter earn more.',
       prices: 'Prices in Wisconsin are about 6% below the US average, so this buys what $68,000 buys at US average prices.',
     })
@@ -162,11 +173,28 @@ describe('sentences', () => {
   })
 
   it('say that a figure is for several campuses, where there is one', () => {
-    const shared = at('nursing', START.from).find((program) => program.campuses > 1 && program.states > 1 && program.year4 !== null)!
+    const shared = at('nursing', LA_CROSSE).find((program) => program.campuses > 1 && program.states > 1 && program.year4 !== null)!
     expect(campusLine(shared)).toBe(`Covers ${shared.campuses} campuses, ${shared.states} states`)
     expect(campusLine({ ...shared, states: 1 })).toMatch(/, 1 state$/)
     expect(campusLine({ ...shared, year4: null })).toBeNull()
     expect(campusLine({ ...shared, campuses: 1 })).toBeNull()
+  })
+
+  it('say how far apart schools are, and where the map does not reach', () => {
+    expect(acrossLine(majorOf('accounting').across!)).toBe('8 of 10 schools have a median between **$58,000 and $96,000**. The lowest is $20,000 and the highest $142,000.')
+    const all = measured(programsOf(payOf('accounting'), schools), null).filter((program) => program.year4 !== null)
+    expect(all.every((program) => program.miles === null)).toBe(true)
+    expect(awayLine(all)).toBe('27 more are in Alaska, Hawaii, Puerto Rico and the Virgin Islands.')
+    expect(awayLine([{ state: 'GU' }])).toBe('1 more is in Guam.')
+    expect(awayLine([{ state: 'WI' }])).toBeNull()
+  })
+
+  it('compare a school with the US', () => {
+    expect(schoolLine(51, 70)).toBe('**51 of 70 majors** here have a higher median than the US median for the major, 4 years out.')
+    expect(schoolLine(1, 3)).toMatch(/^\*\*1 of 3 majors\*\* here has /)
+    expect(schoolLine(0, 1)).toMatch(/^Its one major with earnings has a lower median/)
+    expect(schoolNote(97, 70)).toMatch(/^97 majors\. 70 show earnings\. This does not show/)
+    expect(schoolNote(1, 1)).toMatch(/^1 major\. All show earnings\./)
   })
 
   it('show short distances', () => expect([0.2, 0.6, 69.7].map(milesText)).toEqual(['<1', '1', '70']))

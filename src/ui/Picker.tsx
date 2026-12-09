@@ -20,10 +20,16 @@ interface Props {
   onType: (typed: string) => void
   onPick: (id: string) => void
   onOpen: (open: boolean) => void
+  /** Shown as a button that empties the field, when it has something in it. */
+  onClear?: () => void
+  /** What the clear button says to a screen reader. */
+  clearName?: string
+  /** The label is for screen readers only: the placeholder says what the field is for. */
+  quiet?: boolean
 }
 
 /** A text field with a list of matches under it. */
-export function Picker({ label, value, placeholder, menu, choices, hint, onType, onPick, onOpen }: Props) {
+export function Picker({ label, value, placeholder, menu, choices, hint, onType, onPick, onOpen, onClear, clearName, quiet }: Props) {
   const id = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
@@ -78,8 +84,8 @@ export function Picker({ label, value, placeholder, menu, choices, hint, onType,
   }
 
   return (
-    <div className={`picker${open ? ' is-open' : ''}${menu ? ' picker--menu' : ''}`}>
-      <label className="label" htmlFor={id}>
+    <div className={`picker${open ? ' is-open' : ''}${menu ? ' picker--menu' : ''}${onClear && value && !open ? ' picker--clear' : ''}`}>
+      <label className={quiet ? 'quiet' : 'label'} htmlFor={id}>
         {label}
       </label>
       <input
@@ -106,6 +112,13 @@ export function Picker({ label, value, placeholder, menu, choices, hint, onType,
         }}
         onKeyDown={onKeyDown}
       />
+      {onClear && value && !open && (
+        <button type="button" className="clear" aria-label={clearName ?? `Clear ${label.toLowerCase()}`} title={clearName} onClick={onClear}>
+          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+            <path d="M1 1l8 8M9 1 1 9" />
+          </svg>
+        </button>
+      )}
       {open && (
         // Pressing the list must not take the focus from the field, which would close it.
         <div className="drop" onMouseDown={(event) => event.preventDefault()}>

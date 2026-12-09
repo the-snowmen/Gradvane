@@ -5,7 +5,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / "pipeline" / ".cache"
 OUT = ROOT / "public" / "data"
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 # The checksum is of the file the numbers in the tests were worked out from. When a
 # source publishes a new release, change the address and the checksum together.
@@ -79,6 +79,11 @@ TERRITORIES = ("PR", "GU", "VI", "AS", "MP", "FM", "MH", "PW")
 # enough colleges, else two, else none.
 ADMIT_SPLITS = ((0.30, 0.50, 0.75), (0.50,))
 MIN_COLLEGES = 10
+
+# The range across schools leaves out this share of them at each end. A major needs enough
+# schools that show pay.
+ACROSS_ENDS = 0.1
+MIN_ACROSS = 10
 
 # States with pay of young graduates who work there: source, and the Census code of the
 # state as a place of work.

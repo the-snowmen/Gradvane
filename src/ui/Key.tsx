@@ -14,11 +14,11 @@ export const KeyItem = ({ mark, width = 14, children }: { mark: ReactNode; width
 )
 
 /** What the colors mean, lowest pay first. It is over the map, or in the sheet on a phone. */
-export function PayKey({ near, over = false }: { near: readonly Near[]; over?: boolean }) {
+export function PayKey({ near, note, over = false }: { near: readonly Near[]; /** Said under the key. */ note?: string | null; over?: boolean }) {
   if (near.length === 0) return null
   return (
     <div className={`paykey${over ? ' paykey--map' : ''}`}>
-      <b>Pay 4 years after graduating</b>
+      <b>Median pay 4 years after graduating</b>
       <div className="key">
         {RANGES.map(({ step, name }) => (
           <KeyItem key={step} mark={<Dot step={step} r={6} x={7} y={7} />}>
@@ -31,6 +31,7 @@ export function PayKey({ near, over = false }: { near: readonly Near[]; over?: b
           </KeyItem>
         )}
       </div>
+      {note && <small className="paykey__note">{note}</small>}
     </div>
   )
 }

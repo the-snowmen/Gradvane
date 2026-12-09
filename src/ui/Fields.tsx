@@ -2,17 +2,14 @@ import { Fragment, useEffect, useMemo, useState } from 'react'
 
 import { loadTowns, loadZips, type Base } from '../data/load'
 import type { Major, Place, Town } from '../data/types'
-import { boldParts, findMajors } from '../lib/majorSearch'
+import { findMajors } from '../lib/majorSearch'
 import { findTowns } from '../lib/placeSearch'
-import { DISTANCE } from '../lib/programs'
+import { DISTANCE, WHOLE_US } from '../lib/programs'
+import { Marked } from './Marked'
 import { Picker } from './Picker'
 
 /** More than this is scrolling, not choosing. Typing narrows the list. */
 const MOST = 60
-
-function Marked({ text, typed }: { text: string; typed: string }) {
-  return boldParts(text, typed).map((part, i) => (i % 2 === 1 ? <mark key={i}>{part}</mark> : <Fragment key={i}>{part}</Fragment>))
-}
 
 function MajorChoice({ major, typed }: { major: Major; typed: string }) {
   const pay = major.with_pay === 0 ? 'No school shows pay' : major.with_pay === 1 ? '1 school shows pay' : `${major.with_pay} schools show pay`
@@ -36,10 +33,11 @@ function MajorChoice({ major, typed }: { major: Major; typed: string }) {
 interface Props {
   base: Base
   major: Major
-  from: Place
+  /** Null for the whole US. */
+  from: Place | null
   miles: number
   onMajor: (id: string) => void
-  onFrom: (place: Place) => void
+  onFrom: (place: Place | null) => void
   onMiles: (miles: number) => void
   /** Told which field is in use. */
   onOpen?: (field: 'major' | 'from' | null) => void
@@ -49,6 +47,7 @@ interface Props {
 export function Fields({ base, major, from, miles, onMajor, onFrom, onMiles, onOpen }: Props) {
   const [majorText, setMajorText] = useState('')
   const majors = useMemo(() => findMajors(base.majors, majorText), [base, majorText])
+  const shown = !from || miles === WHOLE_US ? 'Whole US' : `${miles} miles`
 
   return (
     <div className="fields">
@@ -69,18 +68,20 @@ export function Fields({ base, major, from, miles, onMajor, onFrom, onMiles, onO
         onOpen={(open) => onOpen?.(open ? 'major' : null)}
       />
       <FromField base={base} from={from} onFrom={onFrom} onOpen={(open) => onOpen?.(open ? 'from' : null)} />
-      <label className="distance">
+      <label className={`distance${from ? '' : ' is-off'}`} title={from ? undefined : 'Choose a place to start from, then a distance'}>
         <span className="distance__top">
           <span className="label">Distance</span>
-          <span>{miles} miles</span>
+          <span>{shown}</span>
         </span>
+        {/* The last stop is the whole US. Without a place there is no distance to choose. */}
         <input
           type="range"
           min={DISTANCE.low}
-          max={DISTANCE.high}
+          max={WHOLE_US}
           step={DISTANCE.step}
-          value={miles}
-          aria-valuetext={`${miles} miles`}
+          value={from ? miles : WHOLE_US}
+          disabled={!from}
+          aria-valuetext={shown}
           onChange={(event) => onMiles(Number(event.target.value))}
         />
       </label>
@@ -90,7 +91,7 @@ export function Fields({ base, major, from, miles, onMajor, onFrom, onMiles, onO
 
 type Zips = Record<string, [number, number, string]>
 
-function FromField({ base, from, onFrom, onOpen }: { base: Base; from: Place; onFrom: (place: Place) => void; onOpen: (open: boolean) => void }) {
+function FromField({ base, from, onFrom, onOpen }: { base: Base; from: Place | null; onFrom: (place: Place | null) => void; onOpen: (open: boolean) => void }) {
   const [typed, setTyped] = useState('')
   const [used, setUsed] = useState(false)
   const [towns, setTowns] = useState<Town[] | null>(null)
@@ -154,7 +155,7 @@ function FromField({ base, from, onFrom, onOpen }: { base: Base; from: Place; on
   return (
     <Picker
       label="Start from"
-      value={from.label}
+      value={from?.label ?? ''}
       placeholder="Town or ZIP code"
       choices={places?.map((place) => ({ id: place.label, content: <b>{place.label}</b> })) ?? null}
       hint={hint}
@@ -163,6 +164,8 @@ function FromField({ base, from, onFrom, onOpen }: { base: Base; from: Place; on
         const place = places?.find((found) => found.label === label)
         if (place) onFrom(place)
       }}
+      onClear={() => onFrom(null)}
+      clearName="Clear the place: show the whole US"
       onOpen={(open) => {
         if (open) setUsed(true)
         onOpen(open)

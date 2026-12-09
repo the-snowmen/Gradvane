@@ -27,6 +27,8 @@ export interface Major {
   schools: number
   with_pay: number
   us: { year1: number | null; year4: number | null }
+  /** Schools' medians 4 years out: lowest, the two that 8 of 10 schools are between, and highest. Null with fewer than 10 schools. */
+  across: [number, number, number, number] | null
   /** Pay of young graduates who work in a state, by state. */
   work: Record<string, WorkPay>
   admission: { teach: number; counted: number; groups: AdmissionGroup[] }
@@ -44,6 +46,15 @@ export interface School {
   /** How many campuses share the school's figures, and in how many states. */
   campuses: number
   states: number
+  /** How many majors it teaches. */
+  majors: number
+}
+
+/** One of a school's majors, from its own file. */
+export interface Taught {
+  major: string
+  year1: number | null
+  year4: number | null
 }
 
 /** A school's row for one major. */

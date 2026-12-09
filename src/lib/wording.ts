@@ -7,10 +7,13 @@ import { withPay, type Near } from './programs'
 const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six']
 const ORDER = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth']
 
-/** "13 schools teach it. 12 show earnings." The distance is left out where the slider beside it says it. */
-export function countLine(near: readonly Near[], miles: number, sayMiles: boolean): string {
-  if (near.length === 0) return `**No school** within ${miles} miles teaches it.`
-  const where = sayMiles ? ` within ${miles} miles` : ''
+/**
+ * "13 schools teach it. 12 show earnings." `where` is "within 100 miles" or "in Wisconsin", or
+ * empty where the fields beside it say it.
+ */
+export function countLine(near: readonly Near[], where: string): string {
+  if (near.length === 0) return `**No school** ${where || 'here'} teaches it.`
+  if (where) where = ` ${where}`
   const paid = withPay(near)
   if (near.length === 1) return `**1 school**${where} teaches it. It ${paid ? 'shows' : 'does not show'} earnings.`
   const shown = paid === near.length ? 'All show' : paid === 0 ? 'None show' : paid === 1 ? '1 shows' : `${paid} show`
@@ -55,7 +58,7 @@ export function stateCard(major: Major, work: WorkPay, state: { name: string; pr
     title: `Working in ${state.name}, ages 24 to 28`,
     who: `${work.group ? `All ${work.group} majors. Too few people for this major alone.` : `${major.name} graduates of any school.`} Based on ${work.people} people.`,
     pay: money(work.median),
-    margin: `margin of error ±${money(work.margin)}`,
+    margin: `median, margin of error ±${money(work.margin)}`,
     half: work.half ? `Half earn between about **${round(work.half[0])} and ${round(work.half[1])}**. A quarter earn less, and a quarter earn more.` : null,
     prices:
       off === 0
@@ -79,6 +82,49 @@ export const rateNote = (major: Major): string =>
 /** That a school's figure is for several campuses. Null when it is the school's own, or there is none. */
 export const campusLine = ({ campuses, states, year4 }: Program): string | null =>
   campuses > 1 && year4 !== null ? `Covers ${campuses} campuses, ${states} ${states === 1 ? 'state' : 'states'}` : null
+
+/** How far apart schools are for a major: lowest, the two that 8 of 10 schools are between, and highest. */
+export const acrossLine = ([lowest, low, high, highest]: readonly number[]): string =>
+  `8 of 10 schools have a median between **${money(low)} and ${money(high)}**. The lowest is ${money(lowest)} and the highest ${money(highest)}.`
+
+/** Places a map of the 48 states leaves out, in the order a sentence names them. */
+export const AWAY: Readonly<Record<string, string>> = {
+  AK: 'Alaska',
+  HI: 'Hawaii',
+  PR: 'Puerto Rico',
+  VI: 'the Virgin Islands',
+  GU: 'Guam',
+  AS: 'American Samoa',
+  MP: 'the Northern Mariana Islands',
+  FM: 'Micronesia',
+  MH: 'the Marshall Islands',
+  PW: 'Palau',
+}
+
+/** "27 more are in Alaska, Hawaii and Puerto Rico." Null when every school is in the 48 states. */
+export function awayLine(programs: readonly { state: string }[]): string | null {
+  const away = programs.filter((program) => program.state in AWAY)
+  if (away.length === 0) return null
+  const names = Object.keys(AWAY).filter((code) => away.some((program) => program.state === code)).map((code) => AWAY[code])
+  const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
+  return `${away.length} more ${away.length === 1 ? 'is' : 'are'} in ${list}.`
+}
+
+/** How many of a school's majors pay more than the US median for the major. */
+export function schoolLine(above: number, counted: number): string {
+  if (counted === 0) return 'No major here shows earnings and a US median to compare.'
+  if (counted === 1) return `Its one major with earnings has a ${above ? 'higher' : 'lower'} median than the US median for the major, 4 years out.`
+  return `**${above} of ${counted} majors** here ${above === 1 ? 'has' : 'have'} a higher median than the US median for the major, 4 years out.`
+}
+
+export function schoolNote(majors: number, paid: number): string {
+  const shown = paid === 0 ? 'None show earnings' : paid === majors ? 'All show earnings' : paid === 1 ? '1 shows earnings' : `${paid} show earnings`
+  return `${majors} ${majors === 1 ? 'major' : 'majors'}. ${shown}. This does not show that the school is the reason: students differ in test scores, family money and where they go to work.`
+}
+
+/** What the list's note says about the figures. */
+export const FIGURES =
+  'Median: half earn more and half earn less. For graduates with a bachelor’s degree who had federal aid, in 2024 dollars. They may work anywhere now. 1 and 4 years out are different classes, so the gap is not a raise.'
 
 /** Miles as the list shows them. */
 export const milesText = (miles: number): string => (miles < 0.5 ? '<1' : String(Math.round(miles)))

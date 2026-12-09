@@ -2,7 +2,7 @@
 
 import { shortName, type Near } from './programs'
 
-export type Column = 'name' | 'miles' | 'year1' | 'year4' | 'in_state'
+export type Column = 'name' | 'miles' | 'state' | 'year1' | 'year4' | 'in_state'
 
 export interface Order {
   by: Column
@@ -16,6 +16,7 @@ export const HIGHEST_PAY: Order = { by: 'year4', up: false }
 export const COLUMNS: Record<Column, { name: string; up: string; down: string; first: 'up' | 'down' }> = {
   name: { name: 'School', up: 'Name, A to Z', down: 'Name, Z to A', first: 'up' },
   miles: { name: 'Miles', up: 'Nearest', down: 'Farthest', first: 'up' },
+  state: { name: 'State', up: 'State, A to Z', down: 'State, Z to A', first: 'up' },
   year1: { name: '1 year out', up: 'Lowest pay, 1 year out', down: 'Highest pay, 1 year out', first: 'down' },
   year4: { name: '4 years out', up: 'Lowest pay', down: 'Highest pay', first: 'down' },
   in_state: { name: 'Work in state', up: 'Fewest work in state', down: 'Most work in state', first: 'down' },
@@ -33,9 +34,12 @@ export function orderFrom(key: string | null): Order | null {
   return found && Object.hasOwn(COLUMNS, found[1]) ? { by: found[1] as Column, up: found[2] === 'up' } : null
 }
 
+/** The order the list is in: one by distance means nothing without a place, and one by state nothing near a place. */
+export const orderFor = (order: Order, whole: boolean): Order => (order.by === (whole ? 'miles' : 'state') ? HIGHEST_PAY : order)
+
 /** The orders the menu on a phone offers. One that a link brought along is added to them. */
-export function menuOrders(now: Order): Order[] {
-  const offered = ['year4-down', 'year4-up', 'miles-up', 'miles-down', 'name-up', 'in_state-down'].map((key) => orderFrom(key)!)
+export function menuOrders(now: Order, whole = false): Order[] {
+  const offered = ['year4-down', 'year4-up', ...(whole ? ['state-up'] : ['miles-up', 'miles-down']), 'name-up', 'in_state-down'].map((key) => orderFrom(key)!)
   return offered.some((order) => orderKey(order) === orderKey(now)) ? offered : [...offered, now]
 }
 
@@ -53,7 +57,7 @@ export function inOrder(near: readonly Near[], { by, up }: Order): Near[] {
       const missing = Number(a.program.year4 === null) - Number(b.program.year4 === null) || Number(a.at === null) - Number(b.at === null)
       if (missing) return missing
       const compared = typeof a.at === 'string' ? a.at.localeCompare(String(b.at), 'en') : Number(a.at) - Number(b.at)
-      return (up ? compared : -compared) || a.program.miles - b.program.miles
+      return (up ? compared : -compared) || (a.program.miles ?? 0) - (b.program.miles ?? 0) || (b.program.year4 ?? 0) - (a.program.year4 ?? 0)
     })
     .map(({ program }) => program)
 }

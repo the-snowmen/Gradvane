@@ -19,6 +19,8 @@ const PORT = 4184
 const ORIGIN = `http://localhost:${PORT}`
 /** The only other site the app may call: the base map's tiles and fonts. */
 const BASEMAP_HOST = 'tiles.openfreemap.org'
+/** Most checks start near La Crosse. The page itself opens on the whole US. */
+const LA_CROSSE = '#major=accounting&from=La+Crosse%2C+WI&at=43.825,-91.225&miles=100'
 
 let failures = 0
 function check(condition, message) {
@@ -96,9 +98,9 @@ async function desktop(browser, colorScheme) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, colorScheme })
   const problems = []
   watch(page, problems)
-  await page.goto(ORIGIN)
+  await page.goto(`${ORIGIN}/${LA_CROSSE}`)
   await page.locator('button.row').first().waitFor()
-  check((await count(page)) === '13 schools teach it. 12 show earnings.', 'opens on accounting near La Crosse, 13 schools')
+  check((await count(page)) === '13 schools teach it. 12 show earnings.', 'a link opens on accounting near La Crosse, 13 schools')
   check((await rows(page)) === 13 && (await page.locator('.school').count()) === 13, 'the list and the map have the same 13 schools')
   check((await page.locator('.here').innerText()).includes('$64,000'), 'the Wisconsin card shows $64,000')
   check((await page.locator('.covers').count()) === 0, 'a major with one federal name has no note')
@@ -116,7 +118,7 @@ async function desktop(browser, colorScheme) {
   const miles = () => page.locator('button.row .num:nth-child(2)').allInnerTexts()
   const spots = () => page.locator('.school').evaluateAll((dots) => dots.map((dot) => `${dot.dataset.school} ${dot.getAttribute('transform')}`).toSorted().join())
   const spotsBefore = await spots()
-  check((await page.locator('.paykey--map').innerText()).replace(/\s+/g, ' ') === 'Pay 4 years after graduating Under $50k $50k to $70k $70k to $90k $90k or more No pay figure', 'the key over the map names the four ranges')
+  check((await page.locator('.paykey--map').innerText()).replace(/\s+/g, ' ') === 'Median pay 4 years after graduating Under $50k $50k to $70k $70k to $90k $90k or more No pay figure', 'the key over the map names the four ranges')
   await page.getByRole('button', { name: 'Miles', exact: true }).click()
   const numbers = (await miles()).slice(0, 12).map(Number)
   check(numbers.every((n, i) => i === 0 || n >= (numbers[i - 1] || 0)), `pressing Miles puts the nearest first: ${numbers.join(', ')}`)
@@ -124,11 +126,11 @@ async function desktop(browser, colorScheme) {
   check((await spots()) === spotsBefore, 'the dots stay where they are')
   await page.getByRole('button', { name: /^Miles/ }).click()
   check((await miles())[0] === String(Math.max(...numbers)), 'pressing it again turns the order around')
-  for (const by of ['School', '1 year out', 'Work in state', '4 years out', 'Miles']) {
+  for (const by of ['School', 'Median 1 year out', 'Work in state', 'Median 4 years out', 'Miles']) {
     const before = await page.locator('.row--head').evaluate((head) => head.offsetHeight)
     await page.getByRole('button', { name: by, exact: true }).click()
     const after = await page.locator('.row--head').evaluate((head) => head.offsetHeight)
-    check(before === after && page.url().includes('sort=') !== (by === '4 years out'), `sorting by ${by} keeps the height of the header`)
+    check(before === after && page.url().includes('sort=') !== (by === 'Median 4 years out'), `sorting by ${by} keeps the height of the header`)
     const gap = await page.locator('.head__end').evaluateAll((ends) => {
       const names = ends.map((end) => end.parentElement.getBoundingClientRect())
       return Math.min(...names.slice(1).map((name, i) => name.left - names[i].right))
@@ -145,7 +147,7 @@ async function desktop(browser, colorScheme) {
   await page.locator('button.row').first().waitFor()
   check((await rows(page)) === 12 && (await miles())[0] === String(Math.max(...numbers)), 'the address keeps the order and the check box')
   await page.getByRole('checkbox', { name: 'Hide schools without pay' }).uncheck()
-  await page.getByRole('button', { name: '4 years out', exact: true }).click()
+  await page.getByRole('button', { name: 'Median 4 years out', exact: true }).click()
   await settled(page)
 
   // ---- start from a spot
@@ -241,7 +243,7 @@ async function phone(browser, colorScheme) {
   const page = await context.newPage()
   const problems = []
   watch(page, problems)
-  await page.goto(ORIGIN)
+  await page.goto(`${ORIGIN}/${LA_CROSSE}`)
   await page.locator('button.row').first().waitFor()
   check((await count(page)) === '13 schools within 100 miles teach it. 12 show earnings.', 'the count says the distance')
   await settled(page)
@@ -257,7 +259,8 @@ async function phone(browser, colorScheme) {
   await shot(page, `phone-list-${colorScheme}`)
   await page.getByRole('combobox', { name: 'Sort by' }).selectOption({ label: 'Nearest' })
   await page.getByRole('checkbox', { name: 'Hide schools without pay' }).check()
-  check((await page.locator('.tools').evaluate((tools) => tools.offsetHeight)) < 45, 'the check box and the menu are on one line')
+  const line = await page.locator('.tools > label').evaluateAll((labels) => labels.map((label) => Math.round(label.getBoundingClientRect().bottom)))
+  check(line.length === 2 && Math.abs(line[0] - line[1]) < 8, 'the check box and the menu are on one line, under the field')
   check((await rows(page)) === 12 && (await page.locator('button.row').first().innerText()).includes('UW-La Crosse'), 'the menu and the check box work')
   await page.getByRole('button', { name: 'Raise the list' }).tap()
   await page.waitForTimeout(500)
@@ -285,7 +288,7 @@ async function phone(browser, colorScheme) {
   const before = await page.locator('.summary span span').innerText()
   await page.locator('.startmenu button').tap()
   check((await page.locator('.summary span span').innerText()) !== before && (await page.locator('.startmenu').count()) === 0, 'and it moves the start')
-  await page.goto(`${ORIGIN}/?again`)
+  await page.goto(`${ORIGIN}/?again${LA_CROSSE}`)
   await page.locator('button.row').first().waitFor()
   await settled(page)
 
@@ -317,6 +320,106 @@ async function phone(browser, colorScheme) {
   await context.close()
 }
 
+async function wholeUS(browser, colorScheme) {
+  console.log(`the whole US, ${colorScheme}`)
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, colorScheme })
+  const problems = []
+  watch(page, problems)
+  await page.goto(ORIGIN)
+  await page.locator('button.row').first().waitFor()
+  check((await count(page)) === '948 schools teach it. 666 show earnings.', 'the page opens on every school in the US')
+  check((await rows(page)) === 666 && (await page.locator('.school').count()) === 666, 'the list and the map leave out the schools without pay')
+  check((await page.locator('.say--across').innerText()).startsWith('8 of 10 schools have a median between $58,000 and $96,000.'), 'it says where 8 of 10 schools are')
+  check((await page.locator('.paykey--map').innerText()).includes('27 more are in Alaska, Hawaii, Puerto Rico and the Virgin Islands.'), 'the key names the places off the map')
+  check((await page.locator('.ring').count()) === 0 && (await page.locator('.here').count()) === 0, 'with no circle and no state card')
+  check((await page.getByRole('slider').isDisabled()) && (await page.locator('.distance').innerText()).includes('Whole US'), 'the distance waits for a place')
+  check((await page.locator('button.row').first().innerText()).includes('DC'), 'the list has states in place of miles')
+  check((await page.getByRole('button', { name: /^Median 4 years out/ }).count()) === 1, 'the pay columns say they are medians')
+  await settled(page)
+  await shot(page, `whole-${colorScheme}`)
+
+  await choose(page, 'Find a school or a state', 'madison')
+  const first = await page.getByRole('option').first().innerText()
+  check(first.includes('UW-Madison') && first.includes('$101,000 for accounting'), 'the field finds a school with its pay')
+  await shot(page, `whole-find-${colorScheme}`)
+  await page.keyboard.press('Enter')
+  check((await page.locator('button.row.is-on b').innerText()) === 'UW-Madison' && (await page.locator('.map .tip').innerText()).startsWith('UW-Madison · $101,000'), 'picking it marks it in the list and on the map')
+  check((await page.locator('.row__more').innerText()) === 'All 97 majors here ›', 'its row links to its page')
+  await settled(page)
+  await shot(page, `whole-picked-${colorScheme}`)
+
+  await page.locator('.row__more').click()
+  await page.locator('.rows--page button.row').first().waitFor()
+  check((await page.locator('.page__name h2').innerText()) === 'UW-Madison', 'the page names the school')
+  check(/^\d+ of 70 majors here have a higher median/.test(await page.locator('.say').innerText()), 'and compares its majors with the US')
+  check((await rows(page)) === 70 && (await page.locator('.rows--page .across').count()) > 50, 'the 70 majors with pay, with where 8 of 10 schools are')
+  await settled(page)
+  await shot(page, `page-${colorScheme}`)
+  await page.getByRole('checkbox', { name: 'Hide majors without pay' }).uncheck()
+  check((await rows(page)) === 97, 'and all 97 with the box cleared')
+  await page.getByRole('searchbox', { name: 'Find a major' }).fill('computer sci')
+  await page.locator('.rows--page button.row').first().click()
+  await page.locator('[data-testid="count"]').waitFor()
+  check(page.url().includes('major=computer-science') && (await page.locator('button.row.is-on b').innerText()) === 'UW-Madison', 'a major on the page opens its list, with the school marked')
+
+  await page.goto(`${ORIGIN}/?state`)
+  await page.locator('button.row').first().waitFor()
+  await choose(page, 'Find a school or a state', 'wiscon')
+  await page.keyboard.press('Enter')
+  check((await count(page)) === '26 schools in Wisconsin teach it. 19 show earnings.' && (await rows(page)) === 19, 'a state narrows the list')
+  check((await page.locator('.school.is-faint').count()) === 666 - 19, 'and the other schools are faint on the map')
+  await settled(page)
+  await shot(page, `whole-state-${colorScheme}`)
+  await page.getByRole('button', { name: 'Clear: show every school' }).click()
+  check((await rows(page)) === 666, 'clearing it shows every school again')
+
+  await choose(page, 'Start from', 'madison, w')
+  await page.keyboard.press('Enter')
+  check((await count(page)) === '25 schools teach it. 15 show earnings.' && (await rows(page)) === 25, 'a place narrows the list to 100 miles, schools without pay shown')
+  check((await page.locator('.ring').count()) === 1 && (await page.locator('.here').count()) === 1 && (await page.getByRole('button', { name: 'Near Madison' }).count()) === 1, 'with the circle and the state card')
+  await page.getByRole('slider').fill('325')
+  check((await rows(page)) === 666 && (await page.locator('.ring').count()) === 0 && (await page.locator('.distance').innerText()).includes('Whole US'), 'the last stop of the slider is the whole US')
+  await page.getByRole('slider').fill('50')
+  await page.getByRole('button', { name: 'Clear the place: show the whole US' }).click()
+  check(!page.url().includes('from=') && (await rows(page)) === 666, 'clearing the place goes back to the whole US')
+
+  await choose(page, 'Find a school or a state', 'dakota state madison')
+  check((await page.getByRole('option').first().innerText()).includes('Does not teach accounting'), 'a school that does not teach the major says so')
+  await page.keyboard.press('Enter')
+  await page.locator('.rows--page button.row').first().waitFor()
+  check((await page.locator('.page__name h2').innerText()) === 'Dakota State University', 'and opens on its page')
+  await page.getByRole('button', { name: /^‹ Back to accounting/ }).click()
+  await page.locator('[data-testid="count"]').waitFor()
+
+  await page.getByRole('button', { name: 'By admission rate' }).click()
+  await page.locator('.scatter svg').waitFor()
+  check((await page.locator('.scatter .far, .scatter .dot').count()) === 532, 'the admission view has every counted college')
+  check(!(await overflows(page)), 'nothing sticks out')
+  check(problems.length === 0, `no errors${problems.length ? `: ${[...new Set(problems)].join('; ')}` : ''}`)
+  await page.close()
+
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, colorScheme })
+  const phone = await context.newPage()
+  watch(phone, problems)
+  await phone.goto(ORIGIN)
+  await phone.locator('button.row').first().waitFor()
+  check((await phone.locator('.summary span span').innerText()) === 'Whole US', 'on a phone, the header says the whole US')
+  check((await phone.locator('.offer').innerText()).includes('Add a town'), 'and the list offers to add a town')
+  await settled(phone)
+  check(!(await overflows(phone)), 'nothing sticks out on a phone')
+  await phone.getByRole('button', { name: 'Raise the list' }).tap()
+  await phone.waitForTimeout(600)
+  await shot(phone, `phone-whole-${colorScheme}`)
+  await phone.goto(`${ORIGIN}/?page#view=school&school=240444`)
+  await phone.locator('.rows--page button.row').first().waitFor()
+  check((await phone.locator('.summary b').innerText()) === 'UW-Madison' && !(await overflows(phone)), 'a school’s page fits a phone')
+  await phone.getByRole('button', { name: 'Raise the list' }).tap()
+  await phone.waitForTimeout(600)
+  await shot(phone, `phone-page-${colorScheme}`)
+  check(problems.length === 0, `no errors on a phone${problems.length ? `: ${[...new Set(problems)].join('; ')}` : ''}`)
+  await context.close()
+}
+
 async function rare(browser) {
   console.log('majors with few figures')
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, colorScheme: 'light' })
@@ -344,7 +447,7 @@ async function trouble(browser) {
   console.log('without a connection')
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
   await page.route('**/data/majors/**', (route) => route.abort())
-  await page.goto(ORIGIN)
+  await page.goto(`${ORIGIN}/${LA_CROSSE}`)
   await page.getByRole('alert').waitFor()
   check((await page.getByRole('alert').innerText()).includes('did not load'), 'a failed file is said')
   await page.unroute('**/data/majors/**')
@@ -358,9 +461,15 @@ async function sizes(browser) {
   console.log('other window sizes')
   for (const [width, height] of [[1000, 640], [1920, 1080], [820, 1180], [320, 640]]) {
     const page = await browser.newPage({ viewport: { width, height }, colorScheme: 'light' })
-    for (const view of ['near', 'rate']) {
-      await page.goto(`${ORIGIN}/?${view}#major=computer-science&from=La+Crosse%2C+WI&at=43.825,-91.225&miles=100&view=${view}`)
-      await page.locator(view === 'near' ? 'button.row' : '.scatter svg').first().waitFor()
+    const views = {
+      near: '#major=computer-science&from=La+Crosse%2C+WI&at=43.825,-91.225&miles=100',
+      rate: '#major=computer-science&from=La+Crosse%2C+WI&at=43.825,-91.225&miles=100&view=rate',
+      whole: '#major=computer-science',
+      page: '#major=computer-science&view=school&school=240444',
+    }
+    for (const [view, hash] of Object.entries(views)) {
+      await page.goto(`${ORIGIN}/?${view}${hash}`)
+      await page.locator(view === 'rate' ? '.scatter svg' : 'button.row').first().waitFor()
       await settled(page)
       check(!(await overflows(page)), `${width} by ${height}, ${view}: nothing sticks out`)
       await shot(page, `size-${width}-${view}`)
@@ -376,6 +485,7 @@ try {
   for (const colorScheme of ['light', 'dark']) {
     await desktop(browser, colorScheme)
     await phone(browser, colorScheme)
+    await wholeUS(browser, colorScheme)
   }
   await rare(browser)
   await trouble(browser)

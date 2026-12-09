@@ -78,3 +78,19 @@ def test_towns_and_zip_codes():
     assert towns["San Francisco", "CA"]["lon"] == pytest.approx(-122.419)
     assert json.loads((OUT / "zips" / "5.json").read_text())["54601"][2] == "WI"
     assert json.loads((OUT / "zips" / "0.json").read_text())["00601"][2] == "PR"
+
+
+def test_the_range_across_schools():
+    # 666 schools show pay for accounting: the 67th from each end is the 10% mark.
+    assert MAJORS["Accounting"]["across"] == [20245, 58430, 96109, 141931]
+    assert MAJORS["Computer science"]["across"] == [29212, 68774, 137931, 268121]
+    small = next(m for m in MAJORS.values() if 0 < m["with_pay"] < 10)
+    assert small["across"] is None
+
+
+def test_each_school_has_a_file_of_its_majors():
+    madison = SCHOOLS["University of Wisconsin-Madison"]
+    own = {r["major"]: r for r in load(OUT / "schools" / f"{madison['id']}.json")}
+    assert madison["majors"] == len(own) == 97
+    assert sum(r["year4"] is not None for r in own.values()) == 70
+    assert own["computer-science"]["year4"] == 119655

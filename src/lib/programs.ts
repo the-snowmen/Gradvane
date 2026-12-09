@@ -4,11 +4,14 @@ import type { Pay, Place, Program, School } from '../data/types'
 import { milesBetween } from './geo'
 
 export const DISTANCE = { low: 25, high: 300, step: 25 } as const
+/** The last stop of the distance slider, past the longest distance: every school in the US. */
+export const WHOLE_US = DISTANCE.high + DISTANCE.step
 /** With fewer schools than this showing pay, the list offers a longer distance. */
 export const FEW = 5
 
 export interface Near extends Program {
-  miles: number
+  /** Null when no place was chosen. */
+  miles: number | null
 }
 
 export function programsOf(pay: readonly Pay[], schools: ReadonlyMap<string, School>): Program[] {
@@ -18,14 +21,15 @@ export function programsOf(pay: readonly Pay[], schools: ReadonlyMap<string, Sch
   })
 }
 
-/** Every school with its distance from a place. */
-export const measured = (programs: readonly Program[], place: Place): Near[] => programs.map((program) => ({ ...program, miles: milesBetween(place, program) }))
+/** Every school with its distance from a place, if there is one. */
+export const measured = (programs: readonly Program[], place: Place | null): Near[] =>
+  programs.map((program) => ({ ...program, miles: place ? milesBetween(place, program) : null }))
 
-/** The schools within a distance: highest pay first, then the ones that show none, nearest first. */
-export const within = (programs: readonly Near[], miles: number): Near[] =>
+/** The schools within a distance, or all of them for null: highest pay first, then the ones that show none, nearest first. */
+export const within = (programs: readonly Near[], miles: number | null): Near[] =>
   programs
-    .filter((program) => program.miles <= miles)
-    .toSorted((a, b) => Number(a.year4 === null) - Number(b.year4 === null) || (b.year4 ?? 0) - (a.year4 ?? 0) || a.miles - b.miles)
+    .filter((program) => miles === null || (program.miles !== null && program.miles <= miles))
+    .toSorted((a, b) => Number(a.year4 === null) - Number(b.year4 === null) || (b.year4 ?? 0) - (a.year4 ?? 0) || (a.miles ?? 0) - (b.miles ?? 0))
 
 export const withPay = (programs: readonly Near[]): number => programs.filter((program) => program.year4 !== null).length
 

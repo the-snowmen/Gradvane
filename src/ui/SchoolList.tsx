@@ -18,16 +18,20 @@ interface Props {
   /** Pay of young graduates in the state a search starts from, with the state's code. */
   work: WorkPay | null
   state: string
+  /** Every school in the US: a column of states in place of miles. */
+  whole: boolean
   /** Two lines for each school, in place of a column for each figure. */
   narrow: boolean
   selected: string | null
   pointed: string | null
   onSelect: (id: string) => void
   onPoint: (id: string | null) => void
+  /** Open the page of a school. */
+  onPage: (id: string) => void
 }
 
 /** The schools near a place with their pay, and a chart that runs down the list. */
-export function SchoolList({ near, order, onOrder, us, work, state, narrow, selected, pointed, onSelect, onPoint }: Props) {
+export function SchoolList({ near, order, onOrder, us, work, state, whole, narrow, selected, pointed, onSelect, onPoint, onPage }: Props) {
   const width = narrow ? 116 : 150
   const boxRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
@@ -46,7 +50,12 @@ export function SchoolList({ near, order, onOrder, us, work, state, narrow, sele
   useEffect(() => {
     if (seen.current === selected) return
     seen.current = selected
-    if (selected) listRef.current?.querySelector(`[data-row="${selected}"]`)?.scrollIntoView({ block: 'nearest' })
+    const row = selected ? listRef.current?.querySelector(`[data-row="${selected}"]`) : null
+    const box = boxRef.current
+    if (!row || !box) return
+    // A row out of sight comes to the middle, where the rows around it show too.
+    const [at, view] = [row.getBoundingClientRect(), box.getBoundingClientRect()]
+    if (at.top < view.top + 40 || at.bottom > view.bottom) row.scrollIntoView({ block: 'center' })
   }, [selected])
 
   // A new order starts at its first school.
@@ -55,22 +64,23 @@ export function SchoolList({ near, order, onOrder, us, work, state, narrow, sele
     if (boxRef.current) boxRef.current.scrollTop = 0
   }, [sorted])
 
-  const head = (by: Column, mark?: number) => <Head by={by} mark={mark} order={order} onOrder={onOrder} />
+  const head = (by: Column, mark?: number, over?: string) => <Head by={by} mark={mark} over={over} order={order} onOrder={onOrder} />
 
   return (
     <div className={`rows${narrow ? ' rows--narrow' : ''}`} ref={boxRef}>
       <div className="row row--head" role="group" aria-label="Order of the list">
         {narrow ? <span>School</span> : head('name')}
-        {!narrow && head('miles')}
+        {!narrow && head(whole ? 'state' : 'miles')}
         {scale ? <Axis scale={scale} width={width} us={us} work={work} state={state} short={narrow} /> : <span />}
-        {!narrow && head('year1', 3)}
+        {!narrow && head('year1', 3, 'Median')}
         {narrow ? (
           <span className="num">
+            <small>Median</small>
             4 years out
             <small>1 year out</small>
           </span>
         ) : (
-          head('year4', 6)
+          head('year4', 6, 'Median')
         )}
         {!narrow && head('in_state')}
       </div>
@@ -89,6 +99,7 @@ export function SchoolList({ near, order, onOrder, us, work, state, narrow, sele
             pointed={program.id === pointed}
             onSelect={onSelect}
             onPoint={onPoint}
+            onPage={onPage}
           />
         ))}
       </ul>
@@ -97,7 +108,15 @@ export function SchoolList({ near, order, onOrder, us, work, state, narrow, sele
 }
 
 /** A column's name. Pressing it sorts by the column, and pressing it again turns the order around. */
-function Head({ by, mark, order, onOrder }: { by: Column; /** Size of the column's mark in the chart. */ mark?: number; order: Order; onOrder: (order: Order) => void }) {
+function Head({ by, mark, over, order, onOrder }: {
+  by: Column
+  /** Size of the column's mark in the chart. */
+  mark?: number
+  /** A word over the name: "Median". */
+  over?: string
+  order: Order
+  onOrder: (order: Order) => void
+}) {
   const on = order.by === by
   const { name } = COLUMNS[by]
   const last = name.lastIndexOf(' ') + 1
@@ -106,14 +125,19 @@ function Head({ by, mark, order, onOrder }: { by: Column; /** Size of the column
       type="button"
       className={`head${by === 'name' ? '' : ' num'}${on ? ' is-by' : ''}`}
       aria-pressed={on}
-      aria-label={on ? `${name}, sorted: ${orderName(order)}` : name}
+      aria-label={`${over ? `${over} ` : ''}${on ? `${name}, sorted: ${orderName(order)}` : name}`}
       title={`${on ? 'Turn the order around' : 'Sort by this column'}: ${orderName(pressed(order, by))}`}
       onClick={() => onOrder(pressed(order, by))}
     >
-      {mark && (
-        <svg className="head__mark" width="14" height="13" aria-hidden="true">
-          <circle className="plain" cx={14 - mark} cy="6.5" r={mark} />
-        </svg>
+      {(mark || over) && (
+        <span className="head__top">
+          {mark && (
+            <svg className="head__mark" width="14" height="13" aria-hidden="true">
+              <circle className="plain" cx={14 - mark} cy="6.5" r={mark} />
+            </svg>
+          )}
+          {over}
+        </span>
       )}
       <span>
         {name.slice(0, last)}
@@ -164,19 +188,22 @@ interface RowProps {
   pointed: boolean
   onSelect: (id: string) => void
   onPoint: (id: string | null) => void
+  onPage: (id: string) => void
 }
 
-const Row = memo(function Row({ program, step, scale, width, us, work, narrow, on, pointed, onSelect, onPoint }: RowProps) {
+const Row = memo(function Row({ program, step, scale, width, us, work, narrow, on, pointed, onSelect, onPoint, onPage }: RowProps) {
   const { id, year1, year4, in_state: inState } = program
   const name = shortName(program.name)
-  const miles = milesText(program.miles)
+  const miles = program.miles === null ? null : milesText(program.miles)
+  const where = miles === null ? program.state : `${miles} ${miles === '1' || miles === '<1' ? 'mile' : 'miles'}`
   const covers = campusLine(program)
-  const height = (narrow ? 48 : 25) + (covers ? (narrow ? 14 : 17) : 0)
+  // A pressed school has a link to its page under its name.
+  const height = (narrow ? 48 : 25) + (covers ? (narrow ? 14 : 17) : 0) + (on ? 18 : 0)
   const first = year4 === null ? null : year1
 
   const spoken = [
     name,
-    `${miles === '<1' ? 'under 1' : miles} ${miles === '1' || miles === '<1' ? 'mile' : 'miles'}`,
+    miles === null ? program.state : `${miles === '<1' ? 'under 1' : miles} ${miles === '1' || miles === '<1' ? 'mile' : 'miles'}`,
     year4 === null ? 'earnings not shown' : `${money(year4)} 4 years out`,
     first !== null && `${money(first)} 1 year out`,
     inState !== null && `${inState}% work in state`,
@@ -184,7 +211,7 @@ const Row = memo(function Row({ program, step, scale, width, us, work, narrow, o
   ]
 
   return (
-    <li>
+    <li className={on ? 'has-more' : undefined}>
       <button
         type="button"
         className={`row${on ? ' is-on' : ''}${pointed ? ' is-pointed' : ''}`}
@@ -200,13 +227,14 @@ const Row = memo(function Row({ program, step, scale, width, us, work, narrow, o
           <b title={program.name}>{name}</b>
           {narrow && (
             <small>
-              {miles} {miles === '1' || miles === '<1' ? 'mile' : 'miles'}
+              {where}
               {inState !== null && ` · ${inState}% work in state`}
             </small>
           )}
           {covers && <small>{covers}</small>}
+          {on && <span className="row__room" />}
         </span>
-        {!narrow && <span className="num">{miles}</span>}
+        {!narrow && <span className="num">{miles ?? program.state}</span>}
         {scale ? <Plot scale={scale} width={width} height={height} us={us} work={work} year1={first} year4={year4} step={step} /> : <span />}
         {!narrow && (first === null ? <span className="num dim">–</span> : <span className="num">{money(first)}</span>)}
         {year4 === null ? (
@@ -219,6 +247,11 @@ const Row = memo(function Row({ program, step, scale, width, us, work, narrow, o
         )}
         {!narrow && (inState === null ? <span className="num dim">–</span> : <span className="num">{inState}%</span>)}
       </button>
+      {on && (
+        <button type="button" className="row__more" onClick={() => onPage(id)}>
+          All {program.majors} majors here ›
+        </button>
+      )}
     </li>
   )
 })

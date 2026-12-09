@@ -4,7 +4,7 @@ from statistics import median
 
 import duckdb
 
-from .config import ADMIT_SPLITS, MIN_COLLEGES, TERRITORIES
+from .config import ACROSS_ENDS, ADMIT_SPLITS, MIN_ACROSS, MIN_COLLEGES, TERRITORIES
 from .majors import Major
 
 # A school is on the map when it is open, has a place and teaches some bachelor's degree
@@ -73,6 +73,16 @@ def rows_of(major: Major, programs: dict[str, list[dict]]) -> list[dict]:
         min(ps, key=lambda p: (p["year4"] is None, p["year1"] is None, major.codes.index(p["code"])))
         for _, ps in sorted(by_school.items(), key=lambda kv: int(kv[0]))
     ]
+
+
+def across(rows: list[dict]) -> list[int] | None:
+    """How far apart schools are: the lowest median, the two that 8 of 10 schools lie
+    between, and the highest."""
+    pays = sorted(r["year4"] for r in rows if r["year4"] is not None)
+    if len(pays) < MIN_ACROSS:
+        return None
+    cut = round((len(pays) - 1) * ACROSS_ENDS)
+    return [pays[0], pays[cut], pays[-1 - cut], pays[-1]]
 
 
 def by_admission(rows: list[dict], schools: dict[str, dict]) -> dict:

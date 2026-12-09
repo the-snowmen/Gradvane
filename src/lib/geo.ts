@@ -1,4 +1,10 @@
 const EARTH_MILES = 3958.8
+
+/** Corners of the 48 states, as longitude and latitude. */
+export const US48: [number, number][] = [
+  [-124.8, 24.5],
+  [-66.9, 49.4],
+]
 const rad = (degrees: number): number => (degrees * Math.PI) / 180
 const deg = (radians: number): number => (radians * 180) / Math.PI
 
@@ -65,10 +71,11 @@ export function labelSpot(at: [number, number], width: number, dots: readonly [n
 
 /**
  * Moves points that are closer than `gap` apart, so each can be seen and pressed.
- * `fixed` stays where it is and pushes the others away. No point moves farther than
- * `most`, so a crowded city stays in its place.
+ * `fixed`, if there is one, stays where it is and pushes the others away. No point moves
+ * farther than `most`, so a crowded city stays in its place. Points are looked up in a grid
+ * of cells `gap` wide, so a thousand points take milliseconds.
  */
-export function spread(points: readonly [number, number][], fixed: [number, number], gap: number, most = gap * 2): [number, number][] {
+export function spread(points: readonly [number, number][], fixed: [number, number] | null, gap: number, most = gap * 2): [number, number][] {
   const out = points.map(([x, y]): [number, number] => [x, y])
   const push = (point: [number, number], dx: number, dy: number, i: number): void => {
     const [x, y] = [point[0] + dx - points[i][0], point[1] + dy - points[i][1]]
@@ -77,10 +84,25 @@ export function spread(points: readonly [number, number][], fixed: [number, numb
     point[0] = points[i][0] + x * keep
     point[1] = points[i][1] + y * keep
   }
+  // Cells of a grid `gap` wide, as one number: a pair closer than `gap` is in cells side by side.
+  const key = (x: number, y: number): number => Math.floor(x / gap) * 65_536 + Math.floor(y / gap)
+  const grid = new Map<number, number[]>()
   for (let round = 0; round < 60; round++) {
-    let moved = false
+    // Where each point is at the start of the round. A pair that comes close during it is
+    // found in the next one, and a round that moves nothing had an exact grid.
+    grid.clear()
+    out.forEach(([x, y], i) => {
+      const found = grid.get(key(x, y))
+      if (found) found.push(i)
+      else grid.set(key(x, y), [i])
+    })
+    const before = out.map(([x, y]) => [x, y])
     for (let i = 0; i < out.length; i++) {
-      for (let j = 0; j < i; j++) {
+      const at = key(out[i][0], out[i][1])
+      const near: number[] = []
+      for (const dx of [-65_536, 0, 65_536]) for (const dy of [-1, 0, 1]) for (const j of grid.get(at + dx + dy) ?? []) if (j < i) near.push(j)
+      near.sort((a, b) => a - b)
+      for (const j of near) {
         let dx = out[i][0] - out[j][0]
         let dy = out[i][1] - out[j][1]
         if (Math.abs(dx) >= gap || Math.abs(dy) >= gap) continue
@@ -91,17 +113,18 @@ export function spread(points: readonly [number, number][], fixed: [number, numb
         const m = (gap - Math.min(d, gap)) / 2 + (d === 1 ? 0.5 : 0)
         push(out[i], (dx / d) * m, (dy / d) * m, i)
         push(out[j], (-dx / d) * m, (-dy / d) * m, j)
-        moved = true
       }
+      if (!fixed) continue
       const dx = out[i][0] - fixed[0]
       const dy = out[i][1] - fixed[1]
       const d = Math.hypot(dx, dy)
       if (d < gap + 2.99) {
         const m = gap + 3 - d
         push(out[i], d < 0.1 ? m : (dx / d) * m, d < 0.1 ? 0 : (dy / d) * m, i)
-        moved = true
       }
     }
+    // Points held back at the farthest they may go no longer count as moving.
+    const moved = out.some(([x, y], i) => Math.abs(x - before[i][0]) + Math.abs(y - before[i][1]) > 0.02)
     if (!moved) break
   }
   return out

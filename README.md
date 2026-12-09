@@ -1,11 +1,13 @@
 # Gradvane
 
-Pick a major and a place, and see which colleges near it teach the major and what their
-graduates earn.
+Pick a major and see which colleges in the US teach it and what their graduates earn. Add
+a place, and the list narrows to the colleges near it.
 
 The map and the list show the same schools, colored by median pay 4 years after a bachelor's
-degree. A second view compares pay with the share of applicants each US college admits. For
-a start in Wisconsin, a card shows what graduates aged 24 to 28 who work in the state earn.
+degree. A sentence says where 8 of 10 schools are. A second view compares pay with the share
+of applicants each US college admits. Each school has a page with all its majors, beside the
+US median and the range across schools. For a start in Wisconsin, a card shows what
+graduates aged 24 to 28 who work in the state earn.
 
 It is a static page. What a person types stays in the page: towns and ZIP codes are found in
 files that come with it. The only other site it calls is OpenFreeMap, for the base map.
@@ -35,12 +37,24 @@ npm run build && npm run smoke   # drives the installed Chrome, saves screenshot
 | `src/data/` | Reads the files in `public/data/` |
 | `src/lib/` | Search, distances, the order of the list, color ranges, scales, sentences and the address, with their tests |
 | `src/map/` | The base map, the circle and schools drawn over it, and the menu to start from a spot |
-| `src/ui/` | The search fields, the list with its chart, the state card, the admission chart |
+| `src/ui/` | The search fields, the list with its chart, the state card, the admission chart, a school's page |
 
 - A search matches the starts of words in a major's everyday name, other common words and
   the federal names. When nothing matches, a typing mistake is allowed.
+- The page opens on every school in the US, with schools that show no pay hidden. A place
+  narrows it to 100 miles around it, and the distance slider goes from 25 to 300 miles. The
+  slider's last stop, or clearing the place, goes back to the whole US. Pay in one state says
+  little beside a school in another, so the whole US has no state card.
 - Distances are in a straight line. With fewer than 5 schools showing pay, the list offers
   the shortest longer distance that has 5.
+- The field over the list finds a school by its name or town, or a state. A state narrows
+  the list, and its schools stand out on the map. A school in the list is marked; any other
+  opens on its own page.
+- Every pay figure is a median: half earn more and half earn less. A school's page shows,
+  for each major, the US median and where 8 of 10 schools are. The source has no range of
+  pay inside a school, so a range is always across schools.
+- Dots that would cover each other are moved apart, up to twice their own spacing. With a
+  thousand schools this is worked out when the map stops zooming, not for every frame.
 - Colors stand for four fixed pay ranges: under $50,000, $50,000 to $70,000, $70,000 to
   $90,000, and $90,000 or more. They are the same for every major and place, so a color
   always means the same pay. The figure as shown, rounded to $1,000, decides.
@@ -67,15 +81,16 @@ A Python pipeline run offline turns seven public files into small JSON files in
 
 | File | What is in it |
 |---|---|
-| `majors.json` | 348 majors: name, other words to search for, US median pay, pay of young graduates by state, typical pay by admission rate |
+| `majors.json` | 348 majors: name, other words to search for, US median pay, the range across schools, pay of young graduates by state, typical pay by admission rate |
 | `majors/<id>.json` | One row for each school that teaches the major |
-| `schools.json` | 2,142 schools: place, admission rate, and how many campuses share its figures |
+| `schools.json` | 2,142 schools: place, admission rate, how many campuses share its figures, and how many majors it teaches |
+| `schools/<id>.json` | One row for each major a school teaches, for its page |
 | `states.json` | The price level of each state |
 | `towns.json` | 32,125 towns a search can start from. Loaded when the field is first used |
 | `zips/<digit>.json` | 33,791 ZIP codes, by first digit |
 | `manifest.json` | Sources with their checksums, the rules used, and counts |
 
-The folder is 4.4 MB. The first screen loads about 100 KB of it, packed. Every pay figure is in 2024 dollars.
+The folder is 6.5 MB. The first screen loads about 100 KB of it, packed. Every pay figure is in 2024 dollars.
 
 ### What to know about the figures
 
@@ -90,6 +105,9 @@ The folder is 4.4 MB. The first screen loads about 100 KB of it, packed. Every p
   within 15% of the median. A major that misses gets the figure of its group of majors,
   marked as such, or none. The range that half of them earn is left out when either end
   has a margin over 20%.
+- The range across schools uses the schools' own medians 4 years out: the lowest, the
+  highest, and the two that leave out a tenth of the schools at each end. A major needs 10
+  schools with pay for it; 173 have that.
 - Typical pay by admission rate is the median of the colleges' own medians, in the 50
   states and DC. It uses four groups when each has 10 colleges, else two, else none. It
   does not show that a college is the reason for its graduates' pay.

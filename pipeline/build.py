@@ -1,0 +1,79 @@
+"""Build public/data/ from the sources. Run: python -m pipeline.build"""
+import json
+import shutil
+from importlib.metadata import version
+from pathlib import Path
+
+from . import colleges, pay, prices
+from .config import (ADMIT_SPLITS, AGES, DOLLARS, MAX_MARGIN, MAX_RANGE_MARGIN, MIN_COLLEGES, MIN_PEOPLE,
+                     OUT, SCHEMA_VERSION, SOURCES, TERRITORIES, WORK_STATES)
+from .majors import all_majors
+from .sources import checksum, fetch
+from .validate import check
+
+SCHOOL_COLUMNS = ["id", "name", "city", "state", "lat", "lon", "admits", "campuses", "states"]
+ROW_COLUMNS = ["school", "code", "year1", "year4", "counted", "in_state"]
+
+
+def write(path: Path, data) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+
+
+def table(columns: list[str], rows: list[dict]) -> dict:
+    return {"columns": columns, "rows": [[r[c] for c in columns] for r in rows]}
+
+
+def build(out: Path = OUT) -> None:
+    schools, programs = colleges.read(fetch("programs"), fetch("schools"))
+    by_id = {s["id"]: s for s in schools}
+    by_code: dict[str, list[dict]] = {}
+    for p in programs:
+        by_code.setdefault(p["code"], []).append(p)
+    people = {st: pay.read_people(fetch(key), code) for st, (key, code) in WORK_STATES.items()}
+    year, levels = prices.read(fetch("prices"))
+
+    if out.exists():
+        shutil.rmtree(out)
+    index = []
+    for major in all_majors({c: ps[0]["title"] for c, ps in by_code.items()}):
+        rows = colleges.rows_of(major, by_code)
+        if not rows:
+            continue
+        named = by_code.get(major.codes[0], [])
+        work = {st: f for st in people if (f := pay.for_major(major, people[st]))}
+        index.append({
+            "id": major.id, "name": major.name, "also": list(major.also),
+            "codes": {c: by_code[c][0]["title"].rstrip(".") for c in major.codes if c in by_code},
+            "schools": len(rows), "with_pay": sum(r["year4"] is not None for r in rows),
+            "us": {k: next((p[f"us{k[-1]}"] for p in named if p[f"us{k[-1]}"]), None) for k in ("year1", "year4")},
+            "work": work, "admission": colleges.by_admission(rows, by_id),
+        })
+        write(out / "majors" / f"{major.id}.json",
+              table(ROW_COLUMNS, [{**r, "in_state": colleges.share_in_state(r)} for r in rows]))
+    write(out / "majors.json", index)
+    write(out / "schools.json", table(SCHOOL_COLUMNS, [
+        {**s, "lat": round(s["lat"], 5), "lon": round(s["lon"], 5)} for s in schools]))
+    write(out / "states.json", {"price_year": int(year), "states": {
+        abbr: {"name": name, "prices": levels[name]} for name, abbr in prices.STATES.items()}})
+
+    counts = check(out)
+    files = sorted(p for p in out.rglob("*.json"))
+    write(out / "manifest.json", {
+        "schema_version": SCHEMA_VERSION,
+        "dollars": DOLLARS,
+        "sources": {k: {n: v for n, v in s.items() if n != "member"} for k, s in SOURCES.items()},
+        "rules": {
+            "ages": AGES, "min_people": MIN_PEOPLE, "max_margin": MAX_MARGIN, "max_range_margin": MAX_RANGE_MARGIN,
+            "admit_splits": ADMIT_SPLITS, "min_colleges": MIN_COLLEGES, "left_out_of_admission": TERRITORIES,
+        },
+        "counts": counts,
+        "tools": {"duckdb": version("duckdb")},
+        "files": {str(p.relative_to(out)): checksum(p) for p in files if p.parent == out},
+    })
+    size = sum(p.stat().st_size for p in out.rglob("*.json"))
+    print(json.dumps(counts, indent=2), f"\n{len(files) + 1} files, {size / 1e6:.1f} MB")
+
+
+if __name__ == "__main__":
+    build()

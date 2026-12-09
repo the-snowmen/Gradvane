@@ -1,0 +1,79 @@
+"""Pay of young graduates who live and work in a state, from a Census Bureau sample."""
+import math
+from pathlib import Path
+
+import duckdb
+
+from .config import AGES, MAX_MARGIN, MAX_RANGE_MARGIN, MIN_PEOPLE
+from .majors import FIELD_GROUPS, Major
+
+REPLICATES = 80
+
+Person = tuple[float, int, list[int]]  # pay, weight, the 80 replicate weights
+
+
+def quantile(pay: list[float], weights: list[int], q: float) -> float:
+    """The pay below which a share `q` of the people fall. `pay` is in order."""
+    goal, total = q * sum(weights), 0
+    for i, w in enumerate(weights):
+        total += w
+        if total > goal:
+            return pay[i]
+        if total == goal:
+            after = next((pay[j] for j in range(i + 1, len(pay)) if weights[j] > 0), pay[i])
+            return (pay[i] + after) / 2
+    raise ValueError("no one has a weight")
+
+
+def estimate(people: list[Person], q: float) -> tuple[float, float]:
+    """A quantile and its 90% margin of error, by the Census Bureau's replicate method."""
+    people = sorted(people, key=lambda p: p[0])
+    pay = [p[0] for p in people]
+    value = quantile(pay, [p[1] for p in people], q)
+    spread = sum((quantile(pay, [max(p[2][k], 0) for p in people], q) - value) ** 2 for k in range(REPLICATES))
+    return value, 1.645 * math.sqrt(4 / REPLICATES * spread)
+
+
+def read_people(table: Path, state: int) -> dict[str, list[Person]]:
+    """Workers by field of degree: a bachelor's degree and no more, not in school, with
+    pay, in the age range, whose job is in the state. The file holds its residents."""
+    replicates = ",".join(f"PWGTP{i}::INT" for i in range(1, REPLICATES + 1))
+    rows = duckdb.sql(f"""
+        SELECT FOD1P, PERNP::DOUBLE * ADJINC::DOUBLE / 1e6, PWGTP::INT, [{replicates}]
+        FROM read_csv('{table}', all_varchar = true)
+        WHERE SCHL = '21' AND SCH = '1' AND try_cast(PERNP AS DOUBLE) > 0
+          AND try_cast(POWSP AS INT) = {state} AND AGEP::INT BETWEEN {AGES[0]} AND {AGES[1]}
+        ORDER BY SERIALNO, SPORDER
+    """).fetchall()
+    people: dict[str, list[Person]] = {}
+    for field, pay, weight, reps in rows:
+        people.setdefault(field, []).append((pay, weight, reps))
+    return people
+
+
+def figure(people: list[Person]) -> dict | None:
+    """The figures for these people, or None when they are too few or too uncertain."""
+    if len(people) < MIN_PEOPLE:
+        return None
+    middle, margin = estimate(people, 0.5)
+    if margin > MAX_MARGIN * middle:
+        return None
+    out = {"people": len(people), "median": round(middle), "margin": round(margin)}
+    ends = [estimate(people, q) for q in (0.25, 0.75)]
+    if all(e <= MAX_RANGE_MARGIN * v for v, e in ends):
+        out["half"] = [round(v) for v, _ in ends]
+    return out
+
+
+def for_major(major: Major, people: dict[str, list[Person]]) -> dict | None:
+    """The major's own figure; else the one of its group of majors; else nothing."""
+    if not major.fields:
+        return None
+    own = figure([p for f in major.fields for p in people.get(f, [])])
+    if own:
+        return own
+    group = major.fields[0][:2]
+    if group not in FIELD_GROUPS:
+        return None
+    wide = figure([p for f, ps in people.items() if f[:2] == group for p in ps])
+    return wide and {"group": FIELD_GROUPS[group], **wide}

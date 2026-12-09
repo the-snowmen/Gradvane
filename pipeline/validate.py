@@ -1,0 +1,46 @@
+"""Checks on the files that were written. The build fails if one does not hold."""
+import json
+from pathlib import Path
+
+
+def need(ok: bool, message: str) -> None:
+    if not ok:
+        raise SystemExit(f"The data is not right: {message}")
+
+
+def load(path: Path) -> list[dict]:
+    t = json.loads(path.read_text(encoding="utf-8"))
+    return [dict(zip(t["columns"], r)) for r in t["rows"]]
+
+
+def check(out: Path) -> dict:
+    schools = {s["id"]: s for s in load(out / "schools.json")}
+    majors = json.loads((out / "majors.json").read_text(encoding="utf-8"))
+    states = json.loads((out / "states.json").read_text(encoding="utf-8"))["states"]
+    need(len(states) == 51, "a state or DC has no price level")
+    need(len({m["id"] for m in majors}) == len(majors), "two majors have the same id")
+    need(len({m["name"] for m in majors}) == len(majors), "two majors have the same name")
+    codes = [c for m in majors for c in m["codes"]]
+    need(len(set(codes)) == len(codes), "a code is in two majors")
+    for s in schools.values():
+        need(-15 < s["lat"] < 72 and (s["lon"] < -64 or s["lon"] > 130), f"{s['name']} is off the map")
+        need(s["admits"] is None or 0 < s["admits"] <= 1, f"{s['name']} has an odd admission rate")
+    rows = pay = 0
+    taught: set[str] = set()
+    for m in majors:
+        table = load(out / "majors" / f"{m['id']}.json")
+        ids = [r["school"] for r in table]
+        need(len(set(ids)) == len(ids), f"a school is in {m['name']} twice")
+        need(set(ids) <= schools.keys(), f"{m['name']} has a school that is not in the list")
+        need(len(ids) == m["schools"], f"the count of {m['name']} is wrong")
+        for r in table:
+            need(r["code"] in m["codes"], f"{m['name']} has a row of another major")
+            for k in ("year1", "year4"):
+                need(r[k] is None or 5_000 < r[k] < 400_000, f"{m['name']} has pay of {r[k]}")
+            need(r["in_state"] is None or 0 <= r["in_state"] <= 100, f"{m['name']} has an odd share")
+        rows += len(table)
+        pay += sum(r["year4"] is not None for r in table)
+        taught |= set(ids)
+    need(taught == schools.keys(), "a school teaches no major")
+    return {"schools": len(schools), "majors": len(majors), "rows": rows, "rows_with_pay": pay,
+            "majors_with_state_pay": {st: sum(st in m["work"] for m in majors) for st in sorted({s for m in majors for s in m["work"]})}}

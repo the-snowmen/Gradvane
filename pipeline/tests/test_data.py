@@ -143,7 +143,8 @@ def test_each_school_has_a_file_of_its_majors():
 
 def test_each_major_names_its_federal_family():
     assert MAJORS["Music"]["family"] == "Visual and performing arts"
-    assert MAJORS["Accounting"]["family"] == "Business, management, marketing, and related support services"
+    assert MAJORS["Accounting"]["family"] == "Business"
+    assert MAJORS["Computer science"]["family"] == "Computer and information sciences"
     # Joined from codes of two families: it has the family of the code it is named for.
     assert [code[:2] for code, _ in MAJORS["Information systems"]["codes"]] == ["52", "11"]
     assert MAJORS["Information systems"]["family"] == MAJORS["Accounting"]["family"]

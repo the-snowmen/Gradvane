@@ -31,7 +31,7 @@ export interface Major {
   name: string
   /** Other words people search for. */
   also: string[]
-  /** The federal family of the code the major is named for: "Visual and performing arts". */
+  /** The federal family of the code the major is named for, in everyday words: "Visual and performing arts", "Business". */
   family: string
   /** Federal codes, each with its name. The first is the one the major is named for. */
   codes: [code: string, name: string][]

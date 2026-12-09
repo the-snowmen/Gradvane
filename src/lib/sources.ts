@@ -55,15 +55,6 @@ export const SOURCES: readonly Source[] = [
     keys: ['towns', 'zips', 'area_outlines', 'zip_counties'],
   },
   {
-    name: 'Classification of Instructional Programs',
-    by: 'National Center for Education Statistics',
-    release: '2020',
-    gives: 'The federal family each major belongs to.',
-    terms: FEDERAL,
-    href: 'https://nces.ed.gov/ipeds/cipcode/',
-    keys: ['families'],
-  },
-  {
     name: 'The map',
     by: 'OpenStreetMap contributors, OpenMapTiles, OpenFreeMap',
     release: 'current',

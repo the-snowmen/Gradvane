@@ -7,7 +7,7 @@ from pathlib import Path
 from . import areas, colleges, pay, prices, towns
 from .config import (ACROSS_ENDS, ADMIT_SPLITS, AGES, DOLLARS, MAX_MARGIN, MAX_RANGE_MARGIN, MIN_ACROSS, MIN_COLLEGES, MIN_PEOPLE,
                      OUT, SCHEMA_VERSION, SOURCES, TERRITORIES)
-from .majors import FIELD_GROUPS, all_majors, family_names, family_of
+from .majors import FIELD_GROUPS, all_majors, family_of
 from .sources import checksum, fetch
 from .validate import check
 
@@ -31,7 +31,6 @@ def build(out: Path = OUT) -> None:
     by_code: dict[str, list[dict]] = {}
     for p in programs:
         by_code.setdefault(p["code"], []).append(p)
-    families = family_names(fetch("families"))
     people = pay.read_people(fetch("people"))
     year, levels = prices.read(fetch("prices"))
     area_year, metros = areas.read(fetch("area_prices"))
@@ -58,7 +57,7 @@ def build(out: Path = OUT) -> None:
         if major.fields and (found := pay.figure([p for f in major.fields for p in us_people.get(f, [])])):
             us["majors"][major.id] = found
         index.append({
-            "id": major.id, "name": major.name, "also": list(major.also), "family": family_of(major, families),
+            "id": major.id, "name": major.name, "also": list(major.also), "family": family_of(major),
             # A list, because a browser sorts an object's number-like keys.
             "codes": [[c, by_code[c][0]["title"].rstrip(".")] for c in major.codes if c in by_code],
             "schools": len(rows), "with_pay": sum(r["year4"] is not None for r in rows),

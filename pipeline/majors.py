@@ -22,9 +22,7 @@ Looked at and kept apart:
 young graduates who work in a state. Codes not listed here are majors of their own, with
 the name the source gives and no Census figure.
 """
-import csv
 import re
-from pathlib import Path
 from typing import NamedTuple
 
 
@@ -181,18 +179,28 @@ def tidy(title: str) -> str:
                               else w[0].lower(), " " + title)[2:]
 
 
-def family_names(path: Path) -> dict[str, str]:
-    """The federal families of majors, by the two digits a code starts with: "50" is
-    "Visual and performing arts". The source writes them in capitals, and its codes as
-    ="50" so that a spreadsheet keeps the zero."""
-    with path.open(encoding="utf-8-sig", newline="") as f:
-        rows = [(r["CIPCode"].strip('="'), r["CIPTitle"]) for r in csv.DictReader(f)]
-    return {code: re.sub(r"\s+", " ", title).strip().rstrip(".").capitalize() for code, title in rows if len(code) == 2}
+# The federal families of majors, by the two digits a code starts with, in everyday words.
+# The federal titles are longer: 52 is "Business, management, marketing, and related support
+# services", and 15 is "Engineering/engineering-related technologies/technicians".
+FAMILIES = {
+    "01": "Agriculture", "03": "Natural resources and conservation", "04": "Architecture",
+    "05": "Area, ethnic and gender studies", "09": "Communication and journalism", "10": "Communications technology",
+    "11": "Computer and information sciences", "12": "Culinary and personal services", "13": "Education",
+    "14": "Engineering", "15": "Engineering technology", "16": "Languages and linguistics",
+    "19": "Family and consumer sciences", "22": "Legal studies", "23": "English", "24": "Liberal arts and humanities",
+    "25": "Library science", "26": "Biological sciences", "27": "Mathematics and statistics", "29": "Military technology",
+    "30": "Interdisciplinary studies", "31": "Parks, recreation and fitness", "38": "Philosophy and religious studies",
+    "39": "Theology", "40": "Physical sciences", "41": "Science technology", "42": "Psychology",
+    "43": "Law enforcement and protective services", "44": "Public administration and social services",
+    "45": "Social sciences", "46": "Construction trades", "47": "Mechanic and repair", "48": "Precision production",
+    "49": "Transportation", "50": "Visual and performing arts", "51": "Health professions", "52": "Business",
+    "54": "History",
+}
 
 
-def family_of(major: Major, names: dict[str, str]) -> str:
+def family_of(major: Major) -> str:
     """The family of the code the major is named for. Five majors join codes of two families."""
-    return names[major.codes[0][:2]]
+    return FAMILIES[major.codes[0][:2]]
 
 
 def all_majors(titles: dict[str, str]) -> list[Major]:

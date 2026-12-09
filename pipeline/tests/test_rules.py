@@ -2,7 +2,7 @@
 import pytest
 
 from pipeline.colleges import by_admission, rows_of, share_in_state
-from pipeline.majors import FIELD_GROUPS, MAJORS, Major, all_majors, family_names, family_of, tidy
+from pipeline.majors import FAMILIES, FIELD_GROUPS, MAJORS, Major, all_majors, family_of, tidy
 from pipeline.pay import estimate, figure, for_major, quantile
 from pipeline.towns import town_name
 
@@ -120,15 +120,16 @@ def test_town_names(source, state, plain):
     assert town_name(source, state) == plain
 
 
-def test_family_names_come_from_the_two_digit_rows(tmp_path):
-    source = tmp_path / "list.csv"
-    source.write_text(
-        '﻿"CIPFamily","CIPCode","Action","TextChange","CIPTitle","CIPDefinition","CrossReferences","Examples"\n'
-        '="50",="50","No substantive changes",no,"VISUAL AND PERFORMING ARTS.","","",\n'
-        '="50",="50.09","No substantive changes",no,"Music.","","",\n'
-        '="52",="52","No substantive changes",no,"BUSINESS, MANAGEMENT,  MARKETING, AND RELATED SUPPORT SERVICES.","","",\n',
-        encoding="utf-8")
-    names = family_names(source)
-    assert names == {"50": "Visual and performing arts", "52": "Business, management, marketing, and related support services"}
-    assert family_of(Major("music", "Music", ("5009",)), names) == "Visual and performing arts"
-    assert family_of(Major("information-systems", "Information systems", ("5212", "1104")), names) == names["52"]
+def test_a_major_is_in_the_family_of_the_code_it_is_named_for():
+    assert family_of(Major("music", "Music", ("5009",))) == "Visual and performing arts"
+    assert family_of(Major("accounting", "Accounting", ("5203",))) == "Business"
+    # Joined from codes of two families.
+    assert family_of(Major("information-systems", "Information systems", ("5212", "1104"))) == "Business"
+    assert all(family_of(major) for major in MAJORS)
+
+
+def test_family_names_are_short_and_not_twice():
+    assert len(set(FAMILIES.values())) == len(FAMILIES)
+    for code, name in FAMILIES.items():
+        assert len(code) == 2 and code.isdigit()
+        assert name[0].isupper() and not name.endswith(".") and "/" not in name and len(name) <= 45, name

@@ -42,7 +42,9 @@ npm run build && npm run smoke   # drives the installed Chrome, saves screenshot
 - A search matches the starts of words in a major's everyday name, other common words and
   the federal names. When nothing matches, a typing mistake is allowed.
 - A major in the menu names its federal family: music is in "Visual and performing arts".
-  Typing a family's name finds its majors, after the majors that have the words in a name of
+  The families are the first two digits of the federal codes. Their names are short ones
+  written for Gradvane ("Business" for "Business, management, marketing, and related support
+  services"), in `pipeline/majors.py`. Typing a family's name finds its majors, after the majors that have the words in a name of
   their own. A major that joins codes of two families takes the family of the code it is
   named for.
 - The page opens on every school in the US, with schools that show no pay hidden. A place
@@ -82,14 +84,13 @@ npm run build && npm run smoke   # drives the installed Chrome, saves screenshot
 
 ## The data
 
-A Python pipeline run offline turns nine public sources into small JSON files in
+A Python pipeline run offline turns eight public sources into small JSON files in
 `public/data/`.
 
 | Source | What it gives |
 |---|---|
 | College Scorecard, by field of study (October 2026), US Department of Education | Median pay 1 and 4 years after a bachelor's degree, for each school and major |
 | College Scorecard, schools (November 2026), US Department of Education | Where a school is, and the share of applicants it admits |
-| Classification of Instructional Programs (2020), National Center for Education Statistics | The federal family of each major |
 | American Community Survey public use sample, 2020 to 2024, US Census Bureau: the files of the 50 states and DC | Pay of graduates aged 24 to 28 who work in each state |
 | Regional price parities by state (2024), US Bureau of Economic Analysis | Each state's price level, with the US at 100 |
 | Regional price parities by metropolitan area (2024), US Bureau of Economic Analysis | The price level of each of the 387 metro areas |

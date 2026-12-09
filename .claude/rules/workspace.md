@@ -14,7 +14,6 @@ another, and never run git from the parent folder.
 |---|---|
 | `Portfolio Map/` | The Portfolio Page: the map-based portfolio site |
 | `Markout/` | Dig-conflict checker (FastAPI + PostGIS + React) |
-| `KMZ Viewer/` | KML/KMZ viewer (TypeScript, MapLibre, Tauri). Public repo. |
 | `Overture Explorer/` | Draw an area, export Overture data (DuckDB-WASM) |
 | `Prospect Atlas/` | Businesses near a modeled network, Dane County (DuckDB-WASM) |
 | `Isovell/` | Rust map-data engine (native and WebAssembly) that the apps share. It has no site of its own. |

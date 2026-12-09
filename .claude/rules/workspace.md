@@ -19,6 +19,7 @@ another, and never run git from the parent folder.
 | `Prospect Atlas/` | Businesses near a modeled network, Dane County (DuckDB-WASM) |
 | `Isovell/` | Rust map-data engine (native and WebAssembly) that the apps share. It has no site of its own. |
 | `Mapvane/` | KML/KMZ viewer built on Isovell (TypeScript, MapLibre). |
+| `Gradvane/` | What college graduates earn, by major and place (Python and DuckDB pipeline, React, MapLibre) |
 | `Drafting Table/` | Private local design workbench. Never deployed. |
 
 ## UI changes start on the Drafting Table
@@ -91,7 +92,7 @@ asked to use a private work repository as a reference, do not open its source; s
 
 ## Working rules
 
-- Isovell, Mapvane, Portfolio Map, Overture Explorer and Prospect Atlas use `dev` for finished
+- Isovell, Mapvane, Gradvane, Portfolio Map, Overture Explorer and Prospect Atlas use `dev` for finished
   changes and `main` for production releases. Commit small, tested changes to `dev`. For work that spans several
   commits, branch from `dev` using names like `feat/layer-summary`, `fix/legend`
   or `docs/release-guide`. Commit locally on that branch, test, then merge into
@@ -100,14 +101,14 @@ asked to use a private work repository as a reference, do not open its source; s
   computer, a push to `dev`, a look at the Dell's build, a merge into `main`, then
   production. Do not deploy a commit to production that has not been on `dev`. Do not
   upload a preview version to Cloudflare to try a change.
-- Run checks locally. The Dell checks new `dev` revisions of Mapvane, Portfolio Map,
+- Run checks locally. The Dell checks new `dev` revisions of Mapvane, Gradvane, Portfolio Map,
   Overture Explorer and Prospect Atlas and serves the latest passing build of each app
   privately over Tailscale. Look at a change there before asking to release it. The Dell does
   not run a browser check, so run the app's own one locally first.
   Keep GitHub-hosted CI and automatic Cloudflare preview builds off for these projects.
 - When the owner asks to release, merge the ready batch into `main` and push it.
-  Portfolio Map deploys from that push. For Mapvane, Overture Explorer and Prospect
-  Atlas, build the released commit locally and deploy with Wrangler.
+  Portfolio Map deploys from that push. For Mapvane, Gradvane, Overture Explorer and
+  Prospect Atlas, build the released commit locally and deploy with Wrangler.
 - Isovell has no site and nothing to deploy. Run its tests on this computer. The Dell
   checks its new `dev` revisions too: the tests, the linter, the native build and the
   WebAssembly build. It serves one page that names the revision that passed. It does

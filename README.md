@@ -67,30 +67,31 @@ npm run build && npm run smoke   # drives the installed Chrome, saves screenshot
 
 ## The data
 
-A Python pipeline run offline turns seven public files into small JSON files in
+A Python pipeline run offline turns seven public sources into small JSON files in
 `public/data/`.
 
 | Source | What it gives |
 |---|---|
 | College Scorecard, by field of study (October 2026), US Department of Education | Median pay 1 and 4 years after a bachelor's degree, for each school and major |
 | College Scorecard, schools (November 2026), US Department of Education | Where a school is, and the share of applicants it admits |
-| American Community Survey public use sample, Wisconsin, 2020 to 2024, US Census Bureau | Pay of graduates aged 24 to 28 who live and work in Wisconsin |
+| American Community Survey public use sample, 2020 to 2024, US Census Bureau: the files of the 50 states and DC | Pay of graduates aged 24 to 28 who work in each state |
 | Regional price parities by state (2024), US Bureau of Economic Analysis | Each state's price level, with the US at 100 |
 | Gazetteer (2025), US Census Bureau: places, and ZIP code areas | Where towns and ZIP codes are |
 | ZIP code areas and their counties (2020), US Census Bureau | The state of each ZIP code |
 
 | File | What is in it |
 |---|---|
-| `majors.json` | 348 majors: name, other words to search for, US median pay, the range across schools, pay of young graduates by state, typical pay by admission rate |
+| `majors.json` | 348 majors: name, other words to search for, US median pay, the range across schools, typical pay by admission rate |
 | `majors/<id>.json` | One row for each school that teaches the major |
 | `schools.json` | 2,142 schools: place, admission rate, how many campuses share its figures, and how many majors it teaches |
 | `schools/<id>.json` | One row for each major a school teaches, for its page |
 | `states.json` | The price level of each state |
+| `work/<state>.json` | Pay of young graduates who work in the state, by major. Loaded for the state a search starts from |
 | `towns.json` | 32,125 towns a search can start from. Loaded when the field is first used |
 | `zips/<digit>.json` | 33,791 ZIP codes, by first digit |
 | `manifest.json` | Sources with their checksums, the rules used, and counts |
 
-The folder is 6.5 MB. The first screen loads about 100 KB of it, packed. Every pay figure is in 2024 dollars.
+The folder is 6.7 MB. The first screen loads about 100 KB of it, packed. Every pay figure is in 2024 dollars.
 
 ### What to know about the figures
 
@@ -101,7 +102,14 @@ The folder is 6.5 MB. The first screen loads about 100 KB of it, packed. Every p
 - Campuses under one federal ID share one figure for each major.
 - Online-only schools and programs are left out.
 - The share who work in the school's state is capped at 100%. The noise can push it over.
-- Pay of young graduates who work in a state needs 30 people and a 90% margin of error
+- Pay of young graduates who work in a state counts people whose job is in the state,
+  wherever they live, so it includes people who drive in from the next state. They have a
+  bachelor's degree and no more, are not in school, and are 24 to 28 years old.
+- The 51 files hold 2,670 figures: 729 for a major's own field, and 1,941 for its group of
+  majors. California has a figure for 94 majors and Wisconsin for 74. Alaska and Wyoming
+  have none, and the app says that the sample has too few people there. The territories
+  are not in the files.
+- A figure needs 30 people and a 90% margin of error
   within 15% of the median. A major that misses gets the figure of its group of majors,
   marked as such, or none. The range that half of them earn is left out when either end
   has a margin over 20%.
@@ -134,6 +142,18 @@ python3 -m venv .venv
 .venv/bin/pip install -r pipeline/requirements.txt
 .venv/bin/python -m pipeline.build
 .venv/bin/python -m pytest
+```
+
+The Census sample is the exception: 51 zips, 2.3 GB, too large to read on every build.
+`pipeline/people.py` reads them once and writes the 195,239 people the figures use to
+`pipeline/.cache/people_2024.csv.gz` (16 MB). Download the zips of the 50 states and DC
+from the [source's folder](https://www2.census.gov/programs-surveys/acs/data/pums/2024/5-Year/)
+(`csv_pak.zip` to `csv_pwy.zip`) and run it on their folder. It also reads Parquet files
+made from them with the same column names. The build checks the rows against a checksum
+in `pipeline/config.py`.
+
+```sh
+.venv/bin/python -m pipeline.people FOLDER
 ```
 
 The build stops if a downloaded file is not the one the tests were written for, or if a

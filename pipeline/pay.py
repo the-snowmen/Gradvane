@@ -1,10 +1,10 @@
-"""Pay of young graduates who live and work in a state, from a Census Bureau sample."""
+"""Pay of young graduates who work in a state, from a Census Bureau sample."""
 import math
 from pathlib import Path
 
 import duckdb
 
-from .config import AGES, MAX_MARGIN, MAX_RANGE_MARGIN, MIN_PEOPLE
+from .config import MAX_MARGIN, MAX_RANGE_MARGIN, MIN_PEOPLE, STATE_CODES
 from .majors import FIELD_GROUPS, Major
 
 REPLICATES = 80
@@ -34,20 +34,17 @@ def estimate(people: list[Person], q: float) -> tuple[float, float]:
     return value, 1.645 * math.sqrt(4 / REPLICATES * spread)
 
 
-def read_people(table: Path, state: int) -> dict[str, list[Person]]:
-    """Workers by field of degree: a bachelor's degree and no more, not in school, with
-    pay, in the age range, whose job is in the state. The file holds its residents."""
+def read_people(table: Path) -> dict[str, dict[str, list[Person]]]:
+    """The workers that people.py chose, by the state their job is in and by field of
+    degree. Some live in another state."""
     replicates = ",".join(f"PWGTP{i}::INT" for i in range(1, REPLICATES + 1))
     rows = duckdb.sql(f"""
-        SELECT FOD1P, PERNP::DOUBLE * ADJINC::DOUBLE / 1e6, PWGTP::INT, [{replicates}]
+        SELECT POWSP::INT, FOD1P, PERNP::DOUBLE * ADJINC::DOUBLE / 1e6, PWGTP::INT, [{replicates}]
         FROM read_csv('{table}', all_varchar = true)
-        WHERE SCHL = '21' AND SCH = '1' AND try_cast(PERNP AS DOUBLE) > 0
-          AND try_cast(POWSP AS INT) = {state} AND AGEP::INT BETWEEN {AGES[0]} AND {AGES[1]}
-        ORDER BY SERIALNO, SPORDER
     """).fetchall()
-    people: dict[str, list[Person]] = {}
-    for field, pay, weight, reps in rows:
-        people.setdefault(field, []).append((pay, weight, reps))
+    people: dict[str, dict[str, list[Person]]] = {state: {} for state in STATE_CODES.values()}
+    for state, field, pay, weight, reps in rows:
+        people[STATE_CODES[state]].setdefault(field, []).append((pay, weight, reps))
     return people
 
 
@@ -65,8 +62,9 @@ def figure(people: list[Person]) -> dict | None:
     return out
 
 
-def for_major(major: Major, people: dict[str, list[Person]]) -> dict | None:
-    """The major's own figure; else the one of its group of majors; else nothing."""
+def for_major(major: Major, people: dict[str, list[Person]], groups: dict[str, dict | None] | None = None) -> dict | None:
+    """The major's own figure; else the one of its group of majors; else nothing. `groups`
+    keeps the figures of the groups between the majors of one state."""
     if not major.fields:
         return None
     own = figure([p for f in major.fields for p in people.get(f, [])])
@@ -75,5 +73,7 @@ def for_major(major: Major, people: dict[str, list[Person]]) -> dict | None:
     group = major.fields[0][:2]
     if group not in FIELD_GROUPS:
         return None
-    wide = figure([p for f, ps in people.items() if f[:2] == group for p in ps])
-    return wide and {"group": FIELD_GROUPS[group], **wide}
+    groups = {} if groups is None else groups
+    if group not in groups:
+        groups[group] = figure([p for f, ps in people.items() if f[:2] == group for p in ps])
+    return groups[group] and {"group": FIELD_GROUPS[group], **groups[group]}

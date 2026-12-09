@@ -57,7 +57,7 @@ export function stateCard(major: Major, work: WorkPay, state: { name: string; pr
   const off = Math.round(Math.abs(100 - state.prices))
   return {
     title: `Working in ${state.name}, ages 24 to 28`,
-    who: `${work.group ? `All ${work.group} majors. Too few people for this major alone.` : `${major.name} graduates of any school.`} Based on ${work.people} people.`,
+    who: `${work.group ? `All ${work.group} majors. Too few people for this major alone.` : `${major.name} graduates of any school.`} Based on ${work.people.toLocaleString('en-US')} people.`,
     pay: money(work.median),
     // The 90% margin of error, said as the range it gives.
     margin: `median, likely between ${money(work.median - work.margin)} and ${money(work.median + work.margin)}`,
@@ -70,11 +70,12 @@ export function stateCard(major: Major, work: WorkPay, state: { name: string; pr
 }
 
 /**
- * Why there is no card of pay in the state a search starts from: the state has no Census
- * figures in the app yet, or too few graduates of the major were in the sample there.
+ * Why there is no card of pay in the place a search starts from: too few graduates of the
+ * major were in the Census sample of the state, or the place is a territory, which the
+ * app has no sample of.
  */
-export const noWorkLine = (major: Major, state: string, hasFigures: boolean): string =>
-  hasFigures ? `Too few ${lowerFirst(major.name)} graduates in the Census sample to show pay in ${state}.` : `No pay for working in ${state} yet.`
+export const noWorkLine = (major: Major, state: string, inSample: boolean): string =>
+  inSample ? `Too few ${lowerFirst(major.name)} graduates in the Census sample to show pay in ${state}.` : `No pay for working in ${state} yet.`
 
 /** What the admission chart shows, in one sentence. */
 export function rateLine(counted: number, groups: readonly AdmissionGroup[]): string {

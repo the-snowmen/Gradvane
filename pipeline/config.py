@@ -5,7 +5,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / "pipeline" / ".cache"
 OUT = ROOT / "public" / "data"
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 # The checksum is of the file the numbers in the tests were worked out from. When a
 # source publishes a new release, change the address and the checksum together.
@@ -26,13 +26,16 @@ SOURCES = {
         "member": "Most-Recent-Cohorts-Institution.csv",
         "sha256": "4c31be45bb6defc17a972a8084a88d3d7ba4a4044884ea9529c03c7570a7305d",
     },
-    "people_wi": {
-        "title": "American Community Survey, public use sample, Wisconsin, 2020 to 2024",
+    # Too large to read on every build: 51 zips, 2.3 GB. pipeline/people.py makes one small
+    # file of them, and the checksum is of the rows in it.
+    "people": {
+        "title": "American Community Survey, public use sample, 2020 to 2024",
         "publisher": "US Census Bureau",
         "release": "2024 5-year",
-        "url": "https://www2.census.gov/programs-surveys/acs/data/pums/2024/5-Year/csv_pwi.zip",
-        "member": "psam_p55.csv",
-        "sha256": "570b9b56cb685a2313a31ac6916c0ec825460801559445262097fa1e36571c6a",
+        "url": "https://www2.census.gov/programs-surveys/acs/data/pums/2024/5-Year/",
+        "made_by": "python -m pipeline.people FOLDER",
+        "file": "people_2024.csv.gz",
+        "sha256": "f20ecf19a403093d076c249810b41d3ceeff8ffb22eb854ac74a035f5cb6a88d",
     },
     "prices": {
         "title": "Regional price parities by state",
@@ -85,9 +88,15 @@ MIN_COLLEGES = 10
 ACROSS_ENDS = 0.1
 MIN_ACROSS = 10
 
-# States with pay of young graduates who work there: source, and the Census code of the
-# state as a place of work.
-WORK_STATES = {"WI": ("people_wi", 55)}
+# Pay of young graduates who work in a state: the Census Bureau's code of each state, as
+# a place to live and as a place of work.
+STATE_CODES = {
+    1: "AL", 2: "AK", 4: "AZ", 5: "AR", 6: "CA", 8: "CO", 9: "CT", 10: "DE", 11: "DC", 12: "FL", 13: "GA", 15: "HI", 16: "ID",
+    17: "IL", 18: "IN", 19: "IA", 20: "KS", 21: "KY", 22: "LA", 23: "ME", 24: "MD", 25: "MA", 26: "MI", 27: "MN", 28: "MS",
+    29: "MO", 30: "MT", 31: "NE", 32: "NV", 33: "NH", 34: "NJ", 35: "NM", 36: "NY", 37: "NC", 38: "ND", 39: "OH", 40: "OK",
+    41: "OR", 42: "PA", 44: "RI", 45: "SC", 46: "SD", 47: "TN", 48: "TX", 49: "UT", 50: "VT", 51: "VA", 53: "WA", 54: "WV",
+    55: "WI", 56: "WY",
+}
 AGES = (24, 28)
 MIN_PEOPLE = 30
 MAX_MARGIN = 0.15  # 90% margin of error of the median, as a share of it

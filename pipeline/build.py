@@ -6,7 +6,7 @@ from pathlib import Path
 
 from . import colleges, pay, prices, towns
 from .config import (ACROSS_ENDS, ADMIT_SPLITS, AGES, DOLLARS, MAX_MARGIN, MAX_RANGE_MARGIN, MIN_ACROSS, MIN_COLLEGES, MIN_PEOPLE,
-                     OUT, SCHEMA_VERSION, SOURCES, TERRITORIES, WORK_STATES)
+                     OUT, SCHEMA_VERSION, SOURCES, TERRITORIES)
 from .majors import all_majors
 from .sources import checksum, fetch
 from .validate import check
@@ -31,32 +31,38 @@ def build(out: Path = OUT) -> None:
     by_code: dict[str, list[dict]] = {}
     for p in programs:
         by_code.setdefault(p["code"], []).append(p)
-    people = {st: pay.read_people(fetch(key), code) for st, (key, code) in WORK_STATES.items()}
+    people = pay.read_people(fetch("people"))
     year, levels = prices.read(fetch("prices"))
 
     if out.exists():
         shutil.rmtree(out)
     index = []
     taught: dict[str, list[dict]] = {}
+    work: dict[str, dict[str, dict]] = {state: {} for state in people}
+    groups: dict[str, dict] = {state: {} for state in people}
     for major in all_majors({c: ps[0]["title"] for c, ps in by_code.items()}):
         rows = colleges.rows_of(major, by_code)
         if not rows:
             continue
         named = by_code.get(major.codes[0], [])
-        work = {st: f for st in people if (f := pay.for_major(major, people[st]))}
+        for state in people:
+            if found := pay.for_major(major, people[state], groups[state]):
+                work[state][major.id] = found
         index.append({
             "id": major.id, "name": major.name, "also": list(major.also),
             # A list, because a browser sorts an object's number-like keys.
             "codes": [[c, by_code[c][0]["title"].rstrip(".")] for c in major.codes if c in by_code],
             "schools": len(rows), "with_pay": sum(r["year4"] is not None for r in rows),
             "us": {k: next((p[f"us{k[-1]}"] for p in named if p[f"us{k[-1]}"]), None) for k in ("year1", "year4")},
-            "across": colleges.across(rows), "work": work, "admission": colleges.by_admission(rows, by_id),
+            "across": colleges.across(rows), "admission": colleges.by_admission(rows, by_id),
         })
         write(out / "majors" / f"{major.id}.json",
               table(ROW_COLUMNS, [{**r, "in_state": colleges.share_in_state(r)} for r in rows]))
         for r in rows:
             taught.setdefault(r["school"], []).append({"major": major.id, "year1": r["year1"], "year4": r["year4"]})
     write(out / "majors.json", index)
+    for state, figures in work.items():
+        write(out / "work" / f"{state}.json", figures)
     for school, rows in taught.items():
         write(out / "schools" / f"{school}.json", table(SCHOOL_ROW_COLUMNS, rows))
     write(out / "schools.json", table(SCHOOL_COLUMNS, [

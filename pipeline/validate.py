@@ -54,5 +54,12 @@ def check(out: Path) -> dict:
     need(len({(t["name"], t["state"]) for t in towns}) == len(towns), "a town is listed twice")
     zips = [z for p in sorted((out / "zips").glob("*.json")) for z in json.loads(p.read_text()).values()]
     need(len(zips) > 33_000, "ZIP codes are missing")
+    work = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted((out / "work").glob("*.json"))}
+    need(work.keys() == states.keys(), "a state has no file of pay, or a file has no state")
+    for state, figures in work.items():
+        need(figures.keys() <= {m["id"] for m in majors}, f"{state} has pay for a major that is not in the list")
+        for f in figures.values():
+            need(f["people"] >= 30 and 5_000 < f["median"] < 400_000 and 0 <= f["margin"] <= 0.15 * f["median"] + 1, f"{state} has an odd figure: {f}")
+            need("half" not in f or f["half"][0] <= f["median"] <= f["half"][1], f"{state} has a middle half that is not in order: {f}")
     return {"towns": len(towns), "zips": len(zips), "schools": len(schools), "majors": len(majors), "rows": rows, "rows_with_pay": pay,
-            "majors_with_state_pay": {st: sum(st in m["work"] for m in majors) for st in sorted({s for m in majors for s in m["work"]})}}
+            "majors_with_state_pay": {state: len(figures) for state, figures in work.items()}}

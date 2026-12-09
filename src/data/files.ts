@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { unpack, type Major, type Pay, type School, type States, type Table, type Taught, type Town } from './types'
+import { unpack, type Major, type Pay, type School, type StateWork, type States, type Table, type Taught, type Town } from './types'
 
 const read = (file: string): unknown => JSON.parse(readFileSync(path.resolve(import.meta.dirname, '../../public/data', file), 'utf8'))
 
@@ -13,4 +13,5 @@ export const states = (read('states.json') as States).states
 export const towns = unpack<Town>(read('towns.json') as Table)
 export const payOf = (id: string): Pay[] => unpack<Pay>(read(`majors/${id}.json`) as Table)
 export const taughtAt = (id: string): Taught[] => unpack<Taught>(read(`schools/${id}.json`) as Table)
+export const workIn = (state: string): StateWork => read(`work/${state}.json`) as StateWork
 export const majorOf = (id: string): Major => majors.find((major) => major.id === id)!

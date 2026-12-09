@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import { loadBase, loadPay, type Base } from './data/load'
-import type { Major, Pay, Place } from './data/types'
+import { loadBase, loadPay, loadWork, type Base } from './data/load'
+import type { Major, Pay, Place, StateWork } from './data/types'
 import { US48, circle } from './lib/geo'
 import { inOrder, menuOrders, orderFor, orderFrom, orderKey, orderName } from './lib/order'
 import { stateOf, townOf } from './lib/placeSearch'
@@ -80,8 +80,27 @@ export function App() {
   // ---- what is near ------------------------------------------------------------ //
   const { from, miles } = state
   const whole = isWhole(state)
+
+  // Pay of young graduates in the state a search starts from. Each state has a file of its own, kept once it is read.
+  const stateCode = from ? stateOf(from) : ''
+  const hasWork = base !== null && !whole && stateCode in base.states.states
+  const [works, setWorks] = useState<Record<string, StateWork>>({})
+  const workRead = stateCode in works
+  useEffect(() => {
+    if (!hasWork || workRead) return
+    let gone = false
+    loadWork(stateCode).then(
+      (figures) => !gone && setWorks((now) => ({ ...now, [stateCode]: figures })),
+      () => !gone && setFailed(true),
+    )
+    return () => {
+      gone = true
+    }
+  }, [hasWork, workRead, stateCode, attempt])
   const hide = hides(state)
   const ready = base !== null && pay !== null && pay.major === majorId
+  // The list waits for the state's pay, so its scale does not move when the pay arrives.
+  const listReady = ready && (!hasWork || workRead)
   const programs = useMemo(() => (ready ? programsOf(pay.rows, base.schools) : null), [ready, pay, base])
   const all = useMemo(() => programs && measured(programs, from), [programs, from])
   const byId = useMemo(() => new Map((all ?? []).map((program) => [program.id, program])), [all])
@@ -136,11 +155,8 @@ export function App() {
   }, [sheetLayout])
 
   const town = from ? townOf(from) : ''
-  const stateCode = from ? stateOf(from) : ''
   // Pay in one state says little beside a school in another, so the whole US has none.
-  const work = whole ? null : (major?.work[stateCode] ?? null)
-  // Whether any major has pay for working in the state: if not, the state is not in the app yet.
-  const stateHasFigures = useMemo(() => base?.majors.some((one) => stateCode in one.work) ?? false, [base, stateCode])
+  const work = hasWork && major ? (works[stateCode]?.[major.id] ?? null) : null
   const stateName = base?.states.states[stateCode]?.name ?? AWAY[stateCode] ?? stateCode
   const page = state.view === 'school' && state.school ? (base?.schools.get(state.school) ?? null) : null
   const where = whole ? 'Whole US' : `${miles} miles from ${from!.label}`
@@ -217,7 +233,7 @@ export function App() {
         </div>
       )}
       {work && <StateCard major={major} work={work} state={base.states.states[stateCode]} />}
-      {!work && !whole && from && <p className="covers no-work">{noWorkLine(major, stateName, stateHasFigures)}</p>}
+      {!work && !whole && from && <p className="covers no-work">{noWorkLine(major, stateName, hasWork)}</p>}
       {whole && !focus && major.across && (
         <p className="say say--across">
           <Rich text={acrossLine(major.across)} />
@@ -393,7 +409,7 @@ export function App() {
                 <span>College earnings by major</span>
               </div>
               {!sheetLayout && fields}
-              {failed && !(ready && major) ? (
+              {failed && !(listReady && major) ? (
                 <div className="card offer" role="alert">
                   <span>The data did not load. Check the connection.</span>
                   <button
@@ -407,7 +423,7 @@ export function App() {
                     Try again
                   </button>
                 </div>
-              ) : !ready || !major ? (
+              ) : !listReady || !major ? (
                 <p className="loading" role="status">
                   Loading the schools.
                 </p>

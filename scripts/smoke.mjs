@@ -212,8 +212,11 @@ async function desktop(browser, colorScheme) {
 
   await choose(page, 'Start from', '10001')
   await page.keyboard.press('Enter')
+  // The list comes back when the pay of the new state has been read.
+  await page.locator('.here').waitFor()
   check((await page.getByRole('button', { name: 'Near 10001' }).count()) === 1, 'a ZIP code is a place to start')
-  check((await page.locator('.here').count()) === 0 && (await page.locator('.no-work').innerText()) === 'No pay for working in New York yet.', 'New York has no state card, and the line says why')
+  const newYork = await page.locator('.here').innerText()
+  check(newYork.includes('Working in New York') && newYork.includes('$66,000') && newYork.includes('Based on 1,356 people') && (await page.locator('.no-work').count()) === 0, 'New York has its own state card: $66,000')
   await page.getByRole('slider').fill('300')
   await settled(page)
   check((await rows(page)) > 200, `300 miles around New York lists ${await rows(page)} schools`)
@@ -428,11 +431,11 @@ async function rare(browser) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, colorScheme: 'light' })
   const problems = []
   watch(page, problems)
-  const open = async (major, view) => {
-    await page.goto(`${ORIGIN}/?${major}-${view}#major=${major}&from=Milwaukee%2C+WI&at=43.06,-87.97&miles=200&view=${view}`)
+  const open = async (major, view, from = 'from=Milwaukee%2C+WI&at=43.06,-87.97', name = '') => {
+    await page.goto(`${ORIGIN}/?${major}-${view}${name}#major=${major}&${from}&miles=200&view=${view}`)
     await page.locator('.bar').waitFor()
     await settled(page)
-    await shot(page, `rare-${major}-${view}`)
+    await shot(page, `rare-${major}-${view}${name}`)
   }
   await open('elementary-and-secondary-education', 'rate')
   check((await page.locator('.typical-pay').count()) === 2, 'a smaller major has two groups')
@@ -440,6 +443,10 @@ async function rare(browser) {
   check((await page.locator('.say').innerText()).startsWith('Too few') && (await page.locator('.typical-pay').count()) === 0, 'a small one has dots and no typical figure')
   await open('history', 'near')
   check((await page.locator('.no-work').innerText()) === 'Too few history graduates in the Census sample to show pay in Wisconsin.', 'a Wisconsin major without a state figure says why')
+  await open('accounting', 'near', 'from=Anchorage%2C+AK&at=61.22,-149.86', '-alaska')
+  check((await page.locator('.no-work').innerText()) === 'Too few accounting graduates in the Census sample to show pay in Alaska.', 'a state with too few people in the sample says why')
+  await open('accounting', 'near', 'from=San+Juan%2C+PR&at=18.47,-66.11', '-puerto-rico')
+  check((await page.locator('.no-work').innerText()) === 'No pay for working in Puerto Rico yet.' && (await page.locator('.here').count()) === 0, 'a territory has no state card, and the line says so')
   await open('data-science-and-analytics', 'near')
   check((await count(page)).includes('earnings.') && (await page.locator('.offer').count()) === 0, 'a major without pay lists its schools')
   await open('data-science-and-analytics', 'rate')
@@ -460,6 +467,17 @@ async function trouble(browser) {
   await page.locator('button.row').first().waitFor()
   check((await rows(page)) === 13, 'and can be asked for again')
   await page.close()
+
+  const other = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+  await other.route('**/data/work/**', (route) => route.abort())
+  await other.goto(`${ORIGIN}/${LA_CROSSE}`)
+  await other.getByRole('alert').waitFor()
+  check((await other.locator('button.row').count()) === 0, 'the list waits for the pay of the state')
+  await other.unroute('**/data/work/**')
+  await other.getByRole('button', { name: 'Try again' }).click()
+  await other.locator('.here').waitFor()
+  check((await rows(other)) === 13 && (await other.locator('.here').innerText()).includes('$64,000'), 'and shows it when the file comes')
+  await other.close()
 }
 
 async function sizes(browser) {

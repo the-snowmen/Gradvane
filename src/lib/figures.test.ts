@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { majorOf, majors, payOf, schools, states } from '../data/files'
+import { majorOf, majors, payOf, schools, states, workIn } from '../data/files'
 import type { Place } from '../data/types'
 import { boundsOf, circle, labelSpot, milesBetween, spread } from './geo'
 import { RANGES, chartScale, listScale, money, stepOf } from './pay'
@@ -167,22 +167,31 @@ describe('sentences', () => {
   })
 
   it('describe pay in the state as drawn', () => {
-    expect(stateCard(majorOf('accounting'), majorOf('accounting').work.WI, states.WI)).toEqual({
+    expect(stateCard(majorOf('accounting'), workIn('WI').accounting, states.WI)).toEqual({
       title: 'Working in Wisconsin, ages 24 to 28',
-      who: 'Accounting graduates of any school. Based on 86 people.',
+      who: 'Accounting graduates of any school. Based on 89 people.',
       pay: '$64,000',
       margin: 'median, likely between $60,000 and $68,000',
       half: 'Half earn between about **$50,000 and $75,000**. A quarter earn less, and a quarter earn more.',
       prices: 'Prices in Wisconsin are about 6% below the US average, so this buys what $68,000 buys at US average prices.',
     })
-    const grouped = majors.find((major) => major.work.WI?.group)!
-    expect(stateCard(grouped, grouped.work.WI, states.WI).who).toMatch(/^All .* majors\. Too few people for this major alone\. Based on \d+ people\.$/)
+    const grouped = majors.find((major) => workIn('WI')[major.id]?.group)!
+    expect(stateCard(grouped, workIn('WI')[grouped.id], states.WI).who).toMatch(/^All .* majors\. Too few people for this major alone\. Based on \d+ people\.$/)
   })
 
   it('say why there is no card of pay in the state', () => {
     expect(noWorkLine(majorOf('history'), 'Wisconsin', true)).toBe('Too few history graduates in the Census sample to show pay in Wisconsin.')
-    expect(noWorkLine(majorOf('accounting'), 'Minnesota', false)).toBe('No pay for working in Minnesota yet.')
-    expect(majorOf('history').work.WI).toBeUndefined()
+    expect(noWorkLine(majorOf('accounting'), 'Puerto Rico', false)).toBe('No pay for working in Puerto Rico yet.')
+    expect(workIn('WI').history).toBeUndefined()
+  })
+
+  it('have a file of pay for every state, and only for majors that exist', () => {
+    const ids = new Set(majors.map((major) => major.id))
+    for (const state of Object.keys(states)) expect(Object.keys(workIn(state)).every((id) => ids.has(id))).toBe(true)
+    expect(Object.keys(states)).toHaveLength(51)
+    expect(workIn('CA')['computer-science'].median).toBe(104947)
+    expect(stateCard(majorOf('computer-science'), workIn('CA')['computer-science'], states.CA).who).toBe('Computer science graduates of any school. Based on 1,666 people.')
+    expect(Object.keys(workIn('AK'))).toHaveLength(0)
   })
 
   it('say that a figure is for several campuses, where there is one', () => {

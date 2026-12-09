@@ -2,7 +2,7 @@ import type { Major, States, WorkPay } from '../data/types'
 import { stateCard } from '../lib/wording'
 import { Rich } from './Rich'
 
-/** Pay of young graduates who live and work in the state a search starts from. */
+/** Pay of young graduates who work in the state a search starts from. */
 export function StateCard({ major, work, state }: { major: Major; work: WorkPay; state: States['states'][string] }) {
   const card = stateCard(major, work, state)
   return (

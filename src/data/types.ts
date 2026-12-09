@@ -10,6 +10,9 @@ export interface WorkPay {
   half?: [number, number]
 }
 
+/** Pay of young graduates who work in one state, by the id of the major. From the state's own file. */
+export type StateWork = Record<string, WorkPay>
+
 export interface AdmissionGroup {
   from: number
   to: number
@@ -29,8 +32,6 @@ export interface Major {
   us: { year1: number | null; year4: number | null }
   /** Schools' medians 4 years out: lowest, the two that 8 of 10 schools are between, and highest. Null with fewer than 10 schools. */
   across: [number, number, number, number] | null
-  /** Pay of young graduates who work in a state, by state. */
-  work: Record<string, WorkPay>
   admission: { teach: number; counted: number; groups: AdmissionGroup[] }
 }
 

@@ -34,17 +34,32 @@ def test_accounting_near_la_crosse():
     assert MAJORS["Accounting"]["us"]["year4"] == 76194
 
 
-@pytest.mark.parametrize("major, people, median, margin", [
-    ("Accounting", 86, 64018, 4426), ("Nursing", 182, 71594, 1631), ("Mechanical engineering", 110, 80438, 6863)])
-def test_pay_of_young_graduates_working_in_wisconsin(major, people, median, margin):
-    wi = MAJORS[major]["work"]["WI"]
-    assert (wi["people"], wi["median"]) == (people, median)
-    assert wi["margin"] == pytest.approx(margin, abs=1)
+def work(state, major):
+    return json.loads((OUT / "work" / f"{state}.json").read_text(encoding="utf-8")).get(MAJORS[major]["id"])
+
+
+# Worked out a second way, with one query over the Census Bureau's files of all states.
+@pytest.mark.parametrize("state, major, people, median, margin", [
+    ("WI", "Accounting", 89, 64018, 4287), ("WI", "Nursing", 191, 71594, 1831), ("WI", "Mechanical engineering", 113, 80438, 6803),
+    ("WI", "Computer science", 104, 79431, 7418), ("CA", "Computer science", 1666, 104947, 2782), ("TX", "Nursing", 788, 68216, 2198),
+    ("NY", "Accounting", 404, 72618, 6804), ("DC", "Political science", 275, 73463, 6052)])
+def test_pay_of_young_graduates_working_in_a_state(state, major, people, median, margin):
+    got = work(state, major)
+    assert (got["people"], got["median"]) == (people, median)
+    assert got["margin"] == pytest.approx(margin, abs=1)
 
 
 def test_the_middle_half_is_left_out_when_it_is_too_uncertain():
-    assert MAJORS["Accounting"]["work"]["WI"]["half"] == [51778, 76144]
-    assert all("half" not in MAJORS[m]["work"]["WI"] for m in ("Mechanical engineering", "Psychology", "Finance"))
+    assert work("WI", "Accounting")["half"] == [51778, 76144]
+    assert all("half" not in work("WI", m) for m in ("Mechanical engineering", "Psychology", "Finance"))
+
+
+def test_every_state_has_a_file_and_a_small_one_can_be_empty():
+    counts = check(OUT)["majors_with_state_pay"]
+    assert len(counts) == 51 and counts["CA"] == 94 and counts["WI"] == 74
+    assert counts["AK"] == counts["WY"] == 0
+    assert work("WI", "Civil engineering")["people"] == 31  # its own figure, with the people who drive in from other states
+    assert work("MT", "Accounting") is None and work("MT", "Special education")["group"] == "education"
 
 
 @pytest.mark.parametrize("major, teach, colleges, typical", [

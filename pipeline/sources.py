@@ -1,4 +1,5 @@
 """Download the source files once and check that they are the ones the tests know."""
+import gzip
 import hashlib
 import shutil
 import urllib.request
@@ -8,8 +9,9 @@ from pathlib import Path
 from .config import CACHE, SOURCES
 
 
-def checksum(path: Path) -> str:
-    with path.open("rb") as f:
+def checksum(path: Path, packed: bool = False) -> str:
+    """Of the file, or of what a gzip file holds: packing can differ between computers."""
+    with (gzip.open(path, "rb") if packed else path.open("rb")) as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
@@ -17,6 +19,13 @@ def fetch(key: str) -> Path:
     """The table of a source, downloaded and unpacked when it is not there yet."""
     source = SOURCES[key]
     CACHE.mkdir(parents=True, exist_ok=True)
+    if "made_by" in source:
+        made = CACHE / source["file"]
+        if not made.exists():
+            raise SystemExit(f"{made.name} is not in {CACHE}. Make it from the source's files: {source['made_by']}")
+        if checksum(made, packed=True) != source["sha256"]:
+            raise SystemExit(f"{made.name} does not hold the rows this pipeline was written for. Make it again: {source['made_by']}")
+        return made
     archive = CACHE / source["url"].rsplit("/", 1)[1]
     if not archive.exists():
         part = archive.with_suffix(".part")

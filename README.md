@@ -306,10 +306,16 @@ hand: Cloudflare makes it.
 
 ## Colors and fonts
 
-`src/styles/` is a copy of the design tokens shared with the owner's other apps. Do not
-edit the copy.
+`src/styles/tokens.css` is a copy of the design tokens shared with the owner's other apps. Do
+not edit the copy: change the Drafting Table's file, commit it there, then run
+`npm run tokens`. The page uses the Gradvane-only grays (`--gv-*`), one font (`--gv-sans`,
+IBM Plex Sans) and four steps of one violet for pay (`--pay-1` to `--pay-4`). Buttons and
+marks of the place are ink, so color always means pay. `tokens.test.ts` checks that text
+reads at 4.5:1 and pay dots at 3:1 in both themes.
 
 ## Licenses
 
-Code: MIT, see `LICENSE`. The source data is published by US federal agencies. Fonts: Inter
-and Fraunces, both under the SIL Open Font License 1.1.
+Code: MIT, see `LICENSE`. The source data is published by US federal agencies. Fonts: the page
+is set in IBM Plex Sans; Inter and Fraunces come with the shared tokens and are not used. All
+three are under the SIL Open Font License 1.1, which is next to each file in
+`src/styles/fonts/` or in the shared Drafting Table.

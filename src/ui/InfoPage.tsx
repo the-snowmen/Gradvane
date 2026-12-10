@@ -176,7 +176,7 @@ function Credits({ onGo }: { onGo: (page: Info) => void }) {
         Arfa Momin, Nour Idriss, Rafaela Balster and Edward Vega (October 8, 2026). Gradvane is an independent project. It is not affiliated with or endorsed by The New York Times.
       </p>
       <h3>Built with</h3>
-      <p>Python and DuckDB make the data files. React, TypeScript and Vite make the page. The type is Inter and Fraunces.</p>
+      <p>Python and DuckDB make the data files. React, TypeScript and Vite make the page. The type is IBM Plex Sans.</p>
       <h3>Built on</h3>
       <dl className="specs">
         <dt>Writing and testing</dt>

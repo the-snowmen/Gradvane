@@ -63,4 +63,53 @@ describe('design tokens', () => {
     // --sheet-ty is set from code while the app runs.
     expect([...used].filter((name) => !dark.has(name) && name !== '--sheet-ty')).toEqual([])
   })
+
+  it('every font file the tokens name is in the fonts folder', () => {
+    const files = Array.from(tokens.matchAll(/url\('\.\/fonts\/([^']+)'\)/g), (found) => found[1])
+    expect(files).toContain('ibm-plex-sans-latin-wght.woff2')
+    for (const file of files) expect(existsSync(path.join(ROOT, 'src/styles/fonts', file)), file).toBe(true)
+  })
+
+  describe.each([
+    ['dark', dark],
+    ['light', light],
+  ])('contrast, %s', (_, values) => {
+    const of = (name: string): string => {
+      const value = values.get(name)
+      if (!value || !/^#[0-9a-f]{6}$/i.test(value)) throw new Error(`${name} is not a six-digit hex color`)
+      return value
+    }
+
+    it('text reads at 4.5:1 or more on both panel grays', () => {
+      for (const ink of ['--gv-ink', '--gv-ink-2', '--gv-ink-3'])
+        for (const ground of ['--gv-surface', '--gv-surface-2', '--gv-select']) expect(contrast(of(ink), of(ground)), `${ink} on ${ground}`).toBeGreaterThanOrEqual(4.5)
+    })
+
+    it('a pay dot stands out at 3:1 or more on map land and on the panel', () => {
+      for (const step of ['--pay-1', '--pay-2', '--pay-3', '--pay-4'])
+        for (const ground of ['--basemap-land', '--gv-surface']) expect(contrast(of(step), of(ground)), `${step} on ${ground}`).toBeGreaterThanOrEqual(3)
+    })
+
+    it('the four pay steps get steadily darker, or steadily lighter', () => {
+      const steps = ['--pay-1', '--pay-2', '--pay-3', '--pay-4'].map((step) => luminance(of(step)))
+      const rising = steps.every((value, i) => i === 0 || value > steps[i - 1])
+      const falling = steps.every((value, i) => i === 0 || value < steps[i - 1])
+      expect(rising || falling).toBe(true)
+    })
+  })
 })
+
+/** WCAG relative luminance of a #rrggbb color. */
+function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((at) => {
+    const channel = parseInt(hex.slice(at, at + 2), 16) / 255
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/** WCAG contrast ratio of two #rrggbb colors. */
+function contrast(a: string, b: string): number {
+  const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (high + 0.05) / (low + 0.05)
+}

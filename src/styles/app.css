@@ -14,8 +14,10 @@ body {
   margin: 0;
   overflow: hidden;
   background: var(--bg);
-  color: var(--ink);
-  font: 400 var(--text-md) / 1.5 var(--sans);
+  color: var(--gv-ink);
+  font: 400 var(--text-md) / 1.5 var(--gv-sans);
+  /* Figures line up in columns. */
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
 }
@@ -35,7 +37,7 @@ input {
   color: inherit;
 }
 :focus-visible {
-  outline: 2px solid var(--focus);
+  outline: 2px solid var(--gv-ink);
   outline-offset: 2px;
 }
 
@@ -61,7 +63,7 @@ input {
   right: 24px;
   top: 24px;
   max-width: 300px;
-  color: var(--muted);
+  color: var(--gv-ink-2);
 }
 .schools {
   position: absolute;
@@ -85,24 +87,24 @@ input {
 }
 .ring {
   fill: var(--wash);
-  stroke: var(--accent);
+  stroke: var(--gv-ink);
   stroke-width: 1.5;
   stroke-dasharray: 5 5;
 }
 .start {
-  fill: var(--accent);
+  fill: var(--gv-ink);
   stroke: var(--map-ink-casing);
   stroke-width: 2;
 }
 .start-dot {
-  fill: var(--accent-ink);
+  fill: var(--gv-surface);
 }
 .start-name {
   fill: var(--map-ink);
   stroke: var(--map-ink-casing);
   stroke-width: 3px;
   paint-order: stroke;
-  font: 700 var(--text-sm) var(--sans);
+  font: 700 var(--text-sm) var(--gv-sans);
   text-anchor: middle;
 }
 .tip {
@@ -113,12 +115,12 @@ input {
   width: max-content;
   max-width: min(280px, calc(100vw - 16px));
   padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--gv-line-strong);
   border-radius: var(--radius-sm);
   background: var(--pin-bg);
   box-shadow: 0 4px 12px var(--shadow);
-  color: var(--ink);
-  font: 400 var(--text-xs) / 1.45 var(--sans);
+  color: var(--gv-ink);
+  font: 400 var(--text-xs) / 1.45 var(--gv-sans);
   pointer-events: none;
 }
 .tip b {
@@ -127,7 +129,7 @@ input {
 }
 .tip span {
   display: block;
-  color: var(--muted);
+  color: var(--gv-ink-2);
 }
 .tip--chart {
   left: auto;
@@ -141,7 +143,7 @@ input {
   width: 14px;
   height: 14px;
   margin: -7px;
-  border: 2px solid var(--accent);
+  border: 2px solid var(--gv-ink);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -151,9 +153,9 @@ input {
   top: 0;
   width: max-content;
   padding: 5px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--gv-line-strong);
   border-radius: var(--radius);
-  background: var(--panel-solid);
+  background: var(--gv-surface);
   box-shadow: 0 6px 20px var(--shadow);
 }
 .startmenu button {
@@ -162,7 +164,7 @@ input {
   padding: 5px 10px;
   border: 0;
   border-radius: var(--radius-sm);
-  background: var(--wash-strong);
+  background: var(--gv-select);
   font-size: var(--text-sm);
   line-height: 1.4;
   text-align: left;
@@ -180,10 +182,10 @@ input {
   font-weight: 600;
 }
 .startmenu button:disabled b {
-  color: var(--faint);
+  color: var(--gv-ink-3);
 }
 .startmenu small {
-  color: var(--muted);
+  color: var(--gv-ink-2);
   font-size: var(--text-xs);
 }
 
@@ -201,16 +203,11 @@ input {
   fill: var(--pay-4);
 }
 .dot {
-  stroke: var(--point-ring);
+  stroke: var(--gv-surface);
   stroke-width: 1.5;
 }
-/* Gold and green are too pale on light ground without an outline. */
-:root[data-theme='light'] .dot {
-  stroke: var(--map-ink);
-  stroke-width: 1;
-}
 .dot-none {
-  fill: var(--faint);
+  fill: var(--gv-ink-3);
 }
 .dot-on {
   fill: none;
@@ -218,40 +215,40 @@ input {
   stroke-width: 2;
 }
 .plain {
-  fill: var(--muted);
+  fill: var(--gv-ink-2);
 }
 .join {
-  stroke: var(--muted);
+  stroke: var(--gv-ink-2);
   stroke-width: 2;
 }
 .track {
-  stroke: var(--line);
+  stroke: var(--gv-line);
 }
 .band {
-  fill: var(--accent);
+  fill: var(--gv-ink);
   fill-opacity: 0.16;
 }
 .state-mark {
-  stroke: var(--accent);
+  stroke: var(--gv-ink);
   stroke-width: 1.5;
 }
 .us-mark {
-  stroke: var(--muted);
+  stroke: var(--gv-ink-2);
   stroke-width: 1;
   stroke-dasharray: 3 2;
 }
 /* A school's page: where 8 of 10 schools are, and the US median. */
 .across {
-  fill: var(--muted);
+  fill: var(--gv-ink-2);
   fill-opacity: 0.28;
 }
 .us-tick {
-  stroke: var(--ink);
+  stroke: var(--gv-ink);
   stroke-width: 2;
 }
 .tick {
-  fill: var(--faint);
-  font: 500 10px var(--sans);
+  fill: var(--gv-ink-3);
+  font: 500 10px var(--gv-sans);
   text-anchor: middle;
 }
 .tick--end {
@@ -261,8 +258,8 @@ input {
   font-size: 11px;
 }
 .mark-name {
-  fill: var(--muted);
-  font: 600 10px var(--sans);
+  fill: var(--gv-ink-2);
+  font: 600 10px var(--gv-sans);
   text-anchor: middle;
 }
 /* A name that hangs from its own mark and runs out to the left of it. */
@@ -272,12 +269,12 @@ input {
 /* The scale's values stay readable where a pole of a mark passes through one. */
 .row--head .tick {
   paint-order: stroke;
-  stroke: var(--panel-solid);
+  stroke: var(--gv-surface);
   stroke-width: 3px;
   stroke-linejoin: round;
 }
 .mark-name--state {
-  fill: var(--accent);
+  fill: var(--gv-ink);
 }
 
 /* ---------- the panel ---------- */
@@ -287,9 +284,9 @@ input {
   top: 16px;
   bottom: 16px;
   width: 620px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--gv-line);
   border-radius: var(--radius-lg);
-  background: var(--panel);
+  background: var(--gv-surface);
   box-shadow: 0 10px 30px var(--shadow);
   backdrop-filter: blur(10px);
 }
@@ -313,15 +310,15 @@ input {
   gap: 0 10px;
 }
 .name h1 {
-  font: 600 var(--text-xl) / 1.2 var(--serif);
+  font: 600 var(--text-xl) / 1.2 var(--gv-sans);
 }
 .name span {
-  color: var(--muted);
+  color: var(--gv-ink-2);
   font-size: var(--text-sm);
 }
 .label {
-  color: var(--faint);
-  font: 600 var(--text-xs) / 1.3 var(--sans);
+  color: var(--gv-ink-3);
+  font: 600 var(--text-xs) / 1.3 var(--gv-sans);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -336,11 +333,11 @@ input {
   min-width: 0;
 }
 .loading {
-  color: var(--muted);
+  color: var(--gv-ink-2);
   font-size: var(--text-sm);
 }
 .foot {
-  color: var(--faint);
+  color: var(--gv-ink-3);
   font-size: var(--text-xs);
   line-height: 1.4;
 }
@@ -348,12 +345,12 @@ input {
   margin-top: auto;
 }
 .covers {
-  color: var(--muted);
+  color: var(--gv-ink-2);
   font-size: var(--text-xs);
   line-height: 1.45;
 }
 .covers b {
-  color: var(--ink);
+  color: var(--gv-ink);
   font-weight: 600;
 }
 .say {
@@ -361,9 +358,9 @@ input {
 }
 .card {
   padding: var(--space-3);
-  border: 1px solid var(--line);
+  border: 1px solid var(--gv-line);
   border-radius: var(--radius);
-  background: var(--panel-solid);
+  background: var(--gv-surface);
 }
 .cause {
   font-size: var(--text-sm);
@@ -379,14 +376,14 @@ input {
   flex: none;
   min-height: 36px;
   padding: 0 var(--space-4);
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--gv-line-strong);
   border-radius: var(--radius);
   background: transparent;
-  font: 600 var(--text-sm) / 1 var(--sans);
+  font: 600 var(--text-sm) / 1 var(--gv-sans);
   cursor: pointer;
 }
 .button:hover {
-  background: var(--wash);
+  background: var(--gv-surface-2);
 }
 .button--tap {
   min-height: var(--tap);
@@ -396,9 +393,9 @@ input {
   flex: none;
   max-width: 62%;
   padding: 2px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--gv-line);
   border-radius: var(--radius);
-  background: var(--wash);
+  background: var(--gv-surface-2);
 }
 .seg button {
   min-width: 0;
@@ -408,8 +405,8 @@ input {
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--muted);
-  font: 600 var(--text-xs) / 1.4 var(--sans);
+  color: var(--gv-ink-2);
+  font: 600 var(--text-xs) / 1.4 var(--gv-sans);
   text-overflow: ellipsis;
   white-space: nowrap;
   cursor: pointer;
@@ -418,8 +415,8 @@ input {
   flex: none;
 }
 .seg button[aria-pressed='true'] {
-  background: var(--panel-solid);
-  color: var(--ink);
+  background: var(--gv-surface);
+  color: var(--gv-ink);
   box-shadow: 0 1px 3px var(--shadow);
 }
 
@@ -435,7 +432,7 @@ input {
   gap: var(--space-3);
 }
 .spread__top small {
-  color: var(--muted);
+  color: var(--gv-ink-2);
   font-size: var(--text-xs);
   line-height: 1.35;
 }
@@ -444,7 +441,7 @@ input {
   overflow: visible;
 }
 .spread__base {
-  stroke: var(--line-strong);
+  stroke: var(--gv-line-strong);
   stroke-width: 1;
 }
 .spread__dot {
@@ -452,9 +449,9 @@ input {
 }
 /* The name of the school pointed at stays readable over the bars. */
 .spread__name {
-  fill: var(--ink);
+  fill: var(--gv-ink);
   paint-order: stroke;
-  stroke: var(--panel-solid);
+  stroke: var(--gv-surface);
   stroke-width: 3px;
   stroke-linejoin: round;
 }
@@ -486,18 +483,18 @@ input {
   width: 100%;
   min-height: 36px;
   padding: 0 var(--space-3);
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--gv-line-strong);
   border-radius: var(--radius);
-  background: var(--panel-solid);
+  background: var(--gv-surface);
   font-size: var(--text-sm);
   text-overflow: ellipsis;
 }
 .input::placeholder {
-  color: var(--faint);
+  color: var(--gv-ink-3);
 }
 .input:focus {
-  border-color: var(--accent);
-  outline: 2px solid var(--accent);
+  border-color: var(--gv-ink);
+  outline: 2px solid var(--gv-ink);
   outline-offset: 1px;
 }
 .picker--menu:not(.is-open) {
@@ -513,7 +510,7 @@ input {
   bottom: 16px;
   width: 6px;
   height: 6px;
-  border: solid var(--muted);
+  border: solid var(--gv-ink-2);
   border-width: 0 1.5px 1.5px 0;
   transform: rotate(45deg);
   pointer-events: none;
@@ -531,10 +528,10 @@ input {
   width: 100%;
   height: 24px;
   margin: 0;
-  accent-color: var(--accent);
+  accent-color: var(--gv-ink);
 }
 .distance.is-off {
-  color: var(--faint);
+  color: var(--gv-ink-3);
 }
 .distance.is-off input {
   opacity: 0.45;
@@ -566,12 +563,12 @@ input {
   border: 0;
   border-radius: var(--radius-sm);
   background: none;
-  color: var(--muted);
+  color: var(--gv-ink-2);
   cursor: pointer;
 }
 .clear:hover {
-  background: var(--wash-strong);
-  color: var(--ink);
+  background: var(--gv-select);
+  color: var(--gv-ink);
 }
 .clear path {
   stroke: currentColor;
@@ -587,9 +584,9 @@ input {
   flex-direction: column;
   max-height: min(460px, calc(100vh - 170px));
   padding: 6px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--gv-line);
   border-radius: var(--radius-lg);
-  background: var(--panel-solid);
+  background: var(--gv-surface);
   box-shadow: 0 10px 30px var(--shadow);
 }
 .drop__list {
@@ -609,13 +606,13 @@ input {
   cursor: pointer;
 }
 .found[aria-selected='true'] {
-  background: var(--wash-strong);
+  background: var(--gv-select);
 }
 .found b {
   font-size: 14px;
 }
 .found small {
-  color: var(--muted);
+  color: var(--gv-ink-2);
   font-size: var(--text-xs);
   line-height: 1.4;
 }
@@ -624,7 +621,7 @@ input {
 }
 .found mark {
   background: none;
-  color: var(--ink);
+  color: var(--gv-ink);
   font-weight: 700;
 }
 
@@ -634,13 +631,13 @@ input {
   grid-template-columns: 1fr auto;
   align-items: baseline;
   gap: 0 12px;
-  border-left: 3px solid var(--accent);
+  border-left: 3px solid var(--gv-ink);
 }
 .here h2 {
-  font: 700 var(--text-sm) / 1.5 var(--sans);
+  font: 700 var(--text-sm) / 1.5 var(--gv-sans);
 }
 .here small {
-  color: var(--muted);
+  color: var(--gv-ink-2);
   font-size: var(--text-xs);
   line-height: 1.35;
 }
@@ -649,13 +646,13 @@ input {
   align-items: baseline;
   justify-content: flex-end;
   gap: 14px;
-  color: var(--muted);
+  color: var(--gv-ink-2);
   font-size: var(--text-xs);
   white-space: nowrap;
 }
 .here__figures b {
   margin-left: 4px;
-  color: var(--ink);
+  color: var(--gv-ink);
   font-size: var(--text-md);
 }
 .here__figures .here__state b {
@@ -669,8 +666,8 @@ input {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--accent);
-  font: 600 var(--text-xs) / 1.35 var(--sans);
+  color: var(--gv-ink);
+  font: 600 var(--text-xs) / 1.35 var(--gv-sans);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -678,7 +675,7 @@ input {
   fill: currentColor;
 }
 .here__more:focus-visible {
-  outline: 2px solid var(--focus);
+  outline: 2px solid var(--gv-ink);
   outline-offset: 3px;
   border-radius: var(--radius-sm);
 }
@@ -692,7 +689,7 @@ input {
   display: none;
 }
 .here .here__half {
-  color: var(--ink);
+  color: var(--gv-ink);
 }
 
 /* ---------- the key ---------- */
@@ -700,7 +697,7 @@ input {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 12px;
-  color: var(--muted);
+  color: var(--gv-ink-2);
   font-size: var(--text-xs);
 }
 .key span {
@@ -713,12 +710,12 @@ input {
 .paykey b {
   display: block;
   margin-bottom: 4px;
-  font: 600 var(--text-xs) / 1.3 var(--sans);
+  font: 600 var(--text-xs) / 1.3 var(--gv-sans);
 }
 .paykey__note {
   display: block;
   margin-top: 4px;
-  color: var(--muted);
+  color: var(--gv-ink-2);
   font-size: var(--text-xs);
 }
 .paykey--map {
@@ -728,9 +725,9 @@ input {
   /* Clear of the zoom buttons. */
   max-width: calc(100vw - 652px - 60px);
   padding: 9px 14px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--gv-line);
   border-radius: var(--radius-lg);
-  background: var(--panel-solid);
+  background: var(--gv-surface);
   box-shadow: 0 4px 14px var(--shadow);
 }
 
@@ -741,7 +738,7 @@ input {
   align-items: center;
   justify-content: space-between;
   gap: 6px 14px;
-  color: var(--muted);
+  color: var(--gv-ink-2);
   font-size: var(--text-sm);
   /* The list of matches of the field in it is as wide as the panel. */
   position: relative;
@@ -757,18 +754,18 @@ input {
   width: 16px;
   height: 16px;
   margin: 0;
-  accent-color: var(--accent);
+  accent-color: var(--gv-ink);
 }
 .tools select {
   /* As wide as the choice, so it fits beside the check box. */
   field-sizing: content;
   min-height: 36px;
   padding: 0 6px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--gv-line-strong);
   border-radius: var(--radius);
-  background: var(--panel-solid);
-  color: var(--ink);
-  font: 500 var(--text-sm) var(--sans);
+  background: var(--gv-surface);
+  color: var(--gv-ink);
+  font: 500 var(--text-sm) var(--gv-sans);
 }
 .panel__body > .rows {
   flex: 0 1 auto;
@@ -785,7 +782,7 @@ input {
   width: 100%;
   padding: 0 8px;
   border: 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--gv-line);
   background: transparent;
   font-size: var(--text-sm);
   line-height: 1.5;
@@ -800,9 +797,9 @@ input {
   z-index: 1;
   align-items: end;
   padding-bottom: 3px;
-  background: var(--panel-solid);
-  color: var(--faint);
-  font: 600 11px / 1.2 var(--sans);
+  background: var(--gv-surface);
+  color: var(--gv-ink-3);
+  font: 600 11px / 1.2 var(--gv-sans);
 }
 .head {
   min-width: 0;
@@ -811,7 +808,7 @@ input {
   padding: 4px 0 0;
   border: 0;
   background: none;
-  color: var(--muted);
+  color: var(--gv-ink-2);
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -827,11 +824,11 @@ input {
 }
 .head:hover,
 .head.is-by {
-  color: var(--ink);
+  color: var(--gv-ink);
 }
 .head:not(.is-by) > span:not(.head__top) {
   text-decoration: underline;
-  text-decoration-color: var(--line-strong);
+  text-decoration-color: var(--gv-line-strong);
   text-underline-offset: 3px;
 }
 .row .head__mark {
@@ -849,10 +846,10 @@ button.row:focus-visible {
   outline-offset: -2px;
 }
 .row.is-pointed {
-  background: var(--wash);
+  background: var(--gv-surface-2);
 }
 .row.is-on {
-  background: var(--wash-strong);
+  background: var(--gv-select);
 }
 .row svg {
   display: block;
@@ -871,7 +868,7 @@ button.row:focus-visible {
 }
 .row__name small {
   display: block;
-  color: var(--faint);
+  color: var(--gv-ink-3);
   font-size: 11px;
   line-height: 1.3;
   white-space: nowrap;
@@ -882,7 +879,7 @@ button.row:focus-visible {
 }
 .num small {
   display: block;
-  color: var(--muted);
+  color: var(--gv-ink-2);
   font-size: 11px;
   font-weight: 400;
   line-height: 1.3;
@@ -891,7 +888,7 @@ button.row:focus-visible {
   font-weight: 600;
 }
 .dim {
-  color: var(--faint);
+  color: var(--gv-ink-3);
   font-size: var(--text-xs);
   line-height: 1.2;
   white-space: nowrap;
@@ -911,28 +908,28 @@ button.row:focus-visible {
   display: block;
 }
 .far {
-  fill: var(--faint);
+  fill: var(--gv-ink-3);
   fill-opacity: 0.38;
 }
 .far--on {
-  fill: var(--ink);
+  fill: var(--gv-ink);
   fill-opacity: 1;
 }
 .split {
-  stroke: var(--line-strong);
+  stroke: var(--gv-line-strong);
   stroke-dasharray: 2 3;
 }
 .typical {
-  stroke: var(--ink);
+  stroke: var(--gv-ink);
   stroke-width: 3;
   stroke-linecap: round;
 }
 .typical-pay {
-  fill: var(--ink);
-  stroke: var(--panel-solid);
+  fill: var(--gv-ink);
+  stroke: var(--gv-surface);
   stroke-width: 4px;
   paint-order: stroke;
-  font: 700 var(--text-sm) var(--sans);
+  font: 700 var(--text-sm) var(--gv-sans);
   text-anchor: middle;
 }
 
@@ -943,7 +940,7 @@ button.row:focus-visible {
 }
 .map .maplibregl-ctrl-group {
   overflow: hidden;
-  border: 1px solid var(--line);
+  border: 1px solid var(--gv-line);
   border-radius: var(--radius);
   background: var(--pin-bg);
   box-shadow: 0 6px 18px var(--shadow);
@@ -953,7 +950,7 @@ button.row:focus-visible {
   height: 38px;
 }
 .map .maplibregl-ctrl-group button + button {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--gv-line);
 }
 :root[data-theme='dark'] .map .maplibregl-ctrl-icon,
 :root[data-theme='dark'] .map .maplibregl-ctrl-attrib-button {
@@ -966,8 +963,8 @@ button.row:focus-visible {
 }
 .map .maplibregl-ctrl-attrib {
   background: var(--credit-bg);
-  color: var(--muted);
-  font: 400 11px / 1.6 var(--sans);
+  color: var(--gv-ink-2);
+  font: 400 11px / 1.6 var(--gv-sans);
 }
 .map .maplibregl-ctrl-attrib a {
   color: inherit;
@@ -995,19 +992,19 @@ button.row:focus-visible {
     justify-content: space-between;
     gap: var(--space-2);
     padding: 10px 12px;
-    border: 1px solid var(--line);
+    border: 1px solid var(--gv-line);
     border-radius: var(--radius-lg);
-    background: var(--panel);
+    background: var(--gv-surface);
     box-shadow: 0 10px 30px var(--shadow);
     backdrop-filter: blur(10px);
   }
   .summary > span {
     min-width: 0;
-    color: var(--muted);
+    color: var(--gv-ink-2);
     font-size: var(--text-sm);
   }
   .summary b {
-    color: var(--ink);
+    color: var(--gv-ink);
     font-size: 14px;
     line-height: 1.3;
   }
@@ -1027,7 +1024,7 @@ button.row:focus-visible {
     height: 88dvh;
     border-width: 1px 0 0;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-    background: var(--panel-solid);
+    background: var(--gv-surface);
     box-shadow: 0 -10px 30px var(--shadow);
     backdrop-filter: none;
     transform: translateY(var(--sheet-ty, 0px));
@@ -1049,7 +1046,7 @@ button.row:focus-visible {
     width: 40px;
     height: 4px;
     border-radius: var(--radius-pill);
-    background: var(--line-strong);
+    background: var(--gv-line-strong);
   }
   .panel__body {
     /* Only the part of the sheet that is on the screen scrolls. */
@@ -1088,8 +1085,8 @@ button.row:focus-visible {
     margin: 0;
     padding: 14px;
     border: 0;
-    background: var(--panel-solid);
-    color: var(--ink);
+    background: var(--gv-surface);
+    color: var(--gv-ink);
   }
   .change[open] {
     display: flex;
@@ -1186,7 +1183,7 @@ button.row:focus-visible {
 .finder {
   flex: 0 1 300px;
   min-width: 0;
-  color: var(--ink);
+  color: var(--gv-ink);
 }
 .tools .finder .picker,
 .tools .finder .input {
@@ -1224,8 +1221,8 @@ li.has-more {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--accent);
-  font: 600 var(--text-xs) / 1.3 var(--sans);
+  color: var(--gv-ink);
+  font: 600 var(--text-xs) / 1.3 var(--gv-sans);
   cursor: pointer;
 }
 .row__more:hover {
@@ -1236,18 +1233,18 @@ li.has-more {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--accent);
-  font: 600 var(--text-sm) / 1.3 var(--sans);
+  color: var(--gv-ink);
+  font: 600 var(--text-sm) / 1.3 var(--gv-sans);
   cursor: pointer;
 }
 .back:hover {
   text-decoration: underline;
 }
 .page__name h2 {
-  font: 600 var(--text-xl) / 1.2 var(--serif);
+  font: 600 var(--text-xl) / 1.2 var(--gv-sans);
 }
 .page__name span {
-  color: var(--muted);
+  color: var(--gv-ink-2);
   font-size: var(--text-sm);
 }
 .rows--page .row {
@@ -1257,7 +1254,7 @@ li.has-more {
   grid-template-columns: minmax(0, 1fr) 116px 72px;
 }
 .rows--page .row--head {
-  color: var(--muted);
+  color: var(--gv-ink-2);
 }
 
 /* ---------- what a year costs at a school ---------- */
@@ -1280,12 +1277,12 @@ li.has-more {
   margin-top: 4px;
 }
 .costline {
-  color: var(--muted);
+  color: var(--gv-ink-2);
   font-size: var(--text-sm);
   line-height: 1.5;
 }
 .costline b {
-  color: var(--ink);
+  color: var(--gv-ink);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -1295,28 +1292,28 @@ li.has-more {
   align-items: center;
   gap: 3px 10px;
   margin-bottom: 2px;
-  color: var(--muted);
+  color: var(--gv-ink-2);
   font-size: var(--text-xs);
 }
 .bands i {
   height: 8px;
   border-radius: 2px;
-  background: var(--line-strong);
+  background: var(--gv-line-strong);
 }
 .bands b {
-  color: var(--ink);
+  color: var(--gv-ink);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
 .bands b.dim {
-  color: var(--faint);
+  color: var(--gv-ink-3);
   font-weight: 400;
 }
 .bands em {
   grid-column: 1 / -1;
-  color: var(--muted);
-  font: 600 11px / 1.4 var(--sans);
+  color: var(--gv-ink-2);
+  font: 600 11px / 1.4 var(--gv-sans);
 }
 
 /* ---------- the last column of the list, and the choices of what it shows ---------- */
@@ -1339,16 +1336,16 @@ li.has-more {
   height: 16px;
   margin-bottom: -1px;
   padding: 0;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--gv-line-strong);
   border-radius: var(--radius-sm);
-  background: var(--panel-solid);
-  color: var(--muted);
+  background: var(--gv-surface);
+  color: var(--gv-ink-2);
   cursor: pointer;
 }
 .colpick__open:hover,
 .colpick__open[aria-expanded='true'] {
-  color: var(--ink);
-  border-color: var(--muted);
+  color: var(--gv-ink);
+  border-color: var(--gv-ink-2);
 }
 .colpick__open svg {
   fill: none;
@@ -1364,9 +1361,9 @@ li.has-more {
   display: grid;
   min-width: 190px;
   padding: 4px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--gv-line);
   border-radius: var(--radius);
-  background: var(--panel-solid);
+  background: var(--gv-surface);
   box-shadow: 0 8px 24px var(--shadow);
 }
 .colmenu button {
@@ -1374,18 +1371,18 @@ li.has-more {
   border: 0;
   border-radius: var(--radius-sm);
   background: none;
-  color: var(--ink);
-  font: 400 var(--text-sm) / 1.4 var(--sans);
+  color: var(--gv-ink);
+  font: 400 var(--text-sm) / 1.4 var(--gv-sans);
   text-align: left;
   white-space: nowrap;
   cursor: pointer;
 }
 .colmenu button:hover,
 .colmenu button:focus-visible {
-  background: var(--wash);
+  background: var(--gv-surface-2);
 }
 .colmenu button[aria-checked='true'] {
-  background: var(--wash);
+  background: var(--gv-surface-2);
   font-weight: 600;
 }
 
@@ -1395,11 +1392,11 @@ li.has-more {
   grid-template-columns: 1fr auto;
   gap: 1px 12px;
   padding: 8px 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--gv-line);
   line-height: 1.4;
 }
 .dl > span {
-  color: var(--muted);
+  color: var(--gv-ink-2);
   font-size: var(--text-xs);
 }
 .dl .dl__get {
@@ -1425,7 +1422,7 @@ li.has-more {
   margin: 6px 0 0;
   padding: 8px 10px;
   border-radius: var(--radius-sm);
-  background: var(--wash);
+  background: var(--gv-surface-2);
   font-size: var(--text-xs);
 }
 .cols[hidden] {
@@ -1439,10 +1436,10 @@ li.has-more {
   font: 500 var(--text-xs) / 1.5 var(--mono);
 }
 .cols dd {
-  color: var(--muted);
+  color: var(--gv-ink-2);
 }
 .dlnote {
-  color: var(--muted);
+  color: var(--gv-ink-2);
   font-size: var(--text-xs);
 }
 /* The link's name stays in one piece: "SHA-256" does not break at its hyphen. */
@@ -1462,12 +1459,12 @@ li.has-more {
 
 /* ---------- the campuses a school's figures cover ---------- */
 .campuses {
-  color: var(--muted);
+  color: var(--gv-ink-2);
   font-size: var(--text-sm);
   line-height: 1.45;
 }
 .campuses b {
-  color: var(--ink);
+  color: var(--gv-ink);
 }
 
 /* ---------- the tip over the map ---------- */
@@ -1480,11 +1477,11 @@ li.has-more {
   align-items: center;
   gap: 10px;
   padding: 7px 8px 7px 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--gv-line);
   border-radius: var(--radius-lg);
-  background: var(--panel-solid);
+  background: var(--gv-surface);
   box-shadow: 0 4px 14px var(--shadow);
-  color: var(--ink);
+  color: var(--gv-ink);
   font-size: var(--text-sm);
 }
 .maphint button {
@@ -1492,9 +1489,9 @@ li.has-more {
   height: 22px;
   border: 0;
   border-radius: 50%;
-  background: var(--wash);
-  color: var(--muted);
-  font: 600 13px var(--sans);
+  background: var(--gv-surface-2);
+  color: var(--gv-ink-2);
+  font: 600 13px var(--gv-sans);
   cursor: pointer;
 }
 
@@ -1503,8 +1500,8 @@ li.has-more {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--accent);
-  font: 600 var(--text-sm) var(--sans);
+  color: var(--gv-ink);
+  font: 600 var(--text-sm) var(--gv-sans);
   cursor: pointer;
 }
 .foot .linkish {
@@ -1514,7 +1511,7 @@ li.has-more {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  color: var(--ink);
+  color: var(--gv-ink);
   font-size: var(--text-sm);
   line-height: 1.5;
 }
@@ -1524,13 +1521,13 @@ li.has-more {
 }
 .words h3 {
   margin: 6px 0 0;
-  color: var(--muted);
-  font: 600 var(--text-xs) var(--sans);
+  color: var(--gv-ink-2);
+  font: 600 var(--text-xs) var(--gv-sans);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 .words a {
-  color: var(--accent);
+  color: var(--gv-ink);
 }
 .specs {
   display: grid;
@@ -1538,7 +1535,7 @@ li.has-more {
   gap: 4px 14px;
 }
 .specs dt {
-  color: var(--muted);
+  color: var(--gv-ink-2);
   white-space: nowrap;
 }
 .specs dd {
@@ -1548,11 +1545,11 @@ li.has-more {
   display: grid;
   gap: 2px;
   padding: 9px 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--gv-line);
 }
 .source > span,
 .source > small {
-  color: var(--muted);
+  color: var(--gv-ink-2);
   font-size: var(--text-xs);
 }
 @media (max-width: 640px) {
@@ -1573,19 +1570,19 @@ li.has-more {
 }
 /* A school's bar: every major with earnings, and over it those above the US median. */
 .count-all {
-  fill: var(--line-strong);
+  fill: var(--gv-line-strong);
 }
 .count-above {
-  fill: var(--muted);
+  fill: var(--gv-ink-2);
 }
 .axis-name {
-  fill: var(--muted);
-  font: 600 11px var(--sans);
+  fill: var(--gv-ink-2);
+  font: 600 11px var(--gv-sans);
 }
 .rows--narrow .axis-name {
   font-size: 10px;
 }
 /* A school on the map of all majors, which has no pay to color it by. */
 .dot--plain {
-  fill: var(--muted);
+  fill: var(--gv-ink-2);
 }

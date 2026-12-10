@@ -142,7 +142,7 @@ npm run smoke -- theme phone     # only the passes named: desktop, phone, whole,
   source gives them, not rounded. "Copy link" copies the address, which holds what is shown.
 - The Data page offers the whole tables as CSV files: every college and major, not only the
   ones a search lists. "Columns" opens what each column means.
-- "All majors" is the first choice in the Major field, shown when the field is cleared or
+- "All majors" is the first choice in the Bachelor's major field, shown when the field is cleared or
   "all" is typed. It lists every school near the place, or in the whole US, whatever it
   teaches. In place of pay each school shows how many of its majors have a higher median 4
   years out than the US median for the same major ("52 of 70"), the same count its own

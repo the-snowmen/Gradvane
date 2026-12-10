@@ -68,7 +68,7 @@ export function Fields({ base, major, from, miles, onMajor, onFrom, onMiles, onS
   return (
     <div className="fields">
       <Picker
-        label="Major"
+        label="Bachelor’s major"
         menu
         value={name}
         choices={[...first, ...majors.slice(0, MOST).map((found) => ({ id: found.id, content: <MajorChoice major={found} typed={majorText} /> }))]}

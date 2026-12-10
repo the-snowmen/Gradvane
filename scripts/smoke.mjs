@@ -436,7 +436,8 @@ async function desktop(browser, colorScheme) {
   await page.locator('.scatter').blur()
   await page.getByRole('button', { name: /^Near/ }).click()
 
-  await choose(page, 'Major', 'information sci')
+  check((await page.locator('.fields .label').first().innerText()) === 'Bachelor’s major', 'the first field says the pay is for bachelor’s degrees')
+  await choose(page, 'Bachelor’s major', 'information sci')
   const options = await page.getByRole('option').locator('b').allInnerTexts()
   check(options.slice(0, 3).join(' | ') === 'Computer science | Information systems | Computer and information sciences and support services, other', 'three majors match a federal name, and come first')
   check(options.length === 9 && (await page.getByRole('option').nth(3).innerText()).includes('Computer and information sciences'), `the other majors of the family the words name follow them: ${options.length} in all`)
@@ -444,7 +445,7 @@ async function desktop(browser, colorScheme) {
   await page.keyboard.press('Enter')
   await page.locator('.covers').waitFor()
   check((await page.locator('.covers').innerText()).startsWith('Covers two federal names: Computer Science, and'), 'a combined major says what it covers')
-  const major = page.getByRole('combobox', { name: 'Major' })
+  const major = page.getByRole('combobox', { name: 'Bachelor’s major' })
   await major.click()
   const again = await page.getByRole('option').count()
   check(again < 12 && (await page.getByRole('option').first().innerText()).startsWith('Computer science'), `the field opened again lists what it says and its family, not every major: ${again}`)
@@ -457,7 +458,7 @@ async function desktop(browser, colorScheme) {
   await settled(page)
   await shot(page, `names-${colorScheme}`)
 
-  await choose(page, 'Major', 'business admin')
+  await choose(page, 'Bachelor’s major', 'business admin')
   await page.keyboard.press('Enter')
   await choose(page, 'Live or work near', 'rhinel')
   const placeNote = await page.locator('.drop__hint').evaluate((note) => {
@@ -616,8 +617,8 @@ async function phone(browser, colorScheme) {
 
   await page.getByRole('button', { name: 'Change' }).tap()
   await shot(page, `phone-change-${colorScheme}`)
-  await page.getByRole('combobox', { name: 'Major' }).tap()
-  await page.getByRole('combobox', { name: 'Major' }).pressSequentially('information sci')
+  await page.getByRole('combobox', { name: 'Bachelor’s major' }).tap()
+  await page.getByRole('combobox', { name: 'Bachelor’s major' }).pressSequentially('information sci')
   check((await page.locator('.change__top b').innerText()) === 'Choose a major', 'a field in use has the screen to itself')
   await shot(page, `phone-search-${colorScheme}`)
   await page.locator('.change').getByRole('option').first().tap()
@@ -641,7 +642,7 @@ async function allMajors(browser, colorScheme) {
   await page.locator('button.row').first().waitFor()
 
   // ---- choosing it
-  const major = page.getByRole('combobox', { name: 'Major' })
+  const major = page.getByRole('combobox', { name: 'Bachelor’s major' })
   await major.click()
   check(!(await page.getByRole('option').allInnerTexts()).some((text) => text.startsWith('All majors')), 'a field opened on a major lists that major, not all majors')
   await page.keyboard.press('Backspace')
@@ -728,7 +729,7 @@ async function allMajors(browser, colorScheme) {
   await page.goto(`${ORIGIN}/?rate#major=all&from=Madison%2C+WI&at=43.0731,-89.4012&miles=100&view=rate&sort=year4-up&last=debt`)
   await page.locator('.rows--count button.row').first().waitFor()
   check((await page.locator('.scatter').count()) === 0 && (await page.locator('button.row b').first().innerText()) === 'UW-Madison' && (await page.getByRole('button', { name: /^Net price/ }).count()) === 1, 'a link with what only a major has opens the list, most majors above first, with the net price')
-  await choose(page, 'Major', 'nursing')
+  await choose(page, 'Bachelor’s major', 'nursing')
   await page.getByRole('option').first().click()
   await page.locator('.rows:not(.rows--count) button.row').first().waitFor()
   check(page.url().includes('major=nursing') && (await page.locator('.tabs').count()) === 1 && (await page.locator('.spread').count()) === 1 && (await mapDots(page)).some((dot) => dot.kind.startsWith('pay-')) && (await page.locator('.paykey--map').innerText()).startsWith('Median pay'), 'picking a major brings back its pay, the two views and the key of pay')
@@ -1054,11 +1055,11 @@ async function notes(browser, colorScheme) {
   // ---- the family of a major
   await page.locator('.back button').click()
   await page.locator('button.row').first().waitFor()
-  await choose(page, 'Major', 'music')
+  await choose(page, 'Bachelor’s major', 'music')
   check(/^Music Visual and performing arts · \d+ schools show pay$/.test((await page.getByRole('option').first().innerText()).replace(/\s+/g, ' ')), 'a major in the menu names its family and how many schools show pay')
   check((await page.locator('.drop').innerText()).includes('Everyday name, federal name, or family.'), 'and the menu says a family can be searched')
   await shot(page, `family-${colorScheme}`)
-  await page.getByRole('combobox', { name: 'Major' }).fill('visual and perf')
+  await page.getByRole('combobox', { name: 'Bachelor’s major' }).fill('visual and perf')
   await page.getByRole('option').first().waitFor()
   const found = await page.getByRole('option').locator('b').allInnerTexts()
   check(found.includes('Music') && found.includes('Dance') && found[0].startsWith('Visual and performing arts'), `typing a family finds its majors: ${found.length}`)

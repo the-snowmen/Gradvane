@@ -943,6 +943,9 @@ input {
 .drop__hint {
   flex: none;
   padding: 6px 10px 4px;
+  color: var(--gv-ink-3);
+  font-size: var(--text-xs);
+  line-height: 1.4;
 }
 .found {
   display: grid;

@@ -137,7 +137,7 @@ export function Picker({ label, value, placeholder, menu, choices, hint, onType,
               </div>
             ))}
           </div>
-          <p className="foot drop__hint" role="status">
+          <p className="drop__hint" role="status">
             {hint}
           </p>
         </div>

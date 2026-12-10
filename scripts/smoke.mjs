@@ -380,6 +380,11 @@ async function desktop(browser, colorScheme) {
   await choose(page, 'Major', 'business admin')
   await page.keyboard.press('Enter')
   await choose(page, 'Live or work near', 'rhinel')
+  const placeNote = await page.locator('.drop__hint').evaluate((note) => {
+    const [box, list] = [note.getBoundingClientRect(), note.closest('.drop').getBoundingClientRect()]
+    return { text: note.textContent, inside: box.left >= list.left && box.right <= list.right, line: getComputedStyle(note).borderTopWidth }
+  })
+  check(placeNote.text === 'Distances are in a straight line.' && placeNote.inside && placeNote.line === '0px', 'the note under the places stays inside their list, with no line over it')
   await page.keyboard.press('Enter')
   await page.locator('.offer').waitFor()
   await settled(page)

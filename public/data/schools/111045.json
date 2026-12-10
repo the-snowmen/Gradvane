@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["business-administration",null,null,null],["religious-studies",null,null,null]],"cost":{"tuition_in":7010,"tuition_out":7010,"finish":1.0,"public":false}}
+{"columns":["major","year1","year4","counted"],"rows":[["business-administration",null,null,null],["religious-studies",null,null,null]],"cost":{"tuition_in":7010,"tuition_out":7010,"finish":1.0,"public":false},"aid":{"pell":0.1579,"loan":0.0}}

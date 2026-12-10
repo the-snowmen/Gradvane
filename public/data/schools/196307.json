@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["biotechnology-2612",null,null,null],["medical-imaging-and-therapy",81220,86543,92],["medical-laboratory-science",null,88981,17],["nursing",96508,116111,27]],"cost":{"debt":15000,"public":true}}
+{"columns":["major","year1","year4","counted"],"rows":[["biotechnology-2612",null,null,null],["medical-imaging-and-therapy",81220,86543,92],["medical-laboratory-science",null,88981,17],["nursing",96508,116111,27]],"cost":{"debt":15000,"public":true},"aid":{"pell":0.2289,"loan":0.4458}}

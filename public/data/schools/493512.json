@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["business-administration",null,null,null]],"cost":{"tuition_in":13774,"tuition_out":13774,"net":28623,"full":36118,"bands":[null,28523,null,28723,null],"finish":0.5,"public":false}}
+{"columns":["major","year1","year4","counted"],"rows":[["business-administration",null,null,null]],"cost":{"tuition_in":13774,"tuition_out":13774,"net":28623,"full":36118,"bands":[null,28523,null,28723,null],"finish":0.5,"public":false},"aid":{"pell":0.25,"loan":0.0893}}

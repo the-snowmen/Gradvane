@@ -1,6 +1,6 @@
 // Reads the files in public/data. Each is asked for once; a failed one can be asked for again.
 
-import { unpack, type Areas, type Campus, type Cost, type Downloads, type ListCost, type Major, type Pay, type School, type SchoolFile, type StateWork, type States, type Table, type Taught, type Town, type UsWork } from './types'
+import { unpack, type Aid, type Areas, type Campus, type Cost, type Downloads, type ListCost, type Major, type Pay, type School, type SchoolFile, type StateWork, type States, type Table, type Taught, type Town, type UsWork } from './types'
 
 const waiting = new Map<string, Promise<unknown>>()
 
@@ -36,8 +36,8 @@ export const loadPay = (major: string): Promise<Pay[]> => once(`majors/${major}.
 
 export const loadSchool = (school: string): Promise<SchoolFile> =>
   once(`schools/${school}.json`, (file) => {
-    const { campuses, cost } = file as { campuses?: Campus[]; cost?: Cost }
-    return { rows: unpack<Taught>(file as Table), campuses: campuses ?? [], cost: cost ?? null }
+    const { campuses, cost, aid } = file as { campuses?: Campus[]; cost?: Cost; aid?: Aid }
+    return { rows: unpack<Taught>(file as Table), campuses: campuses ?? [], cost: cost ?? null, aid: aid ?? null }
   })
 
 /** Tuition and net price of every school, by its id. */

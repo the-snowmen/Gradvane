@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["computer-engineering",null,null,null]],"cost":{"tuition_in":12820,"tuition_out":12820,"net":18935,"full":25165,"debt":17000,"bands":[18415,18961,19838,19905,null],"finish":0.571,"public":false}}
+{"columns":["major","year1","year4","counted"],"rows":[["computer-engineering",null,null,null]],"cost":{"tuition_in":12820,"tuition_out":12820,"net":18935,"full":25165,"debt":17000,"bands":[18415,18961,19838,19905,null],"finish":0.571,"public":false},"aid":{"pell":0.2909,"loan":0.2576}}

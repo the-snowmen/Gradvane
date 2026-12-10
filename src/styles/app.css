@@ -1976,6 +1976,17 @@ li.has-more {
 }
 
 /* ---------- the campuses a school's figures cover ---------- */
+/* A school's page: how many of its students the pay could count. */
+.aidline {
+  margin: -2px 0 10px;
+  color: var(--gv-ink-2);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+.aidline b {
+  color: var(--gv-ink);
+  font-weight: 600;
+}
 .campuses {
   color: var(--gv-ink-2);
   font-size: var(--text-sm);

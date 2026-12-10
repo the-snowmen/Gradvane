@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["dance",24730,34107,19],["theater",26244,32008,333]],"cost":{"tuition_in":49274,"tuition_out":49274,"net":43641,"full":70620,"debt":12000,"bands":[26826,28938,45834,54096,63366],"finish":0.611,"public":false}}
+{"columns":["major","year1","year4","counted"],"rows":[["dance",24730,34107,19],["theater",26244,32008,333]],"cost":{"tuition_in":49274,"tuition_out":49274,"net":43641,"full":70620,"debt":12000,"bands":[26826,28938,45834,54096,63366],"finish":0.611,"public":false},"aid":{"pell":0.4979,"loan":0.6898}}

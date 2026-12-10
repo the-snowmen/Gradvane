@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["health-care-administration",null,null,null]],"cost":{"tuition_in":14369,"tuition_out":14369,"net":41289,"full":47566,"debt":13563,"bands":[41402,38810,40414,38892,47566],"finish":0.21,"public":false}}
+{"columns":["major","year1","year4","counted"],"rows":[["health-care-administration",null,null,null]],"cost":{"tuition_in":14369,"tuition_out":14369,"net":41289,"full":47566,"debt":13563,"bands":[41402,38810,40414,38892,47566],"finish":0.21,"public":false},"aid":{"pell":0.8076,"loan":0.881}}

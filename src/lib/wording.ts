@@ -1,6 +1,6 @@
 // Sentences that change with the figures. A part between ** marks is bold.
 
-import type { AdmissionGroup, Campus, Cost, Major, Program, School, UsWork, WorkPay } from '../data/types'
+import type { AdmissionGroup, Aid, Campus, Cost, Major, Program, School, UsWork, WorkPay } from '../data/types'
 import type { Last } from './order'
 import { dollars, hundreds, money } from './pay'
 import { hasFigure, shortName, withPay, type Near } from './programs'
@@ -29,11 +29,11 @@ export function aboutCount(counted: number): string {
 
 const roundCount = (counted: number): number => (counted >= 1000 ? Math.round(counted / 100) * 100 : counted >= 100 ? Math.round(counted / 10) * 10 : counted)
 
-/** How many graduates a school's pay is for. Null when it shows no pay. */
+/** How many graduates a school's pay is for, and which: those who had federal aid. Null when it shows no pay. */
 export const countedLine = ({ counted, year4 }: Pick<Program, 'counted' | 'year4'>): string | null =>
-  counted !== null && year4 !== null ? `Pay is for ${aboutCount(counted)}` : null
+  counted !== null && year4 !== null ? `Pay is for ${aboutCount(counted)} with federal aid` : null
 
-/** The counts over the list: "13 · schools teach it", "12 · show pay", "About 550 · graduates". No graduates when none show pay. */
+/** The counts over the list: "13 · schools teach it", "12 · show pay", "About 550 · graduates with federal aid". No graduates when none show pay. */
 export function countStats(near: readonly Near[]): Stat[] {
   const paid = withPay(near)
   // The graduates behind the figures that are shown, all schools together.
@@ -42,7 +42,7 @@ export function countStats(near: readonly Near[]): Stat[] {
     { value: near.length.toLocaleString('en-US'), label: near.length === 1 ? 'school teaches it' : 'schools teach it' },
     { value: paid.toLocaleString('en-US'), label: paid === 1 ? 'shows pay' : 'show pay' },
   ]
-  if (counted > 0) stats.push({ value: `About ${roundCount(counted).toLocaleString('en-US')}`, label: roundCount(counted) === 1 ? 'graduate' : 'graduates' })
+  if (counted > 0) stats.push({ value: `About ${roundCount(counted).toLocaleString('en-US')}`, label: roundCount(counted) === 1 ? 'graduate with federal aid' : 'graduates with federal aid' })
   return stats
 }
 
@@ -274,6 +274,7 @@ export function schoolNote(majors: number, paid: number): string {
 /** What "About these figures" says on a school's page. */
 export const pageNotes = (majors: number, paid: number): string[] => [
   ...FIGURES,
+  NO_AID,
   'Graduates: about how many people the pay 4 years out is for.',
   schoolNote(majors, paid),
   `Source: ${SCORECARD}. More on the Data page.`,
@@ -346,6 +347,20 @@ export const LAST_NOTES: Readonly<Record<Last, string | null>> = {
  */
 export const ALL_US = 'All US graduates'
 
+/** Whom the schools' figures leave out: the point after the first of "About these figures". */
+export const NO_AID = 'Graduates who paid without a federal grant or loan are not counted. At some schools that is most of them.'
+
+/**
+ * How many of a school's students the pay could count: the larger of its shares with a Pell
+ * grant and with a federal loan, rounded down, since some have both and the source has no
+ * share with either. Null without the shares, or when the larger is under 1%.
+ */
+export function aidLine(aid: Aid | null): string | null {
+  // The shares have four decimals: in hundredths of a percent, they are whole.
+  const least = aid && Math.floor(Math.round(Math.max(aid.pell, aid.loan) * 10_000) / 100)
+  return least ? `Pay counts graduates who had a federal grant or loan: **at least ${least}%** of students here.` : null
+}
+
 /** The first point of "About these figures": whom the schools' figures count. */
 export const SCHOOL_FIGURES = `**Each school, and ${ALL_US}:** graduates with a bachelor’s degree who had federal aid, 1 or 4 years after they finished, wherever they work now. From College Scorecard.`
 
@@ -379,7 +394,7 @@ const ALL_FIGURES: readonly string[] = [
 export function figureNotes({ all, state, last }: { all: boolean; state: string | null; last: Last }): string[] {
   const census = !all && state !== null
   return [
-    ...(all ? ALL_FIGURES : [SCHOOL_FIGURES, ...(census ? stateFigures(state) : []), ...FIGURES]),
+    ...(all ? ALL_FIGURES : [SCHOOL_FIGURES, NO_AID, ...(census ? stateFigures(state) : []), ...FIGURES]),
     ...(LAST_NOTES[last] ? [LAST_NOTES[last]] : []),
     census ? `Sources: ${SCORECARD}; Census Bureau. More on the Data page.` : `Source: ${SCORECARD}. More on the Data page.`,
   ]

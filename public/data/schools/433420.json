@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["aviation",58714,null,null]],"cost":{"tuition_in":39972,"tuition_out":39972,"net":46310,"full":53695,"debt":28667,"bands":[39939,48776,42822,48762,52279],"finish":0.409,"public":false}}
+{"columns":["major","year1","year4","counted"],"rows":[["aviation",58714,null,null]],"cost":{"tuition_in":39972,"tuition_out":39972,"net":46310,"full":53695,"debt":28667,"bands":[39939,48776,42822,48762,52279],"finish":0.409,"public":false},"aid":{"pell":0.513,"loan":0.6484}}

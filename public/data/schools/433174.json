@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["health-sciences",null,null,null]],"cost":{"tuition_in":19341,"tuition_out":19341,"net":41407,"full":45105,"debt":10500,"bands":[41407,null,null,null,null],"finish":1.0,"public":true}}
+{"columns":["major","year1","year4","counted"],"rows":[["health-sciences",null,null,null]],"cost":{"tuition_in":19341,"tuition_out":19341,"net":41407,"full":45105,"debt":10500,"bands":[41407,null,null,null,null],"finish":1.0,"public":true},"aid":{"pell":0.0018,"loan":0.1476}}

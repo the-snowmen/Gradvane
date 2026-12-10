@@ -83,8 +83,8 @@ def build(out: Path = OUT, tables: Path = DOWNLOADS) -> None:
     for school, rows in taught.items():
         # The campuses that share the school's figures, when there are others: id, name, state, and 1 when open.
         shared = by_id[school]["shared"]
-        cost = by_id[school]["cost"]
-        write(out / "schools" / f"{school}.json", {**table(SCHOOL_ROW_COLUMNS, rows), **({"campuses": shared} if shared else {}), **({"cost": cost} if cost else {})})
+        cost, aid = by_id[school]["cost"], by_id[school]["aid"]
+        write(out / "schools" / f"{school}.json", {**table(SCHOOL_ROW_COLUMNS, rows), **({"campuses": shared} if shared else {}), **({"cost": cost} if cost else {}), **({"aid": aid} if aid else {})})
     us_year4 = {m["id"]: m["us"]["year4"] for m in index}
     for s in schools:
         s["majors"] = len(taught[s["id"]])

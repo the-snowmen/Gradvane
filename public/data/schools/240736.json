@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["elementary-and-secondary-education",null,null,null]],"cost":{"tuition_in":5300,"tuition_out":5600,"net":3443,"full":11000,"bands":[3434,4177,2760,1888,null],"finish":0.513,"public":true}}
+{"columns":["major","year1","year4","counted"],"rows":[["elementary-and-secondary-education",null,null,null]],"cost":{"tuition_in":5300,"tuition_out":5600,"net":3443,"full":11000,"bands":[3434,4177,2760,1888,null],"finish":0.513,"public":true},"aid":{"pell":0.7153,"loan":0.0}}

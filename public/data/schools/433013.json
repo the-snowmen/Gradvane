@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["nursing",116832,null,null]],"cost":{"tuition_in":36832,"tuition_out":36832,"net":57145,"full":61817,"debt":26615,"bands":[54331,61077,58439,59783,59968],"finish":0.857,"public":false}}
+{"columns":["major","year1","year4","counted"],"rows":[["nursing",116832,null,null]],"cost":{"tuition_in":36832,"tuition_out":36832,"net":57145,"full":61817,"debt":26615,"bands":[54331,61077,58439,59783,59968],"finish":0.857,"public":false},"aid":{"pell":0.5331,"loan":0.8411}}

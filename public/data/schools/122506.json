@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["music",null,49186,28]],"cost":{"tuition_in":58150,"tuition_out":58150,"net":48678,"full":88844,"debt":25000,"bands":[37721,44491,null,51351,53278],"finish":0.597,"public":false}}
+{"columns":["major","year1","year4","counted"],"rows":[["music",null,49186,28]],"cost":{"tuition_in":58150,"tuition_out":58150,"net":48678,"full":88844,"debt":25000,"bands":[37721,44491,null,51351,53278],"finish":0.597,"public":false},"aid":{"pell":0.1614,"loan":0.3498}}

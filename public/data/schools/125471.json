@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["dental-hygiene",null,null,null]],"cost":{"tuition_in":1238,"tuition_out":11040,"net":5238,"full":14829,"debt":12970,"bands":[5214,5306,1872,11187,null],"finish":0.248,"public":true}}
+{"columns":["major","year1","year4","counted"],"rows":[["dental-hygiene",null,null,null]],"cost":{"tuition_in":1238,"tuition_out":11040,"net":5238,"full":14829,"debt":12970,"bands":[5214,5306,1872,11187,null],"finish":0.248,"public":true},"aid":{"pell":0.2271,"loan":0.025}}

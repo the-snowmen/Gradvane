@@ -93,11 +93,21 @@ export interface Cost {
   public: boolean
 }
 
-/** A school's own file: its majors, the campuses its figures cover when there are others, and its cost. */
+/**
+ * The shares of a school's undergraduates in one year with a Pell grant and with a federal
+ * loan, 0 to 1. Pay counts only graduates who had one or the other.
+ */
+export interface Aid {
+  pell: number
+  loan: number
+}
+
+/** A school's own file: its majors, the campuses its figures cover when there are others, its cost and its students' federal aid. */
 export interface SchoolFile {
   rows: Taught[]
   campuses: Campus[]
   cost: Cost | null
+  aid: Aid | null
 }
 
 /** What the list can show in its last column for a school. From costs.json, read when it is asked for. */

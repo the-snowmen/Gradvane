@@ -114,7 +114,7 @@ async function desktop(browser, colorScheme) {
   watch(page, problems)
   await page.goto(`${ORIGIN}/${LA_CROSSE}`)
   await page.locator('button.row').first().waitFor()
-  check((await count(page)) === '13 schools teach it 12 show pay About 550 graduates', 'a link opens on accounting near La Crosse, 13 schools, and says how many graduates the pay is for')
+  check((await count(page)) === '13 schools teach it 12 show pay About 550 graduates with federal aid', 'a link opens on accounting near La Crosse, 13 schools, and says how many graduates the pay is for')
   check((await rows(page)) === 13 && (await page.locator('.school').count()) === 13, 'the list and the map have the same 13 schools')
   const card = page.locator('.here')
   check((await card.innerText()).replace(/\s+/g, ' ').startsWith('Working in Wisconsin Accounting graduates from any school, ages 24 to 28 $64,000 WI $67,000 all states No clear difference'), 'the Wisconsin line shows $64,000 beside the figure for the same people in all states, from any school')
@@ -152,7 +152,7 @@ async function desktop(browser, colorScheme) {
   await page.locator('.school[data-school="240268"]').click()
   check((await page.locator('button.row.is-on b').innerText()) === 'UW-Eau Claire', 'pressing a dot marks its row')
   const tip = (await page.locator('.tip').innerText()).split('\n')
-  check(tip[0] === 'UW-Eau Claire · $83,000 · admits 82%' && /^Pay is for about [\d,]+ graduates$/.test(tip[1]), `and says its pay, its admission rate and how many graduates: ${tip[1]}`)
+  check(tip[0] === 'UW-Eau Claire · $83,000 · admits 82%' && /^Pay is for about [\d,]+ graduates with federal aid$/.test(tip[1]), `and says its pay, its admission rate and how many graduates: ${tip[1]}`)
   await page.mouse.move(1270, 790)
   await shot(page, `list-${colorScheme}`)
 
@@ -226,7 +226,7 @@ async function desktop(browser, colorScheme) {
   await page.getByRole('button', { name: /^Miles/ }).click()
   await page.getByRole('checkbox', { name: 'Hide schools without pay' }).check()
   check((await rows(page)) === 12 && (await page.locator('.school').count()) === 12 && !(await page.locator('.paykey--map').innerText()).includes('No pay'), 'the check box hides the school without pay in the list, on the map and in the key')
-  check((await count(page)) === '13 schools teach it 12 show pay About 550 graduates', 'the count still says how many teach it')
+  check((await count(page)) === '13 schools teach it 12 show pay About 550 graduates with federal aid', 'the count still says how many teach it')
   await page.mouse.move(1270, 790)
   await shot(page, `sorted-${colorScheme}`)
 
@@ -731,7 +731,7 @@ async function wholeUS(browser, colorScheme) {
   watch(page, problems)
   await page.goto(ORIGIN)
   await page.locator('button.row').first().waitFor()
-  check((await count(page)) === '948 schools teach it 666 show pay About 54,500 graduates', 'the page opens on every school in the US')
+  check((await count(page)) === '948 schools teach it 666 show pay About 54,500 graduates with federal aid', 'the page opens on every school in the US')
   check((await rows(page)) === 666 && (await page.locator('.school').count()) === 666, 'the list and the map leave out the schools without pay')
   check((await page.locator('.say--across').innerText()).startsWith('8 of 10 schools have a median between $58,000 and $96,000.'), 'it says where 8 of 10 schools are')
   // The bars are drawn once the chart's width is measured.
@@ -766,6 +766,8 @@ async function wholeUS(browser, colorScheme) {
   const cut = await page.locator('.rows--page button.row').evaluateAll((all) => all.filter((row) => [...row.children].some((cell) => cell.scrollWidth > cell.clientWidth + 1 && !cell.classList.contains('row__name'))).length)
   check(cut === 0 && !(await overflows(page)) && (await page.locator('.campuses').count()) === 0, 'the column fits, and a school with figures of its own names no campuses')
   check((await figureNotes(page)).includes('Graduates: about how many people the pay 4 years out is for.'), 'the notes say what the column counts')
+  check((await figureNotes(page)).includes('Graduates who paid without a federal grant or loan are not counted.'), 'and whom the pay leaves out')
+  check(/^Pay counts graduates who had a federal grant or loan: at least \d+% of students here\.$/.test(await page.locator('.aidline').innerText()), 'the page says how many of its students the pay could count')
   // ---- what a year costs
   const cost = page.locator('.costs')
   check((await cost.locator('.stats').innerText()).replace(/\s+/g, ' ') === '$12,166 Tuition, in state $44,191 Tuition, out of state $16,600 Net price, after grants $18,400 Borrowed, whole degree', 'the page says both tuitions, the net price and what graduates borrowed')
@@ -792,7 +794,7 @@ async function wholeUS(browser, colorScheme) {
   await page.locator('button.row').first().waitFor()
   await choose(page, 'Find a school or a state', 'wiscon')
   await page.keyboard.press('Enter')
-  check((await count(page)) === '26 schools teach it 19 show pay About 1,100 graduates' && (await rows(page)) === 19, 'a state narrows the list')
+  check((await count(page)) === '26 schools teach it 19 show pay About 1,100 graduates with federal aid' && (await rows(page)) === 19, 'a state narrows the list')
   check((await page.locator('.school.is-faint').count()) === 666 - 19, 'and the other schools are faint on the map')
   await settled(page)
   await shot(page, `whole-state-${colorScheme}`)
@@ -801,7 +803,7 @@ async function wholeUS(browser, colorScheme) {
 
   await choose(page, 'Live or work near', 'madison, w')
   await page.keyboard.press('Enter')
-  check(/^25 schools teach it 15 show pay About [\d,]+ graduates$/.test(await count(page)) && (await rows(page)) === 25, `a place narrows the list to 100 miles, schools without pay shown: ${await count(page)}`)
+  check(/^25 schools teach it 15 show pay About [\d,]+ graduates with federal aid$/.test(await count(page)) && (await rows(page)) === 25, `a place narrows the list to 100 miles, schools without pay shown: ${await count(page)}`)
   check((await page.locator('.ring').count()) === 1 && (await page.locator('.here').count()) === 1 && (await page.getByRole('button', { name: 'Near Madison' }).count()) === 1, 'with the circle and the state card')
   await page.getByRole('slider').fill('325')
   check((await rows(page)) === 666 && (await page.locator('.ring').count()) === 0 && (await page.locator('.distance').innerText()).includes('Whole US'), 'the last stop of the slider is the whole US')

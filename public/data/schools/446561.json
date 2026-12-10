@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["nursing",110463,null,null]],"cost":{"net":25124,"full":30084,"debt":24315,"bands":[19342,23502,27277,30084,30084],"finish":0.507,"public":false}}
+{"columns":["major","year1","year4","counted"],"rows":[["nursing",110463,null,null]],"cost":{"net":25124,"full":30084,"debt":24315,"bands":[19342,23502,27277,30084,30084],"finish":0.507,"public":false},"aid":{"pell":0.5096,"loan":0.463}}

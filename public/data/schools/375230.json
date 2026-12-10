@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["religious-education-3904",null,null,null]],"cost":{"tuition_in":12500,"tuition_out":12500,"net":7392,"full":16533,"bands":[6936,8571,9138,null,9138],"finish":0.25,"public":false}}
+{"columns":["major","year1","year4","counted"],"rows":[["religious-education-3904",null,null,null]],"cost":{"tuition_in":12500,"tuition_out":12500,"net":7392,"full":16533,"bands":[6936,8571,9138,null,9138],"finish":0.25,"public":false},"aid":{"pell":0.8938,"loan":0.0}}

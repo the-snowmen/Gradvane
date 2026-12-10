@@ -60,6 +60,15 @@ COSTS = f"""
 """
 COST_NAMES = "tuition_in tuition_out net bands full debt finish public"
 
+# Pay counts only graduates who had federal aid. How many students that is at a school: the
+# shares of its undergraduates in one year with a Pell grant and with a federal loan, 0 to 1.
+# The source has no share with either, so the page says the larger one as "at least".
+AID = """
+    SELECT s.UNITID, try_cast(s.PCTPELL AS DOUBLE), try_cast(s.PCTFLOAN AS DOUBLE)
+    FROM all_schools s
+    WHERE s.UNITID IN (SELECT school FROM programs)
+"""
+
 
 # Every campus under the federal ID of a school on the map, the main one first. A campus
 # can be on the list without being on the map: it has closed, or teaches no bachelor's degree.
@@ -82,9 +91,10 @@ def read(programs: Path, schools: Path) -> tuple[list[dict], list[dict]]:
     shared = {school: [[unit, name, state, int(is_open)] for unit, name, state, is_open in campuses]
               for school, campuses in db.execute(CAMPUSES).fetchall()}
     costs = {school: cost_of(dict(zip(COST_NAMES.split(), figures))) for school, *figures in db.execute(COSTS).fetchall()}
+    aid = {school: {"pell": round(pell, 4), "loan": round(loan, 4)} for school, pell, loan in db.execute(AID).fetchall() if pell is not None and loan is not None}
     debt_held = dict(db.execute("SELECT UNITID, GRAD_DEBT_MDN FROM all_schools WHERE try_cast(GRAD_DEBT_MDN AS DOUBLE) IS NULL").fetchall())
     return (
-        [{**s, "shared": shared.get(s["id"]), "cost": costs[s["id"]], "debt_held": debt_held.get(s["id"])} for s in rows(SCHOOLS, "id opeid6 name city state lat lon admits campuses states")],
+        [{**s, "shared": shared.get(s["id"]), "cost": costs[s["id"]], "aid": aid.get(s["id"]), "debt_held": debt_held.get(s["id"])} for s in rows(SCHOOLS, "id opeid6 name city state lat lon admits campuses states")],
         rows("SELECT * FROM programs ORDER BY code, school::INT", "school code title year1 year4 counted in_state us1 us4 debt held4 held_debt"),
     )
 

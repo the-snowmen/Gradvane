@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["medical-imaging-and-therapy",null,null,null]],"cost":{"tuition_in":5376,"tuition_out":8136,"net":9826,"full":14521,"debt":12509,"bands":[8696,8649,10420,11502,13497],"finish":0.237,"public":true}}
+{"columns":["major","year1","year4","counted"],"rows":[["medical-imaging-and-therapy",null,null,null]],"cost":{"tuition_in":5376,"tuition_out":8136,"net":9826,"full":14521,"debt":12509,"bands":[8696,8649,10420,11502,13497],"finish":0.237,"public":true},"aid":{"pell":0.3394,"loan":0.1392}}

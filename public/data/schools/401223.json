@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["music",null,null,null],["social-work",null,null,null]],"cost":{"tuition_in":7400,"tuition_out":7400,"net":15820,"full":22605,"bands":[15820,null,null,null,null],"finish":0.591,"public":false}}
+{"columns":["major","year1","year4","counted"],"rows":[["music",null,null,null],["social-work",null,null,null]],"cost":{"tuition_in":7400,"tuition_out":7400,"net":15820,"full":22605,"bands":[15820,null,null,null,null],"finish":0.591,"public":false},"aid":{"pell":0.5072,"loan":0.0145}}

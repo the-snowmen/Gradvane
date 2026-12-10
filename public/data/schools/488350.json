@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["religious-studies",null,null,null]],"cost":{"tuition_in":10600,"tuition_out":10600,"net":10775,"full":18389,"bands":[10928,9022,9620,11925,14456],"finish":0.833,"public":false}}
+{"columns":["major","year1","year4","counted"],"rows":[["religious-studies",null,null,null]],"cost":{"tuition_in":10600,"tuition_out":10600,"net":10775,"full":18389,"bands":[10928,9022,9620,11925,14456],"finish":0.833,"public":false},"aid":{"pell":0.5667,"loan":0.0}}

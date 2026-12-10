@@ -7,7 +7,7 @@ import { pageCsv, pageFileName } from '../lib/csv'
 import { listScale, money, shortMoney, stepOf, type Scale } from '../lib/pay'
 import { shortName } from '../lib/programs'
 import { saveText } from '../lib/save'
-import { AWAY, aboutCount, admitsText, campusesLine, costCard, pageNotes, schoolLine } from '../lib/wording'
+import { AWAY, aboutCount, admitsText, aidLine, campusesLine, costCard, pageNotes, schoolLine } from '../lib/wording'
 import { plain } from '../lib/words'
 import { BackButton } from './BackButton'
 import { CostCard } from './CostCard'
@@ -85,6 +85,7 @@ export function SchoolPage({ base, school, back, narrow, onBack, onData, onMajor
   const width = narrow ? 116 : 150
   const ready = taught?.id === school.id
   const cost = ready ? costCard(taught.cost) : null
+  const aid = ready ? aidLine(taught.aid) : null
   const campuses = ready ? campusesLine(school, taught.campuses, (code) => base.states.states[code]?.name ?? AWAY[code] ?? code) : null
   const said = schoolLine(above, compared.length)
 
@@ -119,6 +120,12 @@ export function SchoolPage({ base, school, back, narrow, onBack, onData, onMajor
           )}
           {cost && <CostCard card={cost} />}
           {typeof said === 'string' ? <p className="say">{said}</p> : <Stats stats={[said]} testId="above" />}
+          {/* Beside the pay it is about: how much of the school the pay can speak for. */}
+          {aid && (
+            <p className="aidline">
+              <Rich text={aid} />
+            </p>
+          )}
           <div className="tools">
             <input className="input find" type="search" placeholder="Find a major" aria-label="Find a major" value={typed} onChange={(event) => setTyped(event.target.value)} />
             <label>

@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["mechanical-engineering-technology",null,null,null]],"cost":{"tuition_in":4864,"tuition_out":9583,"net":5896,"full":11929,"debt":12000,"bands":[5520,4085,4534,8082,10461],"finish":0.268,"public":true}}
+{"columns":["major","year1","year4","counted"],"rows":[["mechanical-engineering-technology",null,null,null]],"cost":{"tuition_in":4864,"tuition_out":9583,"net":5896,"full":11929,"debt":12000,"bands":[5520,4085,4534,8082,10461],"finish":0.268,"public":true},"aid":{"pell":0.262,"loan":0.1488}}

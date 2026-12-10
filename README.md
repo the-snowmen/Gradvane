@@ -176,7 +176,7 @@ A Python pipeline run offline turns eight public sources into small JSON files i
 | `majors.json` | 348 majors: name, federal family, other words to search for, US median pay, the range across schools, typical pay by admission rate |
 | `majors/<id>.json` | One row for each school that teaches the major, with its pay and the debt of the major's graduates there |
 | `schools.json` | 2,142 schools: place, admission rate, how many campuses share its figures, how many majors it teaches, how many of those show pay and have a US median (`compared`), and how many of those are above it (`above`) |
-| `schools/<id>.json` | One row for each major a school teaches, with how many graduates its pay is for, the campuses that share the school's figures, and what a year costs there, for its page |
+| `schools/<id>.json` | One row for each major a school teaches, with how many graduates its pay is for, the campuses that share the school's figures, what a year costs there, and its shares of students with a Pell grant and with a federal loan, for its page |
 | `costs.json` | Tuition in and out of state, the net price and the debt of all graduates of each school. Loaded when the list's last column first shows one of them |
 | `states.json` | The price level of each state |
 | `areas.json` | The price level of each metro area, and the states it reaches into. Loaded with the first state |
@@ -215,6 +215,12 @@ checksum and columns. The Data page reads `latest.json`, so it cannot fall behin
 
 - College Scorecard pay covers graduates who had federal aid, work, and are not in school.
   They may work anywhere. The source adds noise to it for privacy.
+- Federal aid is a Pell grant or a federal loan, so graduates who paid without one are not
+  counted. A school's page says how many of its students the pay could count: the larger of
+  its shares of undergraduates with a Pell grant and with a federal loan, as "at least", since
+  the source has no share with either. These are undergraduates in one year, not the graduates
+  the pay is for. 2,136 of the 2,142 schools have both shares. The page does not say whether
+  leaving the others out raises or lowers pay: that is not measured here.
 - The figures for 1 and 4 years out are different classes, so the gap is not a raise.
 - A school with too few graduates has no figure. 22,820 of 53,264 rows have pay 4 years out.
 - Campuses under one federal ID share one figure for each major. 323 of the 2,142 schools

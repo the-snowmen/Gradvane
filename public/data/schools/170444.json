@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["industrial-production-technologies-technicians-1506",null,null,null]],"cost":{"tuition_in":7680,"tuition_out":10650,"net":9797,"full":21883,"debt":13000,"bands":[9743,9377,9229,12582,null],"public":true}}
+{"columns":["major","year1","year4","counted"],"rows":[["industrial-production-technologies-technicians-1506",null,null,null]],"cost":{"tuition_in":7680,"tuition_out":10650,"net":9797,"full":21883,"debt":13000,"bands":[9743,9377,9229,12582,null],"public":true},"aid":{"pell":0.4149,"loan":0.1394}}

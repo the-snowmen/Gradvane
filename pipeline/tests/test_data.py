@@ -146,6 +146,14 @@ def test_each_school_has_a_file_of_its_majors():
     assert (madison["compared"], madison["above"]) == (70, 52)
 
 
+def test_a_school_file_says_how_many_students_had_federal_aid():
+    la_crosse = SCHOOLS["University of Wisconsin-La Crosse"]
+    assert json.loads((OUT / "schools" / f"{la_crosse['id']}.json").read_text())["aid"] == {"pell": 0.1709, "loan": 0.4155}
+    files = list((OUT / "schools").glob("*.json"))
+    with_aid = [f for f in files if "aid" in json.loads(f.read_text())]
+    assert len(with_aid) > 0.9 * len(files)
+
+
 def test_each_major_names_its_federal_family():
     assert MAJORS["Music"]["family"] == "Visual and performing arts"
     assert MAJORS["Accounting"]["family"] == "Business"

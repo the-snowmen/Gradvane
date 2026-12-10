@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["dental-hygiene",72209,67665,54],["medical-imaging-and-therapy",66426,71726,25],["medical-laboratory-science",65675,65640,35],["nursing",81112,81519,266]],"cost":{"debt":18250,"public":true}}
+{"columns":["major","year1","year4","counted"],"rows":[["dental-hygiene",72209,67665,54],["medical-imaging-and-therapy",66426,71726,25],["medical-laboratory-science",65675,65640,35],["nursing",81112,81519,266]],"cost":{"debt":18250,"public":true},"aid":{"pell":0.4049,"loan":0.5615}}

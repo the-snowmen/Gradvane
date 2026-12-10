@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["health-care-administration",null,null,null]],"cost":{"net":32364,"full":39151,"debt":18839,"bands":[31599,32789,33012,35331,null],"finish":0.562,"public":false}}
+{"columns":["major","year1","year4","counted"],"rows":[["health-care-administration",null,null,null]],"cost":{"net":32364,"full":39151,"debt":18839,"bands":[31599,32789,33012,35331,null],"finish":0.562,"public":false},"aid":{"pell":0.3567,"loan":0.3641}}

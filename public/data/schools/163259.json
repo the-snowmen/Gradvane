@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["dental-hygiene",null,74215,23],["medical-laboratory-science",null,null,null],["nursing",82566,89750,429]],"cost":{"debt":15000,"public":true}}
+{"columns":["major","year1","year4","counted"],"rows":[["dental-hygiene",null,74215,23],["medical-laboratory-science",null,null,null],["nursing",82566,89750,429]],"cost":{"debt":15000,"public":true},"aid":{"pell":0.3417,"loan":0.4333}}

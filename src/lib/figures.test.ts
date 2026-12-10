@@ -2,14 +2,14 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { areas, campusesOf, costOf, majorOf, majors, payOf, schools, states, taughtAt, towns, usWork, workIn } from '../data/files'
+import { aidOf, areas, campusesOf, costOf, majorOf, majors, payOf, schools, states, taughtAt, towns, usWork, workIn } from '../data/files'
 import type { Place } from '../data/types'
 import { boundsOf, circle, labelSpot, milesBetween, spread } from './geo'
 import { RANGES, chartScale, dollars, hundreds, listScale, money, stepOf } from './pay'
 import { longerDistance, measured, programsOf, rated, shortName, withPay, within, type Near } from './programs'
 import { areaOf, findTowns, placeAt } from './placeSearch'
 
-import { DEBT_NOTE, FIGURES, LAST_NOTES, SCHOOL_FIGURES, aboutCount, acrossLine, against, awayLine, campusLine, campusesLine, costCard, countStats, countedLine, coversLine, figureNotes, milesText, offerLine, noWorkLine, rateNote, rateSummary, schoolLine, schoolNote, pricesLine, stateCard, stateFigures, usFigure } from './wording'
+import { DEBT_NOTE, FIGURES, LAST_NOTES, NO_AID, SCHOOL_FIGURES, aboutCount, aidLine, acrossLine, against, awayLine, campusLine, campusesLine, costCard, countStats, countedLine, coversLine, figureNotes, milesText, offerLine, noWorkLine, pageNotes, rateNote, rateSummary, schoolLine, schoolNote, pricesLine, stateCard, stateFigures, usFigure } from './wording'
 
 const at = (id: string, place: Place): Near[] => measured(programsOf(payOf(id), schools), place)
 const LA_CROSSE: Place = { label: 'La Crosse, WI', lat: 43.825, lon: -91.225 }
@@ -159,10 +159,10 @@ describe('sentences', () => {
 
   it('count the schools', () => {
     const said = (schools: readonly Near[]) => countStats(schools).map((stat) => `${stat.value} ${stat.label}`)
-    expect(said(near)).toEqual(['13 schools teach it', '12 show pay', 'About 550 graduates'])
-    expect(said(near.slice(0, 12))).toEqual(['12 schools teach it', '12 show pay', 'About 550 graduates'])
-    expect(said(near.slice(0, 1))).toEqual(['1 school teaches it', '1 shows pay', 'About 30 graduates'])
-    expect(said(near.slice(-2))).toEqual(['2 schools teach it', '1 shows pay', 'About 16 graduates'])
+    expect(said(near)).toEqual(['13 schools teach it', '12 show pay', 'About 550 graduates with federal aid'])
+    expect(said(near.slice(0, 12))).toEqual(['12 schools teach it', '12 show pay', 'About 550 graduates with federal aid'])
+    expect(said(near.slice(0, 1))).toEqual(['1 school teaches it', '1 shows pay', 'About 30 graduates with federal aid'])
+    expect(said(near.slice(-2))).toEqual(['2 schools teach it', '1 shows pay', 'About 16 graduates with federal aid'])
     // No graduates to count when no school shows pay.
     expect(said(near.slice(-1))).toEqual(['1 school teaches it', '0 show pay'])
     expect(said([])).toEqual(['0 schools teach it', '0 show pay'])
@@ -287,7 +287,7 @@ describe('sentences', () => {
       'about 1,000 graduates',
       'about 9,700 graduates',
     ])
-    expect(countedLine(near[0])).toBe(`Pay is for ${aboutCount(near[0].counted!)}`)
+    expect(countedLine(near[0])).toBe(`Pay is for ${aboutCount(near[0].counted!)} with federal aid`)
     expect(countedLine(near.at(-1)!)).toBeNull()
     // Every figure 4 years out has a count behind it, in a major's file and in a school's.
     expect(near.every((program) => (program.year4 === null) === (program.counted === null))).toBe(true)
@@ -391,14 +391,26 @@ describe('sentences', () => {
 
   it('list the notes on the figures, with the state and the last column only when they apply', () => {
     const notes = figureNotes({ all: false, state: 'Wisconsin', last: 'in_state' })
-    expect(notes).toEqual([SCHOOL_FIGURES, ...stateFigures('Wisconsin'), ...FIGURES, 'Sources: College Scorecard, October 2026; Census Bureau. More on the Data page.'])
-    expect(notes[1]).toMatch(/^\*\*Working in Wisconsin, and all states:\*\* everyone aged 24 to 28 .* from any school, by where their job is\./)
-    expect(notes[2]).toBe('They count different people. Compare a school with All US graduates, and Wisconsin with all states.')
+    expect(notes).toEqual([SCHOOL_FIGURES, NO_AID, ...stateFigures('Wisconsin'), ...FIGURES, 'Sources: College Scorecard, October 2026; Census Bureau. More on the Data page.'])
+    expect(notes[2]).toMatch(/^\*\*Working in Wisconsin, and all states:\*\* everyone aged 24 to 28 .* from any school, by where their job is\./)
+    expect(notes[3]).toBe('They count different people. Compare a school with All US graduates, and Wisconsin with all states.')
     // Without a line of pay in a state, nothing names the Census figures.
     const alone = figureNotes({ all: false, state: null, last: 'debt' })
-    expect(alone).toEqual([SCHOOL_FIGURES, ...FIGURES, LAST_NOTES.debt, 'Source: College Scorecard, October 2026. More on the Data page.'])
+    expect(alone).toEqual([SCHOOL_FIGURES, NO_AID, ...FIGURES, LAST_NOTES.debt, 'Source: College Scorecard, October 2026. More on the Data page.'])
     expect(alone.join(' ')).not.toMatch(/Census|all states/)
     expect(figureNotes({ all: true, state: null, last: 'net' })[0]).toMatch(/^Above US median: /)
+  })
+
+  it('say how many of a school’s students the pay could count: at least the larger share, rounded down', () => {
+    expect(aidLine(aidOf('240329'))).toBe('Pay counts graduates who had a federal grant or loan: **at least 41%** of students here.')
+    // 0.29 is 28.999… percent in floating point; it is still 29.
+    expect(aidLine({ pell: 0.29, loan: 0.1 })).toMatch(/at least 29%/)
+    expect([aidLine(null), aidLine({ pell: 0, loan: 0.004 })]).toEqual([null, null])
+  })
+
+  it('say that graduates without federal aid are not counted, in the list and on a school’s page', () => {
+    expect(figureNotes({ all: false, state: null, last: 'in_state' })[1]).toBe(NO_AID)
+    expect(pageNotes(30, 20).slice(0, 3)).toEqual([...FIGURES, NO_AID])
   })
 
   it('show short distances', () => expect([0.2, 0.6, 69.7].map(milesText)).toEqual(['<1', '1', '70']))

@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["natural-sciences-3018",null,48922,51]],"cost":{"tuition_in":10800,"tuition_out":10800,"net":26582,"full":34144,"debt":14000,"bands":[26549,26599,null,null,null],"finish":0.3,"public":false}}
+{"columns":["major","year1","year4","counted"],"rows":[["natural-sciences-3018",null,48922,51]],"cost":{"tuition_in":10800,"tuition_out":10800,"net":26582,"full":34144,"debt":14000,"bands":[26549,26599,null,null,null],"finish":0.3,"public":false},"aid":{"pell":0.456,"loan":0.684}}

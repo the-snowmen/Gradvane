@@ -296,8 +296,9 @@ const Row = memo(function Row({ program, all, most, step, last, scale, width, us
   const miles = program.miles === null ? null : milesText(program.miles)
   const where = miles === null ? program.state : `${miles} ${miles === '1' || miles === '<1' ? 'mile' : 'miles'}`
   const covers = campusLine(program, all)
-  // A pressed school has a link to its page under its name.
-  const height = (narrow ? 48 : 25) + (covers ? (narrow ? 14 : 17) : 0) + (on ? 18 : 0)
+  // A pressed school has a link to its page under its name: as tall as the button (26 px in
+  // app.css), with the room under the name that .row__room keeps clear for it.
+  const height = (narrow ? 48 : 25) + (covers ? (narrow ? 14 : 17) : 0) + (on ? 26 : 0)
   const first = year4 === null ? null : year1
 
   const spoken = [

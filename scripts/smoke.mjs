@@ -188,6 +188,12 @@ async function desktop(browser, colorScheme) {
 
   await pressDot(page, '240268')
   check((await page.locator('button.row.is-on b').innerText()) === 'UW-Eau Claire', 'pressing a dot marks its row')
+  const clear = await page.evaluate(() => {
+    const pressed = document.querySelector('li.has-more')
+    const text = Math.max(...[...pressed.querySelectorAll('.row__name b, .row__name small')].map((line) => line.getBoundingClientRect().bottom))
+    return Math.round(pressed.querySelector('.row__more').getBoundingClientRect().top - text)
+  })
+  check(clear >= 2, `and the button to its page is under its name, not over it: ${clear} px apart`)
   const tip = (await page.locator('.tip').innerText()).split('\n')
   check(tip[0] === 'UW-Eau Claire · $83,000 · admits 82%' && /^Pay is for about [\d,]+ graduates with federal aid$/.test(tip[1]), `and says its pay, its admission rate and how many graduates: ${tip[1]}`)
   await page.mouse.move(1270, 790)

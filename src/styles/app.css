@@ -1779,7 +1779,8 @@ li.has-more {
 }
 .row__room {
   display: block;
-  height: 30px;
+  /* The button, 26 px, 5 px from the foot of the row, and a gap over it, so it covers no part of the name. */
+  height: 34px;
 }
 .row__more {
   position: absolute;

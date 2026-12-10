@@ -1002,6 +1002,9 @@ input {
   color: var(--gv-ink-3);
   font-size: var(--text-xs);
 }
+.here__who .here__part {
+  white-space: nowrap;
+}
 .here__figures {
   display: flex;
   flex-wrap: wrap;

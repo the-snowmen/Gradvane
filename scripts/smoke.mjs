@@ -117,6 +117,8 @@ async function desktop(browser, colorScheme) {
   check((await rows(page)) === 13 && (await page.locator('.school').count()) === 13, 'the list and the map have the same 13 schools')
   const card = page.locator('.here')
   check((await card.innerText()).replace(/\s+/g, ' ').startsWith('Working in Wisconsin Accounting graduates, ages 24 to 28 $64,000 WI $67,000 US No clear difference'), 'the Wisconsin line shows $64,000 beside the US figure for the same people')
+  const parts = await card.locator('.here__part').evaluateAll((spans) => spans.map((span) => span.getClientRects().length))
+  check(parts.length === 2 && parts.every((lines) => lines === 1), 'who the line is for breaks only after its comma')
   const closed = (await card.boundingBox()).height
   check(closed < 60 && !(await card.innerText()).includes('likely between'), `the line is one row until it is opened: ${Math.round(closed)} px`)
   await card.getByRole('button', { name: 'Details' }).click()

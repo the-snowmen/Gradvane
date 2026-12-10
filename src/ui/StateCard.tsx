@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { Fragment, useId } from 'react'
 
 import type { Areas, Major, States, WorkPay } from '../data/types'
 import { stateCard } from '../lib/wording'
@@ -31,7 +31,15 @@ export function StateCard({ major, work, us, state, code, area, open, onOpen }: 
       <div className="here__line">
         <p className="here__who">
           <b>{card.title}</b>
-          <span>{card.who}</span>
+          {/* A long line breaks only after its comma: "Accounting graduates," then "ages 24 to 28". */}
+          <span>
+            {card.who.split(', ').map((part, i, parts) => (
+              <Fragment key={part}>
+                {i > 0 && ' '}
+                <span className="here__part">{i < parts.length - 1 ? `${part},` : part}</span>
+              </Fragment>
+            ))}
+          </span>
         </p>
         <p className="here__figures">
           <span>

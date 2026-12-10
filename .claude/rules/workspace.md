@@ -50,6 +50,40 @@ shape. An app holds a copy and does not edit it. Change the token there first, c
 its `/kit/` page in light and dark, then copy it out. No color values outside a tokens
 file.
 
+## Shared links
+
+Every app with a site has a picture that a shared link shows, as LinkedIn, chats and
+other sites draw it. It follows the look picked for Gradvane in the layout
+`gradvane-share-and-degree-2026-12-10`: 1,200 by 630 pixels, in the light theme, the
+app's own map on the right, and its icon, name, the line under its name, its
+description and its address on the left.
+
+- A script in the app draws the picture from its build and saves it in `public/`, as
+  Gradvane's `scripts/share-image.mjs` does. It takes the words from the page, so they
+  stay as the page says them. Draw it again when the map's look or those words change.
+- `index.html` names it with full addresses, the one place a full address is right,
+  since sites read the page as served: `og:url`, `og:image` with `og:image:width`,
+  `og:image:height` and `og:image:alt`, and `twitter:card` set to
+  `summary_large_image`. A test checks the tags against the file.
+- What the app's map shows in the picture is a choice: show the user the picture
+  before it is committed.
+- A new app gets its picture before its first release.
+
+## Owner, license and name
+
+Every repo names its owner the same way, in full: Mike Debao Huang.
+
+- A repo whose code may be shared has a `LICENSE` with the MIT license and the line
+  `Copyright (c) <year> Mike Debao Huang`. Its `package.json` says `"license": "MIT"` and
+  `"author": "Mike Debao Huang"`; a Rust repo's `Cargo.toml` says `license = "MIT"`. A repo
+  that is not to be shared has no `LICENSE` and says `"license": "UNLICENSED"`, as the
+  Drafting Table does. Which kind a repo is, is the owner's choice: ask.
+- An app with a name and an icon of its own has a `TRADEMARK.md`: Gradvane's, with the
+  name and the icon's path changed. The README's section on licenses says the MIT license
+  does not cover the name or the icon, and points to it. A name built on someone else's,
+  as Overture Explorer is on Overture Maps, gets no `TRADEMARK.md` unless the owner asks.
+- A new app gets these, and its share picture, before its first release.
+
 ## Writing
 
 Everything a person reads is American English in plain words: screen text, docs,

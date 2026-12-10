@@ -31,6 +31,11 @@ npm run build && npm run smoke   # drives the installed Chrome, saves screenshot
 npm run smoke -- theme phone     # only the passes named: desktop, phone, whole, all, notes, theme, fold, rare, trouble, sizes
 ```
 
+A shared link shows `public/share.jpg`: the map of every school that teaches accounting, in
+its pay colors, with the name and the page's description. `index.html` names it, with the
+live address in full, as sites need. `npm run build && npm run share` draws it again from the
+app; do that when the look of the map or those words change, and build once more after it.
+
 ## How the app works
 
 | Where | What |

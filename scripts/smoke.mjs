@@ -437,6 +437,8 @@ async function desktop(browser, colorScheme) {
   await page.getByRole('button', { name: /^Near/ }).click()
 
   check((await page.locator('.fields .label').first().innerText()) === 'Bachelor’s major', 'the first field says the pay is for bachelor’s degrees')
+  const share = await page.request.get(`${ORIGIN}/share.jpg`)
+  check(share.ok() && share.headers()['content-type'] === 'image/jpeg' && (await page.locator('meta[property="og:image"]').getAttribute('content')).endsWith('/share.jpg'), 'the picture a shared link names is served with the page')
   await choose(page, 'Bachelor’s major', 'information sci')
   const options = await page.getByRole('option').locator('b').allInnerTexts()
   check(options.slice(0, 3).join(' | ') === 'Computer science | Information systems | Computer and information sciences and support services, other', 'three majors match a federal name, and come first')

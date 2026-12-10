@@ -5,7 +5,7 @@ import { START, hides, isWhole, readState, writeState, type AppState } from './u
 
 describe('the address', () => {
   it('gives back what was written', () => {
-    const state: AppState = { major: 'computer-science', from: { label: "Coeur d'Alene, ID", lat: 47.694, lon: -116.79 }, miles: 250, view: 'rate', school: '240268', order: { by: 'miles', up: false }, hide: true }
+    const state: AppState = { major: 'computer-science', from: { label: "Coeur d'Alene, ID", lat: 47.694, lon: -116.79 }, miles: 250, view: 'rate', school: '240268', order: { by: 'miles', up: false }, last: 'net', hide: true }
     expect(readState(writeState(state))).toEqual(state)
     expect(readState(writeState(START))).toEqual(START)
     expect(readState(writeState({ ...START, hide: false }))).toEqual({ ...START, hide: false })
@@ -38,6 +38,12 @@ describe('the address', () => {
     expect(writeState(state)).toContain('&area=29100')
     expect(readState(writeState(state))).toEqual(state)
     for (const area of ['0', '291', '29100x', '-2910', '00000']) expect(readState(`${writeState(state).replace('29100', area)}`).from).toEqual({ label: 'La Crosse, WI', lat: 43.825, lon: -91.225 })
+  })
+
+  it('keeps what the last column shows, and takes only a choice it has', () => {
+    expect(writeState({ ...START, last: 'net' })).toBe('#major=accounting&last=net')
+    expect(readState('#last=tuition_out&sort=tuition_out-up')).toMatchObject({ last: 'tuition_out', order: { by: 'tuition_out', up: true } })
+    for (const last of ['year4', 'Net', 'constructor', '']) expect(readState(`#last=${last}`).last).toBe('in_state')
   })
 
   it('opens the page of a school only with a school', () => {

@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["business-administration",null,null,null],["elementary-and-secondary-education",null,null,null]]}
+{"columns":["major","year1","year4","counted"],"rows":[["business-administration",null,null,null],["elementary-and-secondary-education",null,null,null]],"cost":{"tuition_in":3180,"tuition_out":6180,"net":4224,"full":12633,"debt":10000,"bands":[3346,3667,4426,7160,10449],"finish":0.295,"public":true}}

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-import { payOf, schools } from '../data/files'
-import { COLUMNS, HIGHEST_PAY, inOrder, menuOrders, orderFrom, orderKey, pressed, type Column } from './order'
+import { costs, payOf, schools } from '../data/files'
+import { COLUMNS, HIGHEST_PAY, LAST, LAST_CHOICES, inOrder, isLast, menuOrders, orderFor, orderFrom, orderKey, pressed, type Column } from './order'
 import { measured, programsOf, shortName, within } from './programs'
 
 const MADISON = { label: 'Madison, WI', lat: 43.08, lon: -89.39 }
-const near = within(measured(programsOf(payOf('accounting'), schools), MADISON), 100)
+const near = within(measured(programsOf(payOf('accounting'), schools, costs), MADISON), 100)
 const columns = Object.keys(COLUMNS) as Column[]
 
 describe('the order of the list', () => {
@@ -45,5 +45,35 @@ describe('the order of the list', () => {
   it('is always one of the choices in the menu', () => {
     expect(menuOrders(HIGHEST_PAY)).toHaveLength(6)
     expect(menuOrders({ by: 'year1', up: true })).toHaveLength(7)
+  })
+
+  it('has a last column that can show five figures, each with a name and an order', () => {
+    expect(LAST).toEqual(['in_state', 'net', 'debt', 'tuition_in', 'tuition_out'])
+    for (const choice of LAST) expect([LAST_CHOICES[choice], COLUMNS[choice].name].every(Boolean)).toBe(true)
+    expect([isLast('net'), isLast('year4'), isLast(null), isLast('constructor')]).toEqual([true, false, false, false])
+    // A cost starts at the lowest, a share of graduates at the highest.
+    expect(pressed(HIGHEST_PAY, 'net')).toEqual({ by: 'net', up: true })
+    expect(menuOrders(HIGHEST_PAY, false, 'net').map(orderKey)).toContain('net-up')
+    expect(menuOrders(HIGHEST_PAY, false, 'net').map(orderKey)).not.toContain('in_state-down')
+  })
+
+  it('goes back to highest pay when it is by a figure the last column does not show', () => {
+    expect(orderFor({ by: 'net', up: true }, false, 'net')).toEqual({ by: 'net', up: true })
+    expect(orderFor({ by: 'net', up: true }, false, 'debt')).toEqual(HIGHEST_PAY)
+    expect(orderFor({ by: 'in_state', up: false }, false, 'net')).toEqual(HIGHEST_PAY)
+    expect(orderFor({ by: 'in_state', up: false }, false)).toEqual({ by: 'in_state', up: false })
+    expect(orderFor({ by: 'year1', up: true }, false, 'net')).toEqual({ by: 'year1', up: true })
+  })
+
+  it('sorts by the tuition and net price of costs.json, which every school near Madison has', () => {
+    const madison = near.find((program) => program.id === '240444')!
+    expect([madison.tuition_in, madison.tuition_out, madison.net, madison.debt]).toEqual([12166, 44191, 16600, 19500])
+    expect(inOrder(near, { by: 'tuition_out', up: true }).filter((program) => program.year4 !== null && program.tuition_out != null).map((program) => program.tuition_out)).toEqual(
+      near.filter((program) => program.year4 !== null && program.tuition_out != null).map((program) => program.tuition_out!).toSorted((a, b) => a - b),
+    )
+    // Without the file a school has no cost, and the order by one leaves the list as it was.
+    const bare = within(measured(programsOf(payOf('accounting'), schools), MADISON), 100)
+    expect(bare[0].net).toBeUndefined()
+    expect(inOrder(bare, { by: 'net', up: true }).map((program) => program.id).toSorted()).toEqual(bare.map((program) => program.id).toSorted())
   })
 })

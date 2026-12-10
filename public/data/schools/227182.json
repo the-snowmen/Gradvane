@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["business-administration",null,null,null],["homeland-security-4303",null,null,null],["information-technology",null,null,null],["nursing",null,null,null]]}
+{"columns":["major","year1","year4","counted"],"rows":[["business-administration",null,null,null],["homeland-security-4303",null,null,null],["information-technology",null,null,null],["nursing",null,null,null]],"cost":{"tuition_in":3330,"tuition_out":9390,"net":15874,"full":21720,"debt":10500,"bands":[15059,14345,15588,19358,20477],"finish":0.193,"public":true}}

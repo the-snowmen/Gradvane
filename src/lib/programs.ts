@@ -1,6 +1,6 @@
 // The schools that teach a major: which are near, in what order, and which are in the admission view.
 
-import type { Pay, Place, Program, School } from '../data/types'
+import type { ListCost, Pay, Place, Program, School } from '../data/types'
 import { milesBetween } from './geo'
 
 export const DISTANCE = { low: 25, high: 300, step: 25 } as const
@@ -14,10 +14,11 @@ export interface Near extends Program {
   miles: number | null
 }
 
-export function programsOf(pay: readonly Pay[], schools: ReadonlyMap<string, School>): Program[] {
+/** The schools of a major's file, each with its own facts, and with its tuition and net price once those are read. */
+export function programsOf(pay: readonly Pay[], schools: ReadonlyMap<string, School>, costs?: ReadonlyMap<string, ListCost> | null): Program[] {
   return pay.flatMap(({ school, ...figures }) => {
     const found = schools.get(school)
-    return found ? [{ ...found, ...figures }] : []
+    return found ? [{ ...found, ...figures, ...costs?.get(school) }] : []
   })
 }
 

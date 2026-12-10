@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["business-administration",46265,44874,38],["elementary-and-secondary-education",null,null,null],["nursing",null,102066,25]]}
+{"columns":["major","year1","year4","counted"],"rows":[["business-administration",46265,44874,38],["elementary-and-secondary-education",null,null,null],["nursing",null,102066,25]],"cost":{"tuition_in":3165,"tuition_out":11859,"net":1502,"full":8922,"debt":7687,"bands":[1154,412,1817,5035,8922],"finish":0.519,"public":true}}

@@ -22,7 +22,7 @@ export const SOURCES: readonly Source[] = [
     name: 'College Scorecard',
     by: 'US Department of Education',
     release: 'October and November 2026',
-    gives: 'Pay by school and major, where a school is, and the share of applicants it admits.',
+    gives: 'Pay and debt by school and major, where a school is, the share of applicants it admits, its tuition and its net price.',
     terms: 'Open, with credit (CC BY, as listed on data.gov).',
     href: 'https://collegescorecard.ed.gov/data/',
     keys: ['programs', 'schools'],

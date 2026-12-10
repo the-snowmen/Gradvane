@@ -18,7 +18,8 @@ PROGRAMS = """
            try_cast(f.EARN_COUNT_WNE_4YR AS DOUBLE)::INT AS counted,
            try_cast(f.EARN_IN_STATE_4YR AS DOUBLE)::INT AS in_state,
            try_cast(f.EARN_MDN_1YR_NAT AS DOUBLE)::INT AS us1,
-           try_cast(f.EARN_MDN_4YR_NAT AS DOUBLE)::INT AS us4
+           try_cast(f.EARN_MDN_4YR_NAT AS DOUBLE)::INT AS us4,
+           try_cast(f.DEBT_ALL_STGP_EVAL_MDN AS DOUBLE)::INT AS debt
     FROM read_csv('{programs}', all_varchar = true) f
     JOIN all_schools s ON s.UNITID = f.UNITID
     WHERE f.CREDLEV = '3' AND f.DISTANCE <> '3'
@@ -30,7 +31,7 @@ PROGRAMS = """
 # Campuses with the same OPEID6 share one earnings figure for each major.
 # An admission rate of 0 means a school took no new students that year, so it is no rate.
 SCHOOLS = """
-    SELECT s.UNITID, s.INSTNM, s.CITY, s.STABBR, s.LATITUDE::DOUBLE, s.LONGITUDE::DOUBLE,
+    SELECT s.UNITID, s.OPEID6, s.INSTNM, s.CITY, s.STABBR, s.LATITUDE::DOUBLE, s.LONGITUDE::DOUBLE,
            nullif(try_cast(s.ADM_RATE AS DOUBLE), 0), g.campuses, g.states
     FROM all_schools s
     JOIN (SELECT OPEID6, count(*) AS campuses, count(DISTINCT STABBR) AS states
@@ -38,6 +39,23 @@ SCHOOLS = """
     WHERE s.UNITID IN (SELECT school FROM programs)
     ORDER BY s.UNITID::INT
 """
+
+
+# What a year costs and what graduates owe, for each school on the map. Net price is in one
+# column for public schools and another for private ones. The five after it are the net
+# price by family income, lowest income first. COSTT4_A is the cost before grants at schools
+# that run by the school year, COSTT4_P at those that run by the program.
+NET = "coalesce(try_cast(s.NPT4{band}_PUB AS DOUBLE), try_cast(s.NPT4{band}_PRIV AS DOUBLE))::INT"
+COSTS = f"""
+    SELECT s.UNITID,
+           try_cast(s.TUITIONFEE_IN AS DOUBLE)::INT, try_cast(s.TUITIONFEE_OUT AS DOUBLE)::INT,
+           {NET.format(band="")}, [{", ".join(NET.format(band=band) for band in "12345")}],
+           coalesce(try_cast(s.COSTT4_A AS DOUBLE), try_cast(s.COSTT4_P AS DOUBLE))::INT,
+           try_cast(s.GRAD_DEBT_MDN AS DOUBLE)::INT, try_cast(s.C150_4 AS DOUBLE), s.CONTROL = '1'
+    FROM all_schools s
+    WHERE s.UNITID IN (SELECT school FROM programs)
+"""
+COST_NAMES = "tuition_in tuition_out net bands full debt finish public"
 
 
 # Every campus under the federal ID of a school on the map, the main one first. A campus
@@ -60,10 +78,26 @@ def read(programs: Path, schools: Path) -> tuple[list[dict], list[dict]]:
 
     shared = {school: [[unit, name, state, int(is_open)] for unit, name, state, is_open in campuses]
               for school, campuses in db.execute(CAMPUSES).fetchall()}
+    costs = {school: cost_of(dict(zip(COST_NAMES.split(), figures))) for school, *figures in db.execute(COSTS).fetchall()}
     return (
-        [{**s, "shared": shared.get(s["id"])} for s in rows(SCHOOLS, "id name city state lat lon admits campuses states")],
-        rows("SELECT * FROM programs ORDER BY code, school::INT", "school code title year1 year4 counted in_state us1 us4"),
+        [{**s, "shared": shared.get(s["id"]), "cost": costs[s["id"]]} for s in rows(SCHOOLS, "id opeid6 name city state lat lon admits campuses states")],
+        rows("SELECT * FROM programs ORDER BY code, school::INT", "school code title year1 year4 counted in_state us1 us4 debt"),
     )
+
+
+def cost_of(found: dict) -> dict | None:
+    """A school's cost figures without the empty ones, or None when it has none. The net
+    price by family income keeps all five bands, with None for one the source holds back,
+    and is left out when all five are empty. `public` says whether the net price counts
+    in-state students only."""
+    out = {k: v for k, v in found.items() if v is not None and k not in ("bands", "public", "finish")}
+    if any(band is not None for band in found["bands"]):
+        out["bands"] = found["bands"]
+    if not out:
+        return None
+    if found["finish"] is not None:
+        out["finish"] = round(found["finish"], 3)
+    return {**out, "public": bool(found["public"])}
 
 
 def share_in_state(program: dict) -> int | None:

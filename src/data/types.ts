@@ -71,10 +71,38 @@ export interface Taught {
 /** A campus that shares a school's figures: its id, name, state, and 1 when it is open. */
 export type Campus = [id: string, name: string, state: string, open: 0 | 1]
 
-/** A school's own file: its majors, and the campuses its figures cover when there are others. */
+/** What a year costs at a school and what its graduates owe. A figure the source does not have is left out. */
+export interface Cost {
+  /** Tuition and fees for a year, before aid: for a student from the state, and for one from outside it. */
+  tuition_in?: number
+  tuition_out?: number
+  /** What a year cost after grants, with housing, food and books, for students with federal aid. */
+  net?: number
+  /** The net price by family income, the lowest income first. Null where the source holds one back. */
+  bands?: (number | null)[]
+  /** The cost of a year before grants. */
+  full?: number
+  /** Median federal debt of graduates who borrowed. */
+  debt?: number
+  /** Share of full-time, first-time students who finish within 6 years, 0 to 1. */
+  finish?: number
+  /** A public school: its net price counts in-state students only. */
+  public: boolean
+}
+
+/** A school's own file: its majors, the campuses its figures cover when there are others, and its cost. */
 export interface SchoolFile {
   rows: Taught[]
   campuses: Campus[]
+  cost: Cost | null
+}
+
+/** What the list can show in its last column for a school. From costs.json, read when it is asked for. */
+export interface ListCost {
+  id: string
+  tuition_in: number | null
+  tuition_out: number | null
+  net: number | null
 }
 
 /** A school's row for one major. */
@@ -86,6 +114,8 @@ export interface Pay {
   counted: number | null
   /** Percent of graduates who work in the school's state. */
   in_state: number | null
+  /** Median federal debt of the major's graduates there who borrowed. */
+  debt: number | null
 }
 
 export interface States {
@@ -100,7 +130,7 @@ export interface Areas {
 }
 
 /** A school that teaches the chosen major. */
-export interface Program extends School, Omit<Pay, 'school'> {}
+export interface Program extends School, Omit<Pay, 'school'>, Partial<Omit<ListCost, 'id'>> {}
 
 /** Where a search starts. */
 export interface Place {

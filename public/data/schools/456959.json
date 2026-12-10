@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["health-sciences",47952,74079,92]],"campuses":[["174066","University of Minnesota-Twin Cities","MN",1],["456959","University of Minnesota-Rochester","MN",1]]}
+{"columns":["major","year1","year4","counted"],"rows":[["health-sciences",47952,74079,92]],"campuses":[["174066","University of Minnesota-Twin Cities","MN",1],["456959","University of Minnesota-Rochester","MN",1]],"cost":{"tuition_in":15944,"tuition_out":15944,"net":13319,"full":31092,"debt":19350,"bands":[5233,4351,4337,11119,26378],"finish":0.607,"public":true}}

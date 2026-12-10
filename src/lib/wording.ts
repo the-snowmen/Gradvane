@@ -1,7 +1,8 @@
 // Sentences that change with the figures. A part between ** marks is bold.
 
-import type { AdmissionGroup, Campus, Major, Program, School, UsWork, WorkPay } from '../data/types'
-import { money } from './pay'
+import type { AdmissionGroup, Campus, Cost, Major, Program, School, UsWork, WorkPay } from '../data/types'
+import type { Last } from './order'
+import { dollars, hundreds, money } from './pay'
 import { shortName, withPay, type Near } from './programs'
 import { lowerFirst } from './words'
 
@@ -217,6 +218,59 @@ export function schoolLine(above: number, counted: number): string {
 export function schoolNote(majors: number, paid: number): string {
   const shown = paid === 0 ? 'None show earnings' : paid === majors ? 'All show earnings' : paid === 1 ? '1 shows earnings' : `${paid} show earnings`
   return `${majors} ${majors === 1 ? 'major' : 'majors'}. ${shown}. This does not show that the school is the reason: students differ in test scores, family money and where they go to work.`
+}
+
+/** The five bands of family income the net price comes in, the lowest first. */
+export const INCOMES = ['$30,000 or less', '$30,001 to $48,000', '$48,001 to $75,000', '$75,001 to $110,000', 'Over $110,000'] as const
+
+/** What the card of a school's cost says. */
+export interface CostCard {
+  /** One, two or three figures, each with its name. */
+  figures: { name: string; value: string }[]
+  /** Who the figures are for, in a sentence or two. */
+  who: string
+  /** What graduates owe. Null when the source has no figure. */
+  debt: string | null
+  /** The net price for each band of family income, with its length as a share of the longest. A band the source holds back has no price. Empty when the source has none. */
+  bands: { income: string; price: string | null; share: number }[]
+  /** What stays behind "Details". */
+  notes: string[]
+}
+
+/** A school's cost as the card says it. Null when it has no tuition, no net price and no debt figure. */
+export function costCard(cost: Cost | null): CostCard | null {
+  if (!cost) return null
+  const { tuition_in: inState, tuition_out: outOfState, net, full, debt, finish } = cost
+  const tuition = inState ?? outOfState
+  if (tuition === undefined && net === undefined && debt === undefined) return null
+  const figures: CostCard['figures'] = []
+  // Both show when they differ. The card never guesses which one a reader pays.
+  if (inState !== undefined && outOfState !== undefined && inState !== outOfState) figures.push({ name: 'In state', value: dollars(inState) }, { name: 'Out of state', value: dollars(outOfState) })
+  else if (tuition !== undefined) figures.push({ name: 'Tuition and fees', value: dollars(tuition) })
+  if (net !== undefined) figures.push({ name: 'Net price', value: hundreds(net) })
+  const counted = cost.public ? 'in-state students' : 'students'
+  const longest = Math.max(1, ...(cost.bands ?? []).map((price) => price ?? 0))
+  return {
+    figures,
+    who: [tuition !== undefined && 'Tuition and fees before aid.', net !== undefined && `Net price is after grants, for ${counted} with federal aid.`].filter(Boolean).join(' '),
+    debt: debt === undefined ? null : `Graduates who borrowed owe a median of **${hundreds(debt)}** in federal loans.`,
+    bands: (cost.bands ?? []).map((price, i) => ({ income: INCOMES[i], price: price === null ? null : hundreds(price), share: Math.max(0, price ?? 0) / longest })),
+    notes: [
+      net !== undefined &&
+        `Net price: what a year cost full-time, first-year students with federal aid after grants, with housing, food and books${full === undefined ? '' : ` (${dollars(full)} before grants)`}.${cost.public ? ' At a public college it counts in-state students only.' : ''}`,
+      [tuition !== undefined && 'Tuition and fees are the published price of a year, before any aid.', finish !== undefined && `${Math.round(finish * 100)}% of full-time, first-time students finish within 6 years.`].filter(Boolean).join(' '),
+      debt !== undefined && 'Debt is federal loans only. It leaves out private loans and what parents borrowed.',
+    ].filter((note): note is string => Boolean(note)),
+  }
+}
+
+/** What the list's note adds when its last column shows a cost. */
+export const LAST_NOTES: Readonly<Record<Last, string | null>> = {
+  in_state: null,
+  net: 'Net price: a year after grants, for students with federal aid, in state at public colleges.',
+  debt: 'Debt: median federal loans of this major’s graduates at the school who borrowed.',
+  tuition_in: 'Tuition and fees for a year, before aid.',
+  tuition_out: 'Tuition and fees for a year, before aid.',
 }
 
 /** What the list's note says about the figures. */

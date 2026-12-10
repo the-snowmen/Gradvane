@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["dental-hygiene",null,null,null],["medical-imaging-and-therapy",null,48047,38]]}
+{"columns":["major","year1","year4","counted"],"rows":[["dental-hygiene",null,null,null],["medical-imaging-and-therapy",null,48047,38]],"cost":{"tuition_in":18383,"tuition_out":18383,"net":17756,"full":23033,"debt":35249,"bands":[17756,null,null,null,null],"finish":0.558,"public":false}}

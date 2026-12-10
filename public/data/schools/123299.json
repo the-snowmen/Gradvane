@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["health-care-administration",null,null,null]]}
+{"columns":["major","year1","year4","counted"],"rows":[["health-care-administration",null,null,null]],"cost":{"tuition_in":1199,"tuition_out":8927,"net":7225,"full":17519,"debt":14750,"bands":[7072,6268,10433,12833,null],"finish":0.238,"public":true}}

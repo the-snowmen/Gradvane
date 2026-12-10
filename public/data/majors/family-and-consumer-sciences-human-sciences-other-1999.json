@@ -1,1 +1,1 @@
-{"columns":["school","code","year1","year4","counted","in_state"],"rows":[["100858","1999",28701,null,null,null],["181783","1999",null,null,null,null],["230764","1999",38907,null,null,null],["232937","1999",null,null,null,null]]}
+{"columns":["school","code","year1","year4","counted","in_state","debt"],"rows":[["100858","1999",28701,null,null,null,null],["181783","1999",null,null,null,null,null],["230764","1999",38907,null,null,null,19000],["232937","1999",null,null,null,null,null]]}

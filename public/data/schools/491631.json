@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["computer-science",null,null,null],["psychology",null,null,null],["religious-studies",null,null,null],["speech-and-hearing-sciences",null,null,null]]}
+{"columns":["major","year1","year4","counted"],"rows":[["computer-science",null,null,null],["psychology",null,null,null],["religious-studies",null,null,null],["speech-and-hearing-sciences",null,null,null]],"cost":{"tuition_in":10140,"tuition_out":10140,"net":14767,"full":30430,"bands":[2335,14235,9789,22032,27865],"finish":1.0,"public":false}}

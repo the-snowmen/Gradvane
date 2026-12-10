@@ -170,3 +170,25 @@ def test_a_school_that_shares_its_figures_names_the_campuses():
 def test_a_school_file_counts_the_graduates_behind_each_figure():
     its = {r["major"]: r for r in load(OUT / "schools" / f"{SCHOOLS['University of Wisconsin-Milwaukee']['id']}.json")}
     assert its["accounting"]["counted"] == at("Accounting", "University of Wisconsin-Milwaukee")["counted"] == 145
+
+
+def cost(school):
+    return json.loads((OUT / "schools" / f"{SCHOOLS[school]['id']}.json").read_text(encoding="utf-8")).get("cost")
+
+
+def test_what_a_year_costs_and_what_graduates_owe():
+    madison = "University of Wisconsin-Madison"
+    assert cost(madison) == {"tuition_in": 12166, "tuition_out": 44191, "net": 16600, "full": 29943, "debt": 18375,
+                             "bands": [3424, 3837, 6026, 15839, 28208], "finish": 0.897, "public": True}
+    assert at("Accounting", madison)["debt"] == 19500
+    marquette = cost("Marquette University")
+    assert (marquette["tuition_in"], marquette["tuition_out"], marquette["net"], marquette["public"]) == (53270, 53270, 30561, False)
+    assert cost("United States Air Force Academy")["tuition_in"] == 0
+
+
+def test_the_costs_the_list_reads_match_each_school():
+    costs = {c["id"]: c for c in load(OUT / "costs.json")}
+    madison = SCHOOLS["University of Wisconsin-Madison"]["id"]
+    assert costs[madison] == {"id": madison, "tuition_in": 12166, "tuition_out": 44191, "net": 16600}
+    counts = json.loads((OUT / "manifest.json").read_text())["counts"]
+    assert (counts["schools_with_tuition"], counts["schools_with_net_price"], counts["rows_with_debt"]) == (2048, 2016, 20310)

@@ -1,7 +1,7 @@
 // What is on the screen, kept in the address, so a link opens the same view.
 
 import type { Place } from '../data/types'
-import { HIGHEST_PAY, orderFrom, orderKey, type Order } from './order'
+import { HIGHEST_PAY, isLast, orderFrom, orderKey, type Last, type Order } from './order'
 import { DISTANCE, WHOLE_US } from './programs'
 
 export interface AppState {
@@ -14,6 +14,8 @@ export interface AppState {
   view: 'near' | 'rate' | 'school' | 'about' | 'data' | 'credits'
   school: string | null
   order: Order
+  /** What the last column of the list shows. */
+  last: Last
   /** Whether schools that show no pay are left out of the list and the map. Null for the default: left out in the whole US. */
   hide: boolean | null
 }
@@ -26,6 +28,7 @@ export const START: AppState = {
   view: 'near',
   school: null,
   order: HIGHEST_PAY,
+  last: 'in_state',
   hide: null,
 }
 
@@ -46,6 +49,7 @@ export function writeState(state: AppState): string {
   if (state.view !== 'near') out.set('view', state.view)
   if (state.school) out.set('school', state.school)
   if (orderKey(state.order) !== orderKey(HIGHEST_PAY)) out.set('sort', orderKey(state.order))
+  if (state.last !== START.last) out.set('last', state.last)
   if (state.hide !== null) out.set('nopay', state.hide ? 'hide' : 'show')
   return `#${out}`
 }
@@ -66,6 +70,7 @@ export function readState(hash: string): AppState {
     view: view === 'rate' || view === 'about' || view === 'data' || view === 'credits' ? view : view === 'school' && /^\d{6,8}$/.test(given.get('school') ?? '') ? 'school' : 'near',
     school: /^\d{6,8}$/.test(given.get('school') ?? '') ? given.get('school') : null,
     order: orderFrom(given.get('sort')) ?? HIGHEST_PAY,
+    last: isLast(given.get('last')) ? (given.get('last') as Last) : START.last,
     hide: given.get('nopay') === 'hide' ? true : given.get('nopay') === 'show' ? false : null,
   }
 }

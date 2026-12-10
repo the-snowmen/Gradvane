@@ -12,7 +12,9 @@ from .sources import checksum, fetch
 from .validate import check
 
 SCHOOL_COLUMNS = ["id", "name", "city", "state", "lat", "lon", "admits", "campuses", "states", "majors"]
-ROW_COLUMNS = ["school", "code", "year1", "year4", "counted", "in_state"]
+ROW_COLUMNS = ["school", "code", "year1", "year4", "counted", "in_state", "debt"]
+# What the list can show in its last column for every school, read only when it is asked for.
+COST_COLUMNS = ["id", "tuition_in", "tuition_out", "net"]
 SCHOOL_ROW_COLUMNS = ["major", "year1", "year4", "counted"]
 
 
@@ -75,9 +77,11 @@ def build(out: Path = OUT) -> None:
     for school, rows in taught.items():
         # The campuses that share the school's figures, when there are others: id, name, state, and 1 when open.
         shared = by_id[school]["shared"]
-        write(out / "schools" / f"{school}.json", {**table(SCHOOL_ROW_COLUMNS, rows), **({"campuses": shared} if shared else {})})
+        cost = by_id[school]["cost"]
+        write(out / "schools" / f"{school}.json", {**table(SCHOOL_ROW_COLUMNS, rows), **({"campuses": shared} if shared else {}), **({"cost": cost} if cost else {})})
     write(out / "schools.json", table(SCHOOL_COLUMNS, [
         {**s, "lat": round(s["lat"], 5), "lon": round(s["lon"], 5), "majors": len(taught[s["id"]])} for s in schools]))
+    write(out / "costs.json", table(COST_COLUMNS, [{"id": s["id"], **{k: (s["cost"] or {}).get(k) for k in COST_COLUMNS[1:]}} for s in schools]))
     write(out / "states.json", {"price_year": int(year), "states": {
         abbr: {"name": name, "prices": levels[name]} for name, abbr in prices.STATES.items()}})
 

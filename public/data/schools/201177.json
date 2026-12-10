@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["health-sciences",null,null,null],["nursing",72418,83232,30]]}
+{"columns":["major","year1","year4","counted"],"rows":[["health-sciences",null,null,null],["nursing",72418,83232,30]],"cost":{"tuition_in":20800,"tuition_out":20800,"net":19320,"full":30347,"debt":16668,"bands":[17758,16462,18209,20325,23619],"finish":0.5,"public":false}}

@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["nursing",20671,29461,195]],"campuses":[["241517","CEM College-San Juan","PR",1],["376224","CEM College-Humacao","PR",1]]}
+{"columns":["major","year1","year4","counted"],"rows":[["nursing",20671,29461,195]],"campuses":[["241517","CEM College-San Juan","PR",1],["376224","CEM College-Humacao","PR",1]],"cost":{"tuition_in":12900,"tuition_out":12900,"net":14974,"full":18208,"debt":5500,"bands":[14878,15521,null,null,null],"finish":0.442,"public":false}}

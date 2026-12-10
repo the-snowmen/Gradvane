@@ -2,7 +2,21 @@
 
 import { shortName, type Near } from './programs'
 
-export type Column = 'name' | 'miles' | 'state' | 'year1' | 'year4' | 'in_state'
+/** What the last column of the list can show. */
+export const LAST = ['in_state', 'net', 'debt', 'tuition_in', 'tuition_out'] as const
+export type Last = (typeof LAST)[number]
+export const isLast = (column: string | null): column is Last => (LAST as readonly string[]).includes(column ?? '')
+
+/** What the menu of the last column calls each choice. */
+export const LAST_CHOICES: Readonly<Record<Last, string>> = {
+  in_state: 'Work in state',
+  net: 'Net price',
+  debt: 'Debt for this major',
+  tuition_in: 'Tuition, in state',
+  tuition_out: 'Tuition, out of state',
+}
+
+export type Column = 'name' | 'miles' | 'state' | 'year1' | 'year4' | Last
 
 export interface Order {
   by: Column
@@ -20,6 +34,10 @@ export const COLUMNS: Record<Column, { name: string; up: string; down: string; f
   year1: { name: '1 year out', up: 'Lowest pay, 1 year out', down: 'Highest pay, 1 year out', first: 'down' },
   year4: { name: '4 years out', up: 'Lowest pay', down: 'Highest pay', first: 'down' },
   in_state: { name: 'Work in state', up: 'Fewest work in state', down: 'Most work in state', first: 'down' },
+  net: { name: 'Net price', up: 'Lowest net price', down: 'Highest net price', first: 'up' },
+  debt: { name: 'Debt', up: 'Lowest debt', down: 'Highest debt', first: 'up' },
+  tuition_in: { name: 'In-state tuition', up: 'Lowest in-state tuition', down: 'Highest in-state tuition', first: 'up' },
+  tuition_out: { name: 'Out-of-state tuition', up: 'Lowest out-of-state tuition', down: 'Highest out-of-state tuition', first: 'up' },
 }
 
 export const orderName = ({ by, up }: Order): string => COLUMNS[by][up ? 'up' : 'down']
@@ -34,12 +52,16 @@ export function orderFrom(key: string | null): Order | null {
   return found && Object.hasOwn(COLUMNS, found[1]) ? { by: found[1] as Column, up: found[2] === 'up' } : null
 }
 
-/** The order the list is in: one by distance means nothing without a place, and one by state nothing near a place. */
-export const orderFor = (order: Order, whole: boolean): Order => (order.by === (whole ? 'miles' : 'state') ? HIGHEST_PAY : order)
+/**
+ * The order the list is in: one by distance means nothing without a place, one by state
+ * nothing near a place, and one by a figure the last column does not show cannot be seen.
+ */
+export const orderFor = (order: Order, whole: boolean, last: Last = 'in_state'): Order =>
+  order.by === (whole ? 'miles' : 'state') || (isLast(order.by) && order.by !== last) ? HIGHEST_PAY : order
 
 /** The orders the menu on a phone offers. One that a link brought along is added to them. */
-export function menuOrders(now: Order, whole = false): Order[] {
-  const offered = ['year4-down', 'year4-up', ...(whole ? ['state-up'] : ['miles-up', 'miles-down']), 'name-up', 'in_state-down'].map((key) => orderFrom(key)!)
+export function menuOrders(now: Order, whole = false, last: Last = 'in_state'): Order[] {
+  const offered = ['year4-down', 'year4-up', ...(whole ? ['state-up'] : ['miles-up', 'miles-down']), 'name-up', `${last}-${COLUMNS[last].first}`].map((key) => orderFrom(key)!)
   return offered.some((order) => orderKey(order) === orderKey(now)) ? offered : [...offered, now]
 }
 
@@ -50,7 +72,7 @@ export function menuOrders(now: Order, whole = false): Order[] {
 export function inOrder(near: readonly Near[], { by, up }: Order): Near[] {
   const value = (program: Near): number | string | null =>
     // What the list shows as 1 year out: nothing for a school that shows no pay 4 years out.
-    by === 'name' ? shortName(program.name) : by === 'year1' && program.year4 === null ? null : program[by]
+    by === 'name' ? shortName(program.name) : by === 'year1' && program.year4 === null ? null : (program[by] ?? null)
   return near
     .map((program) => ({ program, at: value(program) }))
     .toSorted((a, b) => {

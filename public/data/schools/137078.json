@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["biology",33582,49403,38],["human-services",null,null,null],["legal-support-services-2203",41169,52657,41],["subject-teaching",null,51755,23]]}
+{"columns":["major","year1","year4","counted"],"rows":[["biology",33582,49403,38],["human-services",null,null,null],["legal-support-services-2203",41169,52657,41],["subject-teaching",null,51755,23]],"cost":{"tuition_in":2682,"tuition_out":9286,"net":1079,"full":13050,"debt":17770,"bands":[null,null,1753,5715,11621],"finish":0.349,"public":true}}

@@ -26,7 +26,7 @@ def check(out: Path) -> dict:
     for s in schools.values():
         need(-15 < s["lat"] < 72 and (s["lon"] < -64 or s["lon"] > 130), f"{s['name']} is off the map")
         need(s["admits"] is None or 0 < s["admits"] <= 1, f"{s['name']} has an odd admission rate")
-    rows = pay = 0
+    rows = pay = owed = 0
     by_school = {p.stem: {r["major"]: r for r in load(p)} for p in (out / "schools").glob("*.json")}
     need(by_school.keys() == schools.keys(), "a school has no file, or a file has no school")
     taught: set[str] = set()
@@ -46,8 +46,10 @@ def check(out: Path) -> dict:
             for k in ("year1", "year4"):
                 need(r[k] is None or 5_000 < r[k] < 400_000, f"{m['name']} has pay of {r[k]}")
             need(r["in_state"] is None or 0 <= r["in_state"] <= 100, f"{m['name']} has an odd share")
+            need(r["debt"] is None or 1_000 <= r["debt"] < 150_000, f"{m['name']} has debt of {r['debt']}")
         rows += len(table)
         pay += sum(r["year4"] is not None for r in table)
+        owed += sum(r["debt"] is not None for r in table)
         taught |= set(ids)
     need(taught == schools.keys(), "a school teaches no major")
     need(sum(map(len, by_school.values())) == rows, "the files of the schools have other rows")
@@ -58,6 +60,15 @@ def check(out: Path) -> dict:
         if named:
             need(len(named) == s["campuses"] and len({state for _, _, state, _ in named}) == s["states"], f"the campuses of {s['name']} do not match their count")
             need([unit for unit, _, _, _ in named].count(s["id"]) == 1, f"{s['name']} is not among its own campuses")
+    costs = {c["id"]: c for c in load(out / "costs.json")}
+    need(costs.keys() == schools.keys(), "a school is missing from the costs, or the costs have another school")
+    for s in schools.values():
+        cost = json.loads((out / "schools" / f"{s['id']}.json").read_text(encoding="utf-8")).get("cost") or {}
+        need(all(cost.get(k) == costs[s["id"]][k] for k in ("tuition_in", "tuition_out", "net")), f"the costs of {s['name']} differ in its own file")
+        need(all(0 <= cost.get(k, 0) < 100_000 for k in ("tuition_in", "tuition_out", "full")), f"{s['name']} has an odd tuition or cost: {cost}")
+        need(all(-30_000 < price < 100_000 for price in [cost.get("net", 0), *cost.get("bands", [])] if price is not None) and len(cost.get("bands", [0] * 5)) == 5, f"{s['name']} has an odd net price: {cost}")
+        need(1_000 <= cost.get("debt", 1_000) < 150_000 and 0 <= cost.get("finish", 0) <= 1, f"{s['name']} has an odd debt or share who finish: {cost}")
+        need(not cost or isinstance(cost.get("public"), bool), f"{s['name']} does not say whether it is public")
     towns = load(out / "towns.json")
     need(len({(t["name"], t["state"]) for t in towns}) == len(towns), "a town is listed twice")
     zips = [z for p in sorted((out / "zips").glob("*.json")) for z in json.loads(p.read_text()).values()]
@@ -78,5 +89,6 @@ def check(out: Path) -> dict:
             need(f["people"] >= 30 and 5_000 < f["median"] < 400_000 and 0 < f["margin"] <= 0.15 * f["median"] + 1, f"{state} has an odd figure: {f}")
             need("half" not in f or f["half"][0] <= f["median"] <= f["half"][1], f"{state} has a middle half that is not in order: {f}")
     return {"towns": len(towns), "zips": len(zips), "metro_areas": len(areas["areas"]), "towns_and_zips_in_an_area": len(in_area), "schools": len(schools), "majors": len(majors), "rows": rows, "rows_with_pay": pay,
+            "rows_with_debt": owed, **{f"schools_with_{name}": sum(c[k] is not None for c in costs.values()) for k, name in (("tuition_in", "tuition"), ("net", "net_price"))},
             "majors_with_state_pay": {state: len(figures) for state, figures in work.items()},
             "majors_with_us_pay": len(us["majors"]), "groups_with_us_pay": len(us["groups"])}

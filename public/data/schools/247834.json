@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["construction-management",null,null,null],["information-technology",null,null,null],["nursing",null,null,null]]}
+{"columns":["major","year1","year4","counted"],"rows":[["construction-management",null,null,null],["information-technology",null,null,null],["nursing",null,null,null]],"cost":{"tuition_in":2014,"tuition_out":6064,"net":10747,"full":16711,"debt":7500,"bands":[8353,9706,12929,14232,16592],"finish":0.21,"public":true}}

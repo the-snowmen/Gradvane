@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["elementary-and-secondary-education",null,null,null],["special-education",null,null,null]]}
+{"columns":["major","year1","year4","counted"],"rows":[["elementary-and-secondary-education",null,null,null],["special-education",null,null,null]],"cost":{"tuition_in":13575,"tuition_out":13575,"net":19736,"full":27112,"debt":18542,"bands":[19751,19229,21307,null,null],"finish":0.133,"public":false}}

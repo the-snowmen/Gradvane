@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["biology",null,null,null],["nursing",null,null,null],["public-health",null,null,null]]}
+{"columns":["major","year1","year4","counted"],"rows":[["biology",null,null,null],["nursing",null,null,null],["public-health",null,null,null]],"cost":{"tuition_in":23407,"tuition_out":23407,"net":31400,"full":44630,"debt":23750,"bands":[28505,32344,null,null,34630],"finish":0.364,"public":false}}

@@ -78,6 +78,13 @@ npm run build && npm run smoke   # drives the installed Chrome, saves screenshot
   The browser remembers that, and nothing else.
 - The pay card is short: the state's figure, the US figure for the same people, and how they
   compare. "Details" opens the ranges, the number of people, what half earn and the prices.
+- A school's page has a card of what a year costs: tuition and fees for a student from the
+  state and for one from outside it, and the net price. Both tuitions show, and the page never
+  guesses which one a reader pays. "Details" opens the net price for five bands of family
+  income. What graduates owe is a figure of its own beside it, with no ratio and no verdict.
+- The last column of the list can show the share who work in state, the net price, the debt
+  of the major's graduates at the school, or either tuition. The button beside its name opens
+  the choices. A phone keeps the share who work in state.
 - What is on the screen is kept in the address, so a link opens the same view.
 - About, Data and Credits open in the panel from the links under the list. Data lists each
   source with its release and its terms; a test compares it with `manifest.json`.
@@ -89,8 +96,8 @@ A Python pipeline run offline turns eight public sources into small JSON files i
 
 | Source | What it gives |
 |---|---|
-| College Scorecard, by field of study (October 2026), US Department of Education | Median pay 1 and 4 years after a bachelor's degree, for each school and major |
-| College Scorecard, schools (November 2026), US Department of Education | Where a school is, and the share of applicants it admits |
+| College Scorecard, by field of study (October 2026), US Department of Education | Median pay 1 and 4 years after a bachelor's degree, and median federal debt, for each school and major |
+| College Scorecard, schools (November 2026), US Department of Education | Where a school is, the share of applicants it admits, its tuition, its net price, what its graduates owe and how many finish |
 | American Community Survey public use sample, 2020 to 2024, US Census Bureau: the files of the 50 states and DC | Pay of graduates aged 24 to 28 who work in each state |
 | Regional price parities by state (2024), US Bureau of Economic Analysis | Each state's price level, with the US at 100 |
 | Regional price parities by metropolitan area (2024), US Bureau of Economic Analysis | The price level of each of the 387 metro areas |
@@ -101,9 +108,10 @@ A Python pipeline run offline turns eight public sources into small JSON files i
 | File | What is in it |
 |---|---|
 | `majors.json` | 348 majors: name, federal family, other words to search for, US median pay, the range across schools, typical pay by admission rate |
-| `majors/<id>.json` | One row for each school that teaches the major |
+| `majors/<id>.json` | One row for each school that teaches the major, with its pay and the debt of the major's graduates there |
 | `schools.json` | 2,142 schools: place, admission rate, how many campuses share its figures, and how many majors it teaches |
-| `schools/<id>.json` | One row for each major a school teaches, with how many graduates its pay is for, and the campuses that share the school's figures, for its page |
+| `schools/<id>.json` | One row for each major a school teaches, with how many graduates its pay is for, the campuses that share the school's figures, and what a year costs there, for its page |
+| `costs.json` | Tuition in and out of state and the net price of each school. Loaded when the list's last column first shows one of them |
 | `states.json` | The price level of each state |
 | `areas.json` | The price level of each metro area, and the states it reaches into. Loaded with the first state |
 | `us.json` | Pay of young graduates in all states together, by major and by group of majors. Loaded with the first state |
@@ -112,7 +120,7 @@ A Python pipeline run offline turns eight public sources into small JSON files i
 | `zips/<digit>.json` | 33,791 ZIP codes, by first digit |
 | `manifest.json` | Sources with their checksums, the rules used, and counts |
 
-The folder is 7.5 MB. The first screen loads about 100 KB of it, packed. Every pay figure is in 2024 dollars.
+The folder is 8.1 MB. The first screen loads about 100 KB of it, packed. Every pay figure is in 2024 dollars.
 
 ### What to know about the figures
 
@@ -123,6 +131,14 @@ The folder is 7.5 MB. The first screen loads about 100 KB of it, packed. Every p
 - Campuses under one federal ID share one figure for each major. 323 of the 2,142 schools
   share theirs, the largest group with 31 campuses.
 - The count of graduates behind a figure is not a sample size, and the source adds noise to it.
+- Tuition and fees are the published price of a year, before aid. 2,048 of the 2,142 schools
+  have it. Net price is what a year cost full-time, first-year students with federal aid after
+  grants, with housing, food and books. At a public school it counts in-state students only.
+  2,016 schools have one, and 2,017 have it for at least one band of family income. A band
+  the source holds back says "Not shown".
+- Debt is the median federal loans of graduates who borrowed. It leaves out private loans and
+  what parents borrowed. 1,910 schools have a figure, and 20,310 of the 53,264 rows have one
+  for the major. Tuition shows to the dollar, net price and debt to the nearest $100.
 - Online-only schools and programs are left out.
 - The share who work in the school's state is capped at 100%. The noise can push it over.
 - Pay of young graduates who work in a state counts people whose job is in the state,

@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["business-administration",null,null,null],["computer-science",null,null,null]]}
+{"columns":["major","year1","year4","counted"],"rows":[["business-administration",null,null,null],["computer-science",null,null,null]],"cost":{"tuition_in":10560,"tuition_out":10560,"net":4090,"full":21157,"debt":13264,"bands":[5636,3026,2151,4782,null],"finish":0.477,"public":false}}

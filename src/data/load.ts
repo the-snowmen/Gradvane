@@ -1,6 +1,6 @@
 // Reads the files in public/data. Each is asked for once; a failed one can be asked for again.
 
-import { unpack, type Areas, type Campus, type Major, type Pay, type School, type SchoolFile, type StateWork, type States, type Table, type Taught, type Town, type UsWork } from './types'
+import { unpack, type Areas, type Campus, type Cost, type ListCost, type Major, type Pay, type School, type SchoolFile, type StateWork, type States, type Table, type Taught, type Town, type UsWork } from './types'
 
 const waiting = new Map<string, Promise<unknown>>()
 
@@ -35,7 +35,13 @@ export async function loadBase(): Promise<Base> {
 export const loadPay = (major: string): Promise<Pay[]> => once(`majors/${major}.json`, (file) => unpack<Pay>(file as Table))
 
 export const loadSchool = (school: string): Promise<SchoolFile> =>
-  once(`schools/${school}.json`, (file) => ({ rows: unpack<Taught>(file as Table), campuses: (file as { campuses?: Campus[] }).campuses ?? [] }))
+  once(`schools/${school}.json`, (file) => {
+    const { campuses, cost } = file as { campuses?: Campus[]; cost?: Cost }
+    return { rows: unpack<Taught>(file as Table), campuses: campuses ?? [], cost: cost ?? null }
+  })
+
+/** Tuition and net price of every school, by its id. */
+export const loadCosts = (): Promise<Map<string, ListCost>> => once('costs.json', (file) => new Map(unpack<ListCost>(file as Table).map((cost) => [cost.id, cost])))
 
 /** A state's file. Only the 50 states and DC have one. */
 export const loadWork = (state: string): Promise<StateWork> => once(`work/${state}.json`, (file) => file as StateWork)

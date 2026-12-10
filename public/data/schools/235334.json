@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["business-administration",null,null,null],["elementary-and-secondary-education",null,null,null],["environmental-science",null,null,null]]}
+{"columns":["major","year1","year4","counted"],"rows":[["business-administration",null,null,null],["elementary-and-secondary-education",null,null,null],["environmental-science",null,null,null]],"cost":{"tuition_in":5756,"tuition_out":12067,"net":12588,"full":24025,"debt":9590,"bands":[10997,9674,12078,17124,21560],"finish":0.343,"public":true}}

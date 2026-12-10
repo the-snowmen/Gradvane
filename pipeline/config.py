@@ -5,7 +5,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / "pipeline" / ".cache"
 OUT = ROOT / "public" / "data"
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 
 # The checksum is of the file the numbers in the tests were worked out from. When a
 # source publishes a new release, change the address and the checksum together.

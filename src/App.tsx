@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import { loadAreas, loadBase, loadPay, loadUsWork, loadWork, type Base } from './data/load'
-import type { Areas, Major, Pay, Place, StateWork, UsWork } from './data/types'
+import { loadAreas, loadBase, loadCosts, loadPay, loadUsWork, loadWork, type Base } from './data/load'
+import type { Areas, ListCost, Major, Pay, Place, StateWork, UsWork } from './data/types'
 import { US48, circle } from './lib/geo'
 import { inOrder, menuOrders, orderFor, orderFrom, orderKey, orderName } from './lib/order'
 import { areaOf, stateOf, townOf } from './lib/placeSearch'
@@ -11,7 +11,7 @@ import { useTheme } from './lib/theme'
 import { START, hides, isWhole, readState, writeState, type AppState } from './lib/urlState'
 import { NARROW_QUERY, SHEET_QUERY, useMediaQuery } from './lib/useMediaQuery'
 import { sheetVisible, useSheetDrag } from './lib/useSheetDrag'
-import { AWAY, FIGURES, acrossLine, awayLine, countLine, coversLine, noWorkLine, offerLine, rateLine, rateNote, usFigure } from './lib/wording'
+import { AWAY, FIGURES, LAST_NOTES, acrossLine, awayLine, countLine, coversLine, noWorkLine, offerLine, rateLine, rateNote, usFigure } from './lib/wording'
 import { MapView, type Inset } from './map/MapView'
 import { Fields } from './ui/Fields'
 import { Finder } from './ui/Finder'
@@ -111,7 +111,23 @@ export function App() {
   const ready = base !== null && pay !== null && pay.major === majorId
   // The list waits for the state's pay, so its scale does not move when the pay arrives.
   const listReady = ready && (!hasWork || workRead)
-  const programs = useMemo(() => (ready ? programsOf(pay.rows, base.schools) : null), [ready, pay, base])
+  // Tuition and net price of every school are one file, read when the last column first shows one of them.
+  // A phone has no column for it and keeps the share who work in state. The address keeps the choice.
+  const last = narrow ? START.last : state.last
+  const needsCosts = last === 'net' || last === 'tuition_in' || last === 'tuition_out'
+  const [costs, setCosts] = useState<Map<string, ListCost> | null>(null)
+  useEffect(() => {
+    if (!needsCosts || costs) return
+    let gone = false
+    loadCosts().then(
+      (loaded) => !gone && setCosts(loaded),
+      () => !gone && setFailed(true),
+    )
+    return () => {
+      gone = true
+    }
+  }, [needsCosts, costs, attempt])
+  const programs = useMemo(() => (ready ? programsOf(pay.rows, base.schools, costs) : null), [ready, pay, base, costs])
   const all = useMemo(() => programs && measured(programs, from), [programs, from])
   const byId = useMemo(() => new Map((all ?? []).map((program) => [program.id, program])), [all])
   const area = useMemo(() => (all ? within(all, whole ? null : miles) : NOTHING), [all, whole, miles])
@@ -122,7 +138,7 @@ export function App() {
   const [found, setFound] = useState<string | null>(null)
   const near = useMemo(() => (focus ? area.filter((program) => program.state === focus) : area), [area, focus])
   // The map keeps an order of its own, so its dots stay where they are when the list is sorted.
-  const order = orderFor(state.order, whole)
+  const order = orderFor(state.order, whole, last)
   const shown = useMemo(() => (hide ? near.filter((program) => program.year4 !== null) : near), [near, hide])
   const mapped = useMemo(() => (hide ? area.filter((program) => program.year4 !== null) : area), [area, hide])
   const listed = useMemo(() => inOrder(shown, order), [shown, order])
@@ -197,6 +213,7 @@ export function App() {
         year4: null,
         counted: null,
         in_state: null,
+        debt: null,
         miles: null,
       },
     ]
@@ -302,7 +319,7 @@ export function App() {
             <label>
               Sort by
               <select value={orderKey(order)} onChange={(event) => change({ order: orderFrom(event.target.value) ?? order })}>
-                {menuOrders(order, whole).map((choice) => (
+                {menuOrders(order, whole, last).map((choice) => (
                   <option key={orderKey(choice)} value={orderKey(choice)}>
                     {orderName(choice)}
                   </option>
@@ -324,6 +341,9 @@ export function App() {
           near={listed}
           order={order}
           onOrder={(next) => change({ order: next })}
+          last={last}
+          // An order by the figure that leaves the column goes with it.
+          onLast={(next) => setState((now) => ({ ...now, last: next, order: orderFor(now.order, whole, next) }))}
           us={major.us.year4}
           work={work}
           state={stateCode}
@@ -338,7 +358,8 @@ export function App() {
       )}
       <p className="foot foot--last">
         {FIGURES}
-        {work && ` ${stateCode} is from a Census Bureau sample.`} {infoLinks}
+        {work && ` ${stateCode} is from a Census Bureau sample.`}
+        {LAST_NOTES[last] && ` ${LAST_NOTES[last]}`} {infoLinks}
       </p>
     </>
   )

@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["health-care-administration",null,null,null],["health-sciences",null,null,null],["interdisciplinary-studies",null,null,null],["nursing",88849,78143,26]]}
+{"columns":["major","year1","year4","counted"],"rows":[["health-care-administration",null,null,null],["health-sciences",null,null,null],["interdisciplinary-studies",null,null,null],["nursing",88849,78143,26]],"cost":{"tuition_in":17030,"tuition_out":17030,"net":16171,"full":23911,"debt":17110,"bands":[null,null,10561,null,19911],"finish":0.444,"public":false}}

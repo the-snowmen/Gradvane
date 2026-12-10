@@ -1,9 +1,9 @@
-import { memo, useEffect, useMemo, useRef } from 'react'
+import { memo, useEffect, useMemo, useRef, useState } from 'react'
 
 import type { WorkPay } from '../data/types'
 import { FLAGS, along, apart, flags } from '../lib/axis'
-import { COLUMNS, orderKey, orderName, pressed, type Column, type Order } from '../lib/order'
-import { listScale, money, shortMoney, stepOf, type Scale } from '../lib/pay'
+import { COLUMNS, LAST, LAST_CHOICES, orderKey, orderName, pressed, type Column, type Last, type Order } from '../lib/order'
+import { dollars, hundreds, listScale, money, shortMoney, stepOf, type Scale } from '../lib/pay'
 import { shortName, type Near } from '../lib/programs'
 import { aboutCount, campusLine, milesText } from '../lib/wording'
 import { Dot } from './Dot'
@@ -14,6 +14,9 @@ interface Props {
   near: readonly Near[]
   order: Order
   onOrder: (order: Order) => void
+  /** What the last column shows, and a new choice for it. */
+  last: Last
+  onLast: (last: Last) => void
   us: number | null
   /** Pay of young graduates in the state a search starts from, with the state's code. */
   work: WorkPay | null
@@ -31,7 +34,7 @@ interface Props {
 }
 
 /** The schools near a place with their pay, and a chart that runs down the list. */
-export function SchoolList({ near, order, onOrder, us, work, state, whole, narrow, selected, pointed, onSelect, onPoint, onPage }: Props) {
+export function SchoolList({ near, order, onOrder, last, onLast, us, work, state, whole, narrow, selected, pointed, onSelect, onPoint, onPage }: Props) {
   const width = narrow ? 116 : 150
   const boxRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
@@ -82,7 +85,12 @@ export function SchoolList({ near, order, onOrder, us, work, state, whole, narro
         ) : (
           head('year4', 6, 'Median')
         )}
-        {!narrow && head('in_state')}
+        {!narrow && (
+          <span className="head-last">
+            {head(last)}
+            <LastMenu last={last} onLast={onLast} />
+          </span>
+        )}
       </div>
       <ul ref={listRef}>
         {near.map((program) => (
@@ -90,6 +98,7 @@ export function SchoolList({ near, order, onOrder, us, work, state, whole, narro
             key={program.id}
             program={program}
             step={program.year4 === null ? null : stepOf(program.year4)}
+            last={last}
             scale={scale}
             width={width}
             us={us}
@@ -155,6 +164,82 @@ function Head({ by, mark, over, order, onOrder }: {
   )
 }
 
+/** A school's figure in the last column as the list writes it. Null when the source has none. */
+function lastText(program: Near, last: Last): string | null {
+  const value = program[last] ?? null
+  if (value === null) return null
+  return last === 'in_state' ? `${value}%` : last === 'net' || last === 'debt' ? hundreds(value) : dollars(value)
+}
+
+/** The figure of the last column in words, for a screen reader and for the second line on a phone. */
+const SPOKEN: Readonly<Record<Last, (figure: string) => string>> = {
+  in_state: (figure) => `${figure} work in state`,
+  net: (figure) => `net price ${figure}`,
+  debt: (figure) => `debt ${figure}`,
+  tuition_in: (figure) => `in-state tuition ${figure}`,
+  tuition_out: (figure) => `out-of-state tuition ${figure}`,
+}
+
+/** The button beside the last column's name. It opens the choices of what the column shows. */
+function LastMenu({ last, onLast }: { last: Last; onLast: (last: Last) => void }) {
+  const [open, setOpen] = useState(false)
+  const boxRef = useRef<HTMLSpanElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+
+  // A press anywhere else closes it.
+  useEffect(() => {
+    if (!open) return
+    const onDown = (event: PointerEvent) => !boxRef.current?.contains(event.target as Node) && setOpen(false)
+    document.addEventListener('pointerdown', onDown)
+    return () => document.removeEventListener('pointerdown', onDown)
+  }, [open])
+  // An open menu starts on the choice that is shown.
+  useEffect(() => {
+    if (open) boxRef.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus()
+  }, [open])
+
+  const close = () => {
+    setOpen(false)
+    buttonRef.current?.focus()
+  }
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key === 'Escape') return close()
+    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key]
+    if (!step) return
+    event.preventDefault()
+    const choices = [...(boxRef.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? [])]
+    choices.at((choices.indexOf(document.activeElement as HTMLElement) + step) % choices.length)?.focus()
+  }
+
+  return (
+    <span className="colpick" ref={boxRef} onKeyDown={onKeyDown}>
+      <button type="button" className="colpick__open" ref={buttonRef} aria-haspopup="menu" aria-expanded={open} aria-label="Change what this column shows" title="Change what this column shows" onClick={() => setOpen(!open)}>
+        <svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true">
+          <path d="M1 1l3.5 3.5L8 1" />
+        </svg>
+      </button>
+      {open && (
+        <span className="colmenu" role="menu" aria-label="What the last column shows">
+          {LAST.map((choice) => (
+            <button
+              key={choice}
+              type="button"
+              role="menuitemradio"
+              aria-checked={choice === last}
+              onClick={() => {
+                onLast(choice)
+                close()
+              }}
+            >
+              {LAST_CHOICES[choice]}
+            </button>
+          ))}
+        </span>
+      )}
+    </span>
+  )
+}
+
 /**
  * The name of the mark for the major's median over all schools. Not "US": the card of pay
  * in a state has a US figure of its own, for other people.
@@ -208,6 +293,7 @@ function Axis({ scale, width, us, work, state, short }: { scale: Scale; width: n
 interface RowProps {
   program: Near
   step: number | null
+  last: Last
   scale: Scale | null
   width: number
   us: number | null
@@ -220,8 +306,9 @@ interface RowProps {
   onPage: (id: string) => void
 }
 
-const Row = memo(function Row({ program, step, scale, width, us, work, narrow, on, pointed, onSelect, onPoint, onPage }: RowProps) {
-  const { id, year1, year4, in_state: inState } = program
+const Row = memo(function Row({ program, step, last, scale, width, us, work, narrow, on, pointed, onSelect, onPoint, onPage }: RowProps) {
+  const { id, year1, year4 } = program
+  const figure = lastText(program, last)
   const name = shortName(program.name)
   const miles = program.miles === null ? null : milesText(program.miles)
   const where = miles === null ? program.state : `${miles} ${miles === '1' || miles === '<1' ? 'mile' : 'miles'}`
@@ -235,7 +322,7 @@ const Row = memo(function Row({ program, step, scale, width, us, work, narrow, o
     miles === null ? program.state : `${miles === '<1' ? 'under 1' : miles} ${miles === '1' || miles === '<1' ? 'mile' : 'miles'}`,
     year4 === null ? 'earnings not shown' : `${money(year4)} 4 years out`,
     first !== null && `${money(first)} 1 year out`,
-    inState !== null && `${inState}% work in state`,
+    figure && SPOKEN[last](figure),
     year4 !== null && program.counted !== null && aboutCount(program.counted),
     covers,
   ]
@@ -258,7 +345,7 @@ const Row = memo(function Row({ program, step, scale, width, us, work, narrow, o
           {narrow && (
             <small>
               {where}
-              {inState !== null && ` · ${inState}% work in state`}
+              {figure && ` · ${SPOKEN[last](figure)}`}
             </small>
           )}
           {covers && <small>{covers}</small>}
@@ -275,7 +362,7 @@ const Row = memo(function Row({ program, step, scale, width, us, work, narrow, o
             {narrow && first !== null && <small>{money(first)}</small>}
           </span>
         )}
-        {!narrow && (inState === null ? <span className="num dim">–</span> : <span className="num">{inState}%</span>)}
+        {!narrow && (figure === null ? <span className="num dim">–</span> : <span className="num">{figure}</span>)}
       </button>
       {on && (
         <button type="button" className="row__more" onClick={() => onPage(id)}>

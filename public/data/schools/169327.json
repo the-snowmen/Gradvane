@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["accounting",null,63508,16],["business-administration",58705,81341,90],["hospitality-management",null,null,null]]}
+{"columns":["major","year1","year4","counted"],"rows":[["accounting",null,63508,16],["business-administration",58705,81341,90],["hospitality-management",null,null,null]],"cost":{"tuition_in":27362,"tuition_out":27362,"net":19651,"full":43754,"debt":10502,"bands":[15502,14009,25248,19160,24062],"finish":0.685,"public":false}}

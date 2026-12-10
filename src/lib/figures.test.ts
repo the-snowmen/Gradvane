@@ -2,14 +2,14 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { areas, campusesOf, majorOf, majors, payOf, schools, states, taughtAt, towns, usWork, workIn } from '../data/files'
+import { areas, campusesOf, costOf, majorOf, majors, payOf, schools, states, taughtAt, towns, usWork, workIn } from '../data/files'
 import type { Place } from '../data/types'
 import { boundsOf, circle, labelSpot, milesBetween, spread } from './geo'
-import { RANGES, chartScale, listScale, money, stepOf } from './pay'
+import { RANGES, chartScale, dollars, hundreds, listScale, money, stepOf } from './pay'
 import { longerDistance, measured, programsOf, rated, shortName, withPay, within, type Near } from './programs'
 import { areaOf, findTowns, placeAt } from './placeSearch'
 
-import { aboutCount, acrossLine, against, awayLine, campusLine, campusesLine, countLine, countedLine, coversLine, milesText, offerLine, noWorkLine, rateLine, rateNote, schoolLine, schoolNote, pricesLine, stateCard, usFigure } from './wording'
+import { LAST_NOTES, aboutCount, acrossLine, against, awayLine, campusLine, campusesLine, costCard, countLine, countedLine, coversLine, milesText, offerLine, noWorkLine, rateLine, rateNote, schoolLine, schoolNote, pricesLine, stateCard, usFigure } from './wording'
 
 const at = (id: string, place: Place): Near[] => measured(programsOf(payOf(id), schools), place)
 const LA_CROSSE: Place = { label: 'La Crosse, WI', lat: 43.825, lon: -91.225 }
@@ -325,6 +325,50 @@ describe('sentences', () => {
     expect(schoolLine(0, 1)).toMatch(/^Its one major with earnings has a lower median/)
     expect(schoolNote(97, 70)).toMatch(/^97 majors\. 70 show earnings\. This does not show/)
     expect(schoolNote(1, 1)).toMatch(/^1 major\. All show earnings\./)
+  })
+
+  it('say what a year costs at a public school, with both tuitions and who the net price is for', () => {
+    const card = costCard(costOf('240444'))!
+    expect(card.figures).toEqual([
+      { name: 'In state', value: '$12,166' },
+      { name: 'Out of state', value: '$44,191' },
+      { name: 'Net price', value: '$16,600' },
+    ])
+    expect(card.who).toBe('Tuition and fees before aid. Net price is after grants, for in-state students with federal aid.')
+    expect(card.debt).toBe('Graduates who borrowed owe a median of **$18,400** in federal loans.')
+    expect(card.bands.map((band) => band.price)).toEqual(['$3,400', '$3,800', '$6,000', '$15,800', '$28,200'])
+    expect(card.bands.map((band) => Math.round(band.share * 100))).toEqual([12, 14, 21, 56, 100])
+    expect(card.bands[0].income).toBe('$30,000 or less')
+    expect(card.notes[0]).toBe(
+      'Net price: what a year cost full-time, first-year students with federal aid after grants, with housing, food and books ($29,943 before grants). At a public college it counts in-state students only.',
+    )
+    expect(card.notes[1]).toBe('Tuition and fees are the published price of a year, before any aid. 90% of full-time, first-time students finish within 6 years.')
+  })
+
+  it('say one tuition where a school charges everyone the same, and never that a net price is in state at a private one', () => {
+    const card = costCard(costOf('239105'))!
+    expect(card.figures.map((figure) => figure.name)).toEqual(['Tuition and fees', 'Net price'])
+    expect(card.figures[0].value).toBe('$53,270')
+    expect(card.who).toBe('Tuition and fees before aid. Net price is after grants, for students with federal aid.')
+    expect(card.notes.join(' ')).not.toContain('in-state')
+  })
+
+  it('leave out of the cost card what the source does not have', () => {
+    expect(costCard(null)).toBeNull()
+    expect(costCard({ finish: 0.5, public: false })).toBeNull()
+    // A service academy charges nothing, and that is a figure.
+    expect(costCard(costOf('128328'))!.figures).toEqual([{ name: 'Tuition and fees', value: '$0' }])
+    const debtOnly = costCard({ debt: 21449, public: true })!
+    expect([debtOnly.figures, debtOnly.who, debtOnly.bands]).toEqual([[], '', []])
+    expect(debtOnly.debt).toContain('**$21,400**')
+    const held = costCard({ net: 9000, bands: [4000, null, 8000, 12000, 16000], public: false })!
+    expect(held.bands[1]).toEqual({ income: '$30,001 to $48,000', price: null, share: 0 })
+    expect(held.debt).toBeNull()
+  })
+
+  it('round a net price and debt to $100, and never show a price under $0', () => {
+    expect([dollars(12166), hundreds(16649), hundreds(16650), hundreds(-420)]).toEqual(['$12,166', '$16,600', '$16,700', '$0'])
+    expect(Object.values(LAST_NOTES).filter(Boolean)).toHaveLength(4)
   })
 
   it('show short distances', () => expect([0.2, 0.6, 69.7].map(milesText)).toEqual(['<1', '1', '70']))

@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["music",16652,27952,39],["theater",31407,null,null]]}
+{"columns":["major","year1","year4","counted"],"rows":[["music",16652,27952,39],["theater",31407,null,null]],"cost":{"tuition_in":59500,"tuition_out":59500,"net":55613,"full":80515,"debt":26999,"bands":[44966,46674,48008,68102,55364],"finish":0.769,"public":false}}

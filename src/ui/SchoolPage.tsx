@@ -5,8 +5,9 @@ import type { Major, School, SchoolFile, Taught } from '../data/types'
 import { along } from '../lib/axis'
 import { listScale, money, shortMoney, stepOf, type Scale } from '../lib/pay'
 import { shortName } from '../lib/programs'
-import { AWAY, aboutCount, admitsText, campusesLine, schoolLine, schoolNote } from '../lib/wording'
+import { AWAY, aboutCount, admitsText, campusesLine, costCard, schoolLine, schoolNote } from '../lib/wording'
 import { lowerFirst, plain } from '../lib/words'
+import { CostCard } from './CostCard'
 import { Dot } from './Dot'
 import { KeyItem } from './Key'
 import { Rich } from './Rich'
@@ -78,6 +79,7 @@ export function SchoolPage({ base, school, major, narrow, links, onBack, onMajor
 
   const width = narrow ? 116 : 150
   const ready = taught?.id === school.id
+  const cost = ready ? costCard(taught.cost) : null
   const campuses = ready ? campusesLine(school, taught.campuses, (code) => base.states.states[code]?.name ?? AWAY[code] ?? code) : null
 
   return (
@@ -110,6 +112,7 @@ export function SchoolPage({ base, school, major, narrow, links, onBack, onMajor
               <Rich text={campuses} />
             </p>
           )}
+          {cost && <CostCard card={cost} />}
           <p className="say">
             <Rich text={schoolLine(above, compared.length)} />
           </p>

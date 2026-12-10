@@ -5,6 +5,12 @@ export const thousands = (pay: number): number => Math.round(pay / 1000)
 export const money = (pay: number): string => `$${thousands(pay)},000`
 export const shortMoney = (pay: number): string => `$${thousands(pay)}k`
 
+/** A published price, such as tuition, to the dollar. */
+export const dollars = (price: number): string => `$${Math.round(price).toLocaleString('en-US')}`
+
+/** Net price and debt, to the nearest $100. Grants can be larger than the cost, and then the price is $0. */
+export const hundreds = (price: number): string => dollars(Math.max(0, Math.round(price / 100) * 100))
+
 /**
  * The color of a figure, by fixed pay ranges that are the same for every major and place, so a
  * color always means the same pay. Limits are in thousands, highest first.

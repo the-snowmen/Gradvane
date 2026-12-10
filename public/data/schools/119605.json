@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["biology",null,null,null],["medical-imaging-and-therapy",null,121408,22],["nursing",108706,114413,487]]}
+{"columns":["major","year1","year4","counted"],"rows":[["biology",null,null,null],["medical-imaging-and-therapy",null,121408,22],["nursing",108706,114413,487]],"cost":{"tuition_in":13284,"tuition_out":13284,"net":24008,"full":31068,"debt":25000,"bands":[22968,23736,31068,null,null],"finish":0.429,"public":false}}

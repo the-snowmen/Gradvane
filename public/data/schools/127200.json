@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["geography",null,null,null],["nursing",null,null,null]]}
+{"columns":["major","year1","year4","counted"],"rows":[["geography",null,null,null],["nursing",null,null,null]],"cost":{"tuition_in":4668,"tuition_out":17708,"net":7972,"full":19640,"debt":12413,"bands":[7409,7972,7924,10071,12648],"finish":0.335,"public":true}}

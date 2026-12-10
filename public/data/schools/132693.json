@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["business-administration",47551,54133,286],["information-systems",62795,70869,43],["public-health",47818,53408,49],["subject-teaching",null,null,null]]}
+{"columns":["major","year1","year4","counted"],"rows":[["business-administration",47551,54133,286],["information-systems",62795,70869,43],["public-health",47818,53408,49],["subject-teaching",null,null,null]],"cost":{"tuition_in":2496,"tuition_out":9739,"net":4092,"full":10550,"debt":13000,"bands":[3147,3331,4012,6642,9849],"finish":0.465,"public":true}}

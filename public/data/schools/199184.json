@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["dance",20345,32463,40],["film-and-photography",25849,41000,89],["music",null,34022,23],["theater",37888,48664,91]]}
+{"columns":["major","year1","year4","counted"],"rows":[["dance",20345,32463,40],["film-and-photography",25849,41000,89],["music",null,34022,23],["theater",37888,48664,91]],"cost":{"tuition_in":9611,"tuition_out":27345,"net":14859,"full":27371,"debt":26450,"bands":[5960,6067,11630,19661,23357],"finish":0.803,"public":true}}

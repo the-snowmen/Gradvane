@@ -1,7 +1,7 @@
 """The rules, on small made-up cases. No downloads."""
 import pytest
 
-from pipeline.colleges import by_admission, rows_of, share_in_state
+from pipeline.colleges import by_admission, cost_of, rows_of, share_in_state
 from pipeline.majors import FAMILIES, FIELD_GROUPS, MAJORS, Major, all_majors, family_of, tidy
 from pipeline.pay import estimate, figure, for_major, quantile
 from pipeline.towns import town_name
@@ -133,3 +133,22 @@ def test_family_names_are_short_and_not_twice():
     for code, name in FAMILIES.items():
         assert len(code) == 2 and code.isdigit()
         assert name[0].isupper() and not name.endswith(".") and "/" not in name and len(name) <= 45, name
+
+
+COST = {"tuition_in": 9000, "tuition_out": 19000, "net": 14000, "bands": [8000, 9000, 10000, 15000, 18000], "full": 20000, "debt": 21000, "finish": 0.5562, "public": True}
+
+
+def test_cost_keeps_only_what_the_source_has():
+    assert cost_of(COST) == {**COST, "finish": 0.556}
+    assert cost_of({**COST, "net": None, "debt": None}).keys() == {"tuition_in", "tuition_out", "full", "bands", "finish", "public"}
+    # A service academy charges nothing, and that is a figure.
+    assert cost_of({**COST, "tuition_in": 0})["tuition_in"] == 0
+
+
+def test_net_price_by_income_keeps_the_place_of_a_band_the_source_holds_back():
+    assert cost_of({**COST, "bands": [8000, None, 10000, 15000, 18000]})["bands"] == [8000, None, 10000, 15000, 18000]
+    assert "bands" not in cost_of({**COST, "bands": [None] * 5})
+
+
+def test_a_school_with_no_cost_figure_has_none():
+    assert cost_of({**dict.fromkeys(COST), "bands": [None] * 5, "finish": 0.5, "public": False}) is None

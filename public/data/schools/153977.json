@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["health-care-administration",null,50009,16],["nursing",76437,71148,239],["pre-health-programs",null,null,null],["public-health",null,null,null]]}
+{"columns":["major","year1","year4","counted"],"rows":[["health-care-administration",null,50009,16],["nursing",76437,71148,239],["pre-health-programs",null,null,null],["public-health",null,null,null]],"cost":{"tuition_in":18024,"tuition_out":18024,"net":25670,"full":36014,"debt":12500,"bands":[21914,23586,23170,28508,34035],"finish":0.553,"public":false}}

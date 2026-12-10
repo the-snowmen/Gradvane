@@ -1,1 +1,1 @@
-{"columns":["major","year1","year4","counted"],"rows":[["business-administration",null,null,null],["health-care-administration",null,null,null],["nursing",null,null,null]]}
+{"columns":["major","year1","year4","counted"],"rows":[["business-administration",null,null,null],["health-care-administration",null,null,null],["nursing",null,null,null]],"cost":{"tuition_in":5250,"tuition_out":10820,"net":9654,"full":17049,"debt":9500,"bands":[8920,8937,10844,12149,16036],"finish":0.146,"public":true}}

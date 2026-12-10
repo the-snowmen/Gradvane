@@ -106,9 +106,10 @@ function Download() {
             <DownloadRow key={table.id} table={table} />
           ))}
           <p className="dlnote">
-            Release of {releaseDay(found.release)}. Free to use with credit to the sources below. A figure a source holds back is an empty cell with its reason.{' '}
+            Release of {releaseDay(found.release)}. Free to use with credit to the sources below. A figure a source holds back is an empty cell with its reason. To check that a file
+            you saved is complete and unchanged, compare its fingerprint.{' '}
             <a href={`${DOWNLOADS}latest.json`} target="_blank" rel="noreferrer">
-              Checksums
+              File fingerprints (SHA-256)
             </a>
           </p>
         </>

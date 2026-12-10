@@ -781,7 +781,7 @@ async function notes(browser, colorScheme) {
   const meanings = (await page.locator('.cols:visible').innerText()).replace(/\s+/g, ' ')
   check((await page.locator('.cols:visible').count()) === 1 && meanings.includes('earnings_note Why the 4-year figure is empty') && meanings.startsWith('unitid The college'), 'Columns opens what each column means, in place')
   const note = (await page.locator('p.dlnote').innerText()).replace(/\s+/g, ' ')
-  check(note === 'Release of December 9, 2026. Free to use with credit to the sources below. A figure a source holds back is an empty cell with its reason. Checksums', `the note names the release: ${note.slice(0, 28)}`)
+  check(note === 'Release of December 9, 2026. Free to use with credit to the sources below. A figure a source holds back is an empty cell with its reason. To check that a file you saved is complete and unchanged, compare its fingerprint. File fingerprints (SHA-256)', `the note names the release and says what a fingerprint is for: ${note.slice(0, 28)}`)
   check(!(await overflows(page)), 'nothing sticks out of Data with the columns open')
   await page.locator('.dl').first().scrollIntoViewIfNeeded()
   await shot(page, `download-${colorScheme}`)

@@ -1398,6 +1398,10 @@ li.has-more {
   color: var(--muted);
   font-size: var(--text-xs);
 }
+/* The link's name stays in one piece: "SHA-256" does not break at its hyphen. */
+.dlnote a {
+  white-space: nowrap;
+}
 @media (max-width: 640px) {
   /* A long column name gets a line of its own over what it means. */
   .cols {

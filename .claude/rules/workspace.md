@@ -136,7 +136,7 @@ asked to use a private work repository as a reference, do not open its source; s
   production. Do not deploy a commit to production that has not been on `dev`. Do not
   upload a preview version to Cloudflare to try a change.
 - Run checks locally. The Dell checks new `dev` revisions of Mapvane, Gradvane, Portfolio Map,
-  Overture Explorer and Prospect Atlas and serves the latest passing build of each app
+  Overture Explorer, Prospect Atlas and Isovell Construct and serves the latest passing build of each app
   privately over Tailscale. Look at a change there before asking to release it. The Dell does
   not run a browser check, so run the app's own one locally first.
   Keep GitHub-hosted CI and automatic Cloudflare preview builds off for these projects.

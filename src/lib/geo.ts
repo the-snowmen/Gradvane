@@ -69,14 +69,26 @@ export function labelSpot(at: [number, number], width: number, dots: readonly [n
   return spots[covered.indexOf(Math.min(...covered))]
 }
 
+/** The farthest a school's dot is moved from the school, in miles. */
+export const MOST_MILES = 5
+
+/**
+ * How far spread may move a school's dot at a zoom, in pixels: twice the gap between dots, and no
+ * more than MOST_MILES. Zoomed out to the whole US a mile is under a fifth of a pixel, so each dot
+ * stays on its school, and a town on the coast is not pushed out to sea.
+ */
+export const mostShift = (gap: number, pixelsPerMile: number): number => Math.min(gap * 2, MOST_MILES * pixelsPerMile)
+
 /**
  * Moves points that are closer than `gap` apart, so each can be seen and pressed.
  * `fixed`, if there is one, stays where it is and pushes the others away. No point moves
- * farther than `most`, so a crowded city stays in its place. Points are looked up in a grid
+ * farther than `most`, so a crowded city stays in its place; under a pixel, none moves.
+ * Points are looked up in a grid
  * of cells `gap` wide, so a thousand points take milliseconds. It runs when a zoom of the map
  * ends, so the points are kept in typed arrays and nothing is made anew for each point.
  */
 export function spread(points: readonly [number, number][], fixed: [number, number] | null, gap: number, most = gap * 2): [number, number][] {
+  if (most < 1) return points.map(([px, py]) => [px, py])
   const n = points.length
   // Where each point starts, where it is now, and where it was at the start of a round.
   const [fromX, fromY, x, y, beforeX, beforeY] = Array.from({ length: 6 }, () => new Float64Array(n))

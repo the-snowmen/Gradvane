@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObje
 import { createPortal } from 'react-dom'
 
 import type { Place } from '../data/types'
-import { boundsOf, labelSpot, spread } from '../lib/geo'
+import { boundsOf, labelSpot, milesBetween, mostShift, spread } from '../lib/geo'
 import { stepOf } from '../lib/pay'
 import { townOf } from '../lib/placeSearch'
 import { hasFigure, type Near } from '../lib/programs'
@@ -199,7 +199,8 @@ function Schools({ map, theme, ring, place, near, all = false, focus, selected, 
 
   // How far each school's dot is moved from it, in pixels, by its id. Schools of one town are
   // moved apart by a number of pixels that depends on the zoom only: it is worked out when a
-  // zoom ends, and while the map zooms the dots keep the gaps they had.
+  // zoom ends, and while the map zooms the dots keep the gaps they had. No dot is moved farther
+  // than MOST_MILES from its school, so zoomed out each one sits on its school.
   const shifts = useRef(new Map<string, [number, number]>())
 
   // What the handlers of the pointer read, so they are not added again for every change.
@@ -215,7 +216,10 @@ function Schools({ map, theme, ring, place, near, all = false, focus, selected, 
     }
     const start = place ? xy(place.lon, place.lat) : null
     const spots = near.map((program) => xy(program.lon, program.lat))
-    const apart = spread(spots, start, r * 2 + 3)
+    // Pixels in a mile at the middle of the map, from a tenth of a degree north.
+    const { lng, lat } = map.getCenter()
+    const mile = (xy(lng, lat)[1] - xy(lng, lat + 0.1)[1]) / milesBetween({ lat, lon: lng }, { lat: lat + 0.1, lon: lng })
+    const apart = spread(spots, start, r * 2 + 3, mostShift(r * 2 + 3, mile))
     const by = apart.map(([x, y], i): [number, number] => [Math.round((x - spots[i][0]) * 10) / 10, Math.round((y - spots[i][1]) * 10) / 10])
     shifts.current = new Map(near.map((program, i) => [program.id, by[i]]))
     const name = nameRef.current

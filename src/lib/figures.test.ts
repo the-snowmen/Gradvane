@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { aidOf, areas, campusesOf, costOf, majorOf, majors, payOf, schools, states, taughtAt, towns, usWork, workIn } from '../data/files'
 import type { Place } from '../data/types'
-import { boundsOf, circle, labelSpot, milesBetween, spread } from './geo'
+import { MOST_MILES, boundsOf, circle, labelSpot, milesBetween, mostShift, spread } from './geo'
 import { RANGES, chartScale, dollars, hundreds, listScale, money, stepOf } from './pay'
 import { longerDistance, measured, programsOf, rated, shortName, withPay, within, type Near } from './programs'
 import { areaOf, findTowns, placeAt } from './placeSearch'
@@ -28,6 +28,20 @@ describe('distance', () => {
     expect(west).toBeLessThan(LA_CROSSE.lon)
     expect(east).toBeGreaterThan(LA_CROSSE.lon)
     expect(north - south).toBeCloseTo(200 / 69.1, 1)
+  })
+
+  it('moves no dot farther than 5 miles from its school, and none on a map of the whole US', () => {
+    expect(MOST_MILES).toBe(5)
+    // 100 miles around La Crosse: about 2.8 px in a mile, so 14 px in place of twice the gap of 19.
+    expect(mostShift(19, 2.8)).toBe(14)
+    expect(mostShift(19, 20)).toBe(38)
+    // The whole US: about 0.18 px in a mile, so under a pixel, and nothing moves.
+    expect(mostShift(11, 0.18)).toBeLessThan(1)
+    const town: [number, number][] = [[100, 100], [100, 100], [103, 101]]
+    expect(spread(town, [100, 100], 11, 0.9)).toEqual(town)
+    const near = spread(town, null, 11, 14)
+    expect(Math.hypot(near[0][0] - near[1][0], near[0][1] - near[1][1])).toBeGreaterThan(10)
+    for (const [i, [x, y]] of near.entries()) expect(Math.hypot(x - town[i][0], y - town[i][1])).toBeLessThanOrEqual(14.001)
   })
 
   it('moves dots in one spot apart, and not far', () => {

@@ -104,7 +104,7 @@ const mapDots = (page) =>
       .filter((feature) => feature.properties.school)
       .map(({ geometry, properties: { school, kind, faint, dx, dy } }) => {
         const at = map.project(geometry.coordinates)
-        return { id: school, kind, faint, x: left + at.x + dx, y: top + at.y + dy }
+        return { id: school, kind, faint, dx, dy, x: left + at.x + dx, y: top + at.y + dy }
       })
   })
 
@@ -153,6 +153,8 @@ async function desktop(browser, colorScheme) {
   await page.locator('button.row').first().waitFor()
   check((await count(page)) === '13 schools teach it 12 show pay About 550 graduates with federal aid', 'a link opens on accounting near La Crosse, 13 schools, and says how many graduates the pay is for')
   check((await rows(page)) === 13 && (await mapDots(page)).length === 13, 'the list and the map have the same 13 schools')
+  const moved = (await mapDots(page)).map((dot) => Math.hypot(dot.dx, dot.dy))
+  check(moved.some((far) => far > 3) && Math.max(...moved) <= 15, `the dots of one town are moved apart, by no more than 5 miles: at most ${Math.max(...moved).toFixed(1)} px`)
   const card = page.locator('.here')
   check((await card.innerText()).replace(/\s+/g, ' ').startsWith('Working in Wisconsin Accounting graduates from any school, ages 24 to 28 $64,000 WI $67,000 all states No clear difference'), 'the Wisconsin line shows $64,000 beside the figure for the same people in all states, from any school')
   const parts = await card.locator('.here__part').evaluateAll((spans) => spans.map((span) => span.getClientRects().length))
@@ -784,6 +786,7 @@ async function wholeUS(browser, colorScheme) {
   await page.locator('button.row').first().waitFor()
   check((await count(page)) === '948 schools teach it 666 show pay About 54,500 graduates with federal aid', 'the page opens on every school in the US')
   check((await rows(page)) === 666 && (await mapDots(page)).length === 666, 'the list and the map leave out the schools without pay')
+  check((await mapDots(page)).every((dot) => dot.dx === 0 && dot.dy === 0), 'zoomed out to the whole US, every dot is on its school, none out at sea')
   check((await page.locator('.say--across').innerText()).startsWith('8 of 10 schools have a median between $58,000 and $96,000.'), 'it says where 8 of 10 schools are')
   // The bars are drawn once the chart's width is measured.
   await page.locator('.spread rect.spread__bar').first().waitFor()

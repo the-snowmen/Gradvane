@@ -18,6 +18,7 @@ another, and never run git from the parent folder.
 | `Prospect Atlas/` | Businesses near a modeled network, Dane County (DuckDB-WASM) |
 | `Isovell/` | Rust map-data engine (native and WebAssembly) that the apps share. It has no site of its own. |
 | `Mapvane/` | KML/KMZ viewer built on Isovell (TypeScript, MapLibre). |
+| `Isovell Construct/` | Simple 3D models of real buildings, built from their footprints and shown on a map (Rust, SQLite, MapLibre). |
 | `Gradvane/` | What college graduates earn, by major and place (Python and DuckDB pipeline, React, MapLibre) |
 | `Drafting Table/` | Private local design workbench. Never deployed. |
 
@@ -125,7 +126,7 @@ asked to use a private work repository as a reference, do not open its source; s
 
 ## Working rules
 
-- Isovell, Mapvane, Gradvane, Portfolio Map, Overture Explorer and Prospect Atlas use `dev` for finished
+- Isovell, Isovell Construct, Mapvane, Gradvane, Portfolio Map, Overture Explorer and Prospect Atlas use `dev` for finished
   changes and `main` for production releases. Commit small, tested changes to `dev`. For work that spans several
   commits, branch from `dev` using names like `feat/layer-summary`, `fix/legend`
   or `docs/release-guide`. Commit locally on that branch, test, then merge into

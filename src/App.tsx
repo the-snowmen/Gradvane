@@ -13,6 +13,7 @@ import { useTheme, type ThemeChoice } from './lib/theme'
 import { START, hides, isWhole, readState, writeState, type AppState } from './lib/urlState'
 import { NARROW_QUERY, SHEET_QUERY, useMediaQuery } from './lib/useMediaQuery'
 import { sheetVisible, useSheetDrag } from './lib/useSheetDrag'
+import { useSize } from './lib/useSize'
 import { valueOf } from './lib/spread'
 import { ALL_FIGURES, AWAY, FIGURES, LAST_NOTES, acrossLine, allCountLine, awayLine, countLine, coversLine, noWorkLine, offerLine, rateLine, rateNote, spreadLine, usFigure } from './lib/wording'
 import { MapView, type Inset } from './map/MapView'
@@ -29,8 +30,6 @@ import { SchoolList } from './ui/SchoolList'
 import { SchoolPage } from './ui/SchoolPage'
 import { StateCard } from './ui/StateCard'
 
-/** The panel's width with the gaps on both sides of it. app.css has the same numbers. */
-const PANEL = 620 + 2 * 16
 /** The height of the key over the map, with the gap above it. */
 const KEY = 64
 const NOTHING: readonly Near[] = []
@@ -209,6 +208,20 @@ export function App() {
   )
 
   // ---- what the map must keep clear of ------------------------------------------ //
+  // On a wide screen the panel can be put away, so the map has the whole window. Not kept: it is back on the next visit.
+  const [folded, setFolded] = useState(false)
+  const panelRef = useRef<HTMLElement>(null)
+  // The panel's width comes from the window's (app.css), so it is measured rather than known here.
+  const panelWidth = useSize(panelRef).width
+  // The focus moves to the button that undoes it, as the pressed one is gone. Not on the first draw.
+  const foldRef = useRef<HTMLButtonElement>(null)
+  const unfoldRef = useRef<HTMLButtonElement>(null)
+  const foldSeen = useRef(folded)
+  useEffect(() => {
+    if (foldSeen.current === folded) return
+    foldSeen.current = folded
+    ;(folded ? unfoldRef : foldRef).current?.focus()
+  }, [folded])
   const [height, setHeight] = useState(window.innerHeight)
   useEffect(() => {
     const onResize = () => setHeight(window.innerHeight)
@@ -217,7 +230,7 @@ export function App() {
   }, [])
   // Pulled all the way up, the sheet leaves too little of the map to fit anything in.
   const shownSheet = sheetVisible(sheet.detent === 'full' ? 'half' : sheet.detent, height)
-  const inset = useMemo((): Inset => (sheetLayout ? { top: 80, left: 0, bottom: shownSheet } : { top: KEY, left: PANEL - 16, bottom: 0 }), [sheetLayout, shownSheet])
+  const inset = useMemo((): Inset => (sheetLayout ? { top: 80, left: 0, bottom: shownSheet } : { top: KEY, left: folded ? 0 : panelWidth, bottom: 0 }), [sheetLayout, shownSheet, folded, panelWidth])
 
   const changeRef = useRef<HTMLDialogElement>(null)
   const [openField, setOpenField] = useState<'major' | 'from' | null>(null)
@@ -286,7 +299,14 @@ export function App() {
     <div className="name">
       <h1>Gradvane</h1>
       <span>College earnings by major</span>
-      <span className="name__tools">{themeMenu}</span>
+      <span className="name__tools">
+        {!sheetLayout && (
+          <button type="button" className="btn btn--icon btn--quiet" ref={foldRef} aria-label="Hide the panel" title="Hide the panel" onClick={() => setFolded(true)}>
+            <Icon name="panel" />
+          </button>
+        )}
+        {themeMenu}
+      </span>
     </div>
   )
   const views = (
@@ -481,7 +501,7 @@ export function App() {
   )
 
   return (
-    <div className="stage">
+    <div className={folded && !sheetLayout ? 'stage is-folded' : 'stage'}>
       <MapView
         theme={theme}
         place={page ? null : from}
@@ -519,7 +539,13 @@ export function App() {
         </header>
       )}
 
-      <main className="panel" data-detent={sheet.detent} style={sheet.style}>
+      {folded && !sheetLayout && (
+        <button type="button" className="btn unfold" ref={unfoldRef} onClick={() => setFolded(false)}>
+          <Icon name="panel" />
+          Show list
+        </button>
+      )}
+      <main className="panel" ref={panelRef} data-detent={sheet.detent} style={sheet.style} hidden={folded && !sheetLayout}>
         {sheetLayout && (
           <button
             type="button"

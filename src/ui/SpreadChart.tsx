@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef } from 'react'
 
 import { money, stepOf } from '../lib/pay'
 import { shortName, type Near } from '../lib/programs'
 import { ADMITS_BARS, MEASURES, MEASURE_NAMES, counts, middle, payBars, rowsOf, valueOf, type Measure } from '../lib/spread'
+import { useSize } from '../lib/useSize'
 import { halfAdmitLine } from '../lib/wording'
 import { Dot } from './Dot'
 
@@ -36,14 +37,7 @@ interface Props {
 /** How the schools of a major spread: a bar for each range of pay or of admission rate, and a dot for each school in the list. */
 export function SpreadChart({ measure, onMeasure, all, counted, listed, us, caption, shown, onSelect, onPoint }: Props) {
   const boxRef = useRef<HTMLDivElement>(null)
-  const [width, setWidth] = useState(0)
-  useEffect(() => {
-    const box = boxRef.current
-    if (!box) return
-    const watch = new ResizeObserver(() => setWidth(box.clientWidth))
-    watch.observe(box)
-    return () => watch.disconnect()
-  }, [])
+  const { width } = useSize(boxRef)
 
   const pay = measure !== 'admits'
   const scale = useMemo(() => (pay ? payBars(all) : ADMITS_BARS), [pay, all])

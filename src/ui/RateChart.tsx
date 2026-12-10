@@ -1,9 +1,10 @@
-import { memo, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
+import { memo, useMemo, useRef, type PointerEvent } from 'react'
 
 import type { AdmissionGroup } from '../data/types'
 import { along } from '../lib/axis'
 import { chartScale, money, shortMoney, stepOf } from '../lib/pay'
 import type { Near, Rated } from '../lib/programs'
+import { useSize } from '../lib/useSize'
 import { Dot } from './Dot'
 import { KeyItem } from './Key'
 import { SchoolTip } from './SchoolTip'
@@ -31,15 +32,7 @@ const within = (college: Near, miles: number | null): boolean => miles === null 
 
 export function RateChart({ colleges, groups, miles, narrow, selected, pointed, filedUnder, onSelect, onPoint }: Props) {
   const boxRef = useRef<HTMLDivElement>(null)
-  const [size, setSize] = useState({ width: 0, height: 0 })
-  useEffect(() => {
-    const box = boxRef.current
-    if (!box) return
-    const watch = new ResizeObserver(() => setSize({ width: box.clientWidth, height: box.clientHeight }))
-    watch.observe(box)
-    return () => watch.disconnect()
-  }, [])
-  const { width, height } = size
+  const { width, height } = useSize(boxRef)
 
   const scale = useMemo(() => chartScale(colleges.map((college) => college.year4)), [colleges])
   const spots = useMemo(

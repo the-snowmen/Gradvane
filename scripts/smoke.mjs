@@ -968,6 +968,42 @@ async function themeChoice(browser) {
   await page.close()
 }
 
+async function folding(browser) {
+  console.log('the panel along the edge')
+  for (const [width, wide] of [[1280, 640], [1920, 768]]) {
+    const page = await browser.newPage({ viewport: { width, height: 800 }, colorScheme: 'light' })
+    await page.goto(`${ORIGIN}/${LA_CROSSE}`)
+    await page.locator('button.row').first().waitFor()
+    const panel = await page.locator('.panel').boundingBox()
+    check(panel.x === 0 && panel.y === 0 && Math.round(panel.width) === wide && panel.height === 800, `at ${width} pixels the panel runs down the left edge, ${wide} wide: ${Math.round(panel.width)}`)
+    const key = await page.locator('.paykey--map').boundingBox()
+    check(key.x >= wide + 8 && key.x <= wide + 16, `the key sits beside the panel: ${Math.round(key.x)}`)
+    if (width !== 1280) {
+      await page.close()
+      continue
+    }
+    await settled(page)
+    const before = await page.locator('.ring').boundingBox()
+    await page.getByRole('button', { name: 'Hide the panel' }).click()
+    await settled(page)
+    const after = await page.locator('.ring').boundingBox()
+    check((await page.locator('.panel').isHidden()) && Math.abs(after.x + after.width / 2 - 640) < 24, `Hide the panel gives the map the whole window: the circle is centered at ${Math.round(after.x + after.width / 2)}, was ${Math.round(before.x + before.width / 2)}`)
+    check((await page.evaluate(() => document.activeElement?.textContent?.trim())) === 'Show list', 'the focus moves to Show list')
+    const moved = await page.locator('.paykey--map').boundingBox()
+    const unfold = await page.locator('.unfold').boundingBox()
+    check(moved.x >= unfold.x + unfold.width + 4, 'the key moves clear of Show list')
+    await shot(page, 'folded')
+    await page.keyboard.press('Enter')
+    // The map moves once the panel has its width again, a frame later.
+    await page.waitForTimeout(200)
+    await settled(page)
+    check((await page.locator('.panel').isVisible()) && (await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))) === 'Hide the panel', 'Show list brings the panel back, with the focus on its button')
+    const back = await page.locator('.ring').boundingBox()
+    check(Math.abs(back.x - before.x) < 4, `and the circle goes back beside it: ${Math.round(back.x)}, was ${Math.round(before.x)}`)
+    await page.close()
+  }
+}
+
 // Passes named after the command run alone, as in "npm run smoke -- theme phone". None runs every pass.
 const only = process.argv.slice(2)
 const run = (name) => only.length === 0 || only.includes(name)
@@ -984,6 +1020,7 @@ try {
     if (run('notes')) await notes(browser, colorScheme)
   }
   if (run('theme')) await themeChoice(browser)
+  if (run('fold')) await folding(browser)
   if (run('rare')) await rare(browser)
   if (run('trouble')) await trouble(browser)
   if (run('sizes')) await sizes(browser)

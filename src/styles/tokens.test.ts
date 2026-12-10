@@ -60,8 +60,9 @@ describe('design tokens', () => {
 
   it('the tokens the styles use all exist', () => {
     const used = new Set(sourceFiles(path.join(ROOT, 'src')).flatMap((file) => Array.from(readFileSync(file, 'utf8').matchAll(/var\((--[a-z0-9-]+)/g), (found) => found[1])))
-    // --sheet-ty is set from code while the app runs.
-    expect([...used].filter((name) => !dark.has(name) && name !== '--sheet-ty')).toEqual([])
+    // --sheet-ty is set from code while the app runs, and --side-w by app.css for the panel's width.
+    const own = new Set(['--sheet-ty', '--side-w'])
+    expect([...used].filter((name) => !dark.has(name) && !own.has(name))).toEqual([])
   })
 
   it('every font file the tokens name is in the fonts folder', () => {

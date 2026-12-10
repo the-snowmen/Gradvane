@@ -4,7 +4,8 @@ import { loadAreas, loadBase, loadCosts, loadPay, loadUsWork, loadWork, type Bas
 import type { Areas, ListCost, Major, Pay, Place, StateWork, UsWork } from './data/types'
 import { allCsv, listCsv, listFileName } from './lib/csv'
 import { US48, circle } from './lib/geo'
-import { inOrder, lastFor, menuOrders, orderFor, orderFrom, orderKey, orderName } from './lib/order'
+import { inOrder, lastFor, menuOrders, orderFor } from './lib/order'
+import { shortMoney } from './lib/pay'
 import { areaOf, stateOf, townOf } from './lib/placeSearch'
 import { saveText } from './lib/save'
 import { ALL_MAJORS, WHOLE_US, everySchool, hasFigure, longerDistance, measured, programsOf, rated, shortName, within, type Near } from './lib/programs'
@@ -14,15 +15,16 @@ import { NARROW_QUERY, SHEET_QUERY, useMediaQuery } from './lib/useMediaQuery'
 import { sheetVisible, useSheetDrag } from './lib/useSheetDrag'
 import { useSize } from './lib/useSize'
 import { valueOf } from './lib/spread'
-import { AWAY, CAUSE, CAUSE_WHY, SCORECARD, acrossLine, allCountStats, awayLine, countStats, coversLine, figureNotes, noWorkLine, offerLine, rateNote, rateSummary, spreadTitle, usFigure } from './lib/wording'
+import { AWAY, CAUSE, CAUSE_WHY, SCORECARD, acrossLine, allCountStats, allSheetStats, awayLine, countStats, sheetStats, coversLine, figureNotes, noWorkLine, offerLine, rateNote, rateSummary, spreadTitle, usFigure } from './lib/wording'
 import { MapView, type Inset } from './map/MapView'
 import { ALL_NAME, Fields } from './ui/Fields'
+import { FilterSheet } from './ui/FilterSheet'
 import { Finder } from './ui/Finder'
 import { Icon } from './ui/Icon'
 import { InfoPage, isInfo, type Info } from './ui/InfoPage'
 import { CountKey, PayKey } from './ui/Key'
 import { PanelFoot } from './ui/PanelFoot'
-import { PageTools, PanelHead } from './ui/PanelHead'
+import { PageMenu, PanelHead } from './ui/PanelHead'
 import { RateChart } from './ui/RateChart'
 import { SpreadChart } from './ui/SpreadChart'
 import { Rich } from './ui/Rich'
@@ -116,6 +118,10 @@ export function App() {
   }, [hasWork, workRead, stateCode, attempt])
   // Whether the card shows its details. Kept while the page is open.
   const [details, setDetails] = useState(false)
+  // On a phone: whether the chip of pay in the state is open, and the field over the list, and the sheet of order and filter.
+  const [chipOpen, setChipOpen] = useState(false)
+  const [searching, setSearching] = useState(false)
+  const [filtering, setFiltering] = useState(false)
   const hide = hides(state)
   // Tuition and net price of every school are one file, read when the last column first shows one of them.
   // A phone has no column for it and keeps the share who work in state. The address keeps the choice.
@@ -307,9 +313,90 @@ export function App() {
   const notes = rate && major ? [rateNote(major), `Source: ${SCORECARD}. More on the Data page.`] : figureNotes({ all: allMajors, state: work ? stateName : null, last })
   const [why, setWhy] = useState(false)
 
+  const stateCard = base && major && work && beside && from && (
+    <StateCard
+      major={major}
+      work={work}
+      us={usFigure(major, work, beside.us)}
+      state={base.states.states[stateCode]}
+      code={stateCode}
+      area={areaOf(from, beside.areas)}
+      open={details}
+      onOpen={setDetails}
+    />
+  )
+  const finder = base && (
+    <Finder
+      base={base}
+      major={major}
+      programs={byId}
+      value={focusName ?? (found && found === state.school ? shortName(base.schools.get(found)?.name ?? '') : '')}
+      onState={(code) => {
+        setFocus(code)
+        setFound(null)
+      }}
+      onSchool={(id) => {
+        setFocus(null)
+        setFound(id)
+        const program = byId.get(id)
+        const inList = program && area.includes(program) && (!hide || hasFigure(program, allMajors))
+        if (inList) change({ school: id })
+        else openPage(id)
+      }}
+      onClear={() => {
+        setFocus(null)
+        setFound(null)
+      }}
+    />
+  )
+  const hideName = allMajors ? 'Hide schools with nothing to compare' : 'Hide schools without pay'
+
+  // On a phone the sheet starts with the counts and pay in the state, then the views and the buttons over the list.
+  const usPay = major && work && beside ? usFigure(major, work, beside.us) : null
+  const findOpen = searching || focus !== null || found !== null
+  const sheetTop = (major || allMajors) && (
+    <>
+      <div className="sumline">
+        <Stats stats={allMajors ? allSheetStats(near) : sheetStats(near)} className="stats--sheet" testId={rate ? undefined : 'count'} />
+        {stateCard && work && (
+          <button type="button" className="chip chip--button" aria-expanded={chipOpen} onClick={() => setChipOpen(!chipOpen)}>
+            {stateCode} {shortMoney(work.median)}
+            {usPay && ` · US ${shortMoney(usPay.median)}`}
+          </button>
+        )}
+      </div>
+      {sheet.detent === 'peek' && keyOf(mapped)}
+      {chipOpen && stateCard}
+      <div className="sheetbar">
+        {!allMajors && (
+          <div className="seg seg--tabs" role="group" aria-label="View">
+            <button type="button" aria-pressed={state.view === 'near'} onClick={() => change({ view: 'near' })}>
+              {whole ? 'Whole US' : `Near ${town}`}
+            </button>
+            <button type="button" aria-pressed={state.view === 'rate'} onClick={() => change({ view: 'rate' })}>
+              By admission rate
+            </button>
+          </div>
+        )}
+        <span className="sheetbar__space" />
+        {!rate && area.length > 0 && (
+          <>
+            <button type="button" className={findOpen ? 'btn btn--icon is-open' : 'btn btn--icon'} aria-label="Find a school or a state" title="Find a school or a state" aria-expanded={findOpen} onClick={() => setSearching(!searching)}>
+              <Icon name="search" />
+            </button>
+            <button type="button" className="btn" onClick={() => setFiltering(true)}>
+              <Icon name="filter" />
+              Filter
+            </button>
+          </>
+        )}
+      </div>
+    </>
+  )
+
   const nearView = base && (major || allMajors) && (
     <>
-      <Stats stats={allMajors ? allCountStats(near) : countStats(near)} testId="count" />
+      {!sheetLayout && <Stats stats={allMajors ? allCountStats(near) : countStats(near)} testId="count" />}
       {major && coversLine(major, near) && (
         <p className="covers">
           <Rich text={coversLine(major, near)!} />
@@ -331,18 +418,7 @@ export function App() {
           </button>
         </div>
       )}
-      {major && work && beside && from && (
-        <StateCard
-          major={major}
-          work={work}
-          us={usFigure(major, work, beside.us)}
-          state={base.states.states[stateCode]}
-          code={stateCode}
-          area={areaOf(from, beside.areas)}
-          open={details}
-          onOpen={setDetails}
-        />
-      )}
+      {!sheetLayout && stateCard}
       {major && !work && !whole && from && <p className="covers no-work">{noWorkLine(major, stateName, hasWork)}</p>}
       {major?.across && whole && !focus && (
         <p className="say say--across">
@@ -364,49 +440,16 @@ export function App() {
           onPoint={setPointed}
         />
       )}
-      {sheetLayout && keyOf(mapped)}
-      {area.length > 0 && (
+      {area.length > 0 && !sheetLayout && (
         <div className="tools">
-          <Finder
-            base={base}
-            major={major}
-            programs={byId}
-            value={focusName ?? (found && found === state.school ? shortName(base.schools.get(found)?.name ?? '') : '')}
-            onState={(code) => {
-              setFocus(code)
-              setFound(null)
-            }}
-            onSchool={(id) => {
-              setFocus(null)
-              setFound(id)
-              const program = byId.get(id)
-              const inList = program && area.includes(program) && (!hide || hasFigure(program, allMajors))
-              if (inList) change({ school: id })
-              else openPage(id)
-            }}
-            onClear={() => {
-              setFocus(null)
-              setFound(null)
-            }}
-          />
+          {finder}
           <label>
             <input type="checkbox" checked={hide} onChange={(event) => change({ hide: event.target.checked })} />
-            {allMajors ? 'Hide schools with nothing to compare' : 'Hide schools without pay'}
+            {hideName}
           </label>
-          {narrow && (
-            <label>
-              Sort by
-              <select value={orderKey(order)} onChange={(event) => change({ order: orderFrom(event.target.value) ?? order })}>
-                {menuOrders(order, whole, last, allMajors).map((choice) => (
-                  <option key={orderKey(choice)} value={orderKey(choice)}>
-                    {orderName(choice)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
         </div>
       )}
+      {area.length > 0 && sheetLayout && findOpen && <div className="tools">{finder}</div>}
       {near.length > 0 && shown.length === 0 && (
         <p className="say">{allMajors ? 'No school here has a major with earnings to compare, so there is nothing left to list.' : 'No school here shows pay, so there is nothing left to list.'}</p>
       )}
@@ -510,13 +553,13 @@ export function App() {
         <header className="summary">
           <span>
             <b>{page ? shortName(page.name) : (major?.name ?? (allMajors ? ALL_NAME : 'Gradvane'))}</b>
-            <span>{page ? 'All majors' : where}</span>
+            <span>{page ? 'All majors' : whole ? 'Whole US' : `Near ${from!.label} · ${miles} miles`}</span>
           </span>
           <span className="summary__tools">
-            <PageTools theme={themeChoice} onTheme={chooseTheme} onInfo={openInfo} />
-            <button type="button" className="button button--tap" disabled={!fields} onClick={() => changeRef.current?.showModal()}>
+            <button type="button" className="btn" disabled={!fields} onClick={() => changeRef.current?.showModal()}>
               Change
             </button>
+            <PageMenu theme={themeChoice} onTheme={chooseTheme} onInfo={openInfo} />
           </span>
         </header>
       )}
@@ -583,7 +626,7 @@ export function App() {
                 </p>
               ) : (
                 <>
-                  {tabs}
+                  {sheetLayout ? sheetTop : tabs}
                   <div className="panel__scroll">{rate ? rateView : nearView}</div>
                   <PanelFoot notes={notes} onData={() => openInfo('data')} onDownload={rate ? null : download} />
                 </>
@@ -593,6 +636,19 @@ export function App() {
         </div>
       </main>
 
+      {sheetLayout && (
+        <FilterSheet
+          open={filtering}
+          onClose={() => setFiltering(false)}
+          orders={menuOrders(order, whole, last, allMajors)}
+          order={order}
+          onOrder={(next) => change({ order: next })}
+          hideName={hideName}
+          hide={hide}
+          onHide={(next) => change({ hide: next })}
+          shown={shown.length}
+        />
+      )}
       {sheetLayout && (
         <dialog className="change" ref={changeRef} aria-label="Change the search" data-open={openField ?? undefined}>
           <div className="change__top">

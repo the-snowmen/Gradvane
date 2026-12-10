@@ -15,9 +15,9 @@ import {
 
 export type Detent = 'peek' | 'half' | 'full'
 const ORDER: Detent[] = ['peek', 'half', 'full']
-export const PEEK_PX = 128 // strip left showing in the peek state
+export const PEEK_PX = 150 // strip left showing in the peek state: the counts and the key
 export const SHEET_VH = 0.88 // sheet height as a fraction of the viewport
-const HALF = 0.28 // how far down the sheet's top edge sits at half, which leaves the map 40% of the screen
+const HALF = 0.32 // how far down the sheet's top edge sits at half, which leaves the map 44% of the screen
 const FLICK = 6 // px in the last move that counts as a flick
 
 function detentY(detent: Detent, h: number): number {

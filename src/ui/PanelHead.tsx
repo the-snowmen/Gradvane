@@ -20,8 +20,26 @@ interface Tools {
   onInfo: (page: Info) => void
 }
 
-/** The theme, and the pages about the app. In the panel's heading, or over the map on a phone. */
-export function PageTools({ theme, onTheme, onInfo }: Tools) {
+/** The theme, and the pages about the app, in one menu: over the map on a phone. */
+export function PageMenu({ theme, onTheme, onInfo }: Tools) {
+  return (
+    <Menu
+      buttonClass="btn btn--icon btn--quiet"
+      name="Theme, about, data"
+      menuName="Theme, about, data"
+      heading="Theme"
+      choices={[
+        ...THEMES.map(([key, label, icon]) => ({ key, label, icon, checked: key === theme, onPick: () => onTheme(key) })),
+        ...PAGES.map((page, i) => ({ key: page, label: INFO[page], section: i === 0 ? '' : undefined, onPick: () => onInfo(page) })),
+      ]}
+    >
+      <Icon name="more" />
+    </Menu>
+  )
+}
+
+/** The theme, and the pages about the app, in two menus: in the panel's heading. */
+function PageTools({ theme, onTheme, onInfo }: Tools) {
   return (
     <>
       <Menu

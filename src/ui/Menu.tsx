@@ -13,6 +13,8 @@ export interface MenuChoice {
   icon?: IconName
   /** Set for one of several where one is in use: it is marked, and the menu opens on it. */
   checked?: boolean
+  /** Starts a part of the list: a line over it, and this heading when it has words. */
+  section?: string
   onPick: () => void
 }
 
@@ -101,7 +103,12 @@ export function Menu({ name, menuName, heading, choices, buttonClass, children, 
                 {heading}
               </p>
             )}
-            {choices.map((choice) => (
+            {choices.map((choice) => [
+              choice.section !== undefined && (
+                <p key={`${choice.key}-section`} className="menu__section" aria-hidden="true">
+                  {choice.section}
+                </p>
+              ),
               <button
                 key={choice.key}
                 type="button"
@@ -115,8 +122,8 @@ export function Menu({ name, menuName, heading, choices, buttonClass, children, 
                 {choice.icon && <Icon name={choice.icon} />}
                 <span>{choice.label}</span>
                 {choice.checked && <Icon name="check" size={14} />}
-              </button>
-            ))}
+              </button>,
+            ])}
           </div>,
           document.body,
         )}

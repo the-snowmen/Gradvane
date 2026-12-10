@@ -71,8 +71,13 @@ npm run smoke -- theme phone     # only the passes named: desktop, phone, whole,
   $90,000, and $90,000 or more. They are the same for every major and place, so a color
   always means the same pay. The figure as shown, rounded to $1,000, decides.
 - Pressing a column's name sorts the list by it, and pressing it again turns the order
-  around. A phone has a menu instead. Schools that show no pay come last in every order, and
-  a check box hides them from the list and the map.
+  around. Schools that show no pay come last in every order, and a check box hides them from
+  the list and the map.
+- On a phone the list is a sheet over the map. Halfway open it starts with the count and the
+  pay in the state as a chip that opens the whole line, then the two views, a search button
+  and Filter, then the schools. Filter opens a sheet of its own with the order and the switch
+  that hides schools without pay. Lowered, the sheet shows the count and the key. The bar over
+  the map has Change and one menu for the theme and the pages about the app.
 - A right-click on the map, or a press and hold on a phone, offers to use that spot as the
   place. The spot takes the name of the nearest town, and the town's state decides the pay card.
   On a wide screen a tip over the map says so, until it is closed or the map is right-clicked.

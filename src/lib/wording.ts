@@ -46,6 +46,18 @@ export function countStats(near: readonly Near[]): Stat[] {
   return stats
 }
 
+/** The counts at the top of the sheet on a phone, shorter: "13 schools", "12 show pay". */
+export function sheetStats(near: readonly Near[]): Stat[] {
+  const [schools, paid] = countStats(near)
+  return [{ ...schools, label: near.length === 1 ? 'school' : 'schools' }, paid]
+}
+
+/** The same for the list of all majors: "37 schools", "35 have majors to compare". */
+export function allSheetStats(near: readonly Pick<School, 'compared'>[]): Stat[] {
+  const [schools, compared] = allCountStats(near)
+  return [schools, { ...compared, label: compared.value === '1' ? 'has majors to compare' : 'have majors to compare' }]
+}
+
 /** The same for the list of all majors: "37 · schools", "35 · have a major with earnings to compare". */
 export function allCountStats(near: readonly Pick<School, 'compared'>[]): Stat[] {
   const compared = near.filter((school) => school.compared > 0).length

@@ -1,6 +1,7 @@
 // Draws the picture a link to Gradvane shows when it is shared: the map of every school that
 // teaches accounting, in its pay colors, with the name, the line under it and the page's
-// description on the left. Picked in the Drafting Table layout gradvane-share-and-degree-2026-12-10.
+// description on the left, and the map's credits in the corner. Picked in the Drafting Table
+// layout gradvane-share-and-degree-2026-12-10.
 //
 //   npm run build && npm run share
 //
@@ -74,7 +75,13 @@ try {
       text('div', 'color: var(--gv-ink-2); font: 400 30px / 1.25 var(--gv-sans)', document.querySelector('.name span').textContent),
       text('div', 'color: var(--gv-ink-3); font: 400 22px / 1.4 var(--gv-sans)', meta('description')),
     )
-    words.append(column, text('div', 'position: absolute; left: 64px; bottom: 44px; color: var(--gv-ink-3); font: 500 20px / 1 var(--gv-sans)', new URL(meta('og:url')).host))
+    // The map's own credits, as the page shows them, since the picture is a map too.
+    const credits = document.querySelector('.maplibregl-ctrl-attrib-inner')?.textContent.trim() ?? ''
+    words.append(
+      column,
+      text('div', 'position: absolute; left: 64px; bottom: 44px; color: var(--gv-ink-3); font: 500 20px / 1 var(--gv-sans)', new URL(meta('og:url')).host),
+      text('div', 'position: absolute; right: 10px; bottom: 8px; padding: 2px 6px; border-radius: 3px; background: var(--gv-surface); color: var(--gv-ink-3); font-size: 11px', credits),
+    )
     document.body.append(words)
     return Promise.all([document.fonts.ready, icon.decode()])
   })

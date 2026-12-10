@@ -28,6 +28,7 @@ npm run typecheck
 npm run lint
 npm test
 npm run build && npm run smoke   # drives the installed Chrome, saves screenshots in scripts/out/
+npm run smoke -- theme phone     # only the passes named: desktop, phone, whole, all, notes, theme, rare, trouble, sizes
 ```
 
 ## How the app works
@@ -75,7 +76,10 @@ npm run build && npm run smoke   # drives the installed Chrome, saves screenshot
 - A right-click on the map, or a press and hold on a phone, offers to use that spot as the
   place. The spot takes the name of the nearest town, and the town's state decides the pay card.
   On a wide screen a tip over the map says so, until it is closed or the map is right-clicked.
-  The browser remembers that, and nothing else.
+- The theme button in the panel's heading offers Match this device, Light and Dark. Light or
+  dark wins over the device's setting.
+- The browser remembers two things, and nothing else: that the tip was closed, and a theme of
+  light or dark (`gradvane.theme`). Match this device forgets the theme.
 - The pay card is short: the state's figure, the US figure for the same people, and how they
   compare. "Details" opens the ranges, the number of people, what half earn and the prices.
 - On a wide screen a chart over the list shows how the schools of the major spread. A bar

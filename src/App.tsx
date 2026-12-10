@@ -9,7 +9,7 @@ import { areaOf, stateOf, townOf } from './lib/placeSearch'
 import { saveText } from './lib/save'
 import { lowerFirst } from './lib/words'
 import { ALL_MAJORS, WHOLE_US, everySchool, hasFigure, longerDistance, measured, programsOf, rated, shortName, within, type Near } from './lib/programs'
-import { useTheme } from './lib/theme'
+import { useTheme, type ThemeChoice } from './lib/theme'
 import { START, hides, isWhole, readState, writeState, type AppState } from './lib/urlState'
 import { NARROW_QUERY, SHEET_QUERY, useMediaQuery } from './lib/useMediaQuery'
 import { sheetVisible, useSheetDrag } from './lib/useSheetDrag'
@@ -18,8 +18,10 @@ import { ALL_FIGURES, AWAY, FIGURES, LAST_NOTES, acrossLine, allCountLine, awayL
 import { MapView, type Inset } from './map/MapView'
 import { ALL_NAME, Fields } from './ui/Fields'
 import { Finder } from './ui/Finder'
+import { Icon } from './ui/Icon'
 import { InfoLinks, InfoPage, isInfo, type Info } from './ui/InfoPage'
 import { CountKey, PayKey } from './ui/Key'
+import { Menu } from './ui/Menu'
 import { RateChart } from './ui/RateChart'
 import { SpreadChart } from './ui/SpreadChart'
 import { Rich } from './ui/Rich'
@@ -32,9 +34,15 @@ const PANEL = 620 + 2 * 16
 /** The height of the key over the map, with the gap above it. */
 const KEY = 64
 const NOTHING: readonly Near[] = []
+/** The theme menu's choices, in its order. */
+const THEMES = [
+  ['auto', 'Match this device', 'monitor'],
+  ['light', 'Light', 'sun'],
+  ['dark', 'Dark', 'moon'],
+] as const satisfies readonly (readonly [ThemeChoice, string, 'monitor' | 'sun' | 'moon'])[]
 
 export function App() {
-  const theme = useTheme()
+  const { theme, choice: themeChoice, choose: chooseTheme } = useTheme()
   const sheetLayout = useMediaQuery(SHEET_QUERY)
   const narrow = useMediaQuery(NARROW_QUERY)
   const sheet = useSheetDrag(sheetLayout)
@@ -263,10 +271,22 @@ export function App() {
     />
   )
 
+  const themeMenu = (
+    <Menu
+      buttonClass="btn btn--icon btn--quiet"
+      name="Theme"
+      menuName="Theme"
+      heading="Theme"
+      choices={THEMES.map(([key, label, icon]) => ({ key, label, icon, checked: key === themeChoice, onPick: () => chooseTheme(key) }))}
+    >
+      <Icon name="theme" />
+    </Menu>
+  )
   const name = (
     <div className="name">
       <h1>Gradvane</h1>
       <span>College earnings by major</span>
+      <span className="name__tools">{themeMenu}</span>
     </div>
   )
   const views = (

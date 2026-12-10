@@ -7,7 +7,12 @@
     <meta name="theme-color" content="#0b1017" />
     <script>
       {
-        const dark = matchMedia('(prefers-color-scheme: dark)').matches
+        // A choice made in the theme menu wins over the device. src/lib/theme.ts uses the same key.
+        let chosen = null
+        try {
+          chosen = localStorage.getItem('gradvane.theme')
+        } catch {}
+        const dark = chosen === 'dark' || (chosen !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
         document.documentElement.dataset.theme = dark ? 'dark' : 'light'
         document.querySelector('meta[name="theme-color"]').content = dark ? '#0b1017' : '#f6f8f7'
       }

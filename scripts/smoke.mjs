@@ -936,20 +936,57 @@ async function sizes(browser) {
   }
 }
 
+async function themeChoice(browser) {
+  console.log('the theme menu')
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, colorScheme: 'light' })
+  const problems = []
+  watch(page, problems)
+  await page.goto(`${ORIGIN}/${LA_CROSSE}`)
+  await page.locator('button.row').first().waitFor()
+  const theme = () => page.evaluate(() => document.documentElement.dataset.theme)
+  check((await theme()) === 'light', 'with no choice the page follows a light device')
+  await page.getByRole('button', { name: 'Theme' }).click()
+  const menu = page.getByRole('menu', { name: 'Theme' })
+  check((await menu.getByRole('menuitemradio').allInnerTexts()).join(' | ') === 'Match this device | Light | Dark', 'the theme menu offers the device, light and dark')
+  check((await menu.getByRole('menuitemradio', { checked: true }).innerText()) === 'Match this device', 'and marks the device as the choice')
+  await shot(page, 'theme-menu')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  check((await theme()) === 'dark' && (await menu.count()) === 0, 'arrow keys and Enter choose dark, and the menu closes')
+  check((await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))) === 'Theme', 'the focus goes back to the button')
+  await page.reload()
+  check((await theme()) === 'dark', 'the browser remembers dark on a light device')
+  await page.locator('button.row').first().waitFor()
+  await page.getByRole('button', { name: 'Theme' }).click()
+  await menu.getByRole('menuitemradio', { name: 'Match this device' }).click()
+  check((await theme()) === 'light' && (await page.evaluate(() => localStorage.getItem('gradvane.theme'))) === null, 'Match this device follows the device again and forgets the choice')
+  await page.getByRole('button', { name: 'Theme' }).click()
+  await page.keyboard.press('Escape')
+  check((await menu.count()) === 0, 'Escape closes the menu')
+  check(problems.length === 0, `no errors: ${problems.join('; ')}`)
+  await page.close()
+}
+
+// Passes named after the command run alone, as in "npm run smoke -- theme phone". None runs every pass.
+const only = process.argv.slice(2)
+const run = (name) => only.length === 0 || only.includes(name)
+
 await mkdir(OUT, { recursive: true })
 const server = await startPreview()
 const browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
 try {
   for (const colorScheme of ['light', 'dark']) {
-    await desktop(browser, colorScheme)
-    await phone(browser, colorScheme)
-    await wholeUS(browser, colorScheme)
-    await allMajors(browser, colorScheme)
-    await notes(browser, colorScheme)
+    if (run('desktop')) await desktop(browser, colorScheme)
+    if (run('phone')) await phone(browser, colorScheme)
+    if (run('whole')) await wholeUS(browser, colorScheme)
+    if (run('all')) await allMajors(browser, colorScheme)
+    if (run('notes')) await notes(browser, colorScheme)
   }
-  await rare(browser)
-  await trouble(browser)
-  await sizes(browser)
+  if (run('theme')) await themeChoice(browser)
+  if (run('rare')) await rare(browser)
+  if (run('trouble')) await trouble(browser)
+  if (run('sizes')) await sizes(browser)
 } finally {
   await browser.close()
   server.kill()

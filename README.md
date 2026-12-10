@@ -83,7 +83,8 @@ npm run build && npm run smoke   # drives the installed Chrome, saves screenshot
   guesses which one a reader pays. "Details" opens the net price for five bands of family
   income. What graduates owe is a figure of its own beside it, with no ratio and no verdict.
 - The last column of the list can show the share who work in state, the net price, the debt
-  of the major's graduates at the school, or either tuition. The button beside its name opens
+  of the major's graduates at the school, the debt of all the school's graduates, or either
+  tuition. The button beside its name opens
   the choices. A phone keeps the share who work in state.
 - "Download this list (CSV)" at the foot of the list saves the schools listed, in the order
   shown, as a file made in the browser. It has the columns on screen, then the school's
@@ -117,7 +118,7 @@ A Python pipeline run offline turns eight public sources into small JSON files i
 | `majors/<id>.json` | One row for each school that teaches the major, with its pay and the debt of the major's graduates there |
 | `schools.json` | 2,142 schools: place, admission rate, how many campuses share its figures, and how many majors it teaches |
 | `schools/<id>.json` | One row for each major a school teaches, with how many graduates its pay is for, the campuses that share the school's figures, and what a year costs there, for its page |
-| `costs.json` | Tuition in and out of state and the net price of each school. Loaded when the list's last column first shows one of them |
+| `costs.json` | Tuition in and out of state, the net price and the debt of all graduates of each school. Loaded when the list's last column first shows one of them |
 | `states.json` | The price level of each state |
 | `areas.json` | The price level of each metro area, and the states it reaches into. Loaded with the first state |
 | `us.json` | Pay of young graduates in all states together, by major and by group of majors. Loaded with the first state |

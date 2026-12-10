@@ -368,7 +368,8 @@ describe('sentences', () => {
 
   it('round a net price and debt to $100, and never show a price under $0', () => {
     expect([dollars(12166), hundreds(16649), hundreds(16650), hundreds(-420)]).toEqual(['$12,166', '$16,600', '$16,700', '$0'])
-    expect(Object.values(LAST_NOTES).filter(Boolean)).toHaveLength(4)
+    expect(Object.values(LAST_NOTES).filter(Boolean)).toHaveLength(5)
+    expect(LAST_NOTES.debt).not.toBe(LAST_NOTES.debt_all)
   })
 
   it('show short distances', () => expect([0.2, 0.6, 69.7].map(milesText)).toEqual(['<1', '1', '70']))

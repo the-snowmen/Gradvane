@@ -14,7 +14,9 @@ from .validate import check, check_downloads
 SCHOOL_COLUMNS = ["id", "name", "city", "state", "lat", "lon", "admits", "campuses", "states", "majors"]
 ROW_COLUMNS = ["school", "code", "year1", "year4", "counted", "in_state", "debt"]
 # What the list can show in its last column for every school, read only when it is asked for.
-COST_COLUMNS = ["id", "tuition_in", "tuition_out", "net"]
+# `debt_all` is the debt of all the school's graduates, beside the debt of one major in a major's rows.
+COST_COLUMNS = ["id", "tuition_in", "tuition_out", "net", "debt_all"]
+COST_FROM = {"debt_all": "debt"}
 SCHOOL_ROW_COLUMNS = ["major", "year1", "year4", "counted"]
 
 
@@ -84,7 +86,7 @@ def build(out: Path = OUT, tables: Path = DOWNLOADS) -> None:
     for s in schools:
         s["majors"] = len(taught[s["id"]])
     write(out / "schools.json", table(SCHOOL_COLUMNS, [{**s, "lat": round(s["lat"], 5), "lon": round(s["lon"], 5)} for s in schools]))
-    write(out / "costs.json", table(COST_COLUMNS, [{"id": s["id"], **{k: (s["cost"] or {}).get(k) for k in COST_COLUMNS[1:]}} for s in schools]))
+    write(out / "costs.json", table(COST_COLUMNS, [{"id": s["id"], **{k: (s["cost"] or {}).get(COST_FROM.get(k, k)) for k in COST_COLUMNS[1:]}} for s in schools]))
     states = {abbr: {"name": name, "prices": levels[name]} for name, abbr in prices.STATES.items()}
     write(out / "states.json", {"price_year": int(year), "states": states})
 

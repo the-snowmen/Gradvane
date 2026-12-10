@@ -47,8 +47,8 @@ describe('the order of the list', () => {
     expect(menuOrders({ by: 'year1', up: true })).toHaveLength(7)
   })
 
-  it('has a last column that can show five figures, each with a name and an order', () => {
-    expect(LAST).toEqual(['in_state', 'net', 'debt', 'tuition_in', 'tuition_out'])
+  it('has a last column that can show six figures, each with a name and an order', () => {
+    expect(LAST).toEqual(['in_state', 'net', 'debt', 'debt_all', 'tuition_in', 'tuition_out'])
     for (const choice of LAST) expect([LAST_CHOICES[choice], COLUMNS[choice].name].every(Boolean)).toBe(true)
     expect([isLast('net'), isLast('year4'), isLast(null), isLast('constructor')]).toEqual([true, false, false, false])
     // A cost starts at the lowest, a share of graduates at the highest.
@@ -67,7 +67,8 @@ describe('the order of the list', () => {
 
   it('sorts by the tuition and net price of costs.json, which every school near Madison has', () => {
     const madison = near.find((program) => program.id === '240444')!
-    expect([madison.tuition_in, madison.tuition_out, madison.net, madison.debt]).toEqual([12166, 44191, 16600, 19500])
+    // The debt of the major's graduates, and beside it that of all the school's graduates.
+    expect([madison.tuition_in, madison.tuition_out, madison.net, madison.debt, madison.debt_all]).toEqual([12166, 44191, 16600, 19500, 18375])
     expect(inOrder(near, { by: 'tuition_out', up: true }).filter((program) => program.year4 !== null && program.tuition_out != null).map((program) => program.tuition_out)).toEqual(
       near.filter((program) => program.year4 !== null && program.tuition_out != null).map((program) => program.tuition_out!).toSorted((a, b) => a - b),
     )

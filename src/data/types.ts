@@ -103,6 +103,8 @@ export interface ListCost {
   tuition_in: number | null
   tuition_out: number | null
   net: number | null
+  /** Median federal debt of all the school's graduates who borrowed, whatever their major. */
+  debt_all: number | null
 }
 
 /** A school's row for one major. */

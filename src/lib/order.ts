@@ -3,7 +3,7 @@
 import { shortName, type Near } from './programs'
 
 /** What the last column of the list can show. */
-export const LAST = ['in_state', 'net', 'debt', 'tuition_in', 'tuition_out'] as const
+export const LAST = ['in_state', 'net', 'debt', 'debt_all', 'tuition_in', 'tuition_out'] as const
 export type Last = (typeof LAST)[number]
 export const isLast = (column: string | null): column is Last => (LAST as readonly string[]).includes(column ?? '')
 
@@ -12,6 +12,7 @@ export const LAST_CHOICES: Readonly<Record<Last, string>> = {
   in_state: 'Work in state',
   net: 'Net price',
   debt: 'Debt for this major',
+  debt_all: 'Debt, all majors',
   tuition_in: 'Tuition, in state',
   tuition_out: 'Tuition, out of state',
 }
@@ -35,7 +36,8 @@ export const COLUMNS: Record<Column, { name: string; up: string; down: string; f
   year4: { name: '4 years out', up: 'Lowest pay', down: 'Highest pay', first: 'down' },
   in_state: { name: 'Work in state', up: 'Fewest work in state', down: 'Most work in state', first: 'down' },
   net: { name: 'Net price', up: 'Lowest net price', down: 'Highest net price', first: 'up' },
-  debt: { name: 'Debt', up: 'Lowest debt', down: 'Highest debt', first: 'up' },
+  debt: { name: 'Debt, this major', up: 'Lowest debt for this major', down: 'Highest debt for this major', first: 'up' },
+  debt_all: { name: 'Debt, all majors', up: 'Lowest debt, all majors', down: 'Highest debt, all majors', first: 'up' },
   tuition_in: { name: 'In-state tuition', up: 'Lowest in-state tuition', down: 'Highest in-state tuition', first: 'up' },
   tuition_out: { name: 'Out-of-state tuition', up: 'Lowest out-of-state tuition', down: 'Highest out-of-state tuition', first: 'up' },
 }

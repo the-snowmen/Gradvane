@@ -168,14 +168,15 @@ function Head({ by, mark, over, order, onOrder }: {
 function lastText(program: Near, last: Last): string | null {
   const value = program[last] ?? null
   if (value === null) return null
-  return last === 'in_state' ? `${value}%` : last === 'net' || last === 'debt' ? hundreds(value) : dollars(value)
+  return last === 'in_state' ? `${value}%` : last === 'net' || last === 'debt' || last === 'debt_all' ? hundreds(value) : dollars(value)
 }
 
 /** The figure of the last column in words, for a screen reader and for the second line on a phone. */
 const SPOKEN: Readonly<Record<Last, (figure: string) => string>> = {
   in_state: (figure) => `${figure} work in state`,
   net: (figure) => `net price ${figure}`,
-  debt: (figure) => `debt ${figure}`,
+  debt: (figure) => `debt for this major ${figure}`,
+  debt_all: (figure) => `debt for all majors ${figure}`,
   tuition_in: (figure) => `in-state tuition ${figure}`,
   tuition_out: (figure) => `out-of-state tuition ${figure}`,
 }

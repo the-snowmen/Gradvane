@@ -269,6 +269,7 @@ export const LAST_NOTES: Readonly<Record<Last, string | null>> = {
   in_state: null,
   net: 'Net price: a year after grants, for students with federal aid, in state at public colleges.',
   debt: 'Debt: median federal loans of this major’s graduates at the school who borrowed.',
+  debt_all: 'Debt: median federal loans of all the school’s graduates who borrowed, whatever their major.',
   tuition_in: 'Tuition and fees for a year, before aid.',
   tuition_out: 'Tuition and fees for a year, before aid.',
 }

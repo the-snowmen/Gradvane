@@ -24,6 +24,7 @@ const LAST_NAMES: Readonly<Record<Last, string>> = {
   in_state: 'share_working_in_state',
   net: 'net_price',
   debt: 'median_debt',
+  debt_all: 'median_debt_all_majors',
   tuition_in: 'tuition_in_state',
   tuition_out: 'tuition_out_of_state',
 }

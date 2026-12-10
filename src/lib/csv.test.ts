@@ -50,6 +50,8 @@ describe('a CSV file', () => {
     expect(head).toEqual(['school', 'state', 'median_1yr', 'median_4yr', 'net_price', 'unitid', 'major', 'cip4', 'source'])
     expect(rows.map((row) => row[4])).toEqual(whole.slice(0, 3).map((program) => String(program.net ?? '')))
     expect(lines(listCsv(near, accounting, 'tuition_out'))[0][5]).toBe('tuition_out_of_state')
+    const owed = lines(listCsv(near, accounting, 'debt_all'))
+    expect([owed[0][5], owed.find((row) => row[6] === '240444')![5]]).toEqual(['median_debt_all_majors', '18375'])
   })
 
   it('holds the majors of a school, with the count only beside the pay it is for', () => {

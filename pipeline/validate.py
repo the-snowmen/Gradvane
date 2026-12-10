@@ -66,7 +66,7 @@ def check(out: Path) -> dict:
     need(costs.keys() == schools.keys(), "a school is missing from the costs, or the costs have another school")
     for s in schools.values():
         cost = json.loads((out / "schools" / f"{s['id']}.json").read_text(encoding="utf-8")).get("cost") or {}
-        need(all(cost.get(k) == costs[s["id"]][k] for k in ("tuition_in", "tuition_out", "net")), f"the costs of {s['name']} differ in its own file")
+        need(all(cost.get(k) == costs[s["id"]][listed] for k, listed in (("tuition_in", "tuition_in"), ("tuition_out", "tuition_out"), ("net", "net"), ("debt", "debt_all"))), f"the costs of {s['name']} differ in its own file")
         need(all(0 <= cost.get(k, 0) < 100_000 for k in ("tuition_in", "tuition_out", "full")), f"{s['name']} has an odd tuition or cost: {cost}")
         need(all(-30_000 < price < 100_000 for price in [cost.get("net", 0), *cost.get("bands", [])] if price is not None) and len(cost.get("bands", [0] * 5)) == 5, f"{s['name']} has an odd net price: {cost}")
         need(1_000 <= cost.get("debt", 1_000) < 150_000 and 0 <= cost.get("finish", 0) <= 1, f"{s['name']} has an odd debt or share who finish: {cost}")
@@ -91,7 +91,7 @@ def check(out: Path) -> dict:
             need(f["people"] >= 30 and 5_000 < f["median"] < 400_000 and 0 < f["margin"] <= 0.15 * f["median"] + 1, f"{state} has an odd figure: {f}")
             need("half" not in f or f["half"][0] <= f["median"] <= f["half"][1], f"{state} has a middle half that is not in order: {f}")
     return {"towns": len(towns), "zips": len(zips), "metro_areas": len(areas["areas"]), "towns_and_zips_in_an_area": len(in_area), "schools": len(schools), "majors": len(majors), "rows": rows, "rows_with_pay": pay,
-            "rows_with_debt": owed, **{f"schools_with_{name}": sum(c[k] is not None for c in costs.values()) for k, name in (("tuition_in", "tuition"), ("net", "net_price"))},
+            "rows_with_debt": owed, **{f"schools_with_{name}": sum(c[k] is not None for c in costs.values()) for k, name in (("tuition_in", "tuition"), ("net", "net_price"), ("debt_all", "debt"))},
             "majors_with_state_pay": {state: len(figures) for state, figures in work.items()},
             "majors_with_us_pay": len(us["majors"]), "groups_with_us_pay": len(us["groups"])}
 

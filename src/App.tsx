@@ -116,7 +116,7 @@ export function App() {
   // Tuition and net price of every school are one file, read when the last column first shows one of them.
   // A phone has no column for it and keeps the share who work in state. The address keeps the choice.
   const last = narrow ? START.last : state.last
-  const needsCosts = last === 'net' || last === 'tuition_in' || last === 'tuition_out'
+  const needsCosts = last !== 'in_state' && last !== 'debt'
   const [costs, setCosts] = useState<Map<string, ListCost> | null>(null)
   useEffect(() => {
     if (!needsCosts || costs) return

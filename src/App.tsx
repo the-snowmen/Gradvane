@@ -13,13 +13,15 @@ import { useTheme } from './lib/theme'
 import { START, hides, isWhole, readState, writeState, type AppState } from './lib/urlState'
 import { NARROW_QUERY, SHEET_QUERY, useMediaQuery } from './lib/useMediaQuery'
 import { sheetVisible, useSheetDrag } from './lib/useSheetDrag'
-import { ALL_FIGURES, AWAY, FIGURES, LAST_NOTES, acrossLine, allCountLine, awayLine, countLine, coversLine, noWorkLine, offerLine, rateLine, rateNote, usFigure } from './lib/wording'
+import { valueOf } from './lib/spread'
+import { ALL_FIGURES, AWAY, FIGURES, LAST_NOTES, acrossLine, allCountLine, awayLine, countLine, coversLine, noWorkLine, offerLine, rateLine, rateNote, spreadLine, usFigure } from './lib/wording'
 import { MapView, type Inset } from './map/MapView'
 import { ALL_NAME, Fields } from './ui/Fields'
 import { Finder } from './ui/Finder'
 import { InfoLinks, InfoPage, isInfo, type Info } from './ui/InfoPage'
 import { CountKey, PayKey } from './ui/Key'
 import { RateChart } from './ui/RateChart'
+import { SpreadChart } from './ui/SpreadChart'
 import { Rich } from './ui/Rich'
 import { SchoolList } from './ui/SchoolList'
 import { SchoolPage } from './ui/SchoolPage'
@@ -152,6 +154,18 @@ export function App() {
   const mapped = useMemo(() => (hide ? area.filter((program) => hasFigure(program, allMajors)) : area), [area, hide, allMajors])
   const listed = useMemo(() => inOrder(shown, order), [shown, order])
   const colleges = useMemo(() => (all && base ? rated(all, base.states.states) : []), [all, base])
+
+  // The chart over the list: the schools its bars count, and the ones in the list as dots.
+  // For the admission rate they are the schools the admission view counts. With every school listed there are bars only.
+  const counted = useMemo(
+    () => (state.spread === 'admits' ? colleges : (all ?? NOTHING).filter((program) => valueOf(program, state.spread) !== null)),
+    [state.spread, colleges, all],
+  )
+  const dotted = useMemo(() => {
+    if (whole && !focus) return null
+    const ids = new Set(counted.map((program) => program.id))
+    return shown.filter((program) => ids.has(program.id))
+  }, [whole, focus, counted, shown])
 
   const filedUnder = useCallback(
     (program: Near): string | null => (major && major.codes.length > 1 && program.year4 !== null ? (major.codes.find(([code]) => code === program.code)?.[1] ?? null) : null),
@@ -306,6 +320,20 @@ export function App() {
         <p className="say say--across">
           <Rich text={acrossLine(major.across)} />
         </p>
+      )}
+      {major?.across && !sheetLayout && all && (
+        <SpreadChart
+          measure={state.spread}
+          onMeasure={(next) => change({ spread: next })}
+          all={all}
+          counted={counted}
+          listed={dotted}
+          us={state.spread === 'admits' ? null : major.us[state.spread]}
+          caption={spreadLine(state.spread, counted.length, dotted && dotted.length, focus ? 'in the list' : `near ${town}`, what)}
+          shown={pointed ?? state.school}
+          onSelect={select}
+          onPoint={setPointed}
+        />
       )}
       {sheetLayout && keyOf(mapped)}
       {area.length > 0 && (

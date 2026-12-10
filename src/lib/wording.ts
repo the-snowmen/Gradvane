@@ -4,6 +4,7 @@ import type { AdmissionGroup, Campus, Cost, Major, Program, School, UsWork, Work
 import type { Last } from './order'
 import { dollars, hundreds, money } from './pay'
 import { hasFigure, shortName, withPay, type Near } from './programs'
+import type { Measure } from './spread'
 import { lowerFirst } from './words'
 
 const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six']
@@ -303,6 +304,21 @@ export const FIGURES =
 /** What the note says in place of that under the list of all majors. */
 export const ALL_FIGURES =
   'Above US median: how many of a school’s majors have a higher median pay 4 years out than the US median for the same major. Only majors that show earnings count. This does not show that the school is the reason.'
+
+/**
+ * What the chart of the spread draws: how many US schools its bars count, and which schools its dots are.
+ * `listed` is null when every school is in the list, and the chart then has bars only.
+ */
+export function spreadLine(measure: Measure, counted: number, listed: number | null, where: string, major: string): string {
+  const what = measure === 'year4' ? 'pay' : measure === 'year1' ? 'pay 1 year out' : 'pay and an admission rate'
+  const schools = counted === 1 ? 'The one US school that shows' : `The ${counted} US schools that show`
+  if (listed === null) return `${schools} ${what} for ${major}.`
+  const dots = listed === 0 ? `None of them is ${where}.` : listed === 1 ? `Dot: the one ${where}.` : `Dots: the ${listed} ${where}.`
+  return `Bars: ${schools[0].toLowerCase()}${schools.slice(1)} ${what}. ${dots}`
+}
+
+/** The name of the mark on the chart of admission rates: the school in the middle. */
+export const halfAdmitLine = (rate: number): string => `Half of schools admit under ${Math.round(rate * 100)}%`
 
 /** Miles as the list shows them. */
 export const milesText = (miles: number): string => (miles < 0.5 ? '<1' : String(Math.round(miles)))

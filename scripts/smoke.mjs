@@ -111,7 +111,7 @@ async function desktop(browser, colorScheme) {
   check(!(await card.innerText()).includes(' area prices'), 'a link without a metro area shows the state prices alone')
   await card.getByRole('button', { name: 'Hide details' }).click()
   check((await card.boundingBox()).height === closed, 'and closes again')
-  check((await page.locator('.mark-name').allTextContents()).toSorted().join(' | ') === 'All schools $76,000 | WI $64,000', 'the scale names the state and all schools')
+  check((await page.locator('.rows .mark-name').allTextContents()).toSorted().join(' | ') === 'All schools $76,000 | WI $64,000', 'the scale names the state and all schools')
   // Each name ends at the mark it names, and the two names are on lines of their own.
   const flags = await page.locator('.row--head > svg').evaluate((svg) => {
     const box = (node) => node.getBoundingClientRect()
@@ -140,6 +140,40 @@ async function desktop(browser, colorScheme) {
   check(tip[0] === 'UW-Eau Claire · $83,000 · admits 82%' && /^Pay is for about [\d,]+ graduates$/.test(tip[1]), `and says its pay, its admission rate and how many graduates: ${tip[1]}`)
   await page.mouse.move(1270, 790)
   await shot(page, `list-${colorScheme}`)
+
+  // ---- how the schools spread
+  const spread = page.locator('.spread')
+  const spreadFacts = () =>
+    spread.evaluate((box) => ({
+      caption: box.querySelector('small').textContent,
+      bars: box.querySelectorAll('rect.across').length,
+      dots: box.querySelectorAll('.spread__dot').length,
+      mark: box.querySelector('.mark-name').textContent,
+      name: box.querySelector('.spread__name')?.textContent ?? null,
+      inside: [...box.querySelectorAll('circle, rect, text')].every((el) => el.getBoundingClientRect().left >= box.getBoundingClientRect().left - 1 && el.getBoundingClientRect().right <= box.getBoundingClientRect().right + 1),
+    }))
+  const paid = await page.locator('button.row .pay').count()
+  let bars = await spreadFacts()
+  check(bars.caption === `Bars: the 666 US schools that show pay. Dots: the ${paid} near La Crosse.` && bars.dots === paid, `a chart over the list counts every US school, with a dot for each school listed: ${bars.caption}`)
+  check(bars.bars > 15 && bars.mark === 'All schools $76,000' && bars.inside, `its bars are ranges of pay, with the mark the list has: ${bars.bars} bars`)
+  await page.locator('button.row').first().hover()
+  bars = await spreadFacts()
+  const firstName = await page.locator('button.row b').first().innerText()
+  check(bars.name !== null && bars.name.startsWith(`${firstName} $`) && bars.inside, `pointing at a row names its school on the chart: ${bars.name}`)
+  await shot(page, `spread-${colorScheme}`)
+  await spread.locator('.spread__dot').first().hover()
+  check((await page.locator('button.row.is-pointed').count()) === 1, 'and pointing at a dot marks its row')
+  await spread.getByRole('button', { name: '1 year out' }).click()
+  await page.mouse.move(1270, 790)
+  bars = await spreadFacts()
+  check(page.url().includes('spread=year1') && bars.caption.startsWith('Bars: the 494 US schools that show pay 1 year out.') && bars.mark === 'All schools $61,000', `the switch goes to pay 1 year out, and the address keeps it: ${bars.caption}`)
+  await spread.getByRole('button', { name: 'Admission rate' }).click()
+  bars = await spreadFacts()
+  check(bars.caption.startsWith('Bars: the 532 US schools that show pay and an admission rate.') && bars.mark === 'Half of schools admit under 79%' && bars.inside, `and to the admission rate, with the schools the admission view counts: ${bars.caption}`)
+  await shot(page, `spread-rate-${colorScheme}`)
+  await spread.getByRole('button', { name: '4 years out' }).click()
+  check(!page.url().includes('spread=') && !(await overflows(page)), 'pay 4 years out is what it starts on')
+  await page.mouse.move(1270, 790)
 
   // ---- order, hiding and the key
   const miles = () => page.locator('button.row .num:nth-child(2)').allInnerTexts()
@@ -363,7 +397,7 @@ async function phone(browser, colorScheme) {
   await page.goto(`${ORIGIN}/${LA_CROSSE}`)
   await page.locator('button.row').first().waitFor()
   check((await count(page)) === '13 schools within 100 miles have data for it. 12 show earnings, for about 550 graduates.', 'the count says the distance')
-  check((await page.locator('.maphint').count()) === 0, 'the tip about the map is for wide screens')
+  check((await page.locator('.maphint').count()) === 0 && (await page.locator('.spread').count()) === 0, 'the tip about the map and the chart of the spread are for wide screens')
   await settled(page)
   const ring = await page.locator('.ring').boundingBox()
   const sheet = await page.locator('.panel').boundingBox()
@@ -463,7 +497,7 @@ async function allMajors(browser, colorScheme) {
   // ---- what the list shows
   check((await count(page)) === '37 schools within 100 miles. 35 have a major with earnings to compare.', `the count is of every school, whatever it teaches: ${await count(page)}`)
   check((await rows(page)) === 37 && (await page.locator('.school').count()) === 37, 'the list and the map have the same 37 schools')
-  check((await page.locator('.seg').count()) === 0 && (await page.locator('.here').count()) === 0 && (await page.locator('.no-work').count()) === 0 && (await page.locator('.offer').count()) === 0, 'with no admission view, no state card and no offer of a longer distance')
+  check((await page.locator('.seg').count()) === 0 && (await page.locator('.here').count()) === 0 && (await page.locator('.no-work').count()) === 0 && (await page.locator('.offer').count()) === 0 && (await page.locator('.spread').count()) === 0, 'with no admission view, no state card, no chart of pay and no offer of a longer distance')
   const heads = (await page.locator('.row--head button.head').allInnerTexts()).map((text) => text.replace(/\s+/g, ' ').trim())
   check(heads.join('|') === 'School|Miles|Above US median|Majors|A year Net price', `the columns are the counts and the net price, for a year: ${heads.join(', ')}`)
   const first = page.locator('button.row').first()
@@ -530,7 +564,7 @@ async function allMajors(browser, colorScheme) {
   await choose(page, 'Major', 'nursing')
   await page.getByRole('option').first().click()
   await page.locator('.rows:not(.rows--count) button.row').first().waitFor()
-  check(page.url().includes('major=nursing') && (await page.locator('.seg').count()) === 1 && (await page.locator('.school [class*="pay-"]').count()) > 0 && (await page.locator('.paykey--map').innerText()).startsWith('Median pay'), 'picking a major brings back its pay, the two views and the key of pay')
+  check(page.url().includes('major=nursing') && (await page.locator('.bar .seg').count()) === 1 && (await page.locator('.spread').count()) === 1 && (await page.locator('.school [class*="pay-"]').count()) > 0 && (await page.locator('.paykey--map').innerText()).startsWith('Median pay'), 'picking a major brings back its pay, the two views and the key of pay')
   check(!(await overflows(page)), 'nothing sticks out')
 
   // ---- the whole US
@@ -579,6 +613,7 @@ async function wholeUS(browser, colorScheme) {
   check((await count(page)) === '948 schools have data for it. 666 show earnings, for about 54,500 graduates.', 'the page opens on every school in the US')
   check((await rows(page)) === 666 && (await page.locator('.school').count()) === 666, 'the list and the map leave out the schools without pay')
   check((await page.locator('.say--across').innerText()).startsWith('8 of 10 schools have a median between $58,000 and $96,000.'), 'it says where 8 of 10 schools are')
+  check((await page.locator('.spread small').innerText()) === 'The 666 US schools that show pay for accounting.' && (await page.locator('.spread__dot').count()) === 0 && (await page.locator('.spread rect.across').count()) > 15, 'the chart has bars only, with every school listed')
   check((await page.locator('.paykey--map').innerText()).includes('27 more are in Alaska, Hawaii, Puerto Rico and the Virgin Islands.'), 'the key names the places off the map')
   check((await page.locator('.ring').count()) === 0 && (await page.locator('.here').count()) === 0, 'with no circle and no state card')
   check((await page.getByRole('slider').isDisabled()) && (await page.locator('.distance').innerText()).includes('Whole US'), 'the distance waits for a place')

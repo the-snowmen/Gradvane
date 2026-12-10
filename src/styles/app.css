@@ -423,6 +423,50 @@ input {
   box-shadow: 0 1px 3px var(--shadow);
 }
 
+/* ---------- how the schools of a major spread, over the list ---------- */
+.spread {
+  display: grid;
+  gap: 4px;
+}
+.spread__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.spread__top small {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  line-height: 1.35;
+}
+.spread svg {
+  display: block;
+  overflow: visible;
+}
+.spread__base {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.spread__dot {
+  cursor: pointer;
+}
+/* The name of the school pointed at stays readable over the bars. */
+.spread__name {
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--panel-solid);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+/* The switch of a chart, smaller than the one of the views. */
+.seg--small {
+  max-width: none;
+}
+.seg--small button {
+  min-height: 24px;
+  padding: 0 var(--space-2);
+}
+
 /* ---------- the three fields ---------- */
 .fields {
   position: relative;
@@ -1313,11 +1357,10 @@ li.has-more {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* Fixed to the window, at the place the button was when it opened. */
 .colmenu {
-  position: absolute;
-  top: calc(100% + 4px);
-  right: 0;
-  z-index: 4;
+  position: fixed;
+  z-index: 20;
   display: grid;
   min-width: 190px;
   padding: 4px;

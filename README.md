@@ -78,6 +78,13 @@ npm run build && npm run smoke   # drives the installed Chrome, saves screenshot
   The browser remembers that, and nothing else.
 - The pay card is short: the state's figure, the US figure for the same people, and how they
   compare. "Details" opens the ranges, the number of people, what half earn and the prices.
+- On a wide screen a chart over the list shows how the schools of the major spread. A bar
+  counts the US schools whose median is in a range $5,000 wide, and a dot is a school in the
+  list. A switch takes it to pay 1 year out, on the same scale, or to the admission rate, in
+  bars 5 points wide, for the schools the admission view counts. With every school listed
+  there are bars only. It counts schools, not graduates: the source has one median for each
+  school and major. Majors with fewer than 10 schools that show pay have no chart, and
+  neither do all majors or a phone.
 - A school's page has a card of what a year costs: tuition and fees for a student from the
   state and for one from outside it, and the net price. Both tuitions show, and the page never
   guesses which one a reader pays. "Details" opens the net price for five bands of family

@@ -1,4 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 import type { WorkPay } from '../data/types'
 import { FLAGS, along, apart, countTicks, flags } from '../lib/axis'
@@ -200,22 +201,41 @@ const SPOKEN: Readonly<Record<Last, (figure: string) => string>> = {
   tuition_out: (figure) => `out-of-state tuition ${figure}`,
 }
 
+/** The height of a choice in the menu and of what is around them, in pixels: where the menu opens depends on how tall it is. */
+const MENU = { choice: 31, around: 10 }
+
 /** The button beside the last column's name. It opens the choices of what the column shows. */
 function LastMenu({ last, choices, onLast }: { last: Last; /** The figures the list can show: fewer when no major is picked. */ choices: readonly Last[]; onLast: (last: Last) => void }) {
-  const [open, setOpen] = useState(false)
+  // Where the open menu is, from the top and the right of the window. Null when it is closed.
+  const [spot, setSpot] = useState<{ top: number; right: number } | null>(null)
+  const open = spot !== null
   const boxRef = useRef<HTMLSpanElement>(null)
+  const menuRef = useRef<HTMLSpanElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
+  const setOpen = (next: boolean) => {
+    const at = buttonRef.current?.getBoundingClientRect()
+    if (!next || !at) return setSpot(null)
+    // Under the button, or over it when the window ends first.
+    const tall = choices.length * MENU.choice + MENU.around
+    const under = at.bottom + 4
+    setSpot({ top: under + tall > window.innerHeight - 8 ? Math.max(8, at.top - 4 - tall) : under, right: window.innerWidth - at.right })
+  }
 
-  // A press anywhere else closes it.
+  // A press anywhere else closes it, and so does a window that changes size under it.
   useEffect(() => {
     if (!open) return
-    const onDown = (event: PointerEvent) => !boxRef.current?.contains(event.target as Node) && setOpen(false)
+    const onDown = (event: PointerEvent) => !boxRef.current?.contains(event.target as Node) && !menuRef.current?.contains(event.target as Node) && setSpot(null)
+    const onResize = () => setSpot(null)
     document.addEventListener('pointerdown', onDown)
-    return () => document.removeEventListener('pointerdown', onDown)
+    window.addEventListener('resize', onResize)
+    return () => {
+      document.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('resize', onResize)
+    }
   }, [open])
   // An open menu starts on the choice that is shown.
   useEffect(() => {
-    if (open) boxRef.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus()
+    if (open) menuRef.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus()
   }, [open])
 
   const close = () => {
@@ -227,8 +247,8 @@ function LastMenu({ last, choices, onLast }: { last: Last; /** The figures the l
     const step = { ArrowDown: 1, ArrowUp: -1 }[event.key]
     if (!step) return
     event.preventDefault()
-    const choices = [...(boxRef.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? [])]
-    choices.at((choices.indexOf(document.activeElement as HTMLElement) + step) % choices.length)?.focus()
+    const offered = [...(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? [])]
+    offered.at((offered.indexOf(document.activeElement as HTMLElement) + step) % offered.length)?.focus()
   }
 
   return (
@@ -238,24 +258,27 @@ function LastMenu({ last, choices, onLast }: { last: Last; /** The figures the l
           <path d="M1 1l3.5 3.5L8 1" />
         </svg>
       </button>
-      {open && (
-        <span className="colmenu" role="menu" aria-label="What the last column shows">
-          {choices.map((choice) => (
-            <button
-              key={choice}
-              type="button"
-              role="menuitemradio"
-              aria-checked={choice === last}
-              onClick={() => {
-                onLast(choice)
-                close()
-              }}
-            >
-              {LAST_CHOICES[choice]}
-            </button>
-          ))}
-        </span>
-      )}
+      {/* On the page, not in the list: a list of a few rows is shorter than the menu and would cut it off. Its key presses still reach the handler above. */}
+      {spot &&
+        createPortal(
+          <span className="colmenu" ref={menuRef} role="menu" aria-label="What the last column shows" style={spot}>
+            {choices.map((choice) => (
+              <button
+                key={choice}
+                type="button"
+                role="menuitemradio"
+                aria-checked={choice === last}
+                onClick={() => {
+                  onLast(choice)
+                  close()
+                }}
+              >
+                {LAST_CHOICES[choice]}
+              </button>
+            ))}
+          </span>,
+          document.body,
+        )}
     </span>
   )
 }

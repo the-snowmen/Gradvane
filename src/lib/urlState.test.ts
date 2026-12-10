@@ -5,11 +5,14 @@ import { START, hides, isWhole, readState, writeState, type AppState } from './u
 
 describe('the address', () => {
   it('gives back what was written', () => {
-    const state: AppState = { major: 'computer-science', from: { label: "Coeur d'Alene, ID", lat: 47.694, lon: -116.79 }, miles: 250, view: 'rate', school: '240268', order: { by: 'miles', up: false }, last: 'net', hide: true }
+    const state: AppState = { major: 'computer-science', from: { label: "Coeur d'Alene, ID", lat: 47.694, lon: -116.79 }, miles: 250, view: 'rate', school: '240268', order: { by: 'miles', up: false }, last: 'net', hide: true, spread: 'admits' }
     expect(readState(writeState(state))).toEqual(state)
     expect(readState(writeState(START))).toEqual(START)
     expect(readState(writeState({ ...START, hide: false }))).toEqual({ ...START, hide: false })
     expect(writeState(START)).toBe('#major=accounting')
+    // What the chart measures is in the address only when it is not pay 4 years out.
+    expect(writeState({ ...START, spread: 'year1' })).toBe('#major=accounting&spread=year1')
+    expect(readState('#spread=debt').spread).toBe('year4')
   })
 
   it.each(['', '#', '#major=../x&miles=7&at=a,b&from=x&school=<b>&sort=lat-up&nopay=1', '#miles=1e9&at=99,400&from=Nowhere, ZZ', '#%E0%A4%A'])('opens on the example for %s', (hash) => {

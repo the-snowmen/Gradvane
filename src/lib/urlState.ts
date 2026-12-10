@@ -3,6 +3,7 @@
 import type { Place } from '../data/types'
 import { HIGHEST_PAY, isLast, orderFrom, orderKey, type Last, type Order } from './order'
 import { DISTANCE, WHOLE_US } from './programs'
+import { isMeasure, type Measure } from './spread'
 
 export interface AppState {
   major: string
@@ -18,6 +19,8 @@ export interface AppState {
   last: Last
   /** Whether schools that show no pay are left out of the list and the map. Null for the default: left out in the whole US. */
   hide: boolean | null
+  /** What the chart over the list measures. */
+  spread: Measure
 }
 
 /** What the page opens on: the whole US. */
@@ -30,6 +33,7 @@ export const START: AppState = {
   order: HIGHEST_PAY,
   last: 'in_state',
   hide: null,
+  spread: 'year4',
 }
 
 /** Whether every school in the US is listed. */
@@ -51,6 +55,7 @@ export function writeState(state: AppState): string {
   if (orderKey(state.order) !== orderKey(HIGHEST_PAY)) out.set('sort', orderKey(state.order))
   if (state.last !== START.last) out.set('last', state.last)
   if (state.hide !== null) out.set('nopay', state.hide ? 'hide' : 'show')
+  if (state.spread !== START.spread) out.set('spread', state.spread)
   return `#${out}`
 }
 
@@ -72,5 +77,6 @@ export function readState(hash: string): AppState {
     order: orderFrom(given.get('sort')) ?? HIGHEST_PAY,
     last: isLast(given.get('last')) ? (given.get('last') as Last) : START.last,
     hide: given.get('nopay') === 'hide' ? true : given.get('nopay') === 'show' ? false : null,
+    spread: isMeasure(given.get('spread')) ? (given.get('spread') as Measure) : START.spread,
   }
 }

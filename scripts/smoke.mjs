@@ -176,7 +176,7 @@ async function desktop(browser, colorScheme) {
   const headHeight = await page.locator('.row--head').evaluate((head) => head.offsetHeight)
   await page.getByRole('button', { name: 'Change what this column shows' }).click()
   const choices = await page.getByRole('menuitemradio').allInnerTexts()
-  check(choices.join('|') === 'Work in state|Net price|Debt for this major|Debt, all majors|Tuition, in state|Tuition, out of state', `the last column offers six figures: ${choices.join(', ')}`)
+  check(choices.join('|') === 'Work in state|Net price, a year|Debt for this major, whole degree|Debt, all majors, whole degree|Tuition, in state, a year|Tuition, out of state, a year', `the last column offers six figures, each cost with what it is for: ${choices.join(', ')}`)
   check((await page.getByRole('menuitemradio', { checked: true }).innerText()) === 'Work in state', 'and marks the one it shows')
   await shot(page, `column-menu-${colorScheme}`)
   await page.getByRole('menuitemradio', { name: 'Net price' }).click()
@@ -185,7 +185,8 @@ async function desktop(browser, colorScheme) {
   check(nets.length === 12 && nets.every((text) => /^\$[\d,]+00$|^–$/.test(text)) && (await page.getByRole('menu').count()) === 0, `choosing Net price shows it for each school and closes the menu: ${nets.slice(0, 3).join(', ')}`)
   check(page.url().includes('last=net') && (await miles())[0] === String(Math.max(...numbers)), 'the address keeps the choice, and the order stays')
   check((await page.locator('.foot--last').innerText()).includes('Net price: a year after grants, for students with federal aid, in state at public colleges.'), 'the note says what a net price is')
-  await page.getByRole('button', { name: 'Net price', exact: true }).click()
+  check((await page.locator('.head-last .head').innerText()).replace(/\s+/g, ' ') === 'A year Net price', 'the heading says over its name that the net price is for a year')
+  await page.getByRole('button', { name: 'Net price, a year', exact: true }).click()
   const sortedNets = (await lastCells()).filter((text) => text !== '–').map((text) => Number(text.replace(/\D/g, '')))
   check(sortedNets.every((net, i) => i === 0 || net >= sortedNets[i - 1]) && page.url().includes('sort=net-up'), `pressing its name puts the lowest net price first: ${sortedNets.slice(0, 3).join(', ')}`)
   const cutCells = await page.locator('button.row > .num:last-child').evaluateAll((cells) => cells.filter((cell) => cell.scrollWidth > cell.clientWidth + 1).length)
@@ -197,14 +198,31 @@ async function desktop(browser, colorScheme) {
   await page.keyboard.press('Enter')
   const debts = await lastCells()
   check(page.url().includes('last=debt') && !page.url().includes('sort=net') && debts.some((text) => /^\$[\d,]+00$/.test(text)), `the arrow keys choose too, and an order by a figure that left goes back to highest pay: ${debts.slice(0, 3).join(', ')}`)
-  for (const [choice, heading] of [['Debt, all majors', 'Debt, all majors'], ['Tuition, out of state', 'Out-of-state tuition']]) {
+  for (const [choice, heading] of [['Debt, all majors', 'Debt, all majors, whole degree'], ['Tuition, out of state', 'Out-of-state tuition, a year']]) {
     await page.getByRole('button', { name: 'Change what this column shows' }).click()
     await page.getByRole('menuitemradio', { name: choice }).click()
     await page.waitForFunction(() => [...document.querySelectorAll('button.row > .num:last-child')].some((cell) => cell.textContent.startsWith('$')))
     const shown = await lastCells()
-    const head = await page.locator('.head-last').evaluate((box) => ({ height: box.closest('.row--head').offsetHeight, cut: box.scrollWidth > box.clientWidth + 1, left: box.querySelector('.head > span:last-child').getBoundingClientRect().left - box.previousElementSibling.querySelector('.head__end').parentElement.getBoundingClientRect().right }))
+    // The heading may run out to the left on a line where the heading beside it has nothing. What counts is the words on the same line.
+    const head = await page.locator('.head-last').evaluate((box) => {
+      const words = (el) => {
+        const out = [...el.querySelectorAll('svg')].map((mark) => mark.getBoundingClientRect())
+        const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+        for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+          const range = document.createRange()
+          range.selectNodeContents(node)
+          out.push(...range.getClientRects())
+        }
+        return out.filter((rect) => rect.width > 0)
+      }
+      const beside = words(box.previousElementSibling)
+      const gaps = words(box.querySelector('.head')).flatMap((own) => beside.filter((other) => own.bottom > other.top + 1 && own.top < other.bottom - 1).map((other) => own.left - other.right))
+      return { height: box.closest('.row--head').offsetHeight, cut: box.scrollWidth > box.clientWidth + 1, left: Math.min(...gaps) }
+    })
     check(shown.every((text) => /^\$[\d,]+$|^–$/.test(text)) && (await page.getByRole('button', { name: heading, exact: true }).count()) === 1, `${choice} shows a figure for each school: ${shown.slice(0, 3).join(', ')}`)
-    check(head.height === headHeight && !head.cut && head.left >= 6, `and its name fits the heading: ${head.left.toFixed(0)} pixels from the next`)
+    // "Out-of-state tuition" under "A year" is four lines, one more than the row of headings holds without growing.
+    const taller = choice === 'Tuition, out of state' ? 12 : 0
+    check(head.height >= headHeight && head.height <= headHeight + taller && !head.cut && head.left >= 6, `and its name fits the heading: ${head.left.toFixed(0)} pixels from the next, ${head.height - headHeight} taller`)
     if (choice === 'Debt, all majors') await shot(page, `column-debt-${colorScheme}`)
   }
   await page.getByRole('button', { name: 'Change what this column shows' }).click()
@@ -447,7 +465,7 @@ async function allMajors(browser, colorScheme) {
   check((await rows(page)) === 37 && (await page.locator('.school').count()) === 37, 'the list and the map have the same 37 schools')
   check((await page.locator('.seg').count()) === 0 && (await page.locator('.here').count()) === 0 && (await page.locator('.no-work').count()) === 0 && (await page.locator('.offer').count()) === 0, 'with no admission view, no state card and no offer of a longer distance')
   const heads = (await page.locator('.row--head button.head').allInnerTexts()).map((text) => text.replace(/\s+/g, ' ').trim())
-  check(heads.join('|') === 'School|Miles|Above US median|Majors|Net price', `the columns are the counts and the net price: ${heads.join(', ')}`)
+  check(heads.join('|') === 'School|Miles|Above US median|Majors|A year Net price', `the columns are the counts and the net price, for a year: ${heads.join(', ')}`)
   const first = page.locator('button.row').first()
   // The net prices are a file of their own, read when the list first needs them.
   await first.locator('.num:last-child', { hasText: '$' }).waitFor()
@@ -488,10 +506,10 @@ async function allMajors(browser, colorScheme) {
   check(page.url().includes('sort=majors-down') && taught.every((n, i) => i === 0 || n <= taught[i - 1]), `pressing Majors puts the school with the most first: ${taught.slice(0, 3).join(', ')}`)
   await page.getByRole('button', { name: 'Change what this column shows' }).click()
   const choices = await page.getByRole('menuitemradio').allInnerTexts()
-  check(choices.join('|') === 'Net price|Debt, all majors|Tuition, in state|Tuition, out of state' && (await page.getByRole('menuitemradio', { checked: true }).innerText()) === 'Net price', `the last column offers the four figures of a whole school: ${choices.join(', ')}`)
+  check(choices.join('|') === 'Net price, a year|Debt, all majors, whole degree|Tuition, in state, a year|Tuition, out of state, a year' && (await page.getByRole('menuitemradio', { checked: true }).innerText()) === 'Net price, a year', `the last column offers the four figures of a whole school: ${choices.join(', ')}`)
   await page.getByRole('menuitemradio', { name: 'Debt, all majors' }).click()
   const debts = await page.locator('button.row > .num:last-child').allInnerTexts()
-  check(page.url().includes('last=debt_all') && debts.every((text) => /^\$[\d,]+00$|^–$/.test(text)) && (await page.locator('.foot--last').innerText()).includes('Debt: median federal loans of all the school’s graduates'), `choosing the debt of all graduates shows it: ${debts.slice(0, 3).join(', ')}`)
+  check(page.url().includes('last=debt_all') && debts.every((text) => /^\$[\d,]+00$|^–$/.test(text)) && (await page.locator('.foot--last').innerText()).includes('Debt, for the whole degree: median federal loans of all the school’s graduates') && (await page.locator('.head-last .head').innerText()).replace(/\s+/g, ' ') === 'Whole degree Debt, all majors', `choosing the debt of all graduates shows it: ${debts.slice(0, 3).join(', ')}`)
   await page.getByRole('checkbox', { name: 'Hide schools with nothing to compare' }).check()
   check((await rows(page)) === 35 && (await page.locator('.school').count()) === 35 && !(await page.locator('.paykey--map').innerText()).includes('None to compare'), 'the check box hides the two schools with nothing to compare, in the list, on the map and in the key')
   check((await count(page)) === '37 schools within 100 miles. 35 have a major with earnings to compare.', 'the count still says how many schools there are')
@@ -594,13 +612,14 @@ async function wholeUS(browser, colorScheme) {
   const cost = page.locator('.cost')
   check((await cost.locator('.here__figures').innerText()).replace(/\s+/g, ' ') === 'In state $12,166 Out of state $44,191 Net price $16,600', 'the page says both tuitions and the net price')
   check((await cost.locator('> small').innerText()) === 'Tuition and fees before aid. Net price is after grants, for in-state students with federal aid.', 'and who each is for')
-  check((await cost.locator('.costline').innerText()) === 'Graduates who borrowed owe a median of $18,400 in federal loans.', 'and what graduates owe, as a figure of its own')
+  check((await cost.locator('.costline').innerText()) === 'Graduates who took federal loans borrowed a median of $18,400 over the whole degree.', 'and what graduates borrowed over the whole degree, as a figure of its own')
   check(!(await cost.locator('.bands').isVisible()), 'the net price by family income stays behind Details')
   await settled(page)
   await shot(page, `page-${colorScheme}`)
   await cost.getByRole('button', { name: 'Details' }).click()
   const bands = (await cost.locator('.bands b').allInnerTexts()).join(' ')
   check(bands === '$3,400 $3,800 $6,000 $15,800 $28,200' && (await cost.innerText()).includes('($29,943 before grants)'), `Details opens the net price for five bands of family income: ${bands}`)
+  check((await cost.innerText()).includes('It leaves out private loans, loans parents took, loans from an earlier school and interest. Graduates who did not borrow are not counted.'), 'and what debt counts and leaves out')
   const bars = await cost.locator('.bands i').evaluateAll((all) => all.map((bar) => bar.getBoundingClientRect().width))
   check(bars.every((width, i) => width > 0 && (i === 0 || width >= bars[i - 1])) && !(await overflows(page)), 'each with a bar as long as its price')
   await shot(page, `cost-${colorScheme}`)
@@ -751,6 +770,7 @@ async function notes(browser, colorScheme) {
   check((await page.locator('.page__name h2').innerText()) === 'About Gradvane' && page.url().includes('view=about'), 'About opens in the panel, and the address names it')
   check((await page.locator('.back').innerText()) === '‹ Back to UW-Milwaukee' && (await page.locator('.school').count()) === 1, 'the map stays on the school behind it')
   check((await page.locator('.words').innerText()).includes('It does not rank colleges.') && !(await overflows(page)), 'it says what the figures are and are not')
+  check((await page.locator('.words').innerText()).includes('Tuition and net price are for one year. Debt is for the whole degree: what a graduate who took federal student loans borrowed at that school.'), 'and which are for one year and which for the whole degree')
   const fits = () => page.locator('.panel__body').evaluate((body) => body.scrollHeight <= body.clientHeight + 1)
   check(await fits(), 'About fits the panel without scrolling')
   await shot(page, `about-${colorScheme}`)

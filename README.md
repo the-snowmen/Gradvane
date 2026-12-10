@@ -81,11 +81,13 @@ npm run build && npm run smoke   # drives the installed Chrome, saves screenshot
 - A school's page has a card of what a year costs: tuition and fees for a student from the
   state and for one from outside it, and the net price. Both tuitions show, and the page never
   guesses which one a reader pays. "Details" opens the net price for five bands of family
-  income. What graduates owe is a figure of its own beside it, with no ratio and no verdict.
+  income. What graduates borrowed over the whole degree is a figure of its own beside it, with
+  no ratio and no verdict.
 - The last column of the list can show the share who work in state, the net price, the debt
   of the major's graduates at the school, the debt of all the school's graduates, or either
   tuition. The button beside its name opens
-  the choices. A phone keeps the share who work in state.
+  the choices. The menu and a line over the heading say whether a figure is for a year or
+  the whole degree. A phone keeps the share who work in state.
 - "Download this list (CSV)" at the foot of the list saves the schools listed, in the order
   shown, as a file made in the browser. It has the columns on screen, then the school's
   federal ID, the major's federal code and the release of the data. A school's page has the
@@ -174,8 +176,12 @@ checksum and columns. The Data page reads `latest.json`, so it cannot fall behin
   grants, with housing, food and books. At a public school it counts in-state students only.
   2,016 schools have one, and 2,017 have it for at least one band of family income. A band
   the source holds back says "Not shown".
-- Debt is the median federal loans of graduates who borrowed. It leaves out private loans and
-  what parents borrowed. 1,910 schools have a figure, and 20,310 of the 53,264 rows have one
+- Debt is for the whole degree, where tuition, net price and pay are for one year. It is the
+  median of what graduates who took federal student loans borrowed at that school, as the
+  College Scorecard's documentation defines it: the loans added up to the day they left, with
+  no interest. It leaves out private loans, loans parents took, Perkins loans and loans from an
+  earlier school. Graduates who did not borrow are not counted. The page says "borrowed", not
+  "owe", for that reason. 1,910 schools have a figure, and 20,310 of the 53,264 rows have one
   for the major. Tuition shows to the dollar, net price and debt to the nearest $100.
 - The count of majors above the US median takes only majors that show pay 4 years out and
   have a US median for the major. A major at the median is not above it. 1,755 of the 2,142

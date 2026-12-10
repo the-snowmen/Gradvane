@@ -212,6 +212,18 @@ def test_the_download_tables_say_what_the_page_says():
     assert latest["release"] == RELEASE and all(t["file"].startswith(f"{RELEASE}/") for t in latest["tables"])
 
 
+def test_the_download_tables_say_what_each_figure_is_for():
+    latest = json.loads((DOWNLOADS / "latest.json").read_text(encoding="utf-8"))
+    meaning = {(t["id"], name): words for t in latest["tables"] for name, words in t["columns"]}
+    # Pay is for one year. Tuition and net price too. Debt is for the whole degree, at that college, without interest.
+    for column in (("majors", "us_median_1yr"), ("program_earnings", "median_1yr"), ("program_earnings", "median_4yr"), ("state_field_earnings", "median")):
+        assert "pay for a year" in meaning[column], column
+    for column in ("tuition_in_state", "net_price", "cost_before_grants"):
+        assert "a year" in meaning[("college_costs", column)], column
+    for table in ("program_earnings", "college_costs"):
+        assert "for the whole degree. Loans taken at that college only, without interest" in meaning[(table, "median_debt")], table
+
+
 def test_the_download_tables_hold_every_college_and_give_a_reason_for_an_empty_figure():
     madison = SCHOOLS["University of Wisconsin-Madison"]["id"]
     pay = {(r["unitid"], r["major_id"]): r for r in download("program_earnings")}

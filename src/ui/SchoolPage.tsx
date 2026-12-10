@@ -166,7 +166,7 @@ export function SchoolPage({ base, school, back, narrow, links, onBack, onMajor 
             </div>
           )}
           <p className="foot foot--last">
-            Medians, 4 years after a bachelor’s degree, for graduates who had federal aid, in 2024 dollars.{narrow ? '' : ' Graduates: about how many people the pay 4 years out is for.'}{' '}
+            Pay is for one year. Medians, 4 years after a bachelor’s degree, for graduates who had federal aid, in 2024 dollars.{narrow ? '' : ' Graduates: about how many people the pay 4 years out is for.'}{' '}
             {schoolNote(all.length, paid.length)}{' '}
             {lines.length > 0 && (
               <>

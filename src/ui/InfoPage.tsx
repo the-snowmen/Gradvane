@@ -41,6 +41,10 @@ function About() {
       </p>
       <h3>What the figures are</h3>
       <p>Pay by college is from the College Scorecard of the US Department of Education. It counts graduates who had federal aid, wherever they work now.</p>
+      <p>
+        Tuition, net price and debt are from the College Scorecard too. Tuition and net price are for one year. Debt is for the whole degree: what a graduate who took federal student loans
+        borrowed at that school. It leaves out private loans, loans parents took, loans from an earlier school and interest. Graduates who did not borrow are not counted.
+      </p>
       <p>Pay in a state is from a Census Bureau sample of people aged 24 to 28 who work there. Price levels are from the Bureau of Economic Analysis.</p>
       <h3>What it does not say</h3>
       <p>It does not rank colleges. It does not say a college causes the pay. Who gets in and where graduates live matter too.</p>

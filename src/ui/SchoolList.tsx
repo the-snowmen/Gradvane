@@ -2,7 +2,7 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react'
 
 import type { WorkPay } from '../data/types'
 import { FLAGS, along, apart, countTicks, flags } from '../lib/axis'
-import { COLUMNS, LAST, LAST_CHOICES, LAST_FOR_ALL, orderKey, orderName, pressed, type Column, type Last, type Order } from '../lib/order'
+import { COLUMNS, LAST, LAST_CHOICES, LAST_FOR_ALL, LAST_UNITS, orderKey, orderName, pressed, type Column, type Last, type Order } from '../lib/order'
 import { dollars, hundreds, listScale, money, shortMoney, stepOf, type Scale } from '../lib/pay'
 import { hasFigure, shortName, type Near } from '../lib/programs'
 import { aboutCount, aboveLine, campusLine, milesText } from '../lib/wording'
@@ -72,7 +72,7 @@ export function SchoolList({ near, all = false, order, onOrder, last, onLast, us
     if (boxRef.current) boxRef.current.scrollTop = 0
   }, [sorted])
 
-  const head = (by: Column, mark?: number, over?: string) => <Head by={by} mark={mark} over={over} order={order} onOrder={onOrder} />
+  const head = (by: Column, mark?: number, over?: string, unit?: string | null) => <Head by={by} mark={mark} over={over} unit={unit ?? undefined} order={order} onOrder={onOrder} />
 
   return (
     <div className={`rows${narrow ? ' rows--narrow' : ''}${all ? ' rows--count' : ''}`} ref={boxRef}>
@@ -101,7 +101,7 @@ export function SchoolList({ near, all = false, order, onOrder, last, onLast, us
         )}
         {!narrow && (
           <span className="head-last">
-            {head(last)}
+            {head(last, undefined, undefined, LAST_UNITS[last])}
             <LastMenu last={last} choices={all ? LAST_FOR_ALL : LAST} onLast={onLast} />
           </span>
         )}
@@ -133,35 +133,38 @@ export function SchoolList({ near, all = false, order, onOrder, last, onLast, us
 }
 
 /** A column's name. Pressing it sorts by the column, and pressing it again turns the order around. */
-function Head({ by, mark, over, order, onOrder }: {
+function Head({ by, mark, over, unit, order, onOrder }: {
   by: Column
   /** Size of the column's mark in the chart. */
   mark?: number
   /** A word over the name: "Median". */
   over?: string
+  /** What the figure is for, over the name too: "A year", "Whole degree". Read out after the name. */
+  unit?: string
   order: Order
   onOrder: (order: Order) => void
 }) {
   const on = order.by === by
   const { name } = COLUMNS[by]
   const last = name.lastIndexOf(' ') + 1
+  const said = unit ? `${name}, ${unit.toLowerCase()}` : name
   return (
     <button
       type="button"
       className={`head${by === 'name' ? '' : ' num'}${on ? ' is-by' : ''}`}
       aria-pressed={on}
-      aria-label={`${over ? `${over} ` : ''}${on ? `${name}, sorted: ${orderName(order)}` : name}`}
+      aria-label={`${over ? `${over} ` : ''}${on ? `${said}, sorted: ${orderName(order)}` : said}`}
       title={`${on ? 'Turn the order around' : 'Sort by this column'}: ${orderName(pressed(order, by))}`}
       onClick={() => onOrder(pressed(order, by))}
     >
-      {(mark || over) && (
+      {(mark || over || unit) && (
         <span className="head__top">
           {mark && (
             <svg className="head__mark" width="14" height="13" aria-hidden="true">
               <circle className="plain" cx={14 - mark} cy="6.5" r={mark} />
             </svg>
           )}
-          {over}
+          {over ?? unit}
         </span>
       )}
       <span>

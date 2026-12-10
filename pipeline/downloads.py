@@ -35,6 +35,8 @@ class Table:
 
 
 PAY = f"in {DOLLARS} dollars"
+# What debt counts, as the source's documentation defines it.
+DEBT = "for the whole degree. Loans taken at that college only, without interest"
 
 TABLES = (
     Table("colleges", "Colleges", "One row per college", (
@@ -56,7 +58,7 @@ TABLES = (
         ("cip4", "The federal codes it covers, with ; between them"),
         ("colleges", "How many colleges teach it"),
         ("colleges_with_pay", "How many of them show pay 4 years after graduating"),
-        ("us_median_1yr", f"Median pay of all its graduates in the US, 1 year after graduating, {PAY}"),
+        ("us_median_1yr", f"Median pay for a year of all its graduates in the US, 1 year after graduating, {PAY}"),
         ("us_median_4yr", "The same, 4 years after graduating"),
         ("colleges_low_4yr", "1 of 10 colleges has a median 4 years out below this. Empty with fewer than 10 colleges"),
         ("colleges_high_4yr", "1 of 10 colleges has a median 4 years out above this"),
@@ -65,11 +67,11 @@ TABLES = (
         ("unitid", "The college's federal ID"),
         ("major_id", "The major, as in the table of majors"),
         ("cip4", "The federal code the figures are reported under"),
-        ("median_1yr", f"Median pay 1 year after graduating, {PAY}"),
-        ("median_4yr", f"Median pay 4 years after graduating, {PAY}"),
+        ("median_1yr", f"Median pay for a year, 1 year after graduating, {PAY}"),
+        ("median_4yr", f"Median pay for a year, 4 years after graduating, {PAY}"),
         ("graduates_counted", "About how many graduates the 4-year figure is for. The source adds noise to it"),
         ("share_working_in_state", "Percent who work in the college's state"),
-        ("median_debt", "Median federal debt of the major's graduates there who borrowed"),
+        ("median_debt", f"Median federal loans of the major's graduates there who borrowed, {DEBT}"),
         ("earnings_note", f"Why the 4-year figure is empty: {WHY}"),
         ("debt_note", f"Why the debt is empty: {WHY}"),
     )),
@@ -78,7 +80,7 @@ TABLES = (
         ("major_id", "The major, as in the table of majors. Empty in a row for a whole group of majors"),
         ("field_group", "The group of majors the figure is for, when a major has too few people of its own"),
         ("people", "How many people in the Census sample the figure is from"),
-        ("median", f"Median pay of graduates aged 24 to 28 who work in the state, {PAY}"),
+        ("median", f"Median pay for a year of graduates aged 24 to 28 who work in the state, {PAY}"),
         ("margin", "The 90% margin of error of the median"),
         ("middle_half_low", "A quarter earn less than this. Empty when it is too uncertain"),
         ("middle_half_high", "A quarter earn more than this"),
@@ -99,7 +101,7 @@ TABLES = (
         *((f"net_price_{band}", f"Net price for a family income of {words}") for band, words in zip(INCOMES, INCOME_WORDS)),
         ("net_price_counts", "Whose net price it is: in-state students at a public college, all students elsewhere"),
         ("cost_before_grants", "The cost of a year before grants, with housing, food and books"),
-        ("median_debt", "Median federal debt of graduates who borrowed. It leaves out private loans and what parents borrowed"),
+        ("median_debt", f"Median federal loans of graduates who borrowed, {DEBT}. It leaves out private loans and what parents borrowed"),
         ("share_finishing", "Share of full-time, first-time students who finish within 6 years, 0 to 1"),
         ("debt_note", f"Why the debt is empty: {WHY}"),
     )),

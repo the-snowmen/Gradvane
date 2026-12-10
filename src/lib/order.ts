@@ -7,14 +7,24 @@ export const LAST = ['in_state', 'net', 'debt', 'debt_all', 'tuition_in', 'tuiti
 export type Last = (typeof LAST)[number]
 export const isLast = (column: string | null): column is Last => (LAST as readonly string[]).includes(column ?? '')
 
-/** What the menu of the last column calls each choice. */
+/** What the menu of the last column calls each choice. A cost says whether it is for one year or the whole degree. */
 export const LAST_CHOICES: Readonly<Record<Last, string>> = {
   in_state: 'Work in state',
-  net: 'Net price',
-  debt: 'Debt for this major',
-  debt_all: 'Debt, all majors',
-  tuition_in: 'Tuition, in state',
-  tuition_out: 'Tuition, out of state',
+  net: 'Net price, a year',
+  debt: 'Debt for this major, whole degree',
+  debt_all: 'Debt, all majors, whole degree',
+  tuition_in: 'Tuition, in state, a year',
+  tuition_out: 'Tuition, out of state, a year',
+}
+
+/** What the heading of the last column says over its name: what the figure is for. Null for a share, which is for neither. */
+export const LAST_UNITS: Readonly<Record<Last, string | null>> = {
+  in_state: null,
+  net: 'A year',
+  debt: 'Whole degree',
+  debt_all: 'Whole degree',
+  tuition_in: 'A year',
+  tuition_out: 'A year',
 }
 
 /** What the last column can show when no major is picked: the figures that are of the whole school. */

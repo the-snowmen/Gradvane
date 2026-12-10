@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { costs, payOf, schools } from '../data/files'
-import { COLUMNS, HIGHEST_PAY, LAST, LAST_CHOICES, inOrder, isLast, menuOrders, orderFor, orderFrom, orderKey, pressed, type Column } from './order'
+import { COLUMNS, HIGHEST_PAY, LAST, LAST_CHOICES, LAST_UNITS, inOrder, isLast, menuOrders, orderFor, orderFrom, orderKey, pressed, type Column } from './order'
 import { measured, programsOf, shortName, within } from './programs'
 
 const MADISON = { label: 'Madison, WI', lat: 43.08, lon: -89.39 }
@@ -50,6 +50,9 @@ describe('the order of the list', () => {
   it('has a last column that can show six figures, each with a name and an order', () => {
     expect(LAST).toEqual(['in_state', 'net', 'debt', 'debt_all', 'tuition_in', 'tuition_out'])
     for (const choice of LAST) expect([LAST_CHOICES[choice], COLUMNS[choice].name].every(Boolean)).toBe(true)
+    // A cost says whether it is for one year or the whole degree, over its heading and in the menu. A share is for neither.
+    expect(LAST_UNITS).toEqual({ in_state: null, net: 'A year', debt: 'Whole degree', debt_all: 'Whole degree', tuition_in: 'A year', tuition_out: 'A year' })
+    for (const choice of LAST) expect(LAST_CHOICES[choice].endsWith(`, ${LAST_UNITS[choice]?.toLowerCase()}`)).toBe(LAST_UNITS[choice] !== null)
     expect([isLast('net'), isLast('year4'), isLast(null), isLast('constructor')]).toEqual([true, false, false, false])
     // A cost starts at the lowest, a share of graduates at the highest.
     expect(pressed(HIGHEST_PAY, 'net')).toEqual({ by: 'net', up: true })

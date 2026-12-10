@@ -246,7 +246,7 @@ export interface CostCard {
   figures: { name: string; value: string }[]
   /** Who the figures are for, in a sentence or two. */
   who: string
-  /** What graduates owe. Null when the source has no figure. */
+  /** What graduates borrowed. Null when the source has no figure. */
   debt: string | null
   /** The net price for each band of family income, with its length as a share of the longest. A band the source holds back has no price. Empty when the source has none. */
   bands: { income: string; price: string | null; share: number }[]
@@ -270,30 +270,35 @@ export function costCard(cost: Cost | null): CostCard | null {
   return {
     figures,
     who: [tuition !== undefined && 'Tuition and fees before aid.', net !== undefined && `Net price is after grants, for ${counted} with federal aid.`].filter(Boolean).join(' '),
-    debt: debt === undefined ? null : `Graduates who borrowed owe a median of **${hundreds(debt)}** in federal loans.`,
+    // The source adds up the loans a student took, with no interest: what was borrowed, not what is owed now.
+    debt: debt === undefined ? null : `Graduates who took federal loans borrowed a median of **${hundreds(debt)}** over the whole degree.`,
     bands: (cost.bands ?? []).map((price, i) => ({ income: INCOMES[i], price: price === null ? null : hundreds(price), share: Math.max(0, price ?? 0) / longest })),
     notes: [
       net !== undefined &&
         `Net price: what a year cost full-time, first-year students with federal aid after grants, with housing, food and books${full === undefined ? '' : ` (${dollars(full)} before grants)`}.${cost.public ? ' At a public college it counts in-state students only.' : ''}`,
       [tuition !== undefined && 'Tuition and fees are the published price of a year, before any aid.', finish !== undefined && `${Math.round(finish * 100)}% of full-time, first-time students finish within 6 years.`].filter(Boolean).join(' '),
-      debt !== undefined && 'Debt is federal loans only. It leaves out private loans and what parents borrowed.',
+      debt !== undefined && DEBT_NOTE,
     ].filter((note): note is string => Boolean(note)),
   }
 }
+
+/** What debt counts, as the source's documentation defines it. Behind "Details" on a school's card. */
+export const DEBT_NOTE =
+  'Debt: what a graduate who took federal student loans borrowed at this school, added up over the whole degree. It leaves out private loans, loans parents took, loans from an earlier school and interest. Graduates who did not borrow are not counted.'
 
 /** What the list's note adds when its last column shows a cost. */
 export const LAST_NOTES: Readonly<Record<Last, string | null>> = {
   in_state: null,
   net: 'Net price: a year after grants, for students with federal aid, in state at public colleges.',
-  debt: 'Debt: median federal loans of this major’s graduates at the school who borrowed.',
-  debt_all: 'Debt: median federal loans of all the school’s graduates who borrowed, whatever their major.',
+  debt: 'Debt, for the whole degree: median federal loans of this major’s graduates at the school who borrowed.',
+  debt_all: 'Debt, for the whole degree: median federal loans of all the school’s graduates who borrowed, whatever their major.',
   tuition_in: 'Tuition and fees for a year, before aid.',
   tuition_out: 'Tuition and fees for a year, before aid.',
 }
 
 /** What the list's note says about the figures. */
 export const FIGURES =
-  'Median: half earn more and half earn less. For graduates with a bachelor’s degree who had federal aid, in 2024 dollars. They may work anywhere now. 1 and 4 years out are different classes, so the gap is not a raise.'
+  'Pay is for one year. Median: half earn more and half earn less. For graduates with a bachelor’s degree who had federal aid, in 2024 dollars. They may work anywhere now. 1 and 4 years out are different classes, so the gap is not a raise.'
 
 /** What the note says in place of that under the list of all majors. */
 export const ALL_FIGURES =

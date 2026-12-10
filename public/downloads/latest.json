@@ -88,7 +88,7 @@
     ],
     [
      "us_median_1yr",
-     "Median pay of all its graduates in the US, 1 year after graduating, in 2024 dollars"
+     "Median pay for a year of all its graduates in the US, 1 year after graduating, in 2024 dollars"
     ],
     [
      "us_median_4yr",
@@ -127,11 +127,11 @@
     ],
     [
      "median_1yr",
-     "Median pay 1 year after graduating, in 2024 dollars"
+     "Median pay for a year, 1 year after graduating, in 2024 dollars"
     ],
     [
      "median_4yr",
-     "Median pay 4 years after graduating, in 2024 dollars"
+     "Median pay for a year, 4 years after graduating, in 2024 dollars"
     ],
     [
      "graduates_counted",
@@ -143,7 +143,7 @@
     ],
     [
      "median_debt",
-     "Median federal debt of the major's graduates there who borrowed"
+     "Median federal loans of the major's graduates there who borrowed, for the whole degree. Loans taken at that college only, without interest"
     ],
     [
      "earnings_note",
@@ -182,7 +182,7 @@
     ],
     [
      "median",
-     "Median pay of graduates aged 24 to 28 who work in the state, in 2024 dollars"
+     "Median pay for a year of graduates aged 24 to 28 who work in the state, in 2024 dollars"
     ],
     [
      "margin",
@@ -288,7 +288,7 @@
     ],
     [
      "median_debt",
-     "Median federal debt of graduates who borrowed. It leaves out private loans and what parents borrowed"
+     "Median federal loans of graduates who borrowed, for the whole degree. Loans taken at that college only, without interest. It leaves out private loans and what parents borrowed"
     ],
     [
      "share_finishing",

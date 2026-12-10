@@ -9,7 +9,7 @@ import { RANGES, chartScale, dollars, hundreds, listScale, money, stepOf } from 
 import { longerDistance, measured, programsOf, rated, shortName, withPay, within, type Near } from './programs'
 import { areaOf, findTowns, placeAt } from './placeSearch'
 
-import { LAST_NOTES, aboutCount, acrossLine, against, awayLine, campusLine, campusesLine, costCard, countLine, countedLine, coversLine, milesText, offerLine, noWorkLine, rateLine, rateNote, schoolLine, schoolNote, pricesLine, stateCard, usFigure } from './wording'
+import { DEBT_NOTE, FIGURES, LAST_NOTES, aboutCount, acrossLine, against, awayLine, campusLine, campusesLine, costCard, countLine, countedLine, coversLine, milesText, offerLine, noWorkLine, rateLine, rateNote, schoolLine, schoolNote, pricesLine, stateCard, usFigure } from './wording'
 
 const at = (id: string, place: Place): Near[] => measured(programsOf(payOf(id), schools), place)
 const LA_CROSSE: Place = { label: 'La Crosse, WI', lat: 43.825, lon: -91.225 }
@@ -335,7 +335,10 @@ describe('sentences', () => {
       { name: 'Net price', value: '$16,600' },
     ])
     expect(card.who).toBe('Tuition and fees before aid. Net price is after grants, for in-state students with federal aid.')
-    expect(card.debt).toBe('Graduates who borrowed owe a median of **$18,400** in federal loans.')
+    // Debt is for the whole degree, in a card of what one year costs, and it is what was borrowed: the source counts no interest.
+    expect(card.debt).toBe('Graduates who took federal loans borrowed a median of **$18,400** over the whole degree.')
+    expect(card.notes[2]).toBe(DEBT_NOTE)
+    expect(DEBT_NOTE).toMatch(/^Debt: what a graduate who took federal student loans borrowed at this school, added up over the whole degree\. It leaves out private loans, loans parents took, loans from an earlier school and interest\./)
     expect(card.bands.map((band) => band.price)).toEqual(['$3,400', '$3,800', '$6,000', '$15,800', '$28,200'])
     expect(card.bands.map((band) => Math.round(band.share * 100))).toEqual([12, 14, 21, 56, 100])
     expect(card.bands[0].income).toBe('$30,000 or less')
@@ -343,6 +346,13 @@ describe('sentences', () => {
       'Net price: what a year cost full-time, first-year students with federal aid after grants, with housing, food and books ($29,943 before grants). At a public college it counts in-state students only.',
     )
     expect(card.notes[1]).toBe('Tuition and fees are the published price of a year, before any aid. 90% of full-time, first-time students finish within 6 years.')
+  })
+
+  it('say which figures are for one year and which for the whole degree', () => {
+    expect(FIGURES).toMatch(/^Pay is for one year\. Median: half earn more and half earn less\./)
+    expect([LAST_NOTES.net, LAST_NOTES.tuition_in, LAST_NOTES.tuition_out].every((note) => note!.includes('a year'))).toBe(true)
+    expect([LAST_NOTES.debt, LAST_NOTES.debt_all].every((note) => note!.startsWith('Debt, for the whole degree: '))).toBe(true)
+    expect(LAST_NOTES.in_state).toBeNull()
   })
 
   it('say one tuition where a school charges everyone the same, and never that a net price is in state at a private one', () => {

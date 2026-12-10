@@ -5,7 +5,9 @@ import type { Major, Place, Town } from '../data/types'
 import { findMajors } from '../lib/majorSearch'
 import { findTowns, inArea } from '../lib/placeSearch'
 import { ALL_MAJORS, DISTANCE, WHOLE_US } from '../lib/programs'
+import { useMediaQuery } from '../lib/useMediaQuery'
 import { plain } from '../lib/words'
+import { Icon } from './Icon'
 import { Marked } from './Marked'
 import { Picker } from './Picker'
 
@@ -48,12 +50,14 @@ interface Props {
   onMajor: (id: string) => void
   onFrom: (place: Place | null) => void
   onMiles: (miles: number) => void
+  /** Starts picking a spot on the map to search near. */
+  onSpot?: () => void
   /** Told which field is in use. */
   onOpen?: (field: 'major' | 'from' | null) => void
 }
 
 /** The three things a search is made of. */
-export function Fields({ base, major, from, miles, onMajor, onFrom, onMiles, onOpen }: Props) {
+export function Fields({ base, major, from, miles, onMajor, onFrom, onMiles, onSpot, onOpen }: Props) {
   const [majorText, setMajorText] = useState('')
   const majors = useMemo(() => findMajors(base.majors, majorText), [base, majorText])
   const shown = !from || miles === WHOLE_US ? 'Whole US' : `${miles} miles`
@@ -79,7 +83,7 @@ export function Fields({ base, major, from, miles, onMajor, onFrom, onMiles, onO
         onPick={onMajor}
         onOpen={(open) => onOpen?.(open ? 'major' : null)}
       />
-      <FromField base={base} from={from} onFrom={onFrom} onOpen={(open) => onOpen?.(open ? 'from' : null)} />
+      <FromField base={base} from={from} onFrom={onFrom} onSpot={onSpot} onOpen={(open) => onOpen?.(open ? 'from' : null)} />
       <label className={`distance${from ? '' : ' is-off'}`} title={from ? undefined : 'Choose a place, then a distance'}>
         <span className="distance__top">
           <span className="label">Distance</span>
@@ -103,7 +107,26 @@ export function Fields({ base, major, from, miles, onMajor, onFrom, onMiles, onO
 
 type Zips = Record<string, Zip>
 
-function FromField({ base, from, onFrom, onOpen }: { base: Base; from: Place | null; onFrom: (place: Place | null) => void; onOpen: (open: boolean) => void }) {
+/**
+ * The last choice under the places: a spot on the map, with the other way to the same menu.
+ * A screen without a mouse holds a finger on the map where a mouse right-clicks.
+ */
+function SpotChoice() {
+  const touch = useMediaQuery('(hover: none)')
+  return (
+    <>
+      <span className="found__ico">
+        <Icon name="spot" />
+      </span>
+      <span>
+        <b>Pick a spot on the map</b>
+        <small>{touch ? 'Or press and hold the map.' : 'Or right-click the map.'}</small>
+      </span>
+    </>
+  )
+}
+
+function FromField({ base, from, onFrom, onSpot, onOpen }: { base: Base; from: Place | null; onFrom: (place: Place | null) => void; onSpot?: () => void; onOpen: (open: boolean) => void }) {
   const [typed, setTyped] = useState('')
   const [used, setUsed] = useState(false)
   const [towns, setTowns] = useState<Town[] | null>(null)
@@ -178,6 +201,7 @@ function FromField({ base, from, onFrom, onOpen }: { base: Base; from: Place | n
       }}
       onClear={() => onFrom(null)}
       clearName="Clear the place: show the whole US"
+      last={onSpot && { content: <SpotChoice />, onChoose: onSpot }}
       onOpen={(open) => {
         if (open) setUsed(true)
         onOpen(open)

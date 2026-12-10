@@ -9,7 +9,7 @@ import { RANGES, chartScale, dollars, hundreds, listScale, money, stepOf } from 
 import { longerDistance, measured, programsOf, rated, shortName, withPay, within, type Near } from './programs'
 import { areaOf, findTowns, placeAt } from './placeSearch'
 
-import { DEBT_NOTE, FIGURES, LAST_NOTES, aboutCount, acrossLine, against, awayLine, campusLine, campusesLine, costCard, countStats, countedLine, coversLine, figureNotes, milesText, offerLine, noWorkLine, rateNote, rateSummary, schoolLine, schoolNote, pricesLine, stateCard, usFigure } from './wording'
+import { DEBT_NOTE, FIGURES, LAST_NOTES, SCHOOL_FIGURES, aboutCount, acrossLine, against, awayLine, campusLine, campusesLine, costCard, countStats, countedLine, coversLine, figureNotes, milesText, offerLine, noWorkLine, rateNote, rateSummary, schoolLine, schoolNote, pricesLine, stateCard, stateFigures, usFigure } from './wording'
 
 const at = (id: string, place: Place): Near[] => measured(programsOf(payOf(id), schools), place)
 const LA_CROSSE: Place = { label: 'La Crosse, WI', lat: 43.825, lon: -91.225 }
@@ -181,11 +181,11 @@ describe('sentences', () => {
     const [accounting, work] = [majorOf('accounting'), workIn('WI').accounting]
     expect(stateCard(accounting, work, usFigure(accounting, work, usWork), states.WI)).toEqual({
       title: 'Working in Wisconsin',
-      who: 'Accounting graduates, ages 24 to 28',
+      who: ['Accounting graduates', 'from any school,', 'ages 24 to 28'],
       pay: '$64,000',
       us: '$67,000',
       compared: 'No clear difference',
-      ranges: 'Wisconsin: median likely between $60,000 and $68,000, from 89 people. All US: between $65,000 and $68,000, from 4,881 people.',
+      ranges: 'Wisconsin: median likely between $60,000 and $68,000, from 89 people. All states: between $65,000 and $68,000, from 4,881 people.',
       half: 'Half earn between about **$50,000 and $75,000**. A quarter earn less, and a quarter earn more.',
       prices: 'Prices in Wisconsin are about 6% below the US average, so this buys what $68,000 buys at US average prices.',
     })
@@ -198,7 +198,7 @@ describe('sentences', () => {
     expect(work.group).toBe('social science')
     expect(usFigure(anthropology, work, usWork)).toBe(usWork.groups['social science'])
     const card = stateCard(anthropology, work, usFigure(anthropology, work, usWork), states.WI)
-    expect([card.who, card.compared]).toEqual(['All social science majors, ages 24 to 28', 'About 16% lower'])
+    expect([card.who, card.compared]).toEqual([['All social science majors', 'from any school,', 'ages 24 to 28'], 'About 16% lower'])
     expect(card.us).toBe('$58,000')
   })
 
@@ -206,7 +206,7 @@ describe('sentences', () => {
     const [microbiology, work] = [majorOf('microbiology'), workIn('CA').microbiology]
     expect(usFigure(microbiology, work, usWork)).toBeNull()
     const card = stateCard(microbiology, work, null, states.CA)
-    expect([card.us, card.who, card.compared]).toEqual([null, 'Microbiology graduates, ages 24 to 28', null])
+    expect([card.us, card.who.join(' '), card.compared]).toEqual([null, 'Microbiology graduates from any school, ages 24 to 28', null])
     expect(card.ranges).toBe('California: median likely between $62,000 and $83,000, from 49 people.')
   })
 
@@ -356,7 +356,7 @@ describe('sentences', () => {
   })
 
   it('say which figures are for one year and which for the whole degree', () => {
-    expect(FIGURES.slice(0, 2)).toEqual(['Pay is for one year, in 2024 dollars.', 'A median: half earn more, half earn less.'])
+    expect(FIGURES[0]).toBe('Pay is for one year, in 2024 dollars. A median: half earn more, half earn less.')
     expect([LAST_NOTES.net, LAST_NOTES.tuition_in, LAST_NOTES.tuition_out].every((note) => note!.includes('a year'))).toBe(true)
     expect([LAST_NOTES.debt, LAST_NOTES.debt_all].every((note) => note!.startsWith('Debt, for the whole degree: '))).toBe(true)
     expect(LAST_NOTES.in_state).toBeNull()
@@ -391,8 +391,13 @@ describe('sentences', () => {
 
   it('list the notes on the figures, with the state and the last column only when they apply', () => {
     const notes = figureNotes({ all: false, state: 'Wisconsin', last: 'in_state' })
-    expect(notes).toEqual([...FIGURES, 'The Wisconsin figure is from a Census Bureau sample of people aged 24 to 28.', 'Source: College Scorecard, October 2026. More on the Data page.'])
-    expect(figureNotes({ all: false, state: null, last: 'debt' })).toContain(LAST_NOTES.debt)
+    expect(notes).toEqual([SCHOOL_FIGURES, ...stateFigures('Wisconsin'), ...FIGURES, 'Sources: College Scorecard, October 2026; Census Bureau. More on the Data page.'])
+    expect(notes[1]).toMatch(/^\*\*Working in Wisconsin, and all states:\*\* everyone aged 24 to 28 .* from any school, by where their job is\./)
+    expect(notes[2]).toBe('They count different people. Compare a school with All US graduates, and Wisconsin with all states.')
+    // Without a line of pay in a state, nothing names the Census figures.
+    const alone = figureNotes({ all: false, state: null, last: 'debt' })
+    expect(alone).toEqual([SCHOOL_FIGURES, ...FIGURES, LAST_NOTES.debt, 'Source: College Scorecard, October 2026. More on the Data page.'])
+    expect(alone.join(' ')).not.toMatch(/Census|all states/)
     expect(figureNotes({ all: true, state: null, last: 'net' })[0]).toMatch(/^Above US median: /)
   })
 

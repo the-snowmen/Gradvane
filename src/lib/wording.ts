@@ -94,8 +94,11 @@ export function coversLine(major: Major, near: readonly Near[]): string | null {
 
 export interface StateCard {
   title: string
-  /** Who the figures are for. */
-  who: string
+  /**
+   * Who the figures are for, in parts a line may break between. The first is the major and
+   * may break anywhere; the others stay whole.
+   */
+  who: readonly string[]
   /** The state's figure, and the figure of all states together when there is one. */
   pay: string
   us: string | null
@@ -152,11 +155,12 @@ export function stateCard(major: Major, work: WorkPay, us: WorkPay | null, state
   const round = (pay: number): string => money(Math.round(pay / 5000) * 5000)
   return {
     title: `Working in ${state.name}`,
-    who: `${work.group ? `All ${work.group} majors` : `${major.name} graduates`}, ages 24 to 28`,
+    // "From any school": the figure is of where people work, not of where they studied.
+    who: [work.group ? `All ${work.group} majors` : `${major.name} graduates`, 'from any school,', 'ages 24 to 28'],
     pay: money(work.median),
     us: us && money(us.median),
     compared: us && against(work, us),
-    ranges: `${state.name}: median likely between ${likely(work)}, from ${count(work.people)} people.${us ? ` All US: between ${likely(us)}, from ${count(us.people)} people.` : ''}`,
+    ranges: `${state.name}: median likely between ${likely(work)}, from ${count(work.people)} people.${us ? ` All states: between ${likely(us)}, from ${count(us.people)} people.` : ''}`,
     half: work.half ? `Half earn between about **${round(work.half[0])} and ${round(work.half[1])}**. A quarter earn less, and a quarter earn more.` : null,
     prices: pricesLine(work.median, state, area),
   }
@@ -335,11 +339,28 @@ export const LAST_NOTES: Readonly<Record<Last, string | null>> = {
   tuition_out: 'Tuition and fees for a year, before aid.',
 }
 
-/** What "About these figures" says of the pay figures. */
+/**
+ * The name of the major's median over the graduates of all US schools, from College Scorecard.
+ * Not "US": the line of pay in a state has a figure for all states, of other people. And not
+ * "schools": it counts each graduate, so it is not the middle school.
+ */
+export const ALL_US = 'All US graduates'
+
+/** The first point of "About these figures": whom the schools' figures count. */
+export const SCHOOL_FIGURES = `**Each school, and ${ALL_US}:** graduates with a bachelor’s degree who had federal aid, 1 or 4 years after they finished, wherever they work now. From College Scorecard.`
+
+/**
+ * The points on the line of pay in a state: whom it counts, and that they are other people
+ * than the schools' graduates.
+ */
+export const stateFigures = (state: string): string[] => [
+  `**Working in ${state}, and all states:** everyone aged 24 to 28 with the degree and no higher one, from any school, by where their job is. From a Census Bureau survey.`,
+  `They count different people. Compare a school with ${ALL_US}, and ${state} with all states.`,
+]
+
+/** What "About these figures" says of reading any pay figure. */
 export const FIGURES: readonly string[] = [
-  'Pay is for one year, in 2024 dollars.',
-  'A median: half earn more, half earn less.',
-  'Graduates with a bachelor’s degree who had federal aid. They may work anywhere now.',
+  'Pay is for one year, in 2024 dollars. A median: half earn more, half earn less.',
   '1 and 4 years out are different classes, so the gap is not a raise.',
 ]
 
@@ -351,15 +372,16 @@ const ALL_FIGURES: readonly string[] = [
 ]
 
 /**
- * Every point of "About these figures" for what is shown: the figures, the state's sample when
- * there is a card of pay in the state, what the last column shows, and where it all comes from.
+ * Every point of "About these figures" for what is shown: whom each kind of figure counts (the
+ * state's only when there is a line of pay in a state), how to read them, what the last column
+ * shows, and where it all comes from. Words between ** marks are bold.
  */
 export function figureNotes({ all, state, last }: { all: boolean; state: string | null; last: Last }): string[] {
+  const census = !all && state !== null
   return [
-    ...(all ? ALL_FIGURES : FIGURES),
-    ...(state ? [`The ${state} figure is from a Census Bureau sample of people aged 24 to 28.`] : []),
+    ...(all ? ALL_FIGURES : [SCHOOL_FIGURES, ...(census ? stateFigures(state) : []), ...FIGURES]),
     ...(LAST_NOTES[last] ? [LAST_NOTES[last]] : []),
-    `Source: ${SCORECARD}. More on the Data page.`,
+    census ? `Sources: ${SCORECARD}; Census Bureau. More on the Data page.` : `Source: ${SCORECARD}. More on the Data page.`,
   ]
 }
 

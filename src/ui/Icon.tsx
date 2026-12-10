@@ -44,6 +44,12 @@ const SHAPES = {
       <path d="M10.5 10.5 14 14" />
     </>
   ),
+  spot: (
+    <>
+      <circle cx="8" cy="8" r="4.5" />
+      <path d="M8 1v3M8 12v3M1 8h3M12 8h3" />
+    </>
+  ),
   sun: (
     <>
       <circle cx="8" cy="8" r="2.8" />

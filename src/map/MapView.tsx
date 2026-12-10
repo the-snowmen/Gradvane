@@ -13,7 +13,7 @@ import { prefersReducedMotion, useMediaQuery } from '../lib/useMediaQuery'
 import { SCORECARD } from '../lib/wording'
 import { Dot } from '../ui/Dot'
 import { SchoolTip } from '../ui/SchoolTip'
-import { MapTip, markTipSeen, tipSeen } from './MapTip'
+import { MapTip, PickBar, markSpotPicked, markTipClosed, tipWanted } from './MapTip'
 import { StartMenu } from './StartMenu'
 import { DOTS, NO_DOTS, createMapStyle, townFilters } from './style'
 
@@ -55,6 +55,9 @@ interface Props {
   onStart: (place: Place) => void
   /** Whether the map may say that a spot on it can be chosen: on a wide screen, where the map has room for it. */
   tip: boolean
+  /** A spot is being picked: a press of the map opens the menu of a right-click. */
+  picking: boolean
+  onCancelPick: () => void
 }
 
 export function MapView(props: Props) {
@@ -62,11 +65,15 @@ export function MapView(props: Props) {
   const boxRef = useRef<HTMLDivElement>(null)
   const [map, setMap] = useState<MapLibreMap | null>(null)
   const [failed, setFailed] = useState(false)
-  // The tip about choosing a spot is shown until it is hidden or acted on, once per browser.
-  const [seen, setSeen] = useState(tipSeen)
-  const hideTip = useCallback(() => {
-    markTipSeen()
-    setSeen(true)
+  // The tip about choosing a spot shows on each visit until a spot is picked. Closed, it is gone for the visit.
+  const [tipOn, setTipOn] = useState(tipWanted)
+  const closeTip = useCallback(() => {
+    markTipClosed()
+    setTipOn(false)
+  }, [])
+  const spotPicked = useCallback(() => {
+    markSpotPicked()
+    setTipOn(false)
   }, [])
   const touch = useMediaQuery('(hover: none)')
   const applied = useRef({ theme, town: place ? townOf(place) : '' })
@@ -160,8 +167,9 @@ export function MapView(props: Props) {
     <>
       <div className="map" ref={boxRef} role="region" aria-label="Map of the schools" />
       {map && createPortal(<Schools {...props} map={map} dotsRef={dotsRef} />, map.getCanvasContainer())}
-      {map && <StartMenu map={map} inset={inset} onStart={props.onStart} onOpen={hideTip} />}
-      {map && props.tip && !seen && <MapTip touch={touch} onHide={hideTip} />}
+      {map && <StartMenu map={map} inset={inset} onStart={props.onStart} onOpen={spotPicked} picking={props.picking} onCancel={props.onCancelPick} />}
+      {map && props.picking && <PickBar touch={touch} onCancel={props.onCancelPick} />}
+      {map && props.tip && tipOn && !props.picking && <MapTip touch={touch} onHide={closeTip} />}
       {failed && <p className="map-failed">The map cannot be shown in this browser. The list still works.</p>}
     </>
   )

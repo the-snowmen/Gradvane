@@ -80,18 +80,26 @@ npm run smoke -- theme phone     # only the passes named: desktop, phone, whole,
   the map has Change and one menu for the theme and the pages about the app.
 - A right-click on the map, or a press and hold on a phone, offers to use that spot as the
   place. The spot takes the name of the nearest town, and the town's state decides the pay card.
-  On a wide screen a tip over the map says so, until it is closed or the map is right-clicked.
+  The list under the place field always ends with "Pick a spot on the map". It starts picking:
+  a bar over the map says to click (or tap) and has Cancel, and a press of the map opens the
+  same menu there, even over a school. A drag still moves the map, and Escape or Cancel stops.
+  On a phone it closes the dialog and lowers the sheet first.
+- On a wide screen a tip over the map says that a right-click does the same. Closed, it is gone
+  for the rest of the visit (the browser tab) and comes back on the next, until a spot has been
+  picked once, in any way.
 - On a wide screen the panel runs down the left edge: 40% of the window, from 640 to 820
   pixels. A button in its heading hides it, and "Show list" over the map brings it back. The
   map keeps its circle in the part the panel leaves free, measured, not assumed.
 - The theme button in the panel's heading offers Match this device, Light and Dark. Light or
   dark wins over the device's setting.
-- The browser remembers two things, and nothing else: that the tip was closed, and a theme of
-  light or dark (`gradvane.theme`). Match this device forgets the theme.
+- The browser remembers three things, and nothing else: that a spot was picked once
+  (`gradvane.map-tip`), that the tip was closed in this tab (the same key, kept for the tab
+  only), and a theme of light or dark (`gradvane.theme`). Match this device forgets the theme.
 - Over the list, three figures: how many schools teach the major, how many show pay, and about
   how many graduates the pay is for. Under them, one line of pay in the state: the state's
-  figure, the US figure for the same people, and how they compare. "Details" opens the ranges,
-  the number of people, what half earn and the prices.
+  figure for graduates from any school who work there, the figure for the same people in all
+  states, and how they compare. "Details" opens the ranges, the number of people, what half
+  earn and the prices. On a phone it is a chip, "WI $64k · all states $67k", that opens the line.
 - On a screen 768 pixels wide or more, a chart over the list shows how the schools of the
   major spread. A bar counts the US schools whose median is in a range $5,000 wide, a line
   across the bars marks a round count of schools, and a dot is a school in the list, on two
@@ -102,8 +110,10 @@ npm run smoke -- theme phone     # only the passes named: desktop, phone, whole,
   median for each school and major. Majors with fewer than 10 schools that show pay have no
   chart, and neither do all majors or a phone.
 - In each row of the list, an open dot is pay 1 year out and a filled one pay 4 years out.
-  The state's median is a solid line and the median of all schools a dashed one. The heads
-  of the two pay columns carry the same dots, as the key.
+  The median of all US graduates is a dashed line, named over the scale. Pay in the state has
+  no line in the rows: it counts other people, by where they work. The heads of the two pay
+  columns carry the same dots, as the key. The row of heads is three lines of a heading tall,
+  so it keeps its height when the last column changes.
 - The admission view opens on three figures: typical pay where under 30% get in, where 75%
   or more get in, and how many colleges are counted. Every other group of colleges is
   shaded, the typical pay of a group is a heavy line across it, and both axes are named. The
@@ -121,8 +131,11 @@ npm run smoke -- theme phone     # only the passes named: desktop, phone, whole,
   tuition. The button beside its name opens
   the choices. The menu and a line over the heading say whether a figure is for a year or
   the whole degree. A phone keeps the share who work in state.
-- The last line of the panel has three buttons. "About these figures" opens short notes on
-  what the figures are, where they come from and what the last column shows. "Download CSV"
+- The last line of the panel has three buttons. "About these figures" opens short notes. They
+  start with whom each kind of figure counts, in bold: each school and All US graduates
+  (College Scorecard), then, with a line of pay in a state, that state and all states (the
+  Census survey), and that the two count different people. Then how to read pay, what the
+  last column shows, and the sources. "Download CSV"
   saves the schools listed, in the order shown, as a file made in the browser. It has the
   columns on screen, then the school's federal ID, the major's federal code and the release of
   the data. A school's page has the same button for its majors. Figures in a file are as the
@@ -240,14 +253,16 @@ checksum and columns. The Data page reads `latest.json`, so it cannot fall behin
 - The Census file has no margin of error column. The pipeline works it out from the file's
   80 replicate weights, by the Census Bureau's method, at 90% confidence. The card says it as
   the range it gives: "likely between $60,000 and $68,000".
-- The US figure on the card is for the same people as the state's: the same major or group
+- The all-states figure on the card is for the same people as the state's: the same major or group
   of majors, ages and rules, in all 50 states and DC together. The card calls the state higher
   or lower only when the difference is larger than the two margins of error taken together
-  (the square root of the sum of their squares). Otherwise it says "No clear difference from
-  the US", which is the case for 6 of 10 figures of a major's own field.
-- The mark on the list's scale is another measure: the median of the major's graduates from
-  all schools, 4 years out, from College Scorecard. It is named "All schools", so it is not
-  read as the card's US figure.
+  (the square root of the sum of their squares). Otherwise it says "No clear
+  difference", which is the case for 6 of 10 figures of a major's own field.
+- The mark on the list's scale is another measure: College Scorecard's national median of the
+  major's graduates, 4 years out (1 year out on the chart's switch). It counts each graduate,
+  so it is not the middle school: for accounting it is $76,194, while the middle of the 828
+  programs' own medians is about $72,500. It is named "All US graduates", and the card's figure
+  "all states", so neither is read as the other.
 - A town or a ZIP code is in the metro area whose outline holds its point: 16,791 towns and
   18,558 ZIP codes are in one. The card then adds the area's price level after the state's:
   "In the La Crosse area prices are about 8% below." The area is called by the first city of

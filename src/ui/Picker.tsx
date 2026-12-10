@@ -26,21 +26,26 @@ interface Props {
   clearName?: string
   /** The label is for screen readers only: the placeholder says what the field is for. */
   quiet?: boolean
+  /** A choice under the matches that is always there, typed in or not, and what it does. */
+  last?: { content: ReactNode; onChoose: () => void }
 }
 
 /** A text field with a list of matches under it. */
-export function Picker({ label, value, placeholder, menu, choices, hint, onType, onPick, onOpen, onClear, clearName, quiet }: Props) {
+export function Picker({ label, value, placeholder, menu, choices, hint, onType, onPick, onOpen, onClear, clearName, quiet, last }: Props) {
   const id = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
   const [active, setActive] = useState(0)
+  // Whether the choice under the matches is the active one, in place of a match.
+  const [atLast, setAtLast] = useState(false)
 
   const start = () => {
     if (open) return
     setText(value)
     setActive(0)
+    setAtLast(false)
     setOpen(true)
     onType(value)
     onOpen(true)
@@ -55,6 +60,20 @@ export function Picker({ label, value, placeholder, menu, choices, hint, onType,
     stop()
     inputRef.current?.blur()
   }
+  const chooseLast = () => {
+    stop()
+    inputRef.current?.blur()
+    last?.onChoose()
+  }
+  // The arrow keys go through the matches, then the choice under them, and around again.
+  const step = (by: 1 | -1) => {
+    const count = choices?.length ?? 0
+    const total = count + (last ? 1 : 0)
+    if (total === 0) return
+    const next = ((atLast ? count : active) + by + total) % total
+    setAtLast(next === count)
+    if (next < count) setActive(next)
+  }
 
   // The old text is selected, so typing replaces it.
   useEffect(() => {
@@ -63,17 +82,17 @@ export function Picker({ label, value, placeholder, menu, choices, hint, onType,
 
   useEffect(() => {
     if (open) listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' })
-  }, [active, open])
+  }, [active, atLast, open])
 
   const onKeyDown = (event: KeyboardEvent) => {
-    const count = choices?.length ?? 0
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()
       if (!open) start()
-      else if (count > 0) setActive((now) => (now + (event.key === 'ArrowDown' ? 1 : count - 1)) % count)
+      else step(event.key === 'ArrowDown' ? 1 : -1)
     } else if (event.key === 'Enter' && open) {
       event.preventDefault()
-      pick(choices?.[active])
+      if (atLast) chooseLast()
+      else pick(choices?.[active])
     } else if (event.key === 'Escape' && open) {
       // Not for the window the field may be in.
       event.preventDefault()
@@ -96,7 +115,7 @@ export function Picker({ label, value, placeholder, menu, choices, hint, onType,
         aria-expanded={open}
         aria-controls={`${id}-list`}
         aria-autocomplete="list"
-        aria-activedescendant={open && choices?.[active] ? `${id}-${active}` : undefined}
+        aria-activedescendant={!open ? undefined : atLast ? `${id}-last` : choices?.[active] ? `${id}-${active}` : undefined}
         autoComplete="off"
         spellCheck={false}
         placeholder={placeholder}
@@ -108,6 +127,7 @@ export function Picker({ label, value, placeholder, menu, choices, hint, onType,
           if (!open) start()
           setText(event.target.value)
           setActive(0)
+          setAtLast(false)
           onType(event.target.value)
         }}
         onKeyDown={onKeyDown}
@@ -122,20 +142,31 @@ export function Picker({ label, value, placeholder, menu, choices, hint, onType,
       {open && (
         // Pressing the list must not take the focus from the field, which would close it.
         <div className="drop" onMouseDown={(event) => event.preventDefault()}>
-          <div className="drop__list" id={`${id}-list`} role="listbox" aria-label={label} ref={listRef}>
-            {choices?.map((choice, i) => (
-              <div
-                key={choice.id}
-                id={`${id}-${i}`}
-                className="found"
-                role="option"
-                aria-selected={i === active}
-                onPointerMove={() => setActive(i)}
-                onClick={() => pick(choice)}
-              >
-                {choice.content}
+          {/* The matches scroll. The choice under them stays in view. */}
+          <div className="drop__box" id={`${id}-list`} role="listbox" aria-label={label}>
+            <div className="drop__list" role="presentation" ref={listRef}>
+              {choices?.map((choice, i) => (
+                <div
+                  key={choice.id}
+                  id={`${id}-${i}`}
+                  className="found"
+                  role="option"
+                  aria-selected={!atLast && i === active}
+                  onPointerMove={() => {
+                    setActive(i)
+                    setAtLast(false)
+                  }}
+                  onClick={() => pick(choice)}
+                >
+                  {choice.content}
+                </div>
+              ))}
+            </div>
+            {last && (
+              <div id={`${id}-last`} className="found found--last" role="option" aria-selected={atLast} onPointerMove={() => setAtLast(true)} onClick={chooseLast}>
+                {last.content}
               </div>
-            ))}
+            )}
           </div>
           <p className="drop__hint" role="status">
             {hint}

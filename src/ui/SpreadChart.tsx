@@ -4,7 +4,7 @@ import { money, stepOf } from '../lib/pay'
 import { shortName, type Near } from '../lib/programs'
 import { ADMITS_BARS, MEASURES, MEASURE_NAMES, barName, counts, gridCount, middle, payBars, rowsOf, valueOf, type Measure } from '../lib/spread'
 import { useSize } from '../lib/useSize'
-import { halfAdmitLine } from '../lib/wording'
+import { ALL_US, halfAdmitLine } from '../lib/wording'
 import { Dot } from './Dot'
 import { Icon } from './Icon'
 
@@ -117,7 +117,7 @@ export function SpreadChart({ measure, onMeasure, all, counted, listed, us, titl
           {pay && (
             <span>
               <i className="ksw ksw--us" />
-              All schools
+              {ALL_US}
             </span>
           )}
           <span className="spread__axis">{axisName}</span>
@@ -155,7 +155,7 @@ export function SpreadChart({ measure, onMeasure, all, counted, listed, us, titl
                 <>
                   <line className="us-mark" x1={x(mark)} x2={x(mark)} y1="2" y2={base} />
                   <text className="mark-name" x={x(mark) + (markRight ? -5 : 5)} y="10" style={{ textAnchor: markRight ? 'end' : 'start' }}>
-                    {pay ? `All schools ${say(mark)}` : halfAdmitLine(mark)}
+                    {pay ? `${ALL_US} ${say(mark)}` : halfAdmitLine(mark)}
                   </text>
                 </>
               )}

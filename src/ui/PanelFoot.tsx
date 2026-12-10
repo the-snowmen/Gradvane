@@ -4,12 +4,13 @@
 import { useEffect, useId, useRef, useState } from 'react'
 
 import { Icon } from './Icon'
+import { Rich } from './Rich'
 
 /** How long "Link copied" stays on the button. */
 const COPIED_FOR = 2000
 
 export function PanelFoot({ notes, onData, onDownload }: {
-  /** The points "About these figures" opens. */
+  /** The points "About these figures" opens. Words between ** marks are bold. */
   notes: readonly string[]
   /** Opens the Data page, which the last note names. */
   onData: () => void
@@ -78,14 +79,16 @@ export function PanelFoot({ notes, onData, onDownload }: {
           {notes.map((note, i) =>
             i === notes.length - 1 && note.endsWith('More on the Data page.') ? (
               <li key={note}>
-                {note.replace('More on the Data page.', '')}
+                <Rich text={note.replace('More on the Data page.', '')} />
                 <button type="button" className="btn btn--small" onClick={onData}>
                   Data page
                   <Icon name="right" size={14} />
                 </button>
               </li>
             ) : (
-              <li key={note}>{note}</li>
+              <li key={note}>
+                <Rich text={note} />
+              </li>
             ),
           )}
         </ul>

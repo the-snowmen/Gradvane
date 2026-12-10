@@ -1,11 +1,10 @@
 import { memo, useEffect, useMemo, useRef } from 'react'
 
-import type { WorkPay } from '../data/types'
-import { FLAGS, along, apart, countTicks, flags } from '../lib/axis'
+import { along, apart, countTicks } from '../lib/axis'
 import { COLUMNS, LAST, LAST_CHOICES, LAST_FOR_ALL, LAST_UNITS, orderKey, orderName, pressed, type Column, type Last, type Order } from '../lib/order'
 import { dollars, hundreds, listScale, money, shortMoney, stepOf, type Scale } from '../lib/pay'
 import { hasFigure, shortName, type Near } from '../lib/programs'
-import { aboutCount, aboveLine, campusLine, milesText } from '../lib/wording'
+import { ALL_US, aboutCount, aboveLine, campusLine, milesText } from '../lib/wording'
 import { Dot } from './Dot'
 import { Icon } from './Icon'
 import { Menu } from './Menu'
@@ -21,10 +20,8 @@ interface Props {
   /** What the last column shows, and a new choice for it. */
   last: Last
   onLast: (last: Last) => void
+  /** The major's median over all US graduates, the dashed line down the rows. */
   us: number | null
-  /** Pay of young graduates in the state a search starts from, with the state's code. */
-  work: WorkPay | null
-  state: string
   /** Every school in the US: a column of states in place of miles. */
   whole: boolean
   /** Two lines for each school, in place of a column for each figure. */
@@ -38,7 +35,7 @@ interface Props {
 }
 
 /** The schools near a place with their pay, and a chart that runs down the list. */
-export function SchoolList({ near, all = false, order, onOrder, last, onLast, us, work, state, whole, narrow, selected, pointed, onSelect, onPoint, onPage }: Props) {
+export function SchoolList({ near, all = false, order, onOrder, last, onLast, us, whole, narrow, selected, pointed, onSelect, onPoint, onPage }: Props) {
   const width = narrow ? 116 : 150
   const boxRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
@@ -47,9 +44,8 @@ export function SchoolList({ near, all = false, order, onOrder, last, onLast, us
     const pays = near.flatMap((program) => (program.year4 === null ? [] : [program.year4, program.year1 ?? program.year4]))
     if (pays.length === 0) return null
     if (us !== null) pays.push(us)
-    if (work) pays.push(work.median - work.margin, work.median + work.margin)
     return listScale(pays)
-  }, [near, us, work])
+  }, [near, us])
 
   // The bars of the list of all majors are as long as the count of majors with earnings: the longest fills the column.
   const most = useMemo(() => (all ? Math.max(0, ...near.map((program) => program.compared)) : 0), [near, all])
@@ -81,7 +77,7 @@ export function SchoolList({ near, all = false, order, onOrder, last, onLast, us
       <div className="row row--head" role="group" aria-label="Order of the list">
         {narrow ? <span>School</span> : head('name')}
         {!narrow && head(whole ? 'state' : 'miles')}
-        {all ? most > 0 ? <CountAxis most={most} width={width} /> : <span /> : scale ? <Axis scale={scale} width={width} us={us} work={work} state={state} short={narrow} /> : <span />}
+        {all ? most > 0 ? <CountAxis most={most} width={width} /> : <span /> : scale ? <Axis scale={scale} width={width} us={us} short={narrow} /> : <span />}
         {!all && !narrow && head('year1', 3, 'Median')}
         {all ? (
           narrow ? (
@@ -120,7 +116,6 @@ export function SchoolList({ near, all = false, order, onOrder, last, onLast, us
             scale={scale}
             width={width}
             us={us}
-            work={work}
             narrow={narrow}
             on={program.id === selected}
             pointed={program.id === pointed}
@@ -221,50 +216,27 @@ function LastMenu({ last, choices, onLast }: { last: Last; /** The figures the l
   )
 }
 
+/** How wide "All US graduates " is, at the size the name of the mark is set in. */
+const ALL_US_WIDTH = 78
+
 /**
- * The name of the mark for the major's median over all schools. Not "US": the card of pay
- * in a state has a US figure of its own, for other people.
+ * The scale over the rows, with the name of the dashed line: the major's median over all US
+ * graduates. Pay in the state has no line here: it counts other people, by where they work.
  */
-const ALL_SCHOOLS = 'All schools'
-
-/** A mark of the scale with its name: pay in the state, or the major's median over all schools. */
-interface Named {
-  of: 'state' | 'us'
-  text: string
-  x: number
-  pay: number
-}
-
-function Axis({ scale, width, us, work, state, short }: { scale: Scale; width: number; us: number | null; work: WorkPay | null; state: string; short: boolean }) {
+function Axis({ scale, width, us, short }: { scale: Scale; width: number; us: number | null; short: boolean }) {
   const say = short ? shortMoney : money
-  const x = (pay: number): number => along(pay, scale, PAD, width - PAD)
-  const stateMark: Named | null = work ? { of: 'state', text: `${state} ${say(work.median)}`, x: x(work.median), pay: work.median } : null
-  const usMark: Named | null = us === null ? null : { of: 'us', text: `${ALL_SCHOOLS} ${say(us)}`, x: x(us), pay: us }
-  // Two names: each hangs from its own mark, on a line of its own. They run out to the left, where the row of headings is empty.
-  const two = stateMark && usMark ? flags([stateMark, usMark]) : null
-  // One name alone sits over its mark. Its width is that of the words at the size they are set in.
-  const one = two ? null : (stateMark ?? usMark)
-  const alone = one && apart([{ text: one.text, x: one.x, width: (one.pay >= 99_500 ? 6 : 0) + (short ? 45 : 59) + (one.of === 'us' ? 47 : 0) }], -30, width + 6)[0]
-  const height = two ? FLAGS.height : 32
-  const nameClass = (of: 'state' | 'us'): string => (of === 'state' ? 'mark-name mark-name--state' : 'mark-name')
+  // The name sits over its mark, kept inside the column. Its width is that of the words at the size they are set in.
+  const name = us === null ? null : apart([{ text: `${ALL_US} ${say(us)}`, x: along(us, scale, PAD, width - PAD), width: (us >= 99_500 ? 6 : 0) + (short ? 45 : 59) + ALL_US_WIDTH }], -30, width + 6)[0]
   return (
-    <svg width={width} height={height} aria-hidden="true">
-      {two?.map(({ mark, top }) => (
-        <line key={mark.of} className={mark.of === 'state' ? 'state-mark' : 'us-mark'} x1={mark.x} x2={mark.x} y1={top} y2={height} />
-      ))}
+    <svg width={width} height="32" aria-hidden="true">
       {scale.ticks.map((tick) => (
-        <text key={tick} className="tick" x={along(tick * 1000, scale, PAD, width - PAD)} y={two ? FLAGS.ticks : 28}>
+        <text key={tick} className="tick" x={along(tick * 1000, scale, PAD, width - PAD)} y="28">
           ${tick}k
         </text>
       ))}
-      {two?.map(({ mark, y }) => (
-        <text key={mark.of} className={`${nameClass(mark.of)} mark-name--flag`} x={mark.x - 5} y={y}>
-          {mark.text}
-        </text>
-      ))}
-      {one && alone && (
-        <text className={nameClass(one.of)} x={alone.x} y="11">
-          {alone.text}
+      {name && (
+        <text className="mark-name" x={name.x} y="11">
+          {name.text}
         </text>
       )}
     </svg>
@@ -309,7 +281,6 @@ interface RowProps {
   scale: Scale | null
   width: number
   us: number | null
-  work: WorkPay | null
   narrow: boolean
   on: boolean
   pointed: boolean
@@ -318,7 +289,7 @@ interface RowProps {
   onPage: (id: string) => void
 }
 
-const Row = memo(function Row({ program, all, most, step, last, scale, width, us, work, narrow, on, pointed, onSelect, onPoint, onPage }: RowProps) {
+const Row = memo(function Row({ program, all, most, step, last, scale, width, us, narrow, on, pointed, onSelect, onPoint, onPage }: RowProps) {
   const { id, year1, year4 } = program
   const figure = lastText(program, last)
   const name = shortName(program.name)
@@ -365,7 +336,7 @@ const Row = memo(function Row({ program, all, most, step, last, scale, width, us
           {on && <span className="row__room" />}
         </span>
         {!narrow && <span className="num">{miles ?? program.state}</span>}
-        {all ? most > 0 ? <Bar program={program} most={most} width={width} height={height} /> : <span /> : scale ? <Plot scale={scale} width={width} height={height} us={us} work={work} year1={first} year4={year4} step={step} /> : <span />}
+        {all ? most > 0 ? <Bar program={program} most={most} width={width} height={height} /> : <span /> : scale ? <Plot scale={scale} width={width} height={height} us={us} year1={first} year4={year4} step={step} /> : <span />}
         {!all && !narrow && (first === null ? <span className="num dim">–</span> : <span className="num">{money(first)}</span>)}
         {all ? (
           <>
@@ -398,12 +369,11 @@ const Row = memo(function Row({ program, all, most, step, last, scale, width, us
   )
 })
 
-function Plot({ scale, width, height, us, work, year1, year4, step }: {
+function Plot({ scale, width, height, us, year1, year4, step }: {
   scale: Scale
   width: number
   height: number
   us: number | null
-  work: WorkPay | null
   year1: number | null
   year4: number | null
   step: number | null
@@ -412,7 +382,6 @@ function Plot({ scale, width, height, us, work, year1, year4, step }: {
   const y = height / 2
   return (
     <svg width={width} height={height}>
-      {work && <line className="state-mark" x1={x(work.median)} x2={x(work.median)} y1="0" y2={height} />}
       <line className="track" x1="0" x2={width} y1={y} y2={y} />
       {us !== null && <line className="us-mark" x1={x(us)} x2={x(us)} y1="0" y2={height} />}
       {year1 !== null && year4 !== null && (

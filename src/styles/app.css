@@ -243,10 +243,6 @@ input {
   fill: var(--gv-ink);
   fill-opacity: 0.16;
 }
-.state-mark {
-  stroke: var(--gv-ink);
-  stroke-width: 1.5;
-}
 .us-mark {
   stroke: var(--gv-ink-2);
   stroke-width: 1.5;
@@ -275,20 +271,6 @@ input {
   fill: var(--gv-ink-2);
   font: 600 10px var(--gv-sans);
   text-anchor: middle;
-}
-/* A name that hangs from its own mark and runs out to the left of it. */
-.mark-name--flag {
-  text-anchor: end;
-}
-/* The scale's values stay readable where a pole of a mark passes through one. */
-.row--head .tick {
-  paint-order: stroke;
-  stroke: var(--gv-surface);
-  stroke-width: 3px;
-  stroke-linejoin: round;
-}
-.mark-name--state {
-  fill: var(--gv-ink);
 }
 
 /* ---------- the panel ---------- */
@@ -936,6 +918,11 @@ input {
   background: var(--gv-surface);
   box-shadow: 0 10px 30px var(--shadow);
 }
+.drop__box {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
 .drop__list {
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -973,6 +960,30 @@ input {
   background: none;
   color: var(--gv-ink);
   font-weight: 700;
+}
+/* The choice under the matches, always there: pick a spot on the map. */
+.found--last {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+  border-top: 1px solid var(--gv-line);
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+}
+.found--last b,
+.found--last small {
+  display: block;
+}
+.found__ico {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--gv-line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--gv-ink-2);
 }
 
 /* ---------- pay in the state ---------- */
@@ -1150,6 +1161,8 @@ input {
   top: 0;
   z-index: 1;
   align-items: end;
+  /* Three lines of a heading and the space under them, so the row keeps its height when the last column changes. */
+  min-height: 49px;
   padding-bottom: 3px;
   background: var(--gv-surface);
   color: var(--gv-ink-3);
@@ -1997,6 +2010,43 @@ li.has-more {
   color: var(--gv-ink-2);
   font: 600 13px var(--gv-sans);
   cursor: pointer;
+}
+
+/* ---------- picking a spot on the map ---------- */
+/* In the tip's place, which it stands in for while a spot is picked. */
+.pickbar {
+  position: absolute;
+  left: calc(var(--side-w) + 12px);
+  bottom: 52px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 6px 6px 12px;
+  border: 1px solid var(--gv-line-strong);
+  border-radius: var(--radius);
+  background: var(--gv-surface);
+  color: var(--gv-ink);
+  box-shadow: 0 6px 20px var(--shadow);
+  font-size: var(--text-sm);
+}
+.pickbar > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.map .is-picking,
+.map .is-picking * {
+  cursor: crosshair;
+}
+/* On a phone, under the header: the sheet is lowered to its foot. */
+@media (max-width: 960px) {
+  .pickbar {
+    left: 10px;
+    right: 10px;
+    top: 96px;
+    bottom: auto;
+    justify-content: space-between;
+  }
 }
 
 /* ---------- pages about the app ---------- */

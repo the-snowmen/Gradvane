@@ -235,6 +235,8 @@ export function App() {
 
   const changeRef = useRef<HTMLDialogElement>(null)
   const [openField, setOpenField] = useState<'major' | 'from' | null>(null)
+  // A spot on the map is being picked to search near: from the last row under the places.
+  const [picking, setPicking] = useState(false)
   useEffect(() => {
     if (!sheetLayout) changeRef.current?.close()
   }, [sheetLayout])
@@ -277,10 +279,18 @@ export function App() {
       // The admission view stays open for another major. All majors have none, to stay in or to come back to.
       onMajor={(id) => setState((now) => ({ ...now, major: id, view: now.view === 'rate' && id !== ALL_MAJORS && now.major !== ALL_MAJORS ? 'rate' : 'near' }))}
       onFrom={(place) => {
+        setPicking(false)
         setState((now) => ({ ...now, view: now.view === 'rate' ? 'rate' : 'near' }))
         startFrom(place)
       }}
       onMiles={(next) => change({ miles: next })}
+      // On a phone the map is under the dialog and the sheet: both make way for it.
+      onSpot={() => {
+        setPicking(true)
+        if (!sheetLayout) return
+        changeRef.current?.close()
+        sheet.setDetent('peek')
+      }}
       onOpen={setOpenField}
     />
   )
@@ -362,7 +372,8 @@ export function App() {
         {stateCard && work && (
           <button type="button" className="chip chip--button" aria-expanded={chipOpen} onClick={() => setChipOpen(!chipOpen)}>
             {stateCode} {shortMoney(work.median)}
-            {usPay && ` · US ${shortMoney(usPay.median)}`}
+            {/* "All states", as on the line it opens: "US" would read as the figure of all US graduates. */}
+            {usPay && ` · all states ${shortMoney(usPay.median)}`}
           </button>
         )}
       </div>
@@ -470,8 +481,6 @@ export function App() {
           // An order by the figure that leaves the column goes with it.
           onLast={(next) => setState((now) => ({ ...now, last: next, order: orderFor(now.order, whole, next, allMajors) }))}
           us={major?.us.year4 ?? null}
-          work={work}
-          state={stateCode}
           whole={whole}
           narrow={narrow}
           selected={state.school}
@@ -540,6 +549,7 @@ export function App() {
         onSelect={page ? () => {} : select}
         onPoint={setPointed}
         onStart={(place) => {
+          setPicking(false)
           setState((now) => ({
             ...now,
             view: now.view === 'rate' ? 'rate' : 'near',
@@ -547,6 +557,8 @@ export function App() {
           startFrom(place)
         }}
         tip={!sheetLayout}
+        picking={picking}
+        onCancelPick={() => setPicking(false)}
       />
       {!sheetLayout && keyOf(page ? pageSchool : mapped, true)}
 

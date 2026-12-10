@@ -18,31 +18,6 @@ export interface Label {
   width: number
 }
 
-/** A mark's name hung from the mark like a flag: the line its words stand on, and where its pole starts. */
-export interface Flag<T> {
-  mark: T
-  /** The baseline of the name. */
-  y: number
-  /** The top of the pole. It runs down to the foot of the heading. */
-  top: number
-}
-
-/** The height of a heading with two flags, and the baseline of its scale's values. */
-export const FLAGS = { height: 46, ticks: 42 } as const
-
-/**
- * Two names, each on a line of its own and ending at its own mark, so each touches the
- * mark it names however close the two are. The mark on the right gets the upper line:
- * its pole then passes to the right of the lower name, never through it.
- */
-export function flags<T extends { x: number }>(marks: readonly [T, T]): [Flag<T>, Flag<T>] {
-  const [left, right] = marks[0].x <= marks[1].x ? marks : [marks[1], marks[0]]
-  return [
-    { mark: right, y: 10, top: 1 },
-    { mark: left, y: 23, top: 14 },
-  ]
-}
-
 /** Moves labels on one line apart so they do not touch, and keeps them between two edges. */
 export function apart(labels: readonly Label[], left: number, right: number, gap = 6): Label[] {
   const out = labels.map((label) => ({ ...label })).toSorted((a, b) => a.x - b.x)

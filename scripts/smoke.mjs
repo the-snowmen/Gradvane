@@ -103,7 +103,8 @@ async function choose(page, label, typed) {
   const field = page.getByRole('combobox', { name: label })
   await field.click()
   await field.pressSequentially(typed, { delay: 15 })
-  await page.getByRole('option').first().waitFor()
+  // A match, not the row under the places that is always there.
+  await page.locator('.drop__list [role="option"]').first().waitFor()
 }
 
 async function desktop(browser, colorScheme) {
@@ -116,32 +117,31 @@ async function desktop(browser, colorScheme) {
   check((await count(page)) === '13 schools teach it 12 show pay About 550 graduates', 'a link opens on accounting near La Crosse, 13 schools, and says how many graduates the pay is for')
   check((await rows(page)) === 13 && (await page.locator('.school').count()) === 13, 'the list and the map have the same 13 schools')
   const card = page.locator('.here')
-  check((await card.innerText()).replace(/\s+/g, ' ').startsWith('Working in Wisconsin Accounting graduates, ages 24 to 28 $64,000 WI $67,000 US No clear difference'), 'the Wisconsin line shows $64,000 beside the US figure for the same people')
+  check((await card.innerText()).replace(/\s+/g, ' ').startsWith('Working in Wisconsin Accounting graduates from any school, ages 24 to 28 $64,000 WI $67,000 all states No clear difference'), 'the Wisconsin line shows $64,000 beside the figure for the same people in all states, from any school')
   const parts = await card.locator('.here__part').evaluateAll((spans) => spans.map((span) => span.getClientRects().length))
-  check(parts.length === 2 && parts.every((lines) => lines === 1), 'who the line is for breaks only after its comma')
+  check(parts.length === 2 && parts.every((lines) => lines === 1), 'who the line is for breaks only in the major or between its parts')
   const closed = (await card.boundingBox()).height
-  check(closed < 60 && !(await card.innerText()).includes('likely between'), `the line is one row until it is opened: ${Math.round(closed)} px`)
+  check(closed < 80 && !(await card.innerText()).includes('likely between'), `the line is one row until it is opened: ${Math.round(closed)} px`)
   await card.getByRole('button', { name: 'Details' }).click()
-  check((await card.innerText()).includes('Wisconsin: median likely between $60,000 and $68,000, from 89 people. All US: between $65,000 and $68,000, from 4,881 people.') && (await card.innerText()).includes('Prices in Wisconsin'), 'Details shows the ranges, the people and the prices')
+  check((await card.innerText()).includes('Wisconsin: median likely between $60,000 and $68,000, from 89 people. All states: between $65,000 and $68,000, from 4,881 people.') && (await card.innerText()).includes('Prices in Wisconsin'), 'Details shows the ranges, the people and the prices')
   check(!(await card.innerText()).includes(' area prices'), 'a link without a metro area shows the state prices alone')
   await card.getByRole('button', { name: 'Hide details' }).click()
   check((await card.boundingBox()).height === closed, 'and closes again')
-  check((await page.locator('.rows .mark-name').allTextContents()).toSorted().join(' | ') === 'All schools $76,000 | WI $64,000', 'the scale names the state and all schools')
-  // Each name ends at the mark it names, and the two names are on lines of their own.
-  const flags = await page.locator('.row--head > svg').evaluate((svg) => {
-    const box = (node) => node.getBoundingClientRect()
-    const marks = { state: box(svg.querySelector('.state-mark')), us: box(svg.querySelector('.us-mark')) }
-    const names = { state: box(svg.querySelector('.mark-name--state')), us: box(svg.querySelector('.mark-name:not(.mark-name--state)')) }
-    const row = { state: box(document.querySelector('button.row .state-mark')), us: box(document.querySelector('button.row .us-mark')) }
-    return {
-      gaps: ['state', 'us'].map((of) => Math.round(marks[of].left - names[of].right)),
-      under: ['state', 'us'].map((of) => Math.round(Math.abs(marks[of].left - row[of].left))),
-      apart: names.state.bottom <= names.us.top || names.us.bottom <= names.state.top,
-      clear: [...svg.querySelectorAll('.tick')].every((tick) => box(tick).top >= Math.max(names.state.bottom, names.us.bottom) - 1),
-    }
+  check((await page.locator('.rows .mark-name').allTextContents()).join(' | ') === 'All US graduates $76,000' && (await page.locator('.rows .state-mark').count()) === 0, 'the scale names the line of all US graduates, and pay in the state has no line in the rows')
+  const named = await page.locator('.row--head > svg').evaluate((svg) => {
+    const [name, line] = [svg.querySelector('.mark-name').getBoundingClientRect(), document.querySelector('button.row .us-mark').getBoundingClientRect()]
+    return Math.round(Math.abs((name.left + name.right) / 2 - line.left))
   })
-  check(flags.gaps.every((gap) => gap >= 2 && gap <= 8) && flags.under.every((off) => off <= 1), `each name ends at its own mark, and the mark is over its line in the rows: ${flags.gaps.join(' and ')} px away`)
-  check(flags.apart && flags.clear, 'the two names are on lines of their own, over the values of the scale')
+  check(named <= 2, `its name sits over its line: ${named} px off`)
+  const about = await figureNotes(page)
+  check(
+    about.startsWith('About these figures Each school, and All US graduates: graduates with a bachelor’s degree who had federal aid, 1 or 4 years after they finished, wherever they work now.') &&
+      about.includes('Working in Wisconsin, and all states: everyone aged 24 to 28 with the degree and no higher one, from any school, by where their job is.') &&
+      about.includes('They count different people. Compare a school with All US graduates, and Wisconsin with all states.') &&
+      about.includes('Sources: College Scorecard, October 2026; Census Bureau. Data page'),
+    'the notes open with whom each kind of figure counts',
+  )
+  check((await page.locator('.pop li b').allTextContents()).join(' | ') === 'Each school, and All US graduates: | Working in Wisconsin, and all states:', 'and name the two kinds in bold')
   const hint = page.locator('.maphint')
   check((await hint.innerText()).trim().startsWith('Right-click the map to search near that spot.'), 'the map says that a right-click searches near a spot')
   check((await page.locator('.covers').count()) === 0, 'a major with one federal name has no note')
@@ -170,8 +170,8 @@ async function desktop(browser, colorScheme) {
     }))
   const paid = await page.locator('button.row .pay').count()
   let bars = await spreadFacts()
-  check(bars.caption === 'How 666 US schools spread' && bars.keys.startsWith('US schoolsNear La CrosseAll schools') && bars.dots === paid, `a chart over the list counts every US school, with a dot for each school listed: ${bars.caption}`)
-  check(bars.bars > 15 && bars.mark === 'All schools $76,000' && bars.inside, `its bars are ranges of pay, with the mark the list has: ${bars.bars} bars`)
+  check(bars.caption === 'How 666 US schools spread' && bars.keys.startsWith('US schoolsNear La CrosseAll US graduates') && bars.dots === paid, `a chart over the list counts every US school, with a dot for each school listed: ${bars.caption}`)
+  check(bars.bars > 15 && bars.mark === 'All US graduates $76,000' && bars.inside, `its bars are ranges of pay, with the mark the list has: ${bars.bars} bars`)
   await page.locator('button.row').first().hover()
   bars = await spreadFacts()
   const firstName = await page.locator('button.row b').first().innerText()
@@ -191,10 +191,10 @@ async function desktop(browser, colorScheme) {
   await spread.getByRole('button', { name: '1 year out' }).click()
   await page.mouse.move(1270, 790)
   bars = await spreadFacts()
-  check(page.url().includes('spread=year1') && bars.caption === 'How 494 US schools spread' && bars.keys.endsWith('Median pay 1 year out at each school') && bars.mark === 'All schools $61,000', `the switch goes to pay 1 year out, and the address keeps it: ${bars.caption}`)
+  check(page.url().includes('spread=year1') && bars.caption === 'How 494 US schools spread' && bars.keys.endsWith('Median pay 1 year out at each school') && bars.mark === 'All US graduates $61,000', `the switch goes to pay 1 year out, and the address keeps it: ${bars.caption}`)
   await spread.getByRole('button', { name: 'Admission rate' }).click()
   bars = await spreadFacts()
-  check(bars.caption === 'How 532 US schools spread' && !bars.keys.includes('All schools') && bars.mark === 'Half of schools admit under 79%' && bars.inside, `and to the admission rate, with the schools the admission view counts: ${bars.caption}`)
+  check(bars.caption === 'How 532 US schools spread' && !bars.keys.includes('All US graduates') && bars.mark === 'Half of schools admit under 79%' && bars.inside, `and to the admission rate, with the schools the admission view counts: ${bars.caption}`)
   await shot(page, `spread-rate-${colorScheme}`)
   await spread.getByRole('button', { name: '4 years out' }).click()
   check(!page.url().includes('spread=') && !(await overflows(page)), 'pay 4 years out is what it starts on')
@@ -331,6 +331,41 @@ async function desktop(browser, colorScheme) {
   check((await page.getByRole('combobox', { name: 'Live or work near' }).inputValue()) === town && Math.abs(lon - wanted[0]) < 0.001 && Math.abs(lat - wanted[1]) < 0.001, `a right-click starts from the spot itself, named ${town}`)
   await settled(page)
   await shot(page, `spot-after-${colorScheme}`)
+
+  // ---- or from the last row under the places
+  const placeField = page.getByRole('combobox', { name: 'Live or work near' })
+  await placeField.click()
+  const spotRow = page.getByRole('option', { name: /^Pick a spot on the map/ })
+  check((await spotRow.innerText()).replace(/\s+/g, ' ').trim() === 'Pick a spot on the map Or right-click the map.', 'the last row under the places picks a spot on the map, and names the right-click')
+  await shot(page, `spot-row-${colorScheme}`)
+  await spotRow.click()
+  const bar = page.locator('.pickbar')
+  check((await bar.innerText()).replace(/\s+/g, ' ').trim() === 'Click the map to search near that spot. Cancel' && (await page.locator('.drop').count()) === 0 && (await page.locator('.is-picking').count()) === 1, 'choosing it closes the list and asks for a click on the map')
+  const barBox = await bar.boundingBox()
+  check((await page.evaluate(() => document.activeElement?.textContent)) === 'Cancel' && barBox.x >= 652 && barBox.x + barBox.width < 1280 && barBox.y + barBox.height < 800, 'the bar is on the map, with Cancel taken first')
+  await page.keyboard.press('Escape')
+  check((await bar.count()) === 0 && (await page.locator('.is-picking').count()) === 0, 'Escape stops picking')
+  // By the keyboard: up from the first match goes around to the last row.
+  await placeField.focus()
+  await page.keyboard.press('ArrowUp')
+  check((await page.getByRole('option', { selected: true }).innerText()).startsWith('Pick a spot on the map'), 'the arrow keys reach the last row')
+  await page.keyboard.press('Enter')
+  await bar.waitFor()
+  await page.mouse.move(900, 400)
+  await page.mouse.down()
+  await page.mouse.move(960, 450, { steps: 5 })
+  await page.mouse.up()
+  check((await page.locator('.startmenu').count()) === 0 && (await bar.count()) === 1, 'a drag while picking moves the map and picks nothing')
+  await settled(page)
+  const dot = await page.locator('.school').first().boundingBox()
+  const was = page.url()
+  const pressed = await page.locator('button.row.is-on').count()
+  await page.mouse.click(dot.x + dot.width / 2, dot.y + dot.height / 2)
+  await page.getByText('Nearest town:').waitFor()
+  check(pressed === 0 && (await page.locator('button.row.is-on').count()) === 0 && page.url() === was && (await bar.count()) === 1, 'a click opens the menu of a right-click there, even on a school, which it does not press')
+  await shot(page, `spot-pick-${colorScheme}`)
+  await page.locator('.startmenu button').click()
+  check((await bar.count()) === 0 && page.url() !== was, 'starting from that spot stops picking')
   await page.goto(`${ORIGIN}/?again#major=accounting&from=La+Crosse%2C+WI&at=43.825,-91.225&miles=100`)
   await page.locator('button.row').first().waitFor()
 
@@ -436,9 +471,9 @@ async function phone(browser, colorScheme) {
   watch(page, problems)
   await page.goto(`${ORIGIN}/${LA_CROSSE}`)
   await page.locator('button.row').first().waitFor()
-  check((await count(page)) === '13 schools 12 show pay' && (await page.locator('.sumline .chip').innerText()) === 'WI $64k · US $67k', 'the sheet opens on the count and pay in the state')
+  check((await count(page)) === '13 schools 12 show pay' && (await page.locator('.sumline .chip').innerText()) === 'WI $64k · all states $67k', 'the sheet opens on the count and pay in the state')
   await page.locator('.sumline .chip').tap()
-  check((await page.locator('.here').innerText()).includes('Accounting graduates, ages 24 to 28'), 'the chip opens the line of pay in the state')
+  check((await page.locator('.here').innerText()).replace(/\s+/g, ' ').includes('Accounting graduates from any school, ages 24 to 28'), 'the chip opens the line of pay in the state')
   await page.locator('.sumline .chip').tap()
   check((await page.locator('.here').count()) === 0, 'and closes it')
   const first = await page.locator('button.row').first().boundingBox()
@@ -492,6 +527,33 @@ async function phone(browser, colorScheme) {
   const before = await page.locator('.summary > span:first-child > span').innerText()
   await page.locator('.startmenu button').tap()
   check((await page.locator('.summary > span:first-child > span').innerText()) !== before && (await page.locator('.startmenu').count()) === 0, 'and it moves the start')
+  await page.goto(`${ORIGIN}/?again${LA_CROSSE}`)
+  await page.locator('button.row').first().waitFor()
+  await settled(page)
+
+  // Picking a spot from the list of places: the dialog closes and the sheet goes down for the map.
+  await page.getByRole('button', { name: 'Change' }).tap()
+  await page.getByRole('combobox', { name: 'Live or work near' }).tap()
+  const spotRow = page.locator('.change').getByRole('option', { name: /^Pick a spot on the map/ })
+  check((await spotRow.innerText()).replace(/\s+/g, ' ').trim() === 'Pick a spot on the map Or press and hold the map.', 'on a phone the last row under the places names the press and hold')
+  await shot(page, `phone-spot-row-${colorScheme}`)
+  await spotRow.tap()
+  await page.waitForTimeout(500)
+  const bar = await page.locator('.pickbar').boundingBox()
+  const head = await page.locator('.summary').boundingBox()
+  check(
+    !(await page.locator('.change').evaluate((dialog) => dialog.open)) &&
+      (await page.locator('.panel').getAttribute('data-detent')) === 'peek' &&
+      (await page.locator('.pickbar').innerText()).includes('Tap the map to search near that spot.') &&
+      bar.y >= head.y + head.height && bar.x >= 0 && bar.x + bar.width <= 390,
+    'choosing it closes the dialog, lowers the sheet, and asks for a tap, under the header',
+  )
+  await shot(page, `phone-pick-${colorScheme}`)
+  const was = page.url()
+  await page.touchscreen.tap(120, 300)
+  await page.getByText('Nearest town:').waitFor()
+  await page.locator('.startmenu button').tap()
+  check((await page.locator('.pickbar').count()) === 0 && page.url() !== was, 'a tap and the menu move the start, and picking stops')
   await page.goto(`${ORIGIN}/?again${LA_CROSSE}`)
   await page.locator('button.row').first().waitFor()
   await settled(page)
@@ -946,14 +1008,30 @@ async function notes(browser, colorScheme) {
   check(found.includes('Music') && found.includes('Dance') && found[0].startsWith('Visual and performing arts'), `typing a family finds its majors: ${found.length}`)
   await page.keyboard.press('Escape')
 
-  // ---- the tip stays hidden once it was closed
-  await page.goto(`${ORIGIN}/?tip${LA_CROSSE}`)
-  await page.locator('.maphint').waitFor()
-  await page.getByRole('button', { name: 'Hide this tip' }).click()
-  await page.reload()
-  await page.locator('button.row').first().waitFor()
-  await settled(page)
-  check((await page.locator('.maphint').count()) === 0, 'the tip stays hidden after its button, on the next visit too')
+  // ---- the tip comes back on each visit until a spot is picked. A visit is a tab: its pages share what the browser keeps.
+  const tips = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme })
+  const closing = await tips.newPage()
+  await closing.goto(`${ORIGIN}/?tip${LA_CROSSE}`)
+  await closing.locator('.maphint').waitFor()
+  await closing.getByRole('button', { name: 'Hide this tip' }).click()
+  await closing.reload()
+  await closing.locator('button.row').first().waitFor()
+  await settled(closing)
+  check((await closing.locator('.maphint').count()) === 0, 'closed, the tip stays hidden for the rest of the visit')
+  const visit = await tips.newPage()
+  await visit.goto(`${ORIGIN}/?tip${LA_CROSSE}`)
+  await visit.locator('button.row').first().waitFor()
+  await settled(visit)
+  check((await visit.locator('.maphint').count()) === 1, 'and comes back on the next visit')
+  await visit.mouse.click(900, 450, { button: 'right' })
+  await visit.getByText('Nearest town:').waitFor()
+  await visit.close()
+  const later = await tips.newPage()
+  await later.goto(`${ORIGIN}/?tip${LA_CROSSE}`)
+  await later.locator('button.row').first().waitFor()
+  await settled(later)
+  check((await later.locator('.maphint').count()) === 0, 'once a spot was picked, it is gone for good')
+  await tips.close()
   check(problems.length === 0, `no errors${problems.length ? `: ${[...new Set(problems)].join('; ')}` : ''}`)
   await page.close()
 

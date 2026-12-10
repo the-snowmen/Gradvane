@@ -20,8 +20,8 @@ interface Props {
 }
 
 /**
- * Pay of young graduates who work in the state a search starts from, beside the US figure
- * for the same people. One line, so the list keeps its room: the rest opens on a press.
+ * Pay of young graduates who work in the state a search starts from, from any school, beside
+ * the figure for the same people in all states. One line, so the list keeps its room: the rest opens on a press.
  */
 export function StateCard({ major, work, us, state, code, area, open, onOpen }: Props) {
   const card = stateCard(major, work, us, state, area)
@@ -31,12 +31,12 @@ export function StateCard({ major, work, us, state, code, area, open, onOpen }: 
       <div className="here__line">
         <p className="here__who">
           <b>{card.title}</b>
-          {/* A long line breaks only after its comma: "Accounting graduates," then "ages 24 to 28". */}
+          {/* A long line breaks in the major's name or between the parts: "Accounting graduates", "from any school,", "ages 24 to 28". */}
           <span>
-            {card.who.split(', ').map((part, i, parts) => (
+            {card.who.map((part, i) => (
               <Fragment key={part}>
                 {i > 0 && ' '}
-                <span className="here__part">{i < parts.length - 1 ? `${part},` : part}</span>
+                <span className={i > 0 ? 'here__part' : undefined}>{part}</span>
               </Fragment>
             ))}
           </span>
@@ -47,7 +47,7 @@ export function StateCard({ major, work, us, state, code, area, open, onOpen }: 
           </span>
           {card.us && (
             <span>
-              <b>{card.us}</b> US
+              <b>{card.us}</b> all states
             </span>
           )}
           {card.compared && <span className="chip">{card.compared}</span>}

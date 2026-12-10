@@ -1,5 +1,5 @@
 import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { loadTowns } from '../data/load'
 import type { Place, Town } from '../data/types'
@@ -15,12 +15,16 @@ interface Props {
   map: MapLibreMap
   inset: Inset
   onStart: (place: Place) => void
-  /** The menu was opened, by a right-click or a press and hold. */
+  /** The menu was opened: by a right-click, a press and hold, or a press while picking. */
   onOpen?: () => void
+  /** A spot is being picked: a press of the map opens the menu too. */
+  picking?: boolean
+  /** Escape while picking, with no menu open. */
+  onCancel?: () => void
 }
 
 /** The menu of a right-click on the map, or of a press and hold: start from that spot. */
-export function StartMenu({ map, inset, onStart, onOpen }: Props) {
+export function StartMenu({ map, inset, onStart, onOpen, picking = false, onCancel }: Props) {
   const [spot, setSpot] = useState<Point | null>(null)
   const [towns, setTowns] = useState<Town[] | null>(null)
   const [failed, setFailed] = useState(false)
@@ -30,12 +34,15 @@ export function StartMenu({ map, inset, onStart, onOpen }: Props) {
   // Read through a ref, so the map's listeners are set once.
   const onOpenRef = useRef(onOpen)
   onOpenRef.current = onOpen
+  const onCancelRef = useRef(onCancel)
+  onCancelRef.current = onCancel
+
+  const open = useCallback(({ lng, lat }: { lng: number; lat: number }) => {
+    setSpot({ lat, lon: lng })
+    onOpenRef.current?.()
+  }, [])
 
   useEffect(() => {
-    const open = ({ lng, lat }: { lng: number; lat: number }) => {
-      setSpot({ lat, lon: lng })
-      onOpenRef.current?.()
-    }
     const onMenu = (event: MapMouseEvent) => {
       event.originalEvent.preventDefault()
       open(event.lngLat.wrap())
@@ -83,7 +90,41 @@ export function StartMenu({ map, inset, onStart, onOpen }: Props) {
       box.removeEventListener('touchcancel', stop)
       box.removeEventListener('click', onClick, { capture: true })
     }
-  }, [map])
+  }, [map, open])
+
+  // While picking, a press of the map opens the menu there, in place of what it does otherwise.
+  // A drag still moves the map.
+  useEffect(() => {
+    if (!picking) return
+    const box = map.getCanvasContainer()
+    let from: [number, number] | null = null
+    const onDown = (event: PointerEvent) => {
+      from = [event.clientX, event.clientY]
+    }
+    const onClick = (event: MouseEvent) => {
+      if (!from || Math.hypot(event.clientX - from[0], event.clientY - from[1]) > DRIFT) return
+      // Not also a press of the school under the pointer.
+      event.stopPropagation()
+      const { left, top } = box.getBoundingClientRect()
+      open(map.unproject([event.clientX - left, event.clientY - top]).wrap())
+    }
+    box.classList.add('is-picking')
+    box.addEventListener('pointerdown', onDown, { capture: true })
+    box.addEventListener('click', onClick, { capture: true })
+    return () => {
+      box.classList.remove('is-picking')
+      box.removeEventListener('pointerdown', onDown, { capture: true })
+      box.removeEventListener('click', onClick, { capture: true })
+    }
+  }, [map, picking, open])
+
+  // Escape stops picking. With the menu open, it closes the menu first.
+  useEffect(() => {
+    if (!picking || spot) return
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onCancelRef.current?.()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [picking, spot])
 
   useEffect(() => {
     if (!spot || towns) return

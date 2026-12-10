@@ -11,7 +11,7 @@ import { saveText } from './lib/save'
 import { ALL_MAJORS, WHOLE_US, everySchool, hasFigure, longerDistance, measured, programsOf, rated, shortName, within, type Near } from './lib/programs'
 import { useTheme } from './lib/theme'
 import { START, hides, isWhole, readState, writeState, type AppState } from './lib/urlState'
-import { NARROW_QUERY, SHEET_QUERY, useMediaQuery } from './lib/useMediaQuery'
+import { CHART_QUERY, NARROW_QUERY, SHEET_QUERY, useMediaQuery } from './lib/useMediaQuery'
 import { sheetVisible, useSheetDrag } from './lib/useSheetDrag'
 import { useSize } from './lib/useSize'
 import { valueOf } from './lib/spread'
@@ -41,6 +41,7 @@ export function App() {
   const { theme, choice: themeChoice, choose: chooseTheme } = useTheme()
   const sheetLayout = useMediaQuery(SHEET_QUERY)
   const narrow = useMediaQuery(NARROW_QUERY)
+  const chartRoom = useMediaQuery(CHART_QUERY)
   const sheet = useSheetDrag(sheetLayout)
 
   const [state, setState] = useState<AppState>(() => readState(window.location.hash))
@@ -425,7 +426,7 @@ export function App() {
           <Rich text={acrossLine(major.across)} />
         </p>
       )}
-      {major?.across && !sheetLayout && all && (
+      {major?.across && chartRoom && all && (
         <SpreadChart
           measure={state.spread}
           onMeasure={(next) => change({ spread: next })}

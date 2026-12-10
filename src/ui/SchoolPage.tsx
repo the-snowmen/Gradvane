@@ -119,9 +119,16 @@ export function SchoolPage({ base, school, back, narrow, onBack, onData, onMajor
           )}
           {cost && <CostCard card={cost} />}
           {typeof said === 'string' ? <p className="say">{said}</p> : <Stats stats={[said]} testId="above" />}
+          <div className="tools">
+            <input className="input find" type="search" placeholder="Find a major" aria-label="Find a major" value={typed} onChange={(event) => setTyped(event.target.value)} />
+            <label>
+              <input type="checkbox" checked={hide} onChange={(event) => setHide(event.target.checked)} />
+              Hide majors without pay
+            </label>
+          </div>
           {scale && (
             <div className="key">
-              <KeyItem mark={<circle className="plain" cx="7" cy="7" r="6" />}>This school</KeyItem>
+              <KeyItem mark={<circle className="key-dot" cx="7" cy="7" r="5" />}>This school</KeyItem>
               <KeyItem width={6} mark={<line className="us-tick" x1="3" x2="3" y1="0" y2="14" />}>
                 US median for the major
               </KeyItem>
@@ -130,13 +137,6 @@ export function SchoolPage({ base, school, back, narrow, onBack, onData, onMajor
               </KeyItem>
             </div>
           )}
-          <div className="tools">
-            <input className="input find" type="search" placeholder="Find a major" aria-label="Find a major" value={typed} onChange={(event) => setTyped(event.target.value)} />
-            <label>
-              <input type="checkbox" checked={hide} onChange={(event) => setHide(event.target.checked)} />
-              Hide majors without pay
-            </label>
-          </div>
           {lines.length === 0 ? (
             <p className="say">{words ? 'No major here has a name like that.' : 'No major here shows pay.'}</p>
           ) : (

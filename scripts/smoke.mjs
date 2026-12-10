@@ -160,7 +160,7 @@ async function desktop(browser, colorScheme) {
     spread.evaluate((box) => ({
       caption: box.querySelector('h2').textContent,
       keys: box.querySelector('.spread__keys').textContent,
-      bars: box.querySelectorAll('rect.across').length,
+      bars: box.querySelectorAll('rect.spread__bar').length,
       dots: box.querySelectorAll('.spread__dot').length,
       mark: box.querySelector('.mark-name').textContent,
       name: box.querySelector('.spread__name')?.textContent ?? null,
@@ -177,6 +177,15 @@ async function desktop(browser, colorScheme) {
   await shot(page, `spread-${colorScheme}`)
   await spread.locator('.spread__dot').first().hover()
   check((await page.locator('button.row.is-pointed').count()) === 1, 'and pointing at a dot marks its row')
+  await spread.locator('.spread__hit').nth(4).hover()
+  const barTip = await spread.locator('.spread__tip').innerText()
+  check(/^\$\d+k to \$\d+k: \d+ schools?$/.test(barTip) && (await spread.locator('.spread__bar--on').count()) === 1, `pointing at a bar says what it holds: ${barTip}`)
+  check((await spread.locator('.spread__grid').count()) === 1 && /^\d+ schools?$/.test(await spread.locator('svg text.tick').first().textContent()), 'a line across the bars counts schools')
+  await spread.getByRole('button', { name: 'Hide the chart' }).click()
+  check(!(await spread.locator('.spread__keys').isVisible()) && (await spread.getByRole('group', { name: 'What the chart measures' }).count()) === 0, 'the chart can be hidden')
+  await spread.getByRole('button', { name: 'Show the chart' }).click()
+  await spread.locator('rect.spread__bar').first().waitFor()
+  check((await spread.locator('rect.spread__bar').count()) === bars.bars, 'and shown again, the same')
   await spread.getByRole('button', { name: '1 year out' }).click()
   await page.mouse.move(1270, 790)
   bars = await spreadFacts()
@@ -333,6 +342,16 @@ async function desktop(browser, colorScheme) {
   for (let x = 40; x < 250 && (await page.locator('.tip--chart').count()) === 0; x += 12) await page.mouse.move(chart.x + x, chart.y + 120)
   check((await page.locator('.tip--chart').innerText()).includes('admits'), 'pointing at a college far away names it')
   await page.mouse.move(1270, 790)
+  check((await page.locator('.scatter .group-shade').count()) === 2 && (await page.locator('.axis-title').innerText()) === 'Median pay 4 years out', 'every other group is shaded, and the pay axis is named')
+  await page.locator('.scatter').focus()
+  await page.keyboard.press('ArrowRight')
+  const keyed = await page.locator('.tip--chart').innerText()
+  await page.keyboard.press('ArrowRight')
+  const next = await page.locator('.tip--chart').innerText()
+  check(keyed.includes('admits') && next.includes('admits') && keyed !== next && (await page.locator('.scatter [aria-live]').innerText()).includes('admits'), 'the arrow keys go from college to college, and say each one')
+  await page.keyboard.press('Escape')
+  check((await page.locator('.tip--chart').count()) === 0, 'and Escape lets go')
+  await page.locator('.scatter').blur()
   await page.getByRole('button', { name: /^Near/ }).click()
 
   await choose(page, 'Major', 'information sci')
@@ -647,8 +666,8 @@ async function wholeUS(browser, colorScheme) {
   check((await rows(page)) === 666 && (await page.locator('.school').count()) === 666, 'the list and the map leave out the schools without pay')
   check((await page.locator('.say--across').innerText()).startsWith('8 of 10 schools have a median between $58,000 and $96,000.'), 'it says where 8 of 10 schools are')
   // The bars are drawn once the chart's width is measured.
-  await page.locator('.spread rect.across').first().waitFor()
-  check((await page.locator('.spread h2').innerText()) === 'How 666 US schools spread' && (await page.locator('.spread .ksw--dot').count()) === 0 && (await page.locator('.spread__dot').count()) === 0 && (await page.locator('.spread rect.across').count()) > 15, 'the chart has bars only, with every school listed')
+  await page.locator('.spread rect.spread__bar').first().waitFor()
+  check((await page.locator('.spread h2').innerText()) === 'How 666 US schools spread' && (await page.locator('.spread .ksw--dot').count()) === 0 && (await page.locator('.spread__dot').count()) === 0 && (await page.locator('.spread rect.spread__bar').count()) > 15, 'the chart has bars only, with every school listed')
   check((await page.locator('.paykey--map').innerText()).includes('27 more are in Alaska, Hawaii, Puerto Rico and the Virgin Islands.'), 'the key names the places off the map')
   check((await page.locator('.ring').count()) === 0 && (await page.locator('.here').count()) === 0, 'with no circle and no state card')
   check((await page.getByRole('slider').isDisabled()) && (await page.locator('.distance').innerText()).includes('Whole US'), 'the distance waits for a place')

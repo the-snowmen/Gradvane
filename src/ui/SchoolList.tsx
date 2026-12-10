@@ -163,7 +163,8 @@ function Head({ by, mark, over, unit, order, onOrder }: {
         <span className="head__top">
           {mark && (
             <svg className="head__mark" width="14" height="13" aria-hidden="true">
-              <circle className="plain" cx={14 - mark} cy="6.5" r={mark} />
+              {/* The same marks as in the rows: an open dot for 1 year out, a filled one for 4. */}
+              <circle className={by === 'year1' ? 'year1' : 'year4-key'} cx={14 - mark} cy="6.5" r={mark} />
             </svg>
           )}
           {over ?? unit}
@@ -411,18 +412,13 @@ function Plot({ scale, width, height, us, work, year1, year4, step }: {
   const y = height / 2
   return (
     <svg width={width} height={height}>
-      {work && (
-        <>
-          <rect className="band" x={x(work.median - work.margin)} width={x(work.median + work.margin) - x(work.median - work.margin)} y="0" height={height} />
-          <line className="state-mark" x1={x(work.median)} x2={x(work.median)} y1="0" y2={height} />
-        </>
-      )}
+      {work && <line className="state-mark" x1={x(work.median)} x2={x(work.median)} y1="0" y2={height} />}
       <line className="track" x1="0" x2={width} y1={y} y2={y} />
       {us !== null && <line className="us-mark" x1={x(us)} x2={x(us)} y1="0" y2={height} />}
       {year1 !== null && year4 !== null && (
         <>
           <line className="join" x1={x(year1)} x2={x(year4)} y1={y} y2={y} />
-          <circle className="plain" cx={x(year1)} cy={y} r="3" />
+          <circle className="year1" cx={x(year1)} cy={y} r="3.5" />
         </>
       )}
       {year4 !== null && <Dot step={step} r={7} x={x(year4)} y={y} />}

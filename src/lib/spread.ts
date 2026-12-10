@@ -61,6 +61,24 @@ export function counts(values: readonly number[], { low, high, step }: Bars): nu
   return out
 }
 
+/**
+ * A round count of schools under the tallest bar, for a line across the bars: 50 under 110.
+ * Null when the tallest bar is too short for one.
+ */
+export function gridCount(most: number): number | null {
+  const under = most * 0.75
+  if (under < 1) return null
+  const power = 10 ** Math.floor(Math.log10(under))
+  return [5, 2, 1].map((times) => times * power).find((count) => count <= under) ?? null
+}
+
+/** What a bar holds, for its tip: "$70k to $75k: 110 schools", or "40% to 45%: 12 schools". */
+export function barName(index: number, { low, step }: Bars, pay: boolean, count: number): string {
+  const [from, to] = [low + index * step, low + (index + 1) * step]
+  const say = (value: number): string => (pay ? `$${Math.round(value / 1000)}k` : `${Math.round(value * 100)}%`)
+  return `${say(from)} to ${say(to)}: ${count.toLocaleString('en-US')} ${count === 1 ? 'school' : 'schools'}`
+}
+
 /** The value in the middle: half are under it. Null for none. */
 export function middle(values: readonly number[]): number | null {
   if (values.length === 0) return null

@@ -222,6 +222,16 @@ input {
 .plain {
   fill: var(--gv-ink-2);
 }
+/* 1 year out: an open dot. 4 years out: a filled one, in the color of pay. */
+.year1 {
+  fill: var(--gv-surface);
+  stroke: var(--gv-ink-2);
+  stroke-width: 1.5;
+}
+.year4-key,
+.key-dot {
+  fill: var(--pay-2);
+}
 .join {
   stroke: var(--gv-ink-2);
   stroke-width: 2;
@@ -239,13 +249,12 @@ input {
 }
 .us-mark {
   stroke: var(--gv-ink-2);
-  stroke-width: 1;
-  stroke-dasharray: 3 2;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
 }
 /* A school's page: where 8 of 10 schools are, and the US median. */
 .across {
-  fill: var(--gv-ink-2);
-  fill-opacity: 0.28;
+  fill: var(--gv-band);
 }
 .us-tick {
   stroke: var(--gv-ink);
@@ -735,9 +744,48 @@ input {
   border-top: 1.5px dashed var(--gv-ink-2);
   vertical-align: 3px;
 }
+.spread__tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+}
+.spread__box {
+  position: relative;
+}
 .spread svg {
   display: block;
   overflow: visible;
+}
+.spread__bar {
+  fill: var(--gv-bar);
+}
+.spread__bar--on {
+  fill: var(--gv-ink-2);
+}
+.spread__grid {
+  stroke: var(--gv-line);
+  stroke-width: 1;
+}
+.spread__hit {
+  fill: transparent;
+}
+/* What a bar holds, over it while the pointer is on it. */
+.spread__tip,
+.scatter__hint {
+  position: absolute;
+  z-index: 2;
+  padding: 3px 7px;
+  border-radius: var(--radius-sm);
+  background: var(--gv-ink);
+  color: var(--gv-surface);
+  font: 500 var(--text-xs) / 1.4 var(--gv-sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.spread__tip {
+  transform: translateX(-50%);
 }
 .spread__base {
   stroke: var(--gv-line-strong);
@@ -1207,9 +1255,12 @@ button.row:focus-visible {
   inset: 0;
   display: block;
 }
+/* Every other group of colleges, shaded so the groups read as columns. */
+.group-shade {
+  fill: var(--gv-surface-2);
+}
 .far {
-  fill: var(--gv-ink-3);
-  fill-opacity: 0.38;
+  fill: var(--gv-line-strong);
 }
 .far--on {
   fill: var(--gv-ink);
@@ -1217,7 +1268,21 @@ button.row:focus-visible {
 }
 .split {
   stroke: var(--gv-line-strong);
-  stroke-dasharray: 2 3;
+  stroke-dasharray: 3 3;
+}
+.axis-title {
+  margin-bottom: -4px;
+  color: var(--gv-ink-2);
+  font: 500 var(--text-xs) / 1.3 var(--gv-sans);
+}
+.scatter:focus-visible {
+  outline: 2px solid var(--gv-ink);
+  outline-offset: 2px;
+}
+.scatter__hint {
+  top: 4px;
+  right: 8px;
+  margin: 0;
 }
 .typical {
   stroke: var(--gv-ink);

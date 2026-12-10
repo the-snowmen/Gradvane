@@ -92,18 +92,30 @@ npm run smoke -- theme phone     # only the passes named: desktop, phone, whole,
   how many graduates the pay is for. Under them, one line of pay in the state: the state's
   figure, the US figure for the same people, and how they compare. "Details" opens the ranges,
   the number of people, what half earn and the prices.
-- On a wide screen a chart over the list shows how the schools of the major spread. A bar
-  counts the US schools whose median is in a range $5,000 wide, and a dot is a school in the
-  list. A switch takes it to pay 1 year out, on the same scale, or to the admission rate, in
-  bars 5 points wide, for the schools the admission view counts. With every school listed
-  there are bars only. It counts schools, not graduates: the source has one median for each
-  school and major. Majors with fewer than 10 schools that show pay have no chart, and
-  neither do all majors or a phone.
+- On a screen 768 pixels wide or more, a chart over the list shows how the schools of the
+  major spread. A bar counts the US schools whose median is in a range $5,000 wide, a line
+  across the bars marks a round count of schools, and a dot is a school in the list, on two
+  rows at most. Pointing at a bar says its range and its count. A switch takes it to pay 1
+  year out, on the same scale, or to the admission rate, in bars 5 points wide, for the
+  schools the admission view counts. With every school listed there are bars only. A button
+  beside the switch hides the chart. It counts schools, not graduates: the source has one
+  median for each school and major. Majors with fewer than 10 schools that show pay have no
+  chart, and neither do all majors or a phone.
+- In each row of the list, an open dot is pay 1 year out and a filled one pay 4 years out.
+  The state's median is a solid line and the median of all schools a dashed one. The heads
+  of the two pay columns carry the same dots, as the key.
+- The admission view opens on three figures: typical pay where under 30% get in, where 75%
+  or more get in, and how many colleges are counted. Every other group of colleges is
+  shaded, the typical pay of a group is a heavy line across it, and both axes are named. The
+  chart takes the keyboard: the arrow keys go through the colleges within the distance, left
+  to right, Enter opens one and Escape lets go.
 - A school's page says what a year costs in four figures: tuition for a student from the
   state and for one from outside it, the net price after grants, and what graduates borrowed
   over the whole degree. Both tuitions show, and the page never guesses which one a reader
   pays. "Details" says who each figure is for and opens the net price for five bands of family
-  income. Debt has no ratio and no verdict.
+  income. Debt has no ratio and no verdict. In each row of majors a gray band is where 8 of
+  10 schools are, a black tick the US median and a dot this school; the key sits over the
+  heading of the list.
 - The last column of the list can show the share who work in state, the net price, the debt
   of the major's graduates at the school, the debt of all the school's graduates, or either
   tuition. The button beside its name opens

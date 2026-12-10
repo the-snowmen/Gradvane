@@ -1,6 +1,7 @@
-import { memo, useMemo, useRef, type PointerEvent } from 'react'
+import { memo, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 
 import type { AdmissionGroup } from '../data/types'
+import { arrowStep } from '../lib/arrows'
 import { along } from '../lib/axis'
 import { chartScale, money, shortMoney, stepOf } from '../lib/pay'
 import type { Near, Rated } from '../lib/programs'
@@ -62,14 +63,49 @@ export function RateChart({ colleges, groups, miles, narrow, selected, pointed, 
   const inner = width - EDGE.left - EDGE.right
   const splits = groups.slice(1).map((group) => group.from)
 
+  // The arrow keys move from college to college, left to right: the ones nearby, or all where none is.
+  const order = useMemo(() => {
+    const near = spots.filter(({ college }) => within(college, miles))
+    return (near.length > 0 ? near : spots).toSorted((a, b) => a.x - b.x || a.y - b.y).map(({ college }) => college.id)
+  }, [spots, miles])
+  const [focused, setFocused] = useState(false)
+  // The hint about the arrow keys is for a chart reached with the keyboard, not one clicked.
+  const [keyed, setKeyed] = useState(false)
+  const onKeyDown = (event: KeyboardEvent) => {
+    const next = arrowStep(event.key, order.indexOf(pointed ?? selected ?? ''), order.length)
+    if (next !== null) {
+      event.preventDefault()
+      onPoint(order[next])
+    } else if ((event.key === 'Enter' || event.key === ' ') && pointed) {
+      event.preventDefault()
+      onSelect(pointed)
+    } else if (event.key === 'Escape') onPoint(null)
+  }
+
   return (
     <>
       {!narrow && <RateKey miles={miles} groups={groups.length > 0} />}
+      <p className="axis-title" aria-hidden="true">
+        Median pay 4 years out
+      </p>
       <div
         className="scatter"
         ref={boxRef}
-        role="img"
-        aria-label={`${colleges.length} colleges, by pay 4 years out and by the share of applicants they admit. ${groups
+        tabIndex={0}
+        role="group"
+        aria-roledescription="chart"
+        aria-keyshortcuts="ArrowLeft ArrowRight Enter"
+        onKeyDown={onKeyDown}
+        onFocus={(event) => {
+          setFocused(true)
+          setKeyed(event.currentTarget.matches(':focus-visible'))
+        }}
+        onBlur={() => {
+          setFocused(false)
+          setKeyed(false)
+          onPoint(null)
+        }}
+        aria-label={`${colleges.length} colleges, by pay 4 years out and by the share of applicants they admit. The arrow keys move from college to college. ${groups
           .map((group) => `${Math.round(group.from * 100)}% to ${Math.round(group.to * 100)}% admitted: typical pay ${money(group.typical)}, ${group.colleges} colleges.`)
           .join(' ')}`}
         onPointerMove={(event) => event.pointerType === 'mouse' && onPoint(nearest(event))}
@@ -81,6 +117,11 @@ export function RateChart({ colleges, groups, miles, narrow, selected, pointed, 
       >
         {width > 0 && (
           <svg width={width} height={height}>
+            {/* Every other group is shaded, so the groups read as columns. */}
+            {groups.map(
+              (group, i) =>
+                i % 2 === 0 && <rect key={group.from} className="group-shade" x={EDGE.left + group.from * inner} width={(group.to - group.from) * inner} y="0" height={height - EDGE.bottom} />,
+            )}
             {scale.ticks.map((tick) => {
               const y = along(tick * 1000, scale, height - EDGE.bottom, EDGE.top)
               return (
@@ -139,6 +180,14 @@ export function RateChart({ colleges, groups, miles, narrow, selected, pointed, 
             <SchoolTip program={shown.college} filed={filedUnder(shown.college)} />
           </div>
         )}
+        {keyed && pointed === null && (
+          <p className="tip scatter__hint" aria-hidden="true">
+            ← → move between colleges
+          </p>
+        )}
+        <p className="quiet" aria-live="polite">
+          {focused && shown && pointed !== null ? `${shown.college.name}, ${money(shown.college.year4)}, admits ${Math.round(shown.college.admits * 100)}%` : ''}
+        </p>
       </div>
       {narrow && <RateKey miles={miles} groups={groups.length > 0} />}
     </>
@@ -155,7 +204,7 @@ function RateKey({ miles, groups }: { miles: number | null; groups: boolean }) {
     <div className="key">
       {miles !== null && (
         <>
-          <KeyItem mark={<circle className="plain" cx="7" cy="7" r="6" />}>Within {miles} miles</KeyItem>
+          <KeyItem mark={<circle className="key-dot" cx="7" cy="7" r="5" />}>Within {miles} miles</KeyItem>
           <KeyItem mark={<circle className="far" cx="7" cy="7" r="3.5" />}>Other US colleges</KeyItem>
         </>
       )}

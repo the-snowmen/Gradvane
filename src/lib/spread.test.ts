@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { majorOf, payOf, schools, states } from '../data/files'
 import { measured, programsOf, rated, within, type Near } from './programs'
-import { ADMITS_BARS, MEASURES, MEASURE_NAMES, counts, isMeasure, middle, payBars, rowsOf, valueOf } from './spread'
+import { ADMITS_BARS, MEASURES, MEASURE_NAMES, barName, counts, gridCount, isMeasure, middle, payBars, rowsOf, valueOf } from './spread'
 import { halfAdmitLine, spreadTitle } from './wording'
 
 const MADISON = { label: 'Madison, WI', lat: 43.0731, lon: -89.4012 }
@@ -57,6 +57,12 @@ describe('the chart of how schools spread', () => {
 
   it('finds the school in the middle', () => {
     expect([middle([3, 1, 2]), middle([4, 1, 2, 3]), middle([])]).toEqual([2, 2.5, null])
+  })
+
+  it('draws a line at a round count under the tallest bar, and names a bar in its tip', () => {
+    expect([110, 30, 8, 2, 1].map(gridCount)).toEqual([50, 20, 5, 1, null])
+    expect(barName(10, { low: 20000, high: 145000, step: 5000, ticks: [] }, true, 110)).toBe('$70k to $75k: 110 schools')
+    expect(barName(8, ADMITS_BARS, false, 1)).toBe('40% to 45%: 1 school')
   })
 
   it('keeps dots that would cover each other on rows of their own', () => {

@@ -1,4 +1,6 @@
 """Checks on the files that were written. The build fails if one does not hold."""
+import csv
+import hashlib
 import json
 from pathlib import Path
 
@@ -92,3 +94,74 @@ def check(out: Path) -> dict:
             "rows_with_debt": owed, **{f"schools_with_{name}": sum(c[k] is not None for c in costs.values()) for k, name in (("tuition_in", "tuition"), ("net", "net_price"))},
             "majors_with_state_pay": {state: len(figures) for state, figures in work.items()},
             "majors_with_us_pay": len(us["majors"]), "groups_with_us_pay": len(us["groups"])}
+
+
+def number(cell: str) -> float | None:
+    return float(cell) if cell else None
+
+
+def check_downloads(out: Path, tables: Path) -> dict[str, int]:
+    """The download tables against the files the page reads, cell by cell. A table that
+    says something the page does not, or leaves a figure out, stops the build."""
+    latest = json.loads((tables / "latest.json").read_text(encoding="utf-8"))
+    found: dict[str, list[dict]] = {}
+    for t in latest["tables"]:
+        path = tables / t["file"]
+        data = path.read_bytes()
+        need(len(data) == t["bytes"] and hashlib.sha256(data).hexdigest() == t["sha256"], f"{t['file']} is not the file latest.json describes")
+        with path.open(encoding="utf-8", newline="") as f:
+            reader = csv.DictReader(f)
+            found[t["id"]] = list(reader)
+            need(reader.fieldnames == [name for name, _ in t["columns"]], f"{t['file']} has other columns than latest.json names")
+        need(len(found[t["id"]]) == t["rows"], f"{t['file']} has another count of rows than latest.json says")
+        need(all(meaning and not meaning.endswith(".") for _, meaning in t["columns"]), f"a column of {t['file']} has no meaning, or one that ends in a period")
+
+    def same(table: str, got: list, expected: list, what: str) -> None:
+        need(len(got) == len(expected), f"{table} has {len(got)} rows and the page has {len(expected)}")
+        for a, b in zip(got, expected):
+            need(a == b, f"{table} differs from the page for {what}: {a} is not {b}")
+
+    schools = load(out / "schools.json")
+    same("colleges", [[r["unitid"], r["name"], r["city"], r["state"], number(r["latitude"]), number(r["longitude"]), number(r["admission_rate"]),
+                       number(r["campuses"]), number(r["campus_states"]), number(r["majors"])] for r in found["colleges"]],
+         [[s["id"], s["name"], s["city"], s["state"], s["lat"], s["lon"], s["admits"], s["campuses"], s["states"], s["majors"]] for s in schools], "a college")
+
+    majors = json.loads((out / "majors.json").read_text(encoding="utf-8"))
+    same("majors", [[r["major_id"], r["name"], r["family"], r["cip4"].split(";"), number(r["colleges"]), number(r["colleges_with_pay"]), number(r["us_median_1yr"]),
+                     number(r["us_median_4yr"]), number(r["colleges_low_4yr"]), number(r["colleges_high_4yr"])] for r in found["majors"]],
+         [[m["id"], m["name"], m["family"], [code for code, _ in m["codes"]], m["schools"], m["with_pay"], m["us"]["year1"], m["us"]["year4"],
+           *((m["across"][1], m["across"][2]) if m["across"] else (None, None))] for m in majors], "a major")
+
+    pay = [(m["id"], r) for m in majors for r in load(out / "majors" / f"{m['id']}.json")]
+    same("program_earnings", [[r["unitid"], r["major_id"], r["cip4"], number(r["median_1yr"]), number(r["median_4yr"]), number(r["graduates_counted"]),
+                               number(r["share_working_in_state"]), number(r["median_debt"])] for r in found["program_earnings"]],
+         [[r["school"], major, r["code"], r["year1"], r["year4"], r["counted"], r["in_state"], r["debt"]] for major, r in pay], "a college and major")
+    for r in found["program_earnings"]:
+        need((r["median_4yr"] == "") == bool(r["earnings_note"]) and (r["median_debt"] == "") == bool(r["debt_note"]),
+             f"program_earnings has an empty figure without its reason, or a reason beside a figure: {r}")
+
+    work = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted((out / "work").glob("*.json"))}
+    us = json.loads((out / "us.json").read_text(encoding="utf-8"))
+    figures = [(state, major, f.get("group", ""), f) for state in sorted(work) for major, f in work[state].items()]
+    figures += [("US", major, f.get("group", ""), f) for major, f in us["majors"].items()] + [("US", "", group, f) for group, f in us["groups"].items()]
+    same("state_field_earnings", [[r["state"], r["major_id"], r["field_group"], number(r["people"]), number(r["median"]), number(r["margin"]),
+                                   number(r["middle_half_low"]), number(r["middle_half_high"])] for r in found["state_field_earnings"]],
+         [[state, major, group, f["people"], f["median"], f["margin"], *f.get("half", [None, None])] for state, major, group, f in figures], "a state and major")
+
+    states = json.loads((out / "states.json").read_text(encoding="utf-8"))
+    areas = json.loads((out / "areas.json").read_text(encoding="utf-8"))
+    same("state_prices", [[r["kind"], r["code"], r["name"], number(r["price_level"]), r["states"], number(r["year"])] for r in found["state_prices"]],
+         [*(["state", code, s["name"], s["prices"], "", states["price_year"]] for code, s in states["states"].items()),
+          *(["metro", code, a["name"], a["prices"], ";".join(a["states"]), areas["price_year"]] for code, a in areas["areas"].items())], "a state or metro area")
+
+    costs = {s["id"]: json.loads((out / "schools" / f"{s['id']}.json").read_text(encoding="utf-8")).get("cost") or {} for s in schools}
+    bands = ["net_price_0_30k", "net_price_30k_48k", "net_price_48k_75k", "net_price_75k_110k", "net_price_over_110k"]
+    same("college_costs", [[r["unitid"], number(r["tuition_in_state"]), number(r["tuition_out_of_state"]), number(r["net_price"]), [number(r[band]) for band in bands],
+                            number(r["cost_before_grants"]), number(r["median_debt"]), number(r["share_finishing"])] for r in found["college_costs"]],
+         [[s["id"], c.get("tuition_in"), c.get("tuition_out"), c.get("net"), c.get("bands", [None] * 5), c.get("full"), c.get("debt"), c.get("finish")] for s in schools for c in [costs[s["id"]]]],
+         "a college")
+    for r in found["college_costs"]:
+        priced = r["net_price"] != "" or any(r[band] != "" for band in bands)
+        need((r["median_debt"] == "") == bool(r["debt_note"]), f"college_costs has an empty debt without its reason, or a reason beside a figure: {r}")
+        need(r["net_price_counts"] == ("" if not priced else "in-state students" if costs[r["unitid"]]["public"] else "all students"), f"college_costs says the wrong students for a net price: {r}")
+    return {t["id"]: t["rows"] for t in latest["tables"]}

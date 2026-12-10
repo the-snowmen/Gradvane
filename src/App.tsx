@@ -2,9 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { loadAreas, loadBase, loadCosts, loadPay, loadUsWork, loadWork, type Base } from './data/load'
 import type { Areas, ListCost, Major, Pay, Place, StateWork, UsWork } from './data/types'
+import { listCsv, listFileName } from './lib/csv'
 import { US48, circle } from './lib/geo'
 import { inOrder, menuOrders, orderFor, orderFrom, orderKey, orderName } from './lib/order'
 import { areaOf, stateOf, townOf } from './lib/placeSearch'
+import { saveText } from './lib/save'
 import { lowerFirst } from './lib/words'
 import { WHOLE_US, longerDistance, measured, programsOf, rated, shortName, within, type Near } from './lib/programs'
 import { useTheme } from './lib/theme'
@@ -359,7 +361,16 @@ export function App() {
       <p className="foot foot--last">
         {FIGURES}
         {work && ` ${stateCode} is from a Census Bureau sample.`}
-        {LAST_NOTES[last] && ` ${LAST_NOTES[last]}`} {infoLinks}
+        {LAST_NOTES[last] && ` ${LAST_NOTES[last]}`}{' '}
+        {listed.length > 0 && (
+          <>
+            <button type="button" className="linkish" onClick={() => saveText(listFileName(major, [focusName, where].filter(Boolean).join(' ')), listCsv(listed, major, last))}>
+              Download this list (CSV)
+            </button>
+            {' · '}
+          </>
+        )}
+        {infoLinks}
       </p>
     </>
   )

@@ -1,5 +1,8 @@
-import { Fragment, type ReactNode } from 'react'
+import { Fragment, useEffect, useId, useState, type ReactNode } from 'react'
 
+import { DOWNLOADS, loadDownloads } from '../data/load'
+import type { DownloadTable, Downloads } from '../data/types'
+import { releaseDay, sizeText } from '../lib/csv'
 import { SOURCES } from '../lib/sources'
 
 /** The pages about the app itself. Each opens in the panel, as a school's page does. */
@@ -53,6 +56,8 @@ function Data() {
   return (
     <>
       <p>Every figure comes from a public source. Gradvane works them into the files this page reads. The sources do not endorse it.</p>
+      <Download />
+      <h3>Sources</h3>
       {SOURCES.map((source) => (
         <div className="source" key={source.name}>
           <b>
@@ -67,6 +72,83 @@ function Data() {
       ))}
       <p>Gradvane’s own code is under the MIT License.</p>
     </>
+  )
+}
+
+/** The whole tables as files: every college and major, not only what a search lists. */
+function Download() {
+  const [found, setFound] = useState<Downloads | 'failed' | null>(null)
+  useEffect(() => {
+    let gone = false
+    loadDownloads().then(
+      (latest) => !gone && setFound(latest),
+      () => !gone && setFound('failed'),
+    )
+    return () => {
+      gone = true
+    }
+  }, [])
+  return (
+    <>
+      <h3>Download</h3>
+      <p>Every college and major, not only the ones listed.</p>
+      {found === null ? (
+        <p className="dlnote" role="status">
+          Loading the list of files.
+        </p>
+      ) : found === 'failed' ? (
+        <p className="dlnote" role="alert">
+          The list of files did not load. Check the connection and open this page again.
+        </p>
+      ) : (
+        <>
+          {found.tables.map((table) => (
+            <DownloadRow key={table.id} table={table} />
+          ))}
+          <p className="dlnote">
+            Release of {releaseDay(found.release)}. Free to use with credit to the sources below. A figure a source holds back is an empty cell with its reason.{' '}
+            <a href={`${DOWNLOADS}latest.json`} target="_blank" rel="noreferrer">
+              Checksums
+            </a>
+          </p>
+        </>
+      )}
+    </>
+  )
+}
+
+function DownloadRow({ table }: { table: DownloadTable }) {
+  const [open, setOpen] = useState(false)
+  const columns = useId()
+  return (
+    <div className="dl">
+      <b>{table.name}</b>
+      <span className="dl__get">
+        <a href={`${DOWNLOADS}${table.file}`} download aria-label={`${table.name}, CSV, ${sizeText(table.bytes)}`}>
+          CSV
+        </a>{' '}
+        {sizeText(table.bytes)}
+      </span>
+      <span>
+        {table.per} · {table.rows.toLocaleString('en-US')} rows
+      </span>
+      <button type="button" className="here__more" aria-expanded={open} aria-controls={columns} onClick={() => setOpen(!open)}>
+        {open ? 'Hide columns' : 'Columns'}
+        <svg width="7" height="6" viewBox="0 0 7 6" aria-hidden="true">
+          <path d={open ? 'M3.5 0 7 6H0Z' : 'M3.5 6 0 0h7Z'} />
+        </svg>
+      </button>
+      <dl className="cols" id={columns} hidden={!open}>
+        {table.columns.map(([name, meaning]) => (
+          <Fragment key={name}>
+            <dt>
+              <code>{name}</code>
+            </dt>
+            <dd>{meaning}</dd>
+          </Fragment>
+        ))}
+      </dl>
+    </div>
   )
 }
 

@@ -19,7 +19,10 @@ PROGRAMS = """
            try_cast(f.EARN_IN_STATE_4YR AS DOUBLE)::INT AS in_state,
            try_cast(f.EARN_MDN_1YR_NAT AS DOUBLE)::INT AS us1,
            try_cast(f.EARN_MDN_4YR_NAT AS DOUBLE)::INT AS us4,
-           try_cast(f.DEBT_ALL_STGP_EVAL_MDN AS DOUBLE)::INT AS debt
+           try_cast(f.DEBT_ALL_STGP_EVAL_MDN AS DOUBLE)::INT AS debt,
+           -- What the source wrote in place of a figure it does not give, for the download tables.
+           CASE WHEN try_cast(f.EARN_MDN_4YR AS DOUBLE) IS NULL THEN f.EARN_MDN_4YR END AS held4,
+           CASE WHEN try_cast(f.DEBT_ALL_STGP_EVAL_MDN AS DOUBLE) IS NULL THEN f.DEBT_ALL_STGP_EVAL_MDN END AS held_debt
     FROM read_csv('{programs}', all_varchar = true) f
     JOIN all_schools s ON s.UNITID = f.UNITID
     WHERE f.CREDLEV = '3' AND f.DISTANCE <> '3'
@@ -79,9 +82,10 @@ def read(programs: Path, schools: Path) -> tuple[list[dict], list[dict]]:
     shared = {school: [[unit, name, state, int(is_open)] for unit, name, state, is_open in campuses]
               for school, campuses in db.execute(CAMPUSES).fetchall()}
     costs = {school: cost_of(dict(zip(COST_NAMES.split(), figures))) for school, *figures in db.execute(COSTS).fetchall()}
+    debt_held = dict(db.execute("SELECT UNITID, GRAD_DEBT_MDN FROM all_schools WHERE try_cast(GRAD_DEBT_MDN AS DOUBLE) IS NULL").fetchall())
     return (
-        [{**s, "shared": shared.get(s["id"]), "cost": costs[s["id"]]} for s in rows(SCHOOLS, "id opeid6 name city state lat lon admits campuses states")],
-        rows("SELECT * FROM programs ORDER BY code, school::INT", "school code title year1 year4 counted in_state us1 us4 debt"),
+        [{**s, "shared": shared.get(s["id"]), "cost": costs[s["id"]], "debt_held": debt_held.get(s["id"])} for s in rows(SCHOOLS, "id opeid6 name city state lat lon admits campuses states")],
+        rows("SELECT * FROM programs ORDER BY code, school::INT", "school code title year1 year4 counted in_state us1 us4 debt held4 held_debt"),
     )
 
 

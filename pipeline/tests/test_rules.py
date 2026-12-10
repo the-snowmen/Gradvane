@@ -152,3 +152,14 @@ def test_net_price_by_income_keeps_the_place_of_a_band_the_source_holds_back():
 
 def test_a_school_with_no_cost_figure_has_none():
     assert cost_of({**dict.fromkeys(COST), "bands": [None] * 5, "finish": 0.5, "public": False}) is None
+
+
+def test_a_download_says_why_a_figure_is_empty():
+    from pipeline.downloads import TABLES, cost_row, held
+    assert [held("PS"), held("NA"), held(None)] == ["privacy", "not available", "not available"]
+    # A net price says whose it is. A college without one says nothing.
+    assert cost_row(cost_of(COST))[8] == "in-state students"
+    assert cost_row(cost_of({**COST, "public": False}))[8] == "all students"
+    assert cost_row(cost_of({**COST, "net": None, "bands": [None] * 5}))[8] == ""
+    assert cost_row({}) == [None] * 8 + [""] + [None] * 3
+    assert all(len(row := cost_row(cost_of(COST))) + 2 == len(t.columns) for t in TABLES if t.id == "college_costs") and row[3:8] == COST["bands"]

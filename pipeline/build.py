@@ -4,12 +4,12 @@ import shutil
 from importlib.metadata import version
 from pathlib import Path
 
-from . import areas, colleges, pay, prices, towns
+from . import areas, colleges, downloads, pay, prices, towns
 from .config import (ACROSS_ENDS, ADMIT_SPLITS, AGES, DOLLARS, MAX_MARGIN, MAX_RANGE_MARGIN, MIN_ACROSS, MIN_COLLEGES, MIN_PEOPLE,
-                     OUT, SCHEMA_VERSION, SOURCES, TERRITORIES)
+                     DOWNLOADS, OUT, RELEASE, SCHEMA_VERSION, SOURCES, TERRITORIES)
 from .majors import FIELD_GROUPS, all_majors, family_of
 from .sources import checksum, fetch
-from .validate import check
+from .validate import check, check_downloads
 
 SCHOOL_COLUMNS = ["id", "name", "city", "state", "lat", "lon", "admits", "campuses", "states", "majors"]
 ROW_COLUMNS = ["school", "code", "year1", "year4", "counted", "in_state", "debt"]
@@ -27,7 +27,7 @@ def table(columns: list[str], rows: list[dict]) -> dict:
     return {"columns": columns, "rows": [[r[c] for c in columns] for r in rows]}
 
 
-def build(out: Path = OUT) -> None:
+def build(out: Path = OUT, tables: Path = DOWNLOADS) -> None:
     schools, programs = colleges.read(fetch("programs"), fetch("schools"))
     by_id = {s["id"]: s for s in schools}
     by_code: dict[str, list[dict]] = {}
@@ -43,6 +43,8 @@ def build(out: Path = OUT) -> None:
         shutil.rmtree(out)
     index = []
     taught: dict[str, list[dict]] = {}
+    # Each major's rows as its file has them, for the download tables.
+    by_major: dict[str, list[dict]] = {}
     work: dict[str, dict[str, dict]] = {state: {} for state in people}
     # The same people in all states together, so a state can be set beside the US.
     us_people = pay.everywhere(people)
@@ -66,8 +68,8 @@ def build(out: Path = OUT) -> None:
             "us": {k: next((p[f"us{k[-1]}"] for p in named if p[f"us{k[-1]}"]), None) for k in ("year1", "year4")},
             "across": colleges.across(rows), "admission": colleges.by_admission(rows, by_id),
         })
-        write(out / "majors" / f"{major.id}.json",
-              table(ROW_COLUMNS, [{**r, "in_state": colleges.share_in_state(r)} for r in rows]))
+        by_major[major.id] = [{**r, "in_state": colleges.share_in_state(r)} for r in rows]
+        write(out / "majors" / f"{major.id}.json", table(ROW_COLUMNS, by_major[major.id]))
         for r in rows:
             taught.setdefault(r["school"], []).append({"major": major.id, "year1": r["year1"], "year4": r["year4"], "counted": r["counted"]})
     write(out / "majors.json", index)
@@ -79,11 +81,12 @@ def build(out: Path = OUT) -> None:
         shared = by_id[school]["shared"]
         cost = by_id[school]["cost"]
         write(out / "schools" / f"{school}.json", {**table(SCHOOL_ROW_COLUMNS, rows), **({"campuses": shared} if shared else {}), **({"cost": cost} if cost else {})})
-    write(out / "schools.json", table(SCHOOL_COLUMNS, [
-        {**s, "lat": round(s["lat"], 5), "lon": round(s["lon"], 5), "majors": len(taught[s["id"]])} for s in schools]))
+    for s in schools:
+        s["majors"] = len(taught[s["id"]])
+    write(out / "schools.json", table(SCHOOL_COLUMNS, [{**s, "lat": round(s["lat"], 5), "lon": round(s["lon"], 5)} for s in schools]))
     write(out / "costs.json", table(COST_COLUMNS, [{"id": s["id"], **{k: (s["cost"] or {}).get(k) for k in COST_COLUMNS[1:]}} for s in schools]))
-    write(out / "states.json", {"price_year": int(year), "states": {
-        abbr: {"name": name, "prices": levels[name]} for name, abbr in prices.STATES.items()}})
+    states = {abbr: {"name": name, "prices": levels[name]} for name, abbr in prices.STATES.items()}
+    write(out / "states.json", {"price_year": int(year), "states": states})
 
     write(out / "areas.json", {"price_year": int(year), "areas": metros})
     outlines = fetch("area_outlines")
@@ -95,7 +98,10 @@ def build(out: Path = OUT) -> None:
     for digit, zips in towns.read_zips(fetch("zips"), fetch("zip_counties"), locate).items():
         write(out / "zips" / f"{digit}.json", zips)
 
+    latest = downloads.write(downloads.rows_of(schools, index, by_major, work, us, states, metros, int(year)), tables)
+
     counts = check(out)
+    check_downloads(out, tables)
     files = sorted(p for p in out.rglob("*.json"))
     write(out / "manifest.json", {
         "schema_version": SCHEMA_VERSION,
@@ -108,10 +114,12 @@ def build(out: Path = OUT) -> None:
         },
         "counts": counts,
         "tools": {"duckdb": version("duckdb")},
+        "downloads": {"release": RELEASE, "rows": {t["id"]: t["rows"] for t in latest["tables"]}},
         "files": {str(p.relative_to(out)): checksum(p) for p in files if p.parent == out},
     })
     size = sum(p.stat().st_size for p in out.rglob("*.json"))
     print(json.dumps(counts, indent=2), f"\n{len(files) + 1} files, {size / 1e6:.1f} MB")
+    print(f"download tables of {RELEASE}: " + ", ".join(f"{t['id']} {t['rows']:,} rows {t['bytes'] / 1e6:.2f} MB" for t in latest["tables"]))
 
 
 if __name__ == "__main__":

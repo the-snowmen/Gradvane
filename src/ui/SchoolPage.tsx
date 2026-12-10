@@ -3,8 +3,10 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { loadSchool, type Base } from '../data/load'
 import type { Major, School, SchoolFile, Taught } from '../data/types'
 import { along } from '../lib/axis'
+import { pageCsv, pageFileName } from '../lib/csv'
 import { listScale, money, shortMoney, stepOf, type Scale } from '../lib/pay'
 import { shortName } from '../lib/programs'
+import { saveText } from '../lib/save'
 import { AWAY, aboutCount, admitsText, campusesLine, costCard, schoolLine, schoolNote } from '../lib/wording'
 import { lowerFirst, plain } from '../lib/words'
 import { CostCard } from './CostCard'
@@ -165,7 +167,16 @@ export function SchoolPage({ base, school, major, narrow, links, onBack, onMajor
           )}
           <p className="foot foot--last">
             Medians, 4 years after a bachelor’s degree, for graduates who had federal aid, in 2024 dollars.{narrow ? '' : ' Graduates: about how many people the pay 4 years out is for.'}{' '}
-            {schoolNote(all.length, paid.length)} {links}
+            {schoolNote(all.length, paid.length)}{' '}
+            {lines.length > 0 && (
+              <>
+                <button type="button" className="linkish" onClick={() => saveText(pageFileName(shortName(school.name)), pageCsv(school, lines))}>
+                  Download these majors (CSV)
+                </button>
+                {' · '}
+              </>
+            )}
+            {links}
           </p>
         </>
       )}

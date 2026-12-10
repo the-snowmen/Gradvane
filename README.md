@@ -85,6 +85,12 @@ npm run build && npm run smoke   # drives the installed Chrome, saves screenshot
 - The last column of the list can show the share who work in state, the net price, the debt
   of the major's graduates at the school, or either tuition. The button beside its name opens
   the choices. A phone keeps the share who work in state.
+- "Download this list (CSV)" at the foot of the list saves the schools listed, in the order
+  shown, as a file made in the browser. It has the columns on screen, then the school's
+  federal ID, the major's federal code and the release of the data. A school's page has the
+  same link for its majors. Figures in a file are as the source gives them, not rounded.
+- The Data page offers the whole tables as CSV files: every college and major, not only the
+  ones a search lists. "Columns" opens what each column means.
 - What is on the screen is kept in the address, so a link opens the same view.
 - About, Data and Credits open in the panel from the links under the list. Data lists each
   source with its release and its terms; a test compares it with `manifest.json`.
@@ -121,6 +127,29 @@ A Python pipeline run offline turns eight public sources into small JSON files i
 | `manifest.json` | Sources with their checksums, the rules used, and counts |
 
 The folder is 8.1 MB. The first screen loads about 100 KB of it, packed. Every pay figure is in 2024 dollars.
+
+### The download tables
+
+The same run writes six CSV files to `public/downloads/<release>/`, and
+`public/downloads/latest.json`, which names the release and gives each file's rows, size,
+checksum and columns. The Data page reads `latest.json`, so it cannot fall behind the files.
+
+| Table | Rows |
+|---|---|
+| `colleges.csv` | 2,142, one per college |
+| `majors.csv` | 348, one per major, with its federal codes |
+| `program_earnings.csv` | 53,264, one per college and major: pay, the count of graduates, the share who work in state and debt |
+| `state_field_earnings.csv` | 2,786, one per state and major, and for all states together |
+| `state_prices.csv` | 438, one per state or metro area |
+| `college_costs.csv` | 2,142, one per college: tuition, net price, debt and the share who finish |
+
+- A figure a source holds back is an empty cell, never 0. Beside pay and debt a column says
+  why: `privacy` when the source holds it back, `not available` when it has none.
+- The build compares every cell of every table with the files the page reads, and stops when
+  one differs.
+- `RELEASE` in `pipeline/config.py` names the release. Change it when a source or a rule
+  changes, so an older release keeps its address.
+- The records of people from the Census sample are not offered. The Census Bureau offers them.
 
 ### What to know about the figures
 

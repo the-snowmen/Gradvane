@@ -1342,6 +1342,73 @@ li.has-more {
   font-weight: 600;
 }
 
+/* ---------- the whole tables as files, on the Data page ---------- */
+.dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1px 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  line-height: 1.4;
+}
+.dl > span {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.dl .dl__get {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  text-align: right;
+  white-space: nowrap;
+}
+.dl__get a {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.dl .here__more {
+  justify-self: start;
+  margin-top: 2px;
+}
+.cols {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: max-content 1fr;
+  gap: 3px 12px;
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--wash);
+  font-size: var(--text-xs);
+}
+.cols[hidden] {
+  display: none;
+}
+.cols dt,
+.cols dd {
+  margin: 0;
+}
+.cols code {
+  font: 500 var(--text-xs) / 1.5 var(--mono);
+}
+.cols dd {
+  color: var(--muted);
+}
+.dlnote {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+@media (max-width: 640px) {
+  /* A long column name gets a line of its own over what it means. */
+  .cols {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .cols dd {
+    margin-bottom: 4px;
+  }
+}
+
 /* ---------- the campuses a school's figures cover ---------- */
 .campuses {
   color: var(--muted);

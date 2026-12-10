@@ -1,0 +1,2787 @@
+state,major_id,field_group,people,median,margin,middle_half_low,middle_half_high
+AL,accounting,,70,51309,7549,44688,62049
+AL,aerospace-engineering,engineering,242,74113,5207,58884,91372
+AL,biochemistry-and-molecular-biology,biology,94,40610,4638,27930,58094
+AL,biology,,75,41625,3893,29831,52474
+AL,biomedical-engineering,engineering,242,74113,5207,58884,91372
+AL,business-administration,,199,46177,4240,,
+AL,business-analytics-and-management-science,business,477,50836,2475,36197,67211
+AL,business-economics,business,477,50836,2475,36197,67211
+AL,chemical-engineering,engineering,242,74113,5207,58884,91372
+AL,civil-engineering,engineering,242,74113,5207,58884,91372
+AL,computer-engineering,engineering,242,74113,5207,58884,91372
+AL,computer-science,,84,64797,6645,,
+AL,criminal-justice-and-criminology,,62,52503,4313,,
+AL,ecology-and-evolution,biology,94,40610,4638,27930,58094
+AL,education-general,,36,45805,5493,,
+AL,electrical-engineering,engineering,242,74113,5207,58884,91372
+AL,elementary-and-secondary-education,,88,45686,2932,,
+AL,engineering-general,engineering,242,74113,5207,58884,91372
+AL,environmental-engineering,engineering,242,74113,5207,58884,91372
+AL,finance,business,477,50836,2475,36197,67211
+AL,health-care-administration,health,218,55860,2595,39105,71068
+AL,health-sciences,health,218,55860,2595,39105,71068
+AL,hospitality-management,business,477,50836,2475,36197,67211
+AL,human-resources,business,477,50836,2475,36197,67211
+AL,industrial-engineering,engineering,242,74113,5207,58884,91372
+AL,information-systems,business,477,50836,2475,36197,67211
+AL,international-business,business,477,50836,2475,36197,67211
+AL,marketing,,84,52474,6448,,
+AL,materials-engineering,engineering,242,74113,5207,58884,91372
+AL,mechanical-engineering,,75,72618,4169,57435,90254
+AL,medical-imaging-and-therapy,health,218,55860,2595,39105,71068
+AL,medical-laboratory-science,health,218,55860,2595,39105,71068
+AL,microbiology,biology,94,40610,4638,27930,58094
+AL,neuroscience,biology,94,40610,4638,27930,58094
+AL,nursing,,155,59662,5652,45757,73321
+AL,pharmacy-sciences,health,218,55860,2595,39105,71068
+AL,physiology,biology,94,40610,4638,27930,58094
+AL,pre-health-programs,health,218,55860,2595,39105,71068
+AL,psychology,,61,38184,5124,27930,43012
+AL,public-health,health,218,55860,2595,39105,71068
+AL,rehabilitation-and-therapy,health,218,55860,2595,39105,71068
+AL,special-education,education,169,45686,1821,34633,50762
+AL,speech-and-hearing-sciences,health,218,55860,2595,39105,71068
+AL,subject-teaching,education,169,45686,1821,34633,50762
+AL,zoology,biology,94,40610,4638,27930,58094
+AR,accounting,business,231,55839,2150,38830,76987
+AR,aerospace-engineering,engineering,88,76611,10104,53696,94452
+AR,agricultural-business,agriculture,49,55860,7067,,
+AR,agriculture-general,agriculture,49,55860,7067,,
+AR,animal-science,agriculture,49,55860,7067,,
+AR,biomedical-engineering,engineering,88,76611,10104,53696,94452
+AR,business-administration,,97,45805,6324,36549,65991
+AR,business-analytics-and-management-science,business,231,55839,2150,38830,76987
+AR,business-economics,business,231,55839,2150,38830,76987
+AR,chemical-engineering,engineering,88,76611,10104,53696,94452
+AR,civil-engineering,engineering,88,76611,10104,53696,94452
+AR,computer-engineering,engineering,88,76611,10104,53696,94452
+AR,criminal-justice-and-criminology,,34,43571,3922,,
+AR,education-general,education,113,46922,1474,37781,50762
+AR,electrical-engineering,engineering,88,76611,10104,53696,94452
+AR,elementary-and-secondary-education,,50,48276,2310,41979,50762
+AR,engineering-general,engineering,88,76611,10104,53696,94452
+AR,environmental-engineering,engineering,88,76611,10104,53696,94452
+AR,finance,business,231,55839,2150,38830,76987
+AR,health-care-administration,health,135,56977,4208,,
+AR,health-sciences,health,135,56977,4208,,
+AR,hospitality-management,business,231,55839,2150,38830,76987
+AR,human-resources,business,231,55839,2150,38830,76987
+AR,industrial-engineering,engineering,88,76611,10104,53696,94452
+AR,information-systems,business,231,55839,2150,38830,76987
+AR,international-business,business,231,55839,2150,38830,76987
+AR,marketing,business,231,55839,2150,38830,76987
+AR,materials-engineering,engineering,88,76611,10104,53696,94452
+AR,mechanical-engineering,engineering,88,76611,10104,53696,94452
+AR,medical-imaging-and-therapy,health,135,56977,4208,,
+AR,medical-laboratory-science,health,135,56977,4208,,
+AR,nursing,,82,67211,6329,52474,81220
+AR,pharmacy-sciences,health,135,56977,4208,,
+AR,plant-science,agriculture,49,55860,7067,,
+AR,pre-health-programs,health,135,56977,4208,,
+AR,public-health,health,135,56977,4208,,
+AR,rehabilitation-and-therapy,health,135,56977,4208,,
+AR,special-education,education,113,46922,1474,37781,50762
+AR,speech-and-hearing-sciences,health,135,56977,4208,,
+AR,subject-teaching,education,113,46922,1474,37781,50762
+AZ,accounting,business,755,61446,2748,42957,85541
+AZ,aerospace-engineering,engineering,336,79431,1354,55860,92353
+AZ,anthropology,social science,216,55839,8023,41763,68216
+AZ,art,art and design,185,41979,3859,,
+AZ,biomedical-engineering,engineering,336,79431,1354,55860,92353
+AZ,business-administration,,325,59662,4857,,
+AZ,business-analytics-and-management-science,business,755,61446,2748,42957,85541
+AZ,business-economics,business,755,61446,2748,42957,85541
+AZ,chemical-engineering,engineering,336,79431,1354,55860,92353
+AZ,civil-engineering,engineering,336,79431,1354,55860,92353
+AZ,communication-and-media-studies,,169,46437,4667,,
+AZ,computer-engineering,,48,84266,7872,,
+AZ,computer-science,,158,73463,8148,46298,103812
+AZ,criminal-justice-and-criminology,,154,47730,4683,36661,62968
+AZ,economics,social science,216,55839,8023,41763,68216
+AZ,education-general,,61,48881,4082,,
+AZ,electrical-engineering,engineering,336,79431,1354,55860,92353
+AZ,elementary-and-secondary-education,,98,48732,1888,,
+AZ,engineering-general,engineering,336,79431,1354,55860,92353
+AZ,environmental-engineering,engineering,336,79431,1354,55860,92353
+AZ,film-and-photography,art and design,185,41979,3859,,
+AZ,finance,business,755,61446,2748,42957,85541
+AZ,geography,social science,216,55839,8023,41763,68216
+AZ,graphic-and-applied-design,,60,47717,7131,,
+AZ,health-care-administration,health,348,61101,4411,41979,80438
+AZ,health-sciences,health,348,61101,4411,41979,80438
+AZ,hospitality-management,business,755,61446,2748,42957,85541
+AZ,human-resources,business,755,61446,2748,42957,85541
+AZ,industrial-engineering,engineering,336,79431,1354,55860,92353
+AZ,information-systems,,30,72618,7676,,
+AZ,information-technology,computing,191,71594,6975,44688,100547
+AZ,international-business,business,755,61446,2748,42957,85541
+AZ,international-relations-and-global-studies,social science,216,55839,8023,41763,68216
+AZ,journalism,,37,52508,5958,44688,61101
+AZ,marketing,,106,58094,5628,45686,71500
+AZ,materials-engineering,engineering,336,79431,1354,55860,92353
+AZ,mechanical-engineering,,86,77561,7821,,
+AZ,medical-imaging-and-therapy,health,348,61101,4411,41979,80438
+AZ,medical-laboratory-science,health,348,61101,4411,41979,80438
+AZ,music,art and design,185,41979,3859,,
+AZ,nursing,,218,70052,4473,47730,81140
+AZ,pharmacy-sciences,health,348,61101,4411,41979,80438
+AZ,political-science,social science,216,55839,8023,41763,68216
+AZ,pre-health-programs,health,348,61101,4411,41979,80438
+AZ,psychology,,163,48039,4289,36661,62049
+AZ,public-health,health,348,61101,4411,41979,80438
+AZ,public-relations-and-advertising,communication,229,47730,2079,33516,64767
+AZ,radio-television-and-digital-media,communication,229,47730,2079,33516,64767
+AZ,rehabilitation-and-therapy,health,348,61101,4411,41979,80438
+AZ,social-sciences-general,social science,216,55839,8023,41763,68216
+AZ,sociology,social science,216,55839,8023,41763,68216
+AZ,special-education,education,220,48881,1238,,
+AZ,speech-and-hearing-sciences,health,348,61101,4411,41979,80438
+AZ,subject-teaching,education,220,48881,1238,,
+AZ,theater,art and design,185,41979,3859,,
+CA,accounting,,513,72618,3440,43626,95317
+CA,aerospace-engineering,,105,98479,9769,,
+CA,agricultural-business,,85,68022,4366,,
+CA,anthropology,social science,2567,60368,2153,35750,86024
+CA,applied-mathematics,math and statistics,398,78204,6270,50274,119540
+CA,architectural-sciences,,181,59662,6007,,
+CA,architecture,,181,59662,6007,,
+CA,area-studies,,163,54991,4317,,
+CA,art,,428,44078,4968,,
+CA,biochemistry-and-molecular-biology,,288,60855,8909,36661,83958
+CA,biology,,806,50762,5166,27286,73463
+CA,biomedical-engineering,,88,103864,12883,77561,118131
+CA,business-administration,,2225,63545,3898,40219,91651
+CA,business-analytics-and-management-science,business,4618,67032,599,41454,94452
+CA,business-economics,business,4618,67032,599,41454,94452
+CA,chemical-engineering,,178,93403,8140,,
+CA,chemistry,physical science,473,64435,7066,36731,93403
+CA,civil-engineering,,294,87106,5754,67032,102619
+CA,communication-and-media-studies,,1340,55839,4200,32848,83527
+CA,computer-engineering,,374,109982,13414,67211,162668
+CA,computer-science,,1666,104947,2782,60915,173165
+CA,criminal-justice-and-criminology,,596,50060,3629,31484,73321
+CA,data-science-and-analytics,interdisciplinary,354,56671,4525,34214,91372
+CA,ecology-and-evolution,,68,49587,2888,,
+CA,economics,,834,75969,3777,46922,104947
+CA,education-general,education,493,46437,5918,30458,65991
+CA,electrical-engineering,,381,97196,5342,59662,134422
+CA,elementary-and-secondary-education,education,493,46437,5918,30458,65991
+CA,engineering-general,,224,83789,5731,58657,119324
+CA,english,,469,46922,2681,29831,75174
+CA,environmental-engineering,engineering,2549,91372,2681,61446,119324
+CA,environmental-science,,360,57721,7021,36661,83789
+CA,ethnic-and-gender-studies,,163,54991,4317,,
+CA,family-and-consumer-sciences,,382,39377,3601,23664,59900
+CA,film-and-photography,,428,53523,5475,34216,76987
+CA,finance,,509,81220,6246,51325,113708
+CA,forestry,environment and natural resources,380,59662,6267,36731,83789
+CA,geography,social science,2567,60368,2153,35750,86024
+CA,geology-and-earth-science,physical science,473,64435,7066,36731,93403
+CA,graphic-and-applied-design,,449,55860,4203,29084,83958
+CA,health-care-administration,health,1467,67032,2623,39880,100547
+CA,health-sciences,,133,41979,5950,26884,63545
+CA,history,,321,48881,5414,31772,75128
+CA,hospitality-management,business,4618,67032,599,41454,94452
+CA,human-development-and-family-studies,,382,39377,3601,23664,59900
+CA,human-resources,business,4618,67032,599,41454,94452
+CA,human-services,,30,60915,8309,,
+CA,industrial-engineering,,61,89493,7431,,
+CA,information-systems,,158,68216,6136,,
+CA,information-technology,computing,1829,101525,2802,60915,169440
+CA,interdisciplinary-studies,interdisciplinary,354,56671,4525,34214,91372
+CA,international-business,business,4618,67032,599,41454,94452
+CA,international-relations-and-global-studies,social science,2567,60368,2153,35750,86024
+CA,journalism,,212,60328,6376,39102,79431
+CA,kinesiology-and-exercise-science,,436,42957,3245,28638,65628
+CA,liberal-arts,,308,42771,4564,,
+CA,linguistics,language,208,42242,4418,,
+CA,marketing,,678,67211,3493,42640,89493
+CA,materials-engineering,engineering,2549,91372,2681,61446,119324
+CA,mathematics,,258,71364,7012,,
+CA,mechanical-engineering,,648,86296,4455,61446,111719
+CA,medical-imaging-and-therapy,health,1467,67032,2623,39880,100547
+CA,medical-laboratory-science,health,1467,67032,2623,39880,100547
+CA,microbiology,,49,72618,10869,,
+CA,music,,231,50375,7333,,
+CA,neuroscience,biology,1491,53808,2372,30458,78204
+CA,nursing,,799,87107,5314,54572,108095
+CA,nutrition-and-dietetics,interdisciplinary,354,56671,4525,34214,91372
+CA,pharmacy-sciences,health,1467,67032,2623,39880,100547
+CA,philosophy,,98,59662,6983,,
+CA,physics,physical science,473,64435,7066,36731,93403
+CA,physiology,biology,1491,53808,2372,30458,78204
+CA,political-science,,582,59662,4235,39105,83789
+CA,pre-health-programs,health,1467,67032,2623,39880,100547
+CA,psychology,,1386,45686,2490,29328,63680
+CA,public-administration,public service,180,48881,6430,31484,73321
+CA,public-health,,218,48732,5819,,
+CA,public-policy,public service,180,48881,6430,31484,73321
+CA,public-relations-and-advertising,,161,63545,7521,40610,87107
+CA,radio-television-and-digital-media,,390,50762,3642,27445,81220
+CA,rehabilitation-and-therapy,health,1467,67032,2623,39880,100547
+CA,religious-studies,,98,59662,6983,,
+CA,social-sciences-general,social science,2567,60368,2153,35750,86024
+CA,social-work,,101,37151,5428,,
+CA,sociology,,631,47730,3872,26813,68216
+CA,spanish-french-and-other-romance-languages,,99,41763,5370,,
+CA,special-education,education,493,46437,5918,30458,65991
+CA,speech-and-hearing-sciences,health,1467,67032,2623,39880,100547
+CA,statistics,,77,109982,11023,,
+CA,subject-teaching,education,493,46437,5918,30458,65991
+CA,theater,art and design,1919,48732,3261,27930,75174
+CA,wildlife-management,environment and natural resources,380,59662,6267,36731,83789
+CA,writing,English,535,46702,2669,29047,73463
+CA,zoology,biology,1491,53808,2372,30458,78204
+CO,accounting,business,1027,65628,4068,47730,91372
+CO,aerospace-engineering,,35,97761,11524,,
+CO,agricultural-business,agriculture,93,50762,4569,,
+CO,agriculture-general,agriculture,93,50762,4569,,
+CO,animal-science,agriculture,93,50762,4569,,
+CO,anthropology,social science,341,62968,2527,45127,81555
+CO,art,art and design,259,44078,4256,,
+CO,biochemistry-and-molecular-biology,biology,297,46922,3269,31484,70314
+CO,biology,,156,45686,3684,30550,67032
+CO,biomedical-engineering,engineering,672,85281,3069,62049,104571
+CO,business-administration,,374,60915,4700,44688,85541
+CO,business-analytics-and-management-science,business,1027,65628,4068,47730,91372
+CO,business-economics,business,1027,65628,4068,47730,91372
+CO,chemical-engineering,,74,81220,5432,61101,94961
+CO,civil-engineering,,78,79947,7510,61446,96551
+CO,communication-and-media-studies,,209,59211,7058,36661,73321
+CO,computer-engineering,,60,106133,11670,,
+CO,computer-science,,229,93844,6295,67032,111719
+CO,construction-management,,38,89205,9243,74852,100510
+CO,criminal-justice-and-criminology,,103,53696,6769,,
+CO,ecology-and-evolution,biology,297,46922,3269,31484,70314
+CO,economics,,123,72618,7228,62968,95459
+CO,education-general,,31,43656,4714,,
+CO,electrical-engineering,engineering,672,85281,3069,62049,104571
+CO,elementary-and-secondary-education,,111,46437,4002,40219,54572
+CO,engineering-general,engineering,672,85281,3069,62049,104571
+CO,english,,94,47730,3074,,
+CO,environmental-engineering,engineering,672,85281,3069,62049,104571
+CO,environmental-science,,95,50762,7516,35438,64976
+CO,film-and-photography,,32,40610,5250,,
+CO,finance,,178,78710,5017,60915,101525
+CO,forestry,environment and natural resources,99,51778,3831,35534,63545
+CO,geography,social science,341,62968,2527,45127,81555
+CO,graphic-and-applied-design,art and design,259,44078,4256,,
+CO,health-care-administration,health,308,65628,2643,48276,76144
+CO,health-sciences,health,308,65628,2643,48276,76144
+CO,hospitality-management,business,1027,65628,4068,47730,91372
+CO,human-resources,business,1027,65628,4068,47730,91372
+CO,industrial-engineering,engineering,672,85281,3069,62049,104571
+CO,information-systems,business,1027,65628,4068,47730,91372
+CO,information-technology,computing,275,94452,5010,65067,111719
+CO,international-business,business,1027,65628,4068,47730,91372
+CO,international-relations-and-global-studies,social science,341,62968,2527,45127,81555
+CO,journalism,communication,312,56977,5536,36661,76144
+CO,kinesiology-and-exercise-science,,116,45686,2730,33516,62946
+CO,liberal-arts,,32,42771,3422,,
+CO,marketing,,214,58884,4717,42640,86296
+CO,materials-engineering,engineering,672,85281,3069,62049,104571
+CO,mechanical-engineering,,190,83958,5182,67032,100547
+CO,medical-imaging-and-therapy,health,308,65628,2643,48276,76144
+CO,medical-laboratory-science,health,308,65628,2643,48276,76144
+CO,microbiology,biology,297,46922,3269,31484,70314
+CO,music,art and design,259,44078,4256,,
+CO,neuroscience,biology,297,46922,3269,31484,70314
+CO,nursing,,197,68216,2931,48881,78204
+CO,pharmacy-sciences,health,308,65628,2643,48276,76144
+CO,physiology,biology,297,46922,3269,31484,70314
+CO,plant-science,agriculture,93,50762,4569,,
+CO,political-science,social science,341,62968,2527,45127,81555
+CO,pre-health-programs,health,308,65628,2643,48276,76144
+CO,psychology,,239,47730,2490,,
+CO,public-health,health,308,65628,2643,48276,76144
+CO,public-relations-and-advertising,communication,312,56977,5536,36661,76144
+CO,radio-television-and-digital-media,communication,312,56977,5536,36661,76144
+CO,rehabilitation-and-therapy,health,308,65628,2643,48276,76144
+CO,social-sciences-general,social science,341,62968,2527,45127,81555
+CO,sociology,,55,51325,5090,39102,61101
+CO,special-education,education,215,46437,2241,38830,53696
+CO,speech-and-hearing-sciences,health,308,65628,2643,48276,76144
+CO,subject-teaching,,55,50375,3846,42230,57869
+CO,theater,art and design,259,44078,4256,,
+CO,wildlife-management,environment and natural resources,99,51778,3831,35534,63545
+CO,writing,English,116,47730,4000,,
+CO,zoology,biology,297,46922,3269,31484,70314
+CT,accounting,business,416,68216,4976,50762,95434
+CT,aerospace-engineering,engineering,273,85541,1584,75562,100749
+CT,anthropology,social science,162,55860,6363,,
+CT,art,art and design,138,41763,4553,,
+CT,biology,,56,42640,3756,,
+CT,biomedical-engineering,engineering,273,85541,1584,75562,100749
+CT,business-administration,,157,67032,9145,44688,78204
+CT,business-analytics-and-management-science,business,416,68216,4976,50762,95434
+CT,business-economics,business,416,68216,4976,50762,95434
+CT,chemical-engineering,engineering,273,85541,1584,75562,100749
+CT,chemistry,physical science,48,59662,7092,47659,80438
+CT,civil-engineering,engineering,273,85541,1584,75562,100749
+CT,communication-and-media-studies,,124,52474,4896,,
+CT,computer-engineering,engineering,273,85541,1584,75562,100749
+CT,criminal-justice-and-criminology,,108,56568,8038,36661,78710
+CT,economics,,72,77159,10011,,
+CT,education-general,education,66,50762,4244,,
+CT,electrical-engineering,,36,83527,6514,,
+CT,elementary-and-secondary-education,education,66,50762,4244,,
+CT,engineering-general,engineering,273,85541,1584,75562,100749
+CT,environmental-engineering,engineering,273,85541,1584,75562,100749
+CT,film-and-photography,art and design,138,41763,4553,,
+CT,finance,business,416,68216,4976,50762,95434
+CT,geography,social science,162,55860,6363,,
+CT,geology-and-earth-science,physical science,48,59662,7092,47659,80438
+CT,graphic-and-applied-design,art and design,138,41763,4553,,
+CT,health-care-administration,health,186,71068,5436,,
+CT,health-sciences,health,186,71068,5436,,
+CT,hospitality-management,business,416,68216,4976,50762,95434
+CT,human-resources,business,416,68216,4976,50762,95434
+CT,industrial-engineering,engineering,273,85541,1584,75562,100749
+CT,information-systems,business,416,68216,4976,50762,95434
+CT,international-business,business,416,68216,4976,50762,95434
+CT,international-relations-and-global-studies,social science,162,55860,6363,,
+CT,journalism,communication,150,52474,4625,,
+CT,marketing,,61,61101,7242,,
+CT,materials-engineering,engineering,273,85541,1584,75562,100749
+CT,mechanical-engineering,,92,85913,4437,79190,105016
+CT,medical-imaging-and-therapy,health,186,71068,5436,,
+CT,medical-laboratory-science,health,186,71068,5436,,
+CT,music,art and design,138,41763,4553,,
+CT,nursing,,109,78204,7325,62968,87141
+CT,pharmacy-sciences,health,186,71068,5436,,
+CT,physics,physical science,48,59662,7092,47659,80438
+CT,political-science,social science,162,55860,6363,,
+CT,pre-health-programs,health,186,71068,5436,,
+CT,public-health,health,186,71068,5436,,
+CT,public-relations-and-advertising,communication,150,52474,4625,,
+CT,radio-television-and-digital-media,communication,150,52474,4625,,
+CT,rehabilitation-and-therapy,health,186,71068,5436,,
+CT,social-sciences-general,social science,162,55860,6363,,
+CT,sociology,social science,162,55860,6363,,
+CT,special-education,education,66,50762,4244,,
+CT,speech-and-hearing-sciences,health,186,71068,5436,,
+CT,subject-teaching,education,66,50762,4244,,
+CT,theater,art and design,138,41763,4553,,
+DC,accounting,business,207,79190,8990,62968,113358
+DC,aerospace-engineering,engineering,101,94961,9650,83527,121739
+DC,anthropology,social science,505,74512,5983,56977,94961
+DC,art,art and design,58,54572,7317,,
+DC,biochemistry-and-molecular-biology,biology,53,73321,8827,52508,101525
+DC,biology,biology,53,73321,8827,52508,101525
+DC,biomedical-engineering,engineering,101,94961,9650,83527,121739
+DC,business-administration,business,207,79190,8990,62968,113358
+DC,business-analytics-and-management-science,business,207,79190,8990,62968,113358
+DC,business-economics,business,207,79190,8990,62968,113358
+DC,chemical-engineering,engineering,101,94961,9650,83527,121739
+DC,civil-engineering,engineering,101,94961,9650,83527,121739
+DC,communication-and-media-studies,,73,68216,9232,55860,85541
+DC,computer-engineering,engineering,101,94961,9650,83527,121739
+DC,computer-science,,60,104947,7442,,
+DC,criminal-justice-and-criminology,,53,67006,5276,,
+DC,data-science-and-analytics,interdisciplinary,46,72618,6585,,
+DC,ecology-and-evolution,biology,53,73321,8827,52508,101525
+DC,economics,social science,505,74512,5983,56977,94961
+DC,electrical-engineering,engineering,101,94961,9650,83527,121739
+DC,engineering-general,engineering,101,94961,9650,83527,121739
+DC,environmental-engineering,engineering,101,94961,9650,83527,121739
+DC,film-and-photography,art and design,58,54572,7317,,
+DC,finance,business,207,79190,8990,62968,113358
+DC,geography,social science,505,74512,5983,56977,94961
+DC,graphic-and-applied-design,art and design,58,54572,7317,,
+DC,health-care-administration,health,78,76144,4079,67032,93073
+DC,health-sciences,health,78,76144,4079,67032,93073
+DC,history,,51,70383,6040,,
+DC,hospitality-management,business,207,79190,8990,62968,113358
+DC,human-resources,business,207,79190,8990,62968,113358
+DC,industrial-engineering,engineering,101,94961,9650,83527,121739
+DC,information-systems,business,207,79190,8990,62968,113358
+DC,information-technology,computing,80,103899,13255,,
+DC,interdisciplinary-studies,interdisciplinary,46,72618,6585,,
+DC,international-business,business,207,79190,8990,62968,113358
+DC,international-relations-and-global-studies,,116,68015,5434,56977,89493
+DC,journalism,,41,67032,8978,,
+DC,marketing,business,207,79190,8990,62968,113358
+DC,materials-engineering,engineering,101,94961,9650,83527,121739
+DC,mechanical-engineering,engineering,101,94961,9650,83527,121739
+DC,medical-imaging-and-therapy,health,78,76144,4079,67032,93073
+DC,medical-laboratory-science,health,78,76144,4079,67032,93073
+DC,microbiology,biology,53,73321,8827,52508,101525
+DC,music,art and design,58,54572,7317,,
+DC,neuroscience,biology,53,73321,8827,52508,101525
+DC,nursing,,43,82334,11030,73463,93403
+DC,nutrition-and-dietetics,interdisciplinary,46,72618,6585,,
+DC,pharmacy-sciences,health,78,76144,4079,67032,93073
+DC,physiology,biology,53,73321,8827,52508,101525
+DC,political-science,,275,73463,6052,58094,89342
+DC,pre-health-programs,health,78,76144,4079,67032,93073
+DC,psychology,,45,73321,10614,,
+DC,public-health,health,78,76144,4079,67032,93073
+DC,public-relations-and-advertising,communication,124,68022,7315,55860,85541
+DC,radio-television-and-digital-media,communication,124,68022,7315,55860,85541
+DC,rehabilitation-and-therapy,health,78,76144,4079,67032,93073
+DC,social-sciences-general,social science,505,74512,5983,56977,94961
+DC,sociology,social science,505,74512,5983,56977,94961
+DC,speech-and-hearing-sciences,health,78,76144,4079,67032,93073
+DC,theater,art and design,58,54572,7317,,
+DC,zoology,biology,53,73321,8827,52508,101525
+DE,health-care-administration,health,44,75765,3970,,
+DE,health-sciences,health,44,75765,3970,,
+DE,medical-imaging-and-therapy,health,44,75765,3970,,
+DE,medical-laboratory-science,health,44,75765,3970,,
+DE,nursing,health,44,75765,3970,,
+DE,pharmacy-sciences,health,44,75765,3970,,
+DE,pre-health-programs,health,44,75765,3970,,
+DE,public-health,health,44,75765,3970,,
+DE,rehabilitation-and-therapy,health,44,75765,3970,,
+DE,speech-and-hearing-sciences,health,44,75765,3970,,
+FL,accounting,,205,52503,6675,35797,74113
+FL,aerospace-engineering,,42,82908,6785,,
+FL,anthropology,social science,599,48923,3500,29831,72618
+FL,art,art and design,474,36661,2883,24440,52998
+FL,biochemistry-and-molecular-biology,,32,67166,4337,,
+FL,biology,,344,41979,3570,29831,64435
+FL,biomedical-engineering,engineering,850,73321,827,44288,91372
+FL,business-administration,,940,52474,3960,33516,74852
+FL,business-analytics-and-management-science,business,2319,52793,2210,35797,77136
+FL,business-economics,business,2319,52793,2210,35797,77136
+FL,chemical-engineering,,30,89493,12253,,
+FL,civil-engineering,,116,73463,3936,,
+FL,communication-and-media-studies,,421,46437,2473,33503,62968
+FL,computer-engineering,engineering,850,73321,827,44288,91372
+FL,computer-science,,385,67032,3470,40570,89207
+FL,construction-management,,44,83958,4014,,
+FL,criminal-justice-and-criminology,,347,47730,1417,32994,59662
+FL,data-science-and-analytics,interdisciplinary,122,42104,4735,,
+FL,ecology-and-evolution,biology,480,41979,3889,30458,65628
+FL,economics,social science,599,48923,3500,29831,72618
+FL,education-general,,146,44688,5239,,
+FL,electrical-engineering,engineering,850,73321,827,44288,91372
+FL,elementary-and-secondary-education,,224,50274,1049,37985,53696
+FL,engineering-general,engineering,850,73321,827,44288,91372
+FL,english,,143,46922,4201,,
+FL,environmental-engineering,engineering,850,73321,827,44288,91372
+FL,environmental-science,,117,44688,4980,32488,58657
+FL,family-and-consumer-sciences,,41,41549,5850,,
+FL,film-and-photography,art and design,474,36661,2883,24440,52998
+FL,finance,,392,66821,3643,42771,97601
+FL,forestry,environment and natural resources,121,45343,5062,32488,58657
+FL,geography,social science,599,48923,3500,29831,72618
+FL,graphic-and-applied-design,,135,40195,4824,,
+FL,health-care-administration,health,806,55860,3671,36661,72413
+FL,health-sciences,,127,43993,6395,,
+FL,history,,94,44604,4039,,
+FL,hospitality-management,,196,44671,4754,32996,57276
+FL,human-development-and-family-studies,,41,41549,5850,,
+FL,human-resources,business,2319,52793,2210,35797,77136
+FL,human-services,public service,57,51778,6267,39102,65628
+FL,industrial-engineering,engineering,850,73321,827,44288,91372
+FL,information-systems,business,2319,52793,2210,35797,77136
+FL,information-technology,computing,498,62946,4966,38184,84907
+FL,interdisciplinary-studies,,55,35797,4884,,
+FL,international-business,,42,48881,4855,,
+FL,international-relations-and-global-studies,social science,599,48923,3500,29831,72618
+FL,journalism,,62,56854,4866,,
+FL,kinesiology-and-exercise-science,,213,44688,5127,32261,62968
+FL,liberal-arts,,71,41549,3618,,
+FL,marketing,,364,52474,1691,36661,70314
+FL,materials-engineering,engineering,850,73321,827,44288,91372
+FL,mechanical-engineering,,197,72618,4181,52474,87141
+FL,medical-imaging-and-therapy,health,806,55860,3671,36661,72413
+FL,medical-laboratory-science,health,806,55860,3671,36661,72413
+FL,microbiology,biology,480,41979,3889,30458,65628
+FL,music,,60,33583,2826,,
+FL,neuroscience,biology,480,41979,3889,30458,65628
+FL,nursing,,439,63961,4194,51778,76144
+FL,nutrition-and-dietetics,interdisciplinary,122,42104,4735,,
+FL,pharmacy-sciences,health,806,55860,3671,36661,72413
+FL,philosophy,,30,46072,5791,,
+FL,physiology,biology,480,41979,3889,30458,65628
+FL,political-science,social science,599,48923,3500,29831,72618
+FL,pre-health-programs,health,806,55860,3671,36661,72413
+FL,psychology,,455,41979,3905,28336,59662
+FL,public-administration,public service,57,51778,6267,39102,65628
+FL,public-health,health,806,55860,3671,36661,72413
+FL,public-policy,public service,57,51778,6267,39102,65628
+FL,public-relations-and-advertising,,113,53696,6493,,
+FL,radio-television-and-digital-media,communication,596,48881,2684,33516,67032
+FL,rehabilitation-and-therapy,health,806,55860,3671,36661,72413
+FL,religious-studies,,30,46072,5791,,
+FL,social-sciences-general,social science,599,48923,3500,29831,72618
+FL,social-work,public service,57,51778,6267,39102,65628
+FL,sociology,social science,599,48923,3500,29831,72618
+FL,special-education,education,483,48039,1450,33583,53733
+FL,speech-and-hearing-sciences,health,806,55860,3671,36661,72413
+FL,subject-teaching,,93,48039,2995,,
+FL,theater,art and design,474,36661,2883,24440,52998
+FL,wildlife-management,,34,45343,6455,,
+FL,writing,English,169,46437,3934,,
+FL,zoology,biology,480,41979,3889,30458,65628
+GA,accounting,,168,54889,6384,39105,79431
+GA,aerospace-engineering,engineering,537,79431,4021,62968,98479
+GA,agricultural-business,agriculture,45,51309,5688,,
+GA,agriculture-general,agriculture,45,51309,5688,,
+GA,animal-science,agriculture,45,51309,5688,,
+GA,anthropology,social science,307,50116,5441,30225,77561
+GA,art,art and design,367,40327,2154,26031,61101
+GA,biochemistry-and-molecular-biology,biology,261,39549,4531,,
+GA,biology,,203,37564,3787,,
+GA,biomedical-engineering,engineering,537,79431,4021,62968,98479
+GA,business-administration,,594,58094,4169,35797,85541
+GA,business-analytics-and-management-science,,62,66397,7238,,
+GA,business-economics,business,1491,59900,2535,39105,85913
+GA,chemical-engineering,engineering,537,79431,4021,62968,98479
+GA,civil-engineering,,57,69266,3034,,
+GA,communication-and-media-studies,,262,48270,3083,,
+GA,computer-engineering,,49,91610,8641,,
+GA,computer-science,,348,65991,9590,,
+GA,criminal-justice-and-criminology,,178,41979,4460,31484,58094
+GA,ecology-and-evolution,biology,261,39549,4531,,
+GA,economics,,88,73321,7141,,
+GA,education-general,,66,45343,1536,40219,52503
+GA,electrical-engineering,engineering,537,79431,4021,62968,98479
+GA,elementary-and-secondary-education,,136,47659,2576,40219,53696
+GA,engineering-general,engineering,537,79431,4021,62968,98479
+GA,english,,89,44688,6687,,
+GA,environmental-engineering,engineering,537,79431,4021,62968,98479
+GA,environmental-science,environment and natural resources,41,53377,7215,,
+GA,film-and-photography,art and design,367,40327,2154,26031,61101
+GA,finance,,237,81140,5468,55860,97761
+GA,forestry,environment and natural resources,41,53377,7215,,
+GA,geography,social science,307,50116,5441,30225,77561
+GA,graphic-and-applied-design,art and design,367,40327,2154,26031,61101
+GA,health-care-administration,health,410,58770,6219,36955,76144
+GA,health-sciences,health,410,58770,6219,36955,76144
+GA,hospitality-management,business,1491,59900,2535,39105,85913
+GA,human-resources,business,1491,59900,2535,39105,85913
+GA,industrial-engineering,,53,79431,7292,,
+GA,information-systems,business,1491,59900,2535,39105,85913
+GA,information-technology,computing,398,64018,7686,35797,95317
+GA,international-business,business,1491,59900,2535,39105,85913
+GA,international-relations-and-global-studies,social science,307,50116,5441,30225,77561
+GA,journalism,communication,400,48881,3071,,
+GA,kinesiology-and-exercise-science,,154,43137,4086,,
+GA,marketing,,305,54412,2957,,
+GA,materials-engineering,engineering,537,79431,4021,62968,98479
+GA,mechanical-engineering,,159,78710,4741,62968,91372
+GA,medical-imaging-and-therapy,health,410,58770,6219,36955,76144
+GA,medical-laboratory-science,health,410,58770,6219,36955,76144
+GA,microbiology,biology,261,39549,4531,,
+GA,music,art and design,367,40327,2154,26031,61101
+GA,neuroscience,biology,261,39549,4531,,
+GA,nursing,,302,67032,3894,47730,78710
+GA,pharmacy-sciences,health,410,58770,6219,36955,76144
+GA,physiology,biology,261,39549,4531,,
+GA,plant-science,agriculture,45,51309,5688,,
+GA,political-science,,98,42771,5924,,
+GA,pre-health-programs,health,410,58770,6219,36955,76144
+GA,psychology,,241,42818,5086,31484,60915
+GA,public-health,health,410,58770,6219,36955,76144
+GA,public-relations-and-advertising,communication,400,48881,3071,,
+GA,radio-television-and-digital-media,communication,400,48881,3071,,
+GA,rehabilitation-and-therapy,health,410,58770,6219,36955,76144
+GA,social-sciences-general,social science,307,50116,5441,30225,77561
+GA,sociology,social science,307,50116,5441,30225,77561
+GA,special-education,education,289,47252,2373,39102,54991
+GA,speech-and-hearing-sciences,health,410,58770,6219,36955,76144
+GA,subject-teaching,,62,51325,2871,,
+GA,theater,,50,40610,5595,,
+GA,wildlife-management,environment and natural resources,41,53377,7215,,
+GA,writing,English,103,44688,6015,,
+GA,zoology,biology,261,39549,4531,,
+HI,aerospace-engineering,engineering,74,83958,8403,62968,99154
+HI,anthropology,social science,46,55622,6076,,
+HI,biomedical-engineering,engineering,74,83958,8403,62968,99154
+HI,chemical-engineering,engineering,74,83958,8403,62968,99154
+HI,civil-engineering,engineering,74,83958,8403,62968,99154
+HI,computer-engineering,engineering,74,83958,8403,62968,99154
+HI,economics,social science,46,55622,6076,,
+HI,education-general,education,34,50375,4206,,
+HI,electrical-engineering,engineering,74,83958,8403,62968,99154
+HI,elementary-and-secondary-education,education,34,50375,4206,,
+HI,engineering-general,engineering,74,83958,8403,62968,99154
+HI,environmental-engineering,engineering,74,83958,8403,62968,99154
+HI,geography,social science,46,55622,6076,,
+HI,industrial-engineering,engineering,74,83958,8403,62968,99154
+HI,international-relations-and-global-studies,social science,46,55622,6076,,
+HI,materials-engineering,engineering,74,83958,8403,62968,99154
+HI,mechanical-engineering,engineering,74,83958,8403,62968,99154
+HI,nursing,,40,100547,14247,,
+HI,political-science,social science,46,55622,6076,,
+HI,psychology,,38,54572,6268,,
+HI,social-sciences-general,social science,46,55622,6076,,
+HI,sociology,social science,46,55622,6076,,
+HI,special-education,education,34,50375,4206,,
+HI,subject-teaching,education,34,50375,4206,,
+IA,accounting,,56,65989,5558,53815,77661
+IA,aerospace-engineering,engineering,146,81220,3968,67211,94452
+IA,agricultural-business,,50,73981,8052,54991,94452
+IA,agriculture-general,agriculture,165,60915,6978,46437,77086
+IA,animal-science,agriculture,165,60915,6978,46437,77086
+IA,biomedical-engineering,engineering,146,81220,3968,67211,94452
+IA,business-administration,business,381,60915,4611,45343,77561
+IA,business-analytics-and-management-science,business,381,60915,4611,45343,77561
+IA,business-economics,business,381,60915,4611,45343,77561
+IA,chemical-engineering,engineering,146,81220,3968,67211,94452
+IA,civil-engineering,engineering,146,81220,3968,67211,94452
+IA,communication-and-media-studies,,48,50050,4560,,
+IA,computer-engineering,engineering,146,81220,3968,67211,94452
+IA,computer-science,computing,34,89375,11034,,
+IA,criminal-justice-and-criminology,,59,49156,6217,,
+IA,education-general,,35,46177,2419,40082,48224
+IA,electrical-engineering,engineering,146,81220,3968,67211,94452
+IA,elementary-and-secondary-education,,116,44688,3212,35192,52145
+IA,engineering-general,engineering,146,81220,3968,67211,94452
+IA,environmental-engineering,engineering,146,81220,3968,67211,94452
+IA,finance,,48,63545,5289,,
+IA,hospitality-management,business,381,60915,4611,45343,77561
+IA,human-resources,business,381,60915,4611,45343,77561
+IA,human-services,public service,39,38184,5151,,
+IA,industrial-engineering,engineering,146,81220,3968,67211,94452
+IA,information-systems,business,381,60915,4611,45343,77561
+IA,information-technology,computing,34,89375,11034,,
+IA,international-business,business,381,60915,4611,45343,77561
+IA,journalism,communication,74,50050,5533,44688,62946
+IA,kinesiology-and-exercise-science,,57,43571,4224,33503,50375
+IA,marketing,business,381,60915,4611,45343,77561
+IA,materials-engineering,engineering,146,81220,3968,67211,94452
+IA,mechanical-engineering,,47,83527,4924,73098,90429
+IA,nursing,,99,57721,6429,,
+IA,plant-science,agriculture,165,60915,6978,46437,77086
+IA,psychology,psychology,54,44150,6599,,
+IA,public-administration,public service,39,38184,5151,,
+IA,public-policy,public service,39,38184,5151,,
+IA,public-relations-and-advertising,communication,74,50050,5533,44688,62946
+IA,radio-television-and-digital-media,communication,74,50050,5533,44688,62946
+IA,social-work,public service,39,38184,5151,,
+IA,special-education,education,223,45215,1940,36867,50762
+IA,subject-teaching,,61,46803,3899,40204,50274
+ID,accounting,business,146,55860,3358,,
+ID,aerospace-engineering,engineering,83,85541,11559,,
+ID,biomedical-engineering,engineering,83,85541,11559,,
+ID,business-administration,business,146,55860,3358,,
+ID,business-analytics-and-management-science,business,146,55860,3358,,
+ID,business-economics,business,146,55860,3358,,
+ID,chemical-engineering,engineering,83,85541,11559,,
+ID,civil-engineering,engineering,83,85541,11559,,
+ID,computer-engineering,engineering,83,85541,11559,,
+ID,education-general,education,89,45686,1309,,
+ID,electrical-engineering,engineering,83,85541,11559,,
+ID,elementary-and-secondary-education,,38,47730,1314,,
+ID,engineering-general,engineering,83,85541,11559,,
+ID,environmental-engineering,engineering,83,85541,11559,,
+ID,finance,business,146,55860,3358,,
+ID,health-care-administration,health,98,42957,3833,,
+ID,health-sciences,health,98,42957,3833,,
+ID,hospitality-management,business,146,55860,3358,,
+ID,human-resources,business,146,55860,3358,,
+ID,industrial-engineering,engineering,83,85541,11559,,
+ID,information-systems,business,146,55860,3358,,
+ID,international-business,business,146,55860,3358,,
+ID,marketing,business,146,55860,3358,,
+ID,materials-engineering,engineering,83,85541,11559,,
+ID,mechanical-engineering,engineering,83,85541,11559,,
+ID,medical-imaging-and-therapy,health,98,42957,3833,,
+ID,medical-laboratory-science,health,98,42957,3833,,
+ID,nursing,health,98,42957,3833,,
+ID,pharmacy-sciences,health,98,42957,3833,,
+ID,pre-health-programs,health,98,42957,3833,,
+ID,public-health,health,98,42957,3833,,
+ID,rehabilitation-and-therapy,health,98,42957,3833,,
+ID,special-education,education,89,45686,1309,,
+ID,speech-and-hearing-sciences,health,98,42957,3833,,
+ID,subject-teaching,education,89,45686,1309,,
+IL,accounting,,305,73321,4277,54991,91651
+IL,aerospace-engineering,engineering,703,81220,3399,61919,99700
+IL,agricultural-business,,76,59820,3311,49325,85541
+IL,agriculture-general,,46,60915,7477,,
+IL,animal-science,agriculture,184,60869,2778,44078,74543
+IL,anthropology,,33,47730,4905,,
+IL,architectural-sciences,,50,65067,9535,,
+IL,architecture,,50,65067,9535,,
+IL,art,art and design,594,41979,2344,24440,59879
+IL,biochemistry-and-molecular-biology,biology,341,48923,3215,,
+IL,biology,,237,49156,4797,,
+IL,biomedical-engineering,engineering,703,81220,3399,61919,99700
+IL,business-administration,,678,61101,3035,41559,87106
+IL,business-analytics-and-management-science,business,2021,71068,1122,48881,95434
+IL,business-economics,business,2021,71068,1122,48881,95434
+IL,chemical-engineering,,79,78710,2961,,
+IL,chemistry,physical science,180,58046,5696,35797,73735
+IL,civil-engineering,,65,78038,8887,72618,94095
+IL,communication-and-media-studies,,362,49325,4511,31772,73463
+IL,computer-engineering,engineering,703,81220,3399,61919,99700
+IL,computer-science,,356,83527,9884,59662,109778
+IL,criminal-justice-and-criminology,,224,47730,3815,35750,67032
+IL,ecology-and-evolution,biology,341,48923,3215,,
+IL,economics,,197,85541,5813,60915,107392
+IL,education-general,,128,47659,4365,40102,59662
+IL,electrical-engineering,,79,78710,6160,62968,95459
+IL,elementary-and-secondary-education,,242,47226,3493,38830,53696
+IL,engineering-general,engineering,703,81220,3399,61919,99700
+IL,english,,161,47226,2419,36867,65628
+IL,environmental-engineering,engineering,703,81220,3399,61919,99700
+IL,film-and-photography,art and design,594,41979,2344,24440,59879
+IL,finance,,345,83958,6292,65991,111719
+IL,geography,social science,532,60915,2274,45215,89205
+IL,geology-and-earth-science,physical science,180,58046,5696,35797,73735
+IL,graphic-and-applied-design,,179,48374,6835,,
+IL,health-care-administration,health,710,62946,3396,41979,76144
+IL,health-sciences,health,710,62946,3396,41979,76144
+IL,hospitality-management,business,2021,71068,1122,48881,95434
+IL,human-resources,,45,71594,6312,52474,81220
+IL,industrial-engineering,engineering,703,81220,3399,61919,99700
+IL,information-systems,,77,86296,8894,,
+IL,information-technology,computing,450,79760,7448,57721,104947
+IL,international-business,business,2021,71068,1122,48881,95434
+IL,international-relations-and-global-studies,social science,532,60915,2274,45215,89205
+IL,journalism,communication,583,53099,5557,35682,76144
+IL,marketing,,397,64767,6992,47730,87106
+IL,materials-engineering,engineering,703,81220,3399,61919,99700
+IL,mechanical-engineering,,199,83958,3273,73321,103871
+IL,medical-imaging-and-therapy,health,710,62946,3396,41979,76144
+IL,medical-laboratory-science,health,710,62946,3396,41979,76144
+IL,microbiology,biology,341,48923,3215,,
+IL,music,,60,40915,4320,,
+IL,neuroscience,biology,341,48923,3215,,
+IL,nursing,,455,67032,438,51309,79760
+IL,pharmacy-sciences,health,710,62946,3396,41979,76144
+IL,physics,physical science,180,58046,5696,35797,73735
+IL,physiology,biology,341,48923,3215,,
+IL,plant-science,agriculture,184,60869,2778,44078,74543
+IL,political-science,,134,50762,6251,,
+IL,pre-health-programs,health,710,62946,3396,41979,76144
+IL,psychology,,352,43504,3335,30458,62946
+IL,public-health,health,710,62946,3396,41979,76144
+IL,public-relations-and-advertising,,125,65989,5538,47730,78710
+IL,radio-television-and-digital-media,,71,45215,6691,30458,59879
+IL,rehabilitation-and-therapy,,44,40219,5757,,
+IL,social-sciences-general,social science,532,60915,2274,45215,89205
+IL,sociology,,88,51949,6555,,
+IL,special-education,,46,50103,4328,43656,55860
+IL,speech-and-hearing-sciences,health,710,62946,3396,41979,76144
+IL,subject-teaching,,133,46702,2934,38431,58884
+IL,theater,,134,40610,4801,,
+IL,writing,English,196,45805,3550,35797,65067
+IL,zoology,biology,341,48923,3215,,
+IN,accounting,,96,67032,5108,53099,81140
+IN,aerospace-engineering,engineering,338,78209,2914,59662,91304
+IN,art,art and design,182,40610,4685,,
+IN,biology,,103,45693,6705,,
+IN,biomedical-engineering,engineering,338,78209,2914,59662,91304
+IN,business-administration,,244,54889,6373,36661,73463
+IN,business-analytics-and-management-science,business,673,57721,4174,40610,77159
+IN,business-economics,business,673,57721,4174,40610,77159
+IN,chemical-engineering,engineering,338,78209,2914,59662,91304
+IN,chemistry,physical science,73,47226,3185,,
+IN,civil-engineering,,41,73321,5919,,
+IN,communication-and-media-studies,communication,164,41625,4406,,
+IN,computer-engineering,engineering,338,78209,2914,59662,91304
+IN,computer-science,computing,189,62968,4929,41979,86296
+IN,construction-management,,31,71500,5509,62946,78204
+IN,criminal-justice-and-criminology,,122,47730,2039,39105,61101
+IN,education-general,,54,44688,4742,,
+IN,electrical-engineering,engineering,338,78209,2914,59662,91304
+IN,elementary-and-secondary-education,,194,46140,1208,41979,51309
+IN,engineering-general,engineering,338,78209,2914,59662,91304
+IN,english,English,60,41336,5697,,
+IN,environmental-engineering,engineering,338,78209,2914,59662,91304
+IN,environmental-science,,30,67211,4994,,
+IN,film-and-photography,art and design,182,40610,4685,,
+IN,finance,,93,60915,5225,,
+IN,forestry,environment and natural resources,36,67211,6279,,
+IN,geology-and-earth-science,physical science,73,47226,3185,,
+IN,graphic-and-applied-design,art and design,182,40610,4685,,
+IN,health-care-administration,health,437,59662,4244,39880,73463
+IN,health-sciences,health,437,59662,4244,39880,73463
+IN,hospitality-management,business,673,57721,4174,40610,77159
+IN,human-resources,business,673,57721,4174,40610,77159
+IN,human-services,public service,61,40327,823,,
+IN,industrial-engineering,engineering,338,78209,2914,59662,91304
+IN,information-systems,business,673,57721,4174,40610,77159
+IN,information-technology,computing,189,62968,4929,41979,86296
+IN,international-business,business,673,57721,4174,40610,77159
+IN,journalism,communication,164,41625,4406,,
+IN,linguistics,language,33,52474,5184,,
+IN,marketing,,126,52474,5494,,
+IN,materials-engineering,engineering,338,78209,2914,59662,91304
+IN,mechanical-engineering,,115,82334,3902,73321,88155
+IN,mechanical-engineering-technology,engineering technology,76,71594,6695,56213,87985
+IN,medical-imaging-and-therapy,health,437,59662,4244,39880,73463
+IN,medical-laboratory-science,health,437,59662,4244,39880,73463
+IN,music,,34,42453,5053,,
+IN,nursing,,270,62968,3223,48732,76144
+IN,pharmacy-sciences,health,437,59662,4244,39880,73463
+IN,physics,physical science,73,47226,3185,,
+IN,pre-health-programs,health,437,59662,4244,39880,73463
+IN,public-administration,public service,61,40327,823,,
+IN,public-health,health,437,59662,4244,39880,73463
+IN,public-policy,public service,61,40327,823,,
+IN,public-relations-and-advertising,communication,164,41625,4406,,
+IN,radio-television-and-digital-media,communication,164,41625,4406,,
+IN,rehabilitation-and-therapy,health,437,59662,4244,39880,73463
+IN,social-work,,42,40327,1615,,
+IN,spanish-french-and-other-romance-languages,language,33,52474,5184,,
+IN,special-education,education,385,46140,1423,40610,51949
+IN,speech-and-hearing-sciences,health,437,59662,4244,39880,73463
+IN,subject-teaching,,109,47730,3798,38780,54991
+IN,theater,art and design,182,40610,4685,,
+IN,wildlife-management,environment and natural resources,36,67211,6279,,
+IN,writing,English,60,41336,5697,,
+KS,accounting,business,298,59662,4393,41979,73321
+KS,aerospace-engineering,engineering,151,79190,1580,67166,95459
+KS,agricultural-business,agriculture,122,54889,6820,,
+KS,agriculture-general,agriculture,122,54889,6820,,
+KS,animal-science,agriculture,122,54889,6820,,
+KS,anthropology,social science,57,48066,3601,,
+KS,art,art and design,62,31039,3078,26237,46922
+KS,biomedical-engineering,engineering,151,79190,1580,67166,95459
+KS,business-administration,,137,52474,7465,40610,71594
+KS,business-analytics-and-management-science,business,298,59662,4393,41979,73321
+KS,business-economics,business,298,59662,4393,41979,73321
+KS,chemical-engineering,engineering,151,79190,1580,67166,95459
+KS,civil-engineering,engineering,151,79190,1580,67166,95459
+KS,communication-and-media-studies,communication,73,50274,4875,39105,64797
+KS,computer-engineering,engineering,151,79190,1580,67166,95459
+KS,economics,social science,57,48066,3601,,
+KS,education-general,,32,47226,6552,,
+KS,electrical-engineering,engineering,151,79190,1580,67166,95459
+KS,elementary-and-secondary-education,,86,45686,4461,,
+KS,engineering-general,engineering,151,79190,1580,67166,95459
+KS,environmental-engineering,engineering,151,79190,1580,67166,95459
+KS,film-and-photography,art and design,62,31039,3078,26237,46922
+KS,finance,business,298,59662,4393,41979,73321
+KS,geography,social science,57,48066,3601,,
+KS,graphic-and-applied-design,art and design,62,31039,3078,26237,46922
+KS,health-care-administration,health,177,52474,5668,,
+KS,health-sciences,health,177,52474,5668,,
+KS,hospitality-management,business,298,59662,4393,41979,73321
+KS,human-resources,business,298,59662,4393,41979,73321
+KS,industrial-engineering,engineering,151,79190,1580,67166,95459
+KS,information-systems,business,298,59662,4393,41979,73321
+KS,international-business,business,298,59662,4393,41979,73321
+KS,international-relations-and-global-studies,social science,57,48066,3601,,
+KS,journalism,communication,73,50274,4875,39105,64797
+KS,marketing,business,298,59662,4393,41979,73321
+KS,materials-engineering,engineering,151,79190,1580,67166,95459
+KS,mechanical-engineering,,46,79190,1706,74113,89375
+KS,medical-imaging-and-therapy,health,177,52474,5668,,
+KS,medical-laboratory-science,health,177,52474,5668,,
+KS,music,art and design,62,31039,3078,26237,46922
+KS,nursing,,109,60915,4694,47730,71594
+KS,pharmacy-sciences,health,177,52474,5668,,
+KS,plant-science,agriculture,122,54889,6820,,
+KS,political-science,social science,57,48066,3601,,
+KS,pre-health-programs,health,177,52474,5668,,
+KS,psychology,psychology,41,38580,4996,,
+KS,public-health,health,177,52474,5668,,
+KS,public-relations-and-advertising,communication,73,50274,4875,39105,64797
+KS,radio-television-and-digital-media,communication,73,50274,4875,39105,64797
+KS,rehabilitation-and-therapy,health,177,52474,5668,,
+KS,social-sciences-general,social science,57,48066,3601,,
+KS,sociology,social science,57,48066,3601,,
+KS,special-education,education,169,46177,2252,38249,51325
+KS,speech-and-hearing-sciences,health,177,52474,5668,,
+KS,subject-teaching,,37,46437,4423,40610,51325
+KS,theater,art and design,62,31039,3078,26237,46922
+KY,accounting,,76,54572,6237,43658,73321
+KY,aerospace-engineering,engineering,148,72618,5663,52547,91651
+KY,agricultural-business,agriculture,73,51667,7258,34633,70877
+KY,agriculture-general,agriculture,73,51667,7258,34633,70877
+KY,animal-science,agriculture,73,51667,7258,34633,70877
+KY,anthropology,social science,92,48881,4940,,
+KY,biochemistry-and-molecular-biology,biology,77,44150,3725,31024,57190
+KY,biology,,57,44150,2792,,
+KY,biomedical-engineering,engineering,148,72618,5663,52547,91651
+KY,business-administration,business,445,52474,4288,40610,71594
+KY,business-analytics-and-management-science,business,445,52474,4288,40610,71594
+KY,business-economics,business,445,52474,4288,40610,71594
+KY,chemical-engineering,engineering,148,72618,5663,52547,91651
+KY,civil-engineering,engineering,148,72618,5663,52547,91651
+KY,communication-and-media-studies,,100,42453,3554,,
+KY,computer-engineering,engineering,148,72618,5663,52547,91651
+KY,computer-science,,56,59820,5940,,
+KY,ecology-and-evolution,biology,77,44150,3725,31024,57190
+KY,economics,social science,92,48881,4940,,
+KY,education-general,education,175,44078,1570,35797,48276
+KY,electrical-engineering,engineering,148,72618,5663,52547,91651
+KY,elementary-and-secondary-education,,93,44078,3242,39102,50103
+KY,engineering-general,engineering,148,72618,5663,52547,91651
+KY,environmental-engineering,engineering,148,72618,5663,52547,91651
+KY,finance,business,445,52474,4288,40610,71594
+KY,geography,social science,92,48881,4940,,
+KY,health-care-administration,health,221,58770,3283,45686,71594
+KY,health-sciences,health,221,58770,3283,45686,71594
+KY,history,,36,42640,1497,,
+KY,hospitality-management,business,445,52474,4288,40610,71594
+KY,human-resources,business,445,52474,4288,40610,71594
+KY,human-services,public service,46,43993,3976,,
+KY,industrial-engineering,engineering,148,72618,5663,52547,91651
+KY,information-systems,business,445,52474,4288,40610,71594
+KY,international-business,business,445,52474,4288,40610,71594
+KY,international-relations-and-global-studies,social science,92,48881,4940,,
+KY,journalism,communication,132,42957,3042,,
+KY,marketing,,89,48276,2939,,
+KY,materials-engineering,engineering,148,72618,5663,52547,91651
+KY,mechanical-engineering,,60,73098,10534,,
+KY,medical-imaging-and-therapy,,31,52474,3535,,
+KY,medical-laboratory-science,health,221,58770,3283,45686,71594
+KY,microbiology,biology,77,44150,3725,31024,57190
+KY,neuroscience,biology,77,44150,3725,31024,57190
+KY,nursing,,139,64435,3664,50762,76987
+KY,pharmacy-sciences,health,221,58770,3283,45686,71594
+KY,physiology,biology,77,44150,3725,31024,57190
+KY,plant-science,agriculture,73,51667,7258,34633,70877
+KY,political-science,social science,92,48881,4940,,
+KY,pre-health-programs,health,221,58770,3283,45686,71594
+KY,public-administration,public service,46,43993,3976,,
+KY,public-health,health,221,58770,3283,45686,71594
+KY,public-policy,public service,46,43993,3976,,
+KY,public-relations-and-advertising,communication,132,42957,3042,,
+KY,radio-television-and-digital-media,communication,132,42957,3042,,
+KY,rehabilitation-and-therapy,health,221,58770,3283,45686,71594
+KY,social-sciences-general,social science,92,48881,4940,,
+KY,social-work,public service,46,43993,3976,,
+KY,sociology,social science,92,48881,4940,,
+KY,special-education,education,175,44078,1570,35797,48276
+KY,speech-and-hearing-sciences,health,221,58770,3283,45686,71594
+KY,subject-teaching,education,175,44078,1570,35797,48276
+KY,zoology,biology,77,44150,3725,31024,57190
+LA,accounting,,52,51319,6610,41763,60915
+LA,aerospace-engineering,engineering,193,85541,7643,62968,113358
+LA,anthropology,social science,63,50762,5271,,
+LA,biomedical-engineering,engineering,193,85541,7643,62968,113358
+LA,business-administration,,114,46702,4356,,
+LA,business-analytics-and-management-science,business,288,47226,3448,35750,63178
+LA,business-economics,business,288,47226,3448,35750,63178
+LA,chemical-engineering,,45,97846,8753,,
+LA,civil-engineering,engineering,193,85541,7643,62968,113358
+LA,computer-engineering,engineering,193,85541,7643,62968,113358
+LA,economics,social science,63,50762,5271,,
+LA,education-general,education,124,46702,5962,36207,51309
+LA,electrical-engineering,engineering,193,85541,7643,62968,113358
+LA,elementary-and-secondary-education,,58,47730,6318,39105,51309
+LA,engineering-general,engineering,193,85541,7643,62968,113358
+LA,environmental-engineering,engineering,193,85541,7643,62968,113358
+LA,finance,,41,61101,6705,,
+LA,geography,social science,63,50762,5271,,
+LA,health-care-administration,health,195,54889,5845,,
+LA,health-sciences,health,195,54889,5845,,
+LA,hospitality-management,business,288,47226,3448,35750,63178
+LA,human-resources,business,288,47226,3448,35750,63178
+LA,industrial-engineering,engineering,193,85541,7643,62968,113358
+LA,information-systems,business,288,47226,3448,35750,63178
+LA,international-business,business,288,47226,3448,35750,63178
+LA,international-relations-and-global-studies,social science,63,50762,5271,,
+LA,marketing,,44,47226,6247,,
+LA,materials-engineering,engineering,193,85541,7643,62968,113358
+LA,mechanical-engineering,,53,76144,6894,,
+LA,medical-imaging-and-therapy,health,195,54889,5845,,
+LA,medical-laboratory-science,health,195,54889,5845,,
+LA,nursing,,125,63545,7277,,
+LA,pharmacy-sciences,health,195,54889,5845,,
+LA,political-science,social science,63,50762,5271,,
+LA,pre-health-programs,health,195,54889,5845,,
+LA,public-health,health,195,54889,5845,,
+LA,rehabilitation-and-therapy,health,195,54889,5845,,
+LA,social-sciences-general,social science,63,50762,5271,,
+LA,sociology,social science,63,50762,5271,,
+LA,special-education,education,124,46702,5962,36207,51309
+LA,speech-and-hearing-sciences,health,195,54889,5845,,
+LA,subject-teaching,education,124,46702,5962,36207,51309
+MA,accounting,,171,75969,7276,,
+MA,aerospace-engineering,engineering,722,89205,3887,68216,105093
+MA,anthropology,social science,629,67211,2165,48923,94452
+MA,applied-mathematics,math and statistics,146,78710,11170,48923,110662
+MA,art,art and design,353,48732,2751,30254,68216
+MA,biochemistry-and-molecular-biology,biology,462,55839,4643,40610,80438
+MA,biology,,269,52508,5689,39105,73463
+MA,biomedical-engineering,,78,92727,9629,,
+MA,business-administration,,633,67006,2389,46177,86296
+MA,business-analytics-and-management-science,business,1520,72099,1529,50762,94452
+MA,business-economics,business,1520,72099,1529,50762,94452
+MA,chemical-engineering,,79,94266,4467,73981,104947
+MA,chemistry,physical science,163,61446,5505,,
+MA,civil-engineering,,65,83789,6390,72413,95459
+MA,communication-and-media-studies,,282,59662,6719,41979,77561
+MA,computer-engineering,engineering,722,89205,3887,68216,105093
+MA,computer-science,,395,97761,8560,,
+MA,criminal-justice-and-criminology,,229,60915,4682,45805,79431
+MA,ecology-and-evolution,biology,462,55839,4643,40610,80438
+MA,economics,,268,81220,7230,61101,110404
+MA,education-general,education,194,50762,4733,35797,67032
+MA,electrical-engineering,,97,89375,11101,60915,113358
+MA,elementary-and-secondary-education,,80,51949,7033,40219,67032
+MA,engineering-general,engineering,722,89205,3887,68216,105093
+MA,english,,147,52474,7267,33516,75562
+MA,environmental-engineering,engineering,722,89205,3887,68216,105093
+MA,environmental-science,,110,60915,6695,45343,79190
+MA,film-and-photography,art and design,353,48732,2751,30254,68216
+MA,finance,,275,82235,6154,65628,103871
+MA,forestry,environment and natural resources,112,59662,7723,43571,77561
+MA,geography,social science,629,67211,2165,48923,94452
+MA,geology-and-earth-science,physical science,163,61446,5505,,
+MA,graphic-and-applied-design,,108,47730,4726,,
+MA,health-care-administration,health,523,69037,4418,49281,83527
+MA,health-sciences,,50,46437,2858,,
+MA,hospitality-management,business,1520,72099,1529,50762,94452
+MA,human-resources,business,1520,72099,1529,50762,94452
+MA,industrial-engineering,engineering,722,89205,3887,68216,105093
+MA,information-systems,,43,89493,9032,71068,116754
+MA,information-technology,computing,446,96449,6541,61930,131257
+MA,international-business,business,1520,72099,1529,50762,94452
+MA,international-relations-and-global-studies,social science,629,67211,2165,48923,94452
+MA,journalism,communication,367,60869,4272,42479,78710
+MA,kinesiology-and-exercise-science,,113,51391,5862,41763,67032
+MA,marketing,,251,73463,2082,52793,94452
+MA,materials-engineering,engineering,722,89205,3887,68216,105093
+MA,mathematics,math and statistics,146,78710,11170,48923,110662
+MA,mechanical-engineering,,165,87985,4050,72618,101525
+MA,medical-imaging-and-therapy,,57,67032,6953,42771,77561
+MA,medical-laboratory-science,health,523,69037,4418,49281,83527
+MA,microbiology,biology,462,55839,4643,40610,80438
+MA,music,art and design,353,48732,2751,30254,68216
+MA,neuroscience,biology,462,55839,4643,40610,80438
+MA,nursing,,305,73981,4122,61101,88258
+MA,pharmacy-sciences,health,523,69037,4418,49281,83527
+MA,philosophy,,35,73321,10027,,
+MA,physics,physical science,163,61446,5505,,
+MA,physiology,biology,462,55839,4643,40610,80438
+MA,political-science,,164,62968,6928,47730,83958
+MA,pre-health-programs,health,523,69037,4418,49281,83527
+MA,psychology,,355,50375,2213,36661,63961
+MA,public-health,health,523,69037,4418,49281,83527
+MA,public-relations-and-advertising,communication,367,60869,4272,42479,78710
+MA,radio-television-and-digital-media,communication,367,60869,4272,42479,78710
+MA,rehabilitation-and-therapy,health,523,69037,4418,49281,83527
+MA,religious-studies,,35,73321,10027,,
+MA,social-sciences-general,social science,629,67211,2165,48923,94452
+MA,sociology,,91,58657,4497,,
+MA,special-education,education,194,50762,4733,35797,67032
+MA,speech-and-hearing-sciences,health,523,69037,4418,49281,83527
+MA,statistics,math and statistics,146,78710,11170,48923,110662
+MA,subject-teaching,education,194,50762,4733,35797,67032
+MA,theater,art and design,353,48732,2751,30254,68216
+MA,wildlife-management,environment and natural resources,112,59662,7723,43571,77561
+MA,writing,English,163,53625,6088,33516,74113
+MA,zoology,biology,462,55839,4643,40610,80438
+MD,accounting,business,670,65628,5356,43571,85541
+MD,aerospace-engineering,engineering,370,83527,3653,60915,99700
+MD,anthropology,social science,308,57514,4225,41979,78710
+MD,art,,57,46437,5601,,
+MD,biochemistry-and-molecular-biology,biology,217,50274,5181,36661,69266
+MD,biology,biology,217,50274,5181,36661,69266
+MD,biomedical-engineering,engineering,370,83527,3653,60915,99700
+MD,business-administration,,303,60915,4136,42160,84319
+MD,business-analytics-and-management-science,business,670,65628,5356,43571,85541
+MD,business-economics,business,670,65628,5356,43571,85541
+MD,chemical-engineering,engineering,370,83527,3653,60915,99700
+MD,civil-engineering,,46,91651,9262,77159,100510
+MD,communication-and-media-studies,,181,50103,4513,29939,65067
+MD,computer-engineering,engineering,370,83527,3653,60915,99700
+MD,computer-science,,235,79431,6268,44688,109647
+MD,criminal-justice-and-criminology,,123,58657,8369,,
+MD,ecology-and-evolution,biology,217,50274,5181,36661,69266
+MD,economics,social science,308,57514,4225,41979,78710
+MD,education-general,,37,55860,6219,,
+MD,electrical-engineering,,50,91372,6625,,
+MD,elementary-and-secondary-education,,70,50116,5602,,
+MD,engineering-general,engineering,370,83527,3653,60915,99700
+MD,environmental-engineering,engineering,370,83527,3653,60915,99700
+MD,film-and-photography,art and design,224,42640,2833,25695,55860
+MD,finance,business,670,65628,5356,43571,85541
+MD,geography,social science,308,57514,4225,41979,78710
+MD,graphic-and-applied-design,,59,45652,5880,,
+MD,health-care-administration,health,249,63545,4098,43673,81220
+MD,health-sciences,health,249,63545,4098,43673,81220
+MD,hospitality-management,business,670,65628,5356,43571,85541
+MD,human-resources,business,670,65628,5356,43571,85541
+MD,industrial-engineering,engineering,370,83527,3653,60915,99700
+MD,information-systems,business,670,65628,5356,43571,85541
+MD,information-technology,,34,73463,10620,,
+MD,international-business,business,670,65628,5356,43571,85541
+MD,international-relations-and-global-studies,,46,59662,5997,,
+MD,journalism,communication,233,52793,3443,31281,67032
+MD,marketing,business,670,65628,5356,43571,85541
+MD,materials-engineering,engineering,370,83527,3653,60915,99700
+MD,mechanical-engineering,,110,81220,3105,67032,97761
+MD,medical-imaging-and-therapy,health,249,63545,4098,43673,81220
+MD,medical-laboratory-science,health,249,63545,4098,43673,81220
+MD,microbiology,biology,217,50274,5181,36661,69266
+MD,music,art and design,224,42640,2833,25695,55860
+MD,neuroscience,biology,217,50274,5181,36661,69266
+MD,nursing,,143,72618,4882,,
+MD,pharmacy-sciences,health,249,63545,4098,43673,81220
+MD,physiology,biology,217,50274,5181,36661,69266
+MD,political-science,social science,308,57514,4225,41979,78710
+MD,pre-health-programs,health,249,63545,4098,43673,81220
+MD,psychology,,162,40929,3469,27930,56854
+MD,public-health,health,249,63545,4098,43673,81220
+MD,public-relations-and-advertising,communication,233,52793,3443,31281,67032
+MD,radio-television-and-digital-media,,60,45686,6375,25662,62968
+MD,rehabilitation-and-therapy,health,249,63545,4098,43673,81220
+MD,social-sciences-general,social science,308,57514,4225,41979,78710
+MD,sociology,social science,308,57514,4225,41979,78710
+MD,special-education,education,146,54824,5357,36661,61919
+MD,speech-and-hearing-sciences,health,249,63545,4098,43673,81220
+MD,subject-teaching,education,146,54824,5357,36661,61919
+MD,theater,art and design,224,42640,2833,25695,55860
+MD,zoology,biology,217,50274,5181,36661,69266
+ME,accounting,business,72,61446,8318,48881,74113
+ME,aerospace-engineering,engineering,57,85541,5375,,
+ME,biochemistry-and-molecular-biology,biology,42,45686,5638,,
+ME,biology,biology,42,45686,5638,,
+ME,biomedical-engineering,engineering,57,85541,5375,,
+ME,business-administration,business,72,61446,8318,48881,74113
+ME,business-analytics-and-management-science,business,72,61446,8318,48881,74113
+ME,business-economics,business,72,61446,8318,48881,74113
+ME,chemical-engineering,engineering,57,85541,5375,,
+ME,civil-engineering,engineering,57,85541,5375,,
+ME,computer-engineering,engineering,57,85541,5375,,
+ME,computer-science,computing,30,59662,3644,,
+ME,ecology-and-evolution,biology,42,45686,5638,,
+ME,education-general,education,55,44688,3979,,
+ME,electrical-engineering,engineering,57,85541,5375,,
+ME,elementary-and-secondary-education,education,55,44688,3979,,
+ME,engineering-general,engineering,57,85541,5375,,
+ME,environmental-engineering,engineering,57,85541,5375,,
+ME,finance,business,72,61446,8318,48881,74113
+ME,hospitality-management,business,72,61446,8318,48881,74113
+ME,human-resources,business,72,61446,8318,48881,74113
+ME,industrial-engineering,engineering,57,85541,5375,,
+ME,information-systems,business,72,61446,8318,48881,74113
+ME,information-technology,computing,30,59662,3644,,
+ME,international-business,business,72,61446,8318,48881,74113
+ME,marketing,business,72,61446,8318,48881,74113
+ME,materials-engineering,engineering,57,85541,5375,,
+ME,mechanical-engineering,engineering,57,85541,5375,,
+ME,microbiology,biology,42,45686,5638,,
+ME,neuroscience,biology,42,45686,5638,,
+ME,physiology,biology,42,45686,5638,,
+ME,special-education,education,55,44688,3979,,
+ME,subject-teaching,education,55,44688,3979,,
+ME,zoology,biology,42,45686,5638,,
+MI,accounting,,143,69266,5195,50116,89375
+MI,aerospace-engineering,engineering,647,81220,2538,62968,94961
+MI,agricultural-business,agriculture,55,64018,7392,,
+MI,agriculture-general,agriculture,55,64018,7392,,
+MI,animal-science,agriculture,55,64018,7392,,
+MI,anthropology,social science,218,50375,6288,37229,68216
+MI,art,,76,40610,2926,,
+MI,biochemistry-and-molecular-biology,biology,258,43250,5359,29354,60915
+MI,biology,biology,258,43250,5359,29354,60915
+MI,biomedical-engineering,engineering,647,81220,2538,62968,94961
+MI,business-administration,,404,60915,6951,42453,81220
+MI,business-analytics-and-management-science,business,1122,61446,2553,42771,82235
+MI,business-economics,business,1122,61446,2553,42771,82235
+MI,chemical-engineering,,51,85541,2891,71068,99700
+MI,civil-engineering,,31,72618,5395,62946,79431
+MI,communication-and-media-studies,,184,50762,7439,,
+MI,computer-engineering,,63,89375,5660,,
+MI,computer-science,,181,78204,6071,52503,95607
+MI,criminal-justice-and-criminology,,182,50274,4014,,
+MI,ecology-and-evolution,biology,258,43250,5359,29354,60915
+MI,economics,,69,60915,8269,44688,78204
+MI,education-general,,70,45127,5266,31024,57276
+MI,electrical-engineering,,84,86296,9607,,
+MI,elementary-and-secondary-education,,185,44688,2453,34518,49747
+MI,engineering-general,engineering,647,81220,2538,62968,94961
+MI,english,,98,43382,2340,,
+MI,environmental-engineering,engineering,647,81220,2538,62968,94961
+MI,environmental-science,,65,48732,5935,37564,67211
+MI,film-and-photography,art and design,295,40219,3357,23865,52474
+MI,finance,,154,71594,6355,50899,87985
+MI,geography,social science,218,50375,6288,37229,68216
+MI,graphic-and-applied-design,,126,41763,6008,,
+MI,health-care-administration,health,464,59757,2579,41549,73463
+MI,health-sciences,health,464,59757,2579,41549,73463
+MI,hospitality-management,business,1122,61446,2553,42771,82235
+MI,human-resources,,59,55860,3965,,
+MI,human-services,public service,77,44078,6171,,
+MI,industrial-engineering,engineering,647,81220,2538,62968,94961
+MI,information-systems,business,1122,61446,2553,42771,82235
+MI,information-technology,computing,226,75562,6734,50762,95459
+MI,international-business,business,1122,61446,2553,42771,82235
+MI,international-relations-and-global-studies,social science,218,50375,6288,37229,68216
+MI,journalism,communication,294,52474,5766,36549,71068
+MI,kinesiology-and-exercise-science,,119,41979,6147,,
+MI,marketing,,205,58770,4921,41979,75969
+MI,materials-engineering,engineering,647,81220,2538,62968,94961
+MI,mechanical-engineering,,254,83789,3605,73463,96539
+MI,medical-imaging-and-therapy,health,464,59757,2579,41549,73463
+MI,medical-laboratory-science,health,464,59757,2579,41549,73463
+MI,microbiology,biology,258,43250,5359,29354,60915
+MI,music,art and design,295,40219,3357,23865,52474
+MI,neuroscience,biology,258,43250,5359,29354,60915
+MI,nursing,,286,65991,3340,49520,78710
+MI,pharmacy-sciences,health,464,59757,2579,41549,73463
+MI,physiology,biology,258,43250,5359,29354,60915
+MI,plant-science,agriculture,55,64018,7392,,
+MI,political-science,,62,55860,6655,,
+MI,pre-health-programs,health,464,59757,2579,41549,73463
+MI,psychology,,162,42160,5100,24578,54572
+MI,public-administration,public service,77,44078,6171,,
+MI,public-health,health,464,59757,2579,41549,73463
+MI,public-policy,public service,77,44078,6171,,
+MI,public-relations-and-advertising,,83,54991,7045,44688,85541
+MI,radio-television-and-digital-media,communication,294,52474,5766,36549,71068
+MI,rehabilitation-and-therapy,,31,47730,4073,,
+MI,social-sciences-general,social science,218,50375,6288,37229,68216
+MI,social-work,public service,77,44078,6171,,
+MI,sociology,social science,218,50375,6288,37229,68216
+MI,special-education,education,371,45686,2400,,
+MI,speech-and-hearing-sciences,health,464,59757,2579,41549,73463
+MI,subject-teaching,,83,46922,2684,,
+MI,theater,art and design,295,40219,3357,23865,52474
+MI,writing,English,126,43382,2091,,
+MI,zoology,biology,258,43250,5359,29354,60915
+MN,accounting,,114,71594,6801,53696,89205
+MN,aerospace-engineering,engineering,306,81220,3222,71594,94452
+MN,agricultural-business,,54,53696,5101,,
+MN,agriculture-general,agriculture,162,54991,4110,39145,65628
+MN,animal-science,agriculture,162,54991,4110,39145,65628
+MN,anthropology,social science,173,58770,6420,41895,73321
+MN,applied-mathematics,math and statistics,55,68216,9858,,
+MN,art,art and design,169,44078,2113,28427,57435
+MN,biochemistry-and-molecular-biology,biology,177,47730,3125,36661,61101
+MN,biology,biology,177,47730,3125,36661,61101
+MN,biomedical-engineering,engineering,306,81220,3222,71594,94452
+MN,business-administration,,248,59820,7337,41763,81220
+MN,business-analytics-and-management-science,business,784,63961,4248,49156,85541
+MN,business-economics,business,784,63961,4248,49156,85541
+MN,chemical-engineering,,30,85913,6757,,
+MN,chemistry,physical science,68,73981,6548,,
+MN,civil-engineering,,53,80205,6906,68149,89205
+MN,communication-and-media-studies,,150,54572,5558,36661,67006
+MN,computer-engineering,engineering,306,81220,3222,71594,94452
+MN,criminal-justice-and-criminology,,87,56977,7703,40929,65991
+MN,ecology-and-evolution,biology,177,47730,3125,36661,61101
+MN,economics,,47,73321,4058,67032,91372
+MN,education-general,education,261,44976,1084,36731,52793
+MN,electrical-engineering,,33,84907,12282,,
+MN,elementary-and-secondary-education,,133,44688,1721,40107,51309
+MN,engineering-general,engineering,306,81220,3222,71594,94452
+MN,environmental-engineering,engineering,306,81220,3222,71594,94452
+MN,environmental-science,,55,45826,4627,,
+MN,film-and-photography,art and design,169,44078,2113,28427,57435
+MN,finance,,115,62323,4791,54991,77661
+MN,forestry,environment and natural resources,66,46437,3991,,
+MN,geography,social science,173,58770,6420,41895,73321
+MN,geology-and-earth-science,physical science,68,73981,6548,,
+MN,graphic-and-applied-design,art and design,169,44078,2113,28427,57435
+MN,health-care-administration,health,334,68216,3828,53696,81555
+MN,health-sciences,health,334,68216,3828,53696,81555
+MN,hospitality-management,business,784,63961,4248,49156,85541
+MN,human-resources,business,784,63961,4248,49156,85541
+MN,human-services,public service,65,56213,4469,47717,62946
+MN,industrial-engineering,engineering,306,81220,3222,71594,94452
+MN,information-systems,,30,89493,8967,71068,95459
+MN,international-business,business,784,63961,4248,49156,85541
+MN,international-relations-and-global-studies,social science,173,58770,6420,41895,73321
+MN,journalism,communication,183,54991,5741,36731,67032
+MN,marketing,,185,59662,8460,50762,80205
+MN,materials-engineering,engineering,306,81220,3222,71594,94452
+MN,mathematics,math and statistics,55,68216,9858,,
+MN,mechanical-engineering,,102,80438,3693,72618,98479
+MN,medical-imaging-and-therapy,health,334,68216,3828,53696,81555
+MN,medical-laboratory-science,health,334,68216,3828,53696,81555
+MN,microbiology,biology,177,47730,3125,36661,61101
+MN,music,art and design,169,44078,2113,28427,57435
+MN,neuroscience,biology,177,47730,3125,36661,61101
+MN,nursing,,229,75128,3195,60915,83958
+MN,pharmacy-sciences,health,334,68216,3828,53696,81555
+MN,physics,physical science,68,73981,6548,,
+MN,physiology,biology,177,47730,3125,36661,61101
+MN,plant-science,agriculture,162,54991,4110,39145,65628
+MN,political-science,,47,54572,6474,,
+MN,pre-health-programs,health,334,68216,3828,53696,81555
+MN,psychology,,124,51325,3027,,
+MN,public-administration,public service,65,56213,4469,47717,62946
+MN,public-health,health,334,68216,3828,53696,81555
+MN,public-policy,public service,65,56213,4469,47717,62946
+MN,public-relations-and-advertising,communication,183,54991,5741,36731,67032
+MN,radio-television-and-digital-media,communication,183,54991,5741,36731,67032
+MN,rehabilitation-and-therapy,health,334,68216,3828,53696,81555
+MN,social-sciences-general,social science,173,58770,6420,41895,73321
+MN,social-work,,57,54572,3561,47717,61101
+MN,sociology,,35,50762,6230,,
+MN,special-education,education,261,44976,1084,36731,52793
+MN,speech-and-hearing-sciences,health,334,68216,3828,53696,81555
+MN,statistics,math and statistics,55,68216,9858,,
+MN,subject-teaching,,73,46702,2846,39575,52793
+MN,theater,art and design,169,44078,2113,28427,57435
+MN,wildlife-management,environment and natural resources,66,46437,3991,,
+MN,zoology,biology,177,47730,3125,36661,61101
+MO,accounting,,91,64435,5029,47541,77561
+MO,aerospace-engineering,engineering,271,77561,3405,61101,92353
+MO,agricultural-business,agriculture,134,41763,3817,,
+MO,agriculture-general,agriculture,134,41763,3817,,
+MO,animal-science,agriculture,134,41763,3817,,
+MO,anthropology,social science,112,47491,3956,,
+MO,art,art and design,192,37781,4879,29451,53696
+MO,biochemistry-and-molecular-biology,biology,153,42453,3578,,
+MO,biology,,104,44688,3510,35201,62968
+MO,biomedical-engineering,engineering,271,77561,3405,61101,92353
+MO,business-administration,,294,53625,4603,40610,68015
+MO,business-analytics-and-management-science,business,707,56702,3743,42453,71594
+MO,business-economics,business,707,56702,3743,42453,71594
+MO,chemical-engineering,engineering,271,77561,3405,61101,92353
+MO,civil-engineering,,38,71068,7442,57721,77561
+MO,communication-and-media-studies,communication,186,48881,3470,36731,61101
+MO,computer-engineering,engineering,271,77561,3405,61101,92353
+MO,computer-science,,145,73463,6436,,
+MO,criminal-justice-and-criminology,,100,50235,3809,39105,57435
+MO,ecology-and-evolution,biology,153,42453,3578,,
+MO,economics,social science,112,47491,3956,,
+MO,education-general,,76,40610,5554,,
+MO,electrical-engineering,engineering,271,77561,3405,61101,92353
+MO,elementary-and-secondary-education,,163,41219,1226,,
+MO,engineering-general,engineering,271,77561,3405,61101,92353
+MO,english,English,75,41979,5775,,
+MO,environmental-engineering,engineering,271,77561,3405,61101,92353
+MO,film-and-photography,art and design,192,37781,4879,29451,53696
+MO,finance,,111,65989,9671,,
+MO,geography,social science,112,47491,3956,,
+MO,graphic-and-applied-design,art and design,192,37781,4879,29451,53696
+MO,health-care-administration,health,384,61101,2227,44688,73463
+MO,health-sciences,health,384,61101,2227,44688,73463
+MO,history,,34,44688,4524,,
+MO,hospitality-management,business,707,56702,3743,42453,71594
+MO,human-resources,business,707,56702,3743,42453,71594
+MO,industrial-engineering,engineering,271,77561,3405,61101,92353
+MO,information-systems,business,707,56702,3743,42453,71594
+MO,information-technology,computing,182,73463,7058,,
+MO,international-business,business,707,56702,3743,42453,71594
+MO,international-relations-and-global-studies,social science,112,47491,3956,,
+MO,journalism,communication,186,48881,3470,36731,61101
+MO,kinesiology-and-exercise-science,,82,44688,5225,,
+MO,marketing,,125,54991,6807,41979,67032
+MO,materials-engineering,engineering,271,77561,3405,61101,92353
+MO,mechanical-engineering,,81,83958,8050,,
+MO,medical-imaging-and-therapy,health,384,61101,2227,44688,73463
+MO,medical-laboratory-science,health,384,61101,2227,44688,73463
+MO,microbiology,biology,153,42453,3578,,
+MO,music,art and design,192,37781,4879,29451,53696
+MO,neuroscience,biology,153,42453,3578,,
+MO,nursing,,259,62968,4086,50762,73463
+MO,pharmacy-sciences,health,384,61101,2227,44688,73463
+MO,physiology,biology,153,42453,3578,,
+MO,plant-science,agriculture,134,41763,3817,,
+MO,political-science,social science,112,47491,3956,,
+MO,pre-health-programs,health,384,61101,2227,44688,73463
+MO,psychology,,129,41979,3213,28638,55839
+MO,public-health,health,384,61101,2227,44688,73463
+MO,public-relations-and-advertising,communication,186,48881,3470,36731,61101
+MO,radio-television-and-digital-media,communication,186,48881,3470,36731,61101
+MO,rehabilitation-and-therapy,health,384,61101,2227,44688,73463
+MO,social-sciences-general,social science,112,47491,3956,,
+MO,social-work,,30,41763,5917,,
+MO,sociology,social science,112,47491,3956,,
+MO,special-education,education,338,40610,1262,,
+MO,speech-and-hearing-sciences,health,384,61101,2227,44688,73463
+MO,subject-teaching,education,338,40610,1262,,
+MO,theater,art and design,192,37781,4879,29451,53696
+MO,writing,English,75,41979,5775,,
+MO,zoology,biology,153,42453,3578,,
+MS,accounting,business,188,43993,3673,33516,59662
+MS,aerospace-engineering,engineering,91,67211,4299,,
+MS,biomedical-engineering,engineering,91,67211,4299,,
+MS,business-administration,business,188,43993,3673,33516,59662
+MS,business-analytics-and-management-science,business,188,43993,3673,33516,59662
+MS,business-economics,business,188,43993,3673,33516,59662
+MS,chemical-engineering,engineering,91,67211,4299,,
+MS,civil-engineering,engineering,91,67211,4299,,
+MS,computer-engineering,engineering,91,67211,4299,,
+MS,computer-science,computing,37,45343,4852,,
+MS,education-general,,36,39735,3949,,
+MS,electrical-engineering,engineering,91,67211,4299,,
+MS,elementary-and-secondary-education,,52,42771,2849,35797,44707
+MS,engineering-general,engineering,91,67211,4299,,
+MS,environmental-engineering,engineering,91,67211,4299,,
+MS,finance,business,188,43993,3673,33516,59662
+MS,hospitality-management,business,188,43993,3673,33516,59662
+MS,human-resources,business,188,43993,3673,33516,59662
+MS,industrial-engineering,engineering,91,67211,4299,,
+MS,information-systems,business,188,43993,3673,33516,59662
+MS,information-technology,computing,37,45343,4852,,
+MS,international-business,business,188,43993,3673,33516,59662
+MS,marketing,,36,43993,3582,,
+MS,materials-engineering,engineering,91,67211,4299,,
+MS,mechanical-engineering,engineering,91,67211,4299,,
+MS,special-education,education,100,40929,3008,,
+MS,subject-teaching,education,100,40929,3008,,
+MT,education-general,education,51,39595,5799,33583,50116
+MT,elementary-and-secondary-education,education,51,39595,5799,33583,50116
+MT,nursing,,30,71068,7652,,
+MT,special-education,education,51,39595,5799,33583,50116
+MT,subject-teaching,education,51,39595,5799,33583,50116
+NC,accounting,,106,60328,8949,,
+NC,aerospace-engineering,engineering,542,83958,2839,62049,101525
+NC,agricultural-business,agriculture,75,52474,6522,,
+NC,agriculture-general,agriculture,75,52474,6522,,
+NC,animal-science,agriculture,75,52474,6522,,
+NC,anthropology,social science,395,50762,2007,34213,72618
+NC,art,art and design,316,40610,4709,20285,60915
+NC,biochemistry-and-molecular-biology,biology,326,50762,4324,35534,70314
+NC,biology,,243,51778,4152,36661,71068
+NC,biomedical-engineering,engineering,542,83958,2839,62049,101525
+NC,business-administration,,604,53696,3895,36731,75562
+NC,business-analytics-and-management-science,business,1349,59662,3178,41448,81140
+NC,business-economics,business,1349,59662,3178,41448,81140
+NC,chemical-engineering,,47,82908,9292,,
+NC,civil-engineering,engineering,542,83958,2839,62049,101525
+NC,communication-and-media-studies,,287,50762,3323,33516,68216
+NC,computer-engineering,,47,101525,9805,,
+NC,computer-science,,326,74543,7267,44604,105005
+NC,criminal-justice-and-criminology,,219,48732,3194,37985,61446
+NC,ecology-and-evolution,biology,326,50762,4324,35534,70314
+NC,economics,social science,395,50762,2007,34213,72618
+NC,education-general,,75,42771,5016,36549,53523
+NC,electrical-engineering,,63,91651,7103,71068,104947
+NC,elementary-and-secondary-education,,200,43028,2602,36731,48881
+NC,engineering-general,,48,85541,12094,,
+NC,environmental-engineering,engineering,542,83958,2839,62049,101525
+NC,environmental-science,,98,56671,5114,36731,73981
+NC,family-and-consumer-sciences,,45,39019,5511,,
+NC,film-and-photography,art and design,316,40610,4709,20285,60915
+NC,finance,,248,72618,5058,46922,91304
+NC,forestry,environment and natural resources,114,58094,6513,,
+NC,geography,social science,395,50762,2007,34213,72618
+NC,graphic-and-applied-design,art and design,316,40610,4709,20285,60915
+NC,health-care-administration,,45,47730,5307,,
+NC,health-sciences,health,508,61101,1134,44688,75562
+NC,history,,101,46177,2515,,
+NC,hospitality-management,business,1349,59662,3178,41448,81140
+NC,human-development-and-family-studies,,45,39019,5511,,
+NC,human-resources,business,1349,59662,3178,41448,81140
+NC,human-services,public service,64,47226,3864,,
+NC,industrial-engineering,,32,85541,4149,,
+NC,information-systems,business,1349,59662,3178,41448,81140
+NC,information-technology,computing,360,73321,5510,43571,103871
+NC,international-business,business,1349,59662,3178,41448,81140
+NC,international-relations-and-global-studies,,46,43656,5269,,
+NC,journalism,,46,48923,5202,,
+NC,kinesiology-and-exercise-science,,231,41763,4456,31484,62968
+NC,marketing,,199,55860,7254,45686,76611
+NC,materials-engineering,engineering,542,83958,2839,62049,101525
+NC,mechanical-engineering,,129,79431,7375,63961,94961
+NC,medical-imaging-and-therapy,health,508,61101,1134,44688,75562
+NC,medical-laboratory-science,health,508,61101,1134,44688,75562
+NC,microbiology,biology,326,50762,4324,35534,70314
+NC,music,art and design,316,40610,4709,20285,60915
+NC,neuroscience,biology,326,50762,4324,35534,70314
+NC,nursing,,313,64797,2935,51778,78204
+NC,pharmacy-sciences,health,508,61101,1134,44688,75562
+NC,physiology,biology,326,50762,4324,35534,70314
+NC,plant-science,agriculture,75,52474,6522,,
+NC,political-science,,111,50762,3630,39595,71594
+NC,pre-health-programs,health,508,61101,1134,44688,75562
+NC,psychology,,254,41763,4099,29328,55860
+NC,public-administration,public service,64,47226,3864,,
+NC,public-health,health,508,61101,1134,44688,75562
+NC,public-policy,public service,64,47226,3864,,
+NC,public-relations-and-advertising,communication,372,50274,2713,33516,69208
+NC,radio-television-and-digital-media,communication,372,50274,2713,33516,69208
+NC,rehabilitation-and-therapy,,36,40327,4813,,
+NC,social-sciences-general,social science,395,50762,2007,34213,72618
+NC,social-work,,36,44688,5332,,
+NC,sociology,social science,395,50762,2007,34213,72618
+NC,special-education,education,402,43028,2365,35534,48923
+NC,speech-and-hearing-sciences,health,508,61101,1134,44688,75562
+NC,subject-teaching,,99,42957,3686,,
+NC,theater,art and design,316,40610,4709,20285,60915
+NC,wildlife-management,environment and natural resources,114,58094,6513,,
+NC,zoology,biology,326,50762,4324,35534,70314
+ND,accounting,business,84,52474,4197,,
+ND,agricultural-business,agriculture,53,59820,5022,,
+ND,agriculture-general,agriculture,53,59820,5022,,
+ND,animal-science,agriculture,53,59820,5022,,
+ND,business-administration,,39,50116,2751,,
+ND,business-analytics-and-management-science,business,84,52474,4197,,
+ND,business-economics,business,84,52474,4197,,
+ND,education-general,education,49,50713,3117,,
+ND,elementary-and-secondary-education,education,49,50713,3117,,
+ND,finance,business,84,52474,4197,,
+ND,health-care-administration,health,58,60915,7596,,
+ND,health-sciences,health,58,60915,7596,,
+ND,hospitality-management,business,84,52474,4197,,
+ND,human-resources,business,84,52474,4197,,
+ND,information-systems,business,84,52474,4197,,
+ND,international-business,business,84,52474,4197,,
+ND,marketing,business,84,52474,4197,,
+ND,medical-imaging-and-therapy,health,58,60915,7596,,
+ND,medical-laboratory-science,health,58,60915,7596,,
+ND,nursing,,43,60915,8578,,
+ND,pharmacy-sciences,health,58,60915,7596,,
+ND,plant-science,agriculture,53,59820,5022,,
+ND,pre-health-programs,health,58,60915,7596,,
+ND,public-health,health,58,60915,7596,,
+ND,rehabilitation-and-therapy,health,58,60915,7596,,
+ND,special-education,education,49,50713,3117,,
+ND,speech-and-hearing-sciences,health,58,60915,7596,,
+ND,subject-teaching,education,49,50713,3117,,
+NE,accounting,business,247,57721,3217,42771,71594
+NE,aerospace-engineering,engineering,60,77159,8537,62968,89207
+NE,agricultural-business,agriculture,127,50762,2654,,
+NE,agriculture-general,agriculture,127,50762,2654,,
+NE,animal-science,agriculture,127,50762,2654,,
+NE,biomedical-engineering,engineering,60,77159,8537,62968,89207
+NE,business-administration,,125,51325,5958,38830,67032
+NE,business-analytics-and-management-science,business,247,57721,3217,42771,71594
+NE,business-economics,business,247,57721,3217,42771,71594
+NE,chemical-engineering,engineering,60,77159,8537,62968,89207
+NE,civil-engineering,engineering,60,77159,8537,62968,89207
+NE,communication-and-media-studies,communication,46,47730,2848,,
+NE,computer-engineering,engineering,60,77159,8537,62968,89207
+NE,computer-science,,36,78710,7425,61101,87312
+NE,criminal-justice-and-criminology,,45,46922,4130,36394,60869
+NE,education-general,education,123,44688,2974,,
+NE,electrical-engineering,engineering,60,77159,8537,62968,89207
+NE,elementary-and-secondary-education,,63,44078,3953,39105,53696
+NE,engineering-general,engineering,60,77159,8537,62968,89207
+NE,environmental-engineering,engineering,60,77159,8537,62968,89207
+NE,finance,business,247,57721,3217,42771,71594
+NE,health-care-administration,health,123,67211,4121,52793,79431
+NE,health-sciences,health,123,67211,4121,52793,79431
+NE,hospitality-management,business,247,57721,3217,42771,71594
+NE,human-resources,business,247,57721,3217,42771,71594
+NE,industrial-engineering,engineering,60,77159,8537,62968,89207
+NE,information-systems,business,247,57721,3217,42771,71594
+NE,information-technology,computing,45,81859,8983,61101,93073
+NE,international-business,business,247,57721,3217,42771,71594
+NE,journalism,communication,46,47730,2848,,
+NE,marketing,business,247,57721,3217,42771,71594
+NE,materials-engineering,engineering,60,77159,8537,62968,89207
+NE,mechanical-engineering,engineering,60,77159,8537,62968,89207
+NE,medical-imaging-and-therapy,health,123,67211,4121,52793,79431
+NE,medical-laboratory-science,health,123,67211,4121,52793,79431
+NE,nursing,,91,69208,3039,57276,79431
+NE,pharmacy-sciences,health,123,67211,4121,52793,79431
+NE,plant-science,agriculture,127,50762,2654,,
+NE,pre-health-programs,health,123,67211,4121,52793,79431
+NE,public-health,health,123,67211,4121,52793,79431
+NE,public-relations-and-advertising,communication,46,47730,2848,,
+NE,radio-television-and-digital-media,communication,46,47730,2848,,
+NE,rehabilitation-and-therapy,health,123,67211,4121,52793,79431
+NE,special-education,education,123,44688,2974,,
+NE,speech-and-hearing-sciences,health,123,67211,4121,52793,79431
+NE,subject-teaching,,32,45022,4265,,
+NH,accounting,business,161,60915,3392,,
+NH,aerospace-engineering,engineering,75,80438,9587,,
+NH,biomedical-engineering,engineering,75,80438,9587,,
+NH,business-administration,,82,61101,1982,,
+NH,business-analytics-and-management-science,business,161,60915,3392,,
+NH,business-economics,business,161,60915,3392,,
+NH,chemical-engineering,engineering,75,80438,9587,,
+NH,civil-engineering,engineering,75,80438,9587,,
+NH,computer-engineering,engineering,75,80438,9587,,
+NH,computer-science,computing,47,84773,10675,,
+NH,education-general,education,40,43656,6475,,
+NH,electrical-engineering,engineering,75,80438,9587,,
+NH,elementary-and-secondary-education,education,40,43656,6475,,
+NH,engineering-general,engineering,75,80438,9587,,
+NH,environmental-engineering,engineering,75,80438,9587,,
+NH,finance,business,161,60915,3392,,
+NH,health-care-administration,health,65,62563,4958,41979,85541
+NH,health-sciences,health,65,62563,4958,41979,85541
+NH,hospitality-management,business,161,60915,3392,,
+NH,human-resources,business,161,60915,3392,,
+NH,industrial-engineering,engineering,75,80438,9587,,
+NH,information-systems,business,161,60915,3392,,
+NH,information-technology,computing,47,84773,10675,,
+NH,international-business,business,161,60915,3392,,
+NH,marketing,business,161,60915,3392,,
+NH,materials-engineering,engineering,75,80438,9587,,
+NH,mechanical-engineering,engineering,75,80438,9587,,
+NH,medical-imaging-and-therapy,health,65,62563,4958,41979,85541
+NH,medical-laboratory-science,health,65,62563,4958,41979,85541
+NH,nursing,health,65,62563,4958,41979,85541
+NH,pharmacy-sciences,health,65,62563,4958,41979,85541
+NH,pre-health-programs,health,65,62563,4958,41979,85541
+NH,psychology,,36,50274,7460,40778,63545
+NH,public-health,health,65,62563,4958,41979,85541
+NH,rehabilitation-and-therapy,health,65,62563,4958,41979,85541
+NH,special-education,education,40,43656,6475,,
+NH,speech-and-hearing-sciences,health,65,62563,4958,41979,85541
+NH,subject-teaching,education,40,43656,6475,,
+NJ,accounting,,226,71068,6696,44150,86296
+NJ,aerospace-engineering,engineering,519,83250,4753,61101,104947
+NJ,anthropology,social science,373,67032,3009,41979,89493
+NJ,art,art and design,317,40610,2605,26251,61446
+NJ,biochemistry-and-molecular-biology,,37,73463,10312,,
+NJ,biology,,196,48923,6043,36661,67211
+NJ,biomedical-engineering,engineering,519,83250,4753,61101,104947
+NJ,business-administration,,574,59662,3300,44688,83097
+NJ,business-analytics-and-management-science,business,1568,62968,1641,47226,86296
+NJ,business-economics,business,1568,62968,1641,47226,86296
+NJ,chemical-engineering,,73,90254,2893,,
+NJ,civil-engineering,,73,78204,9407,61919,89493
+NJ,communication-and-media-studies,,309,55839,2536,36661,73321
+NJ,computer-engineering,,62,94452,9210,,
+NJ,computer-science,,340,81220,6254,54991,115442
+NJ,criminal-justice-and-criminology,,275,53625,4323,37985,71594
+NJ,ecology-and-evolution,biology,302,51391,5524,36312,71594
+NJ,economics,,144,79431,11098,51391,97761
+NJ,education-general,,75,53625,7120,,
+NJ,electrical-engineering,engineering,519,83250,4753,61101,104947
+NJ,elementary-and-secondary-education,education,280,55839,4553,,
+NJ,engineering-general,engineering,519,83250,4753,61101,104947
+NJ,english,,128,47226,5125,33516,62968
+NJ,environmental-engineering,engineering,519,83250,4753,61101,104947
+NJ,film-and-photography,art and design,317,40610,2605,26251,61446
+NJ,finance,,299,71594,8643,52793,101425
+NJ,geography,social science,373,67032,3009,41979,89493
+NJ,graphic-and-applied-design,art and design,317,40610,2605,26251,61446
+NJ,health-care-administration,health,433,72618,3022,41979,91631
+NJ,health-sciences,health,433,72618,3022,41979,91631
+NJ,history,,83,52474,6601,,
+NJ,hospitality-management,business,1568,62968,1641,47226,86296
+NJ,human-resources,business,1568,62968,1641,47226,86296
+NJ,human-services,public service,40,47226,7036,,
+NJ,industrial-engineering,engineering,519,83250,4753,61101,104947
+NJ,information-systems,business,1568,62968,1641,47226,86296
+NJ,information-technology,computing,376,78710,5315,51391,115442
+NJ,international-business,business,1568,62968,1641,47226,86296
+NJ,international-relations-and-global-studies,social science,373,67032,3009,41979,89493
+NJ,journalism,communication,404,55860,2606,39105,73321
+NJ,marketing,,279,61101,1474,48276,82235
+NJ,materials-engineering,engineering,519,83250,4753,61101,104947
+NJ,mechanical-engineering,,112,83250,6627,60915,107046
+NJ,medical-imaging-and-therapy,health,433,72618,3022,41979,91631
+NJ,medical-laboratory-science,health,433,72618,3022,41979,91631
+NJ,microbiology,biology,302,51391,5524,36312,71594
+NJ,music,art and design,317,40610,2605,26251,61446
+NJ,neuroscience,biology,302,51391,5524,36312,71594
+NJ,nursing,,239,83958,3415,,
+NJ,pharmacy-sciences,health,433,72618,3022,41979,91631
+NJ,physiology,biology,302,51391,5524,36312,71594
+NJ,political-science,social science,373,67032,3009,41979,89493
+NJ,pre-health-programs,health,433,72618,3022,41979,91631
+NJ,psychology,,280,45343,6115,29385,62946
+NJ,public-administration,public service,40,47226,7036,,
+NJ,public-health,,33,52474,5406,,
+NJ,public-policy,public service,40,47226,7036,,
+NJ,public-relations-and-advertising,,42,60869,8657,,
+NJ,radio-television-and-digital-media,communication,404,55860,2606,39105,73321
+NJ,rehabilitation-and-therapy,health,433,72618,3022,41979,91631
+NJ,social-sciences-general,social science,373,67032,3009,41979,89493
+NJ,social-work,public service,40,47226,7036,,
+NJ,sociology,social science,373,67032,3009,41979,89493
+NJ,special-education,education,280,55839,4553,,
+NJ,speech-and-hearing-sciences,health,433,72618,3022,41979,91631
+NJ,subject-teaching,,78,61101,1856,,
+NJ,theater,,40,40610,5972,,
+NJ,writing,English,139,47730,5284,33516,62563
+NJ,zoology,biology,302,51391,5524,36312,71594
+NM,aerospace-engineering,engineering,80,67032,6206,,
+NM,biomedical-engineering,engineering,80,67032,6206,,
+NM,chemical-engineering,engineering,80,67032,6206,,
+NM,civil-engineering,engineering,80,67032,6206,,
+NM,computer-engineering,engineering,80,67032,6206,,
+NM,electrical-engineering,engineering,80,67032,6206,,
+NM,engineering-general,engineering,80,67032,6206,,
+NM,environmental-engineering,engineering,80,67032,6206,,
+NM,health-care-administration,health,51,60915,5689,,
+NM,health-sciences,health,51,60915,5689,,
+NM,industrial-engineering,engineering,80,67032,6206,,
+NM,materials-engineering,engineering,80,67032,6206,,
+NM,mechanical-engineering,engineering,80,67032,6206,,
+NM,medical-imaging-and-therapy,health,51,60915,5689,,
+NM,medical-laboratory-science,health,51,60915,5689,,
+NM,nursing,,35,61101,4647,,
+NM,pharmacy-sciences,health,51,60915,5689,,
+NM,pre-health-programs,health,51,60915,5689,,
+NM,public-health,health,51,60915,5689,,
+NM,rehabilitation-and-therapy,health,51,60915,5689,,
+NM,speech-and-hearing-sciences,health,51,60915,5689,,
+NV,accounting,business,255,52474,5385,,
+NV,aerospace-engineering,engineering,120,73321,5936,,
+NV,biomedical-engineering,engineering,120,73321,5936,,
+NV,business-administration,business,255,52474,5385,,
+NV,business-analytics-and-management-science,business,255,52474,5385,,
+NV,business-economics,business,255,52474,5385,,
+NV,chemical-engineering,engineering,120,73321,5936,,
+NV,civil-engineering,engineering,120,73321,5936,,
+NV,computer-engineering,engineering,120,73321,5936,,
+NV,computer-science,computing,65,63545,8035,,
+NV,education-general,education,62,47514,4260,,
+NV,electrical-engineering,engineering,120,73321,5936,,
+NV,elementary-and-secondary-education,,30,46922,6166,,
+NV,engineering-general,engineering,120,73321,5936,,
+NV,environmental-engineering,engineering,120,73321,5936,,
+NV,finance,business,255,52474,5385,,
+NV,hospitality-management,business,255,52474,5385,,
+NV,human-resources,business,255,52474,5385,,
+NV,industrial-engineering,engineering,120,73321,5936,,
+NV,information-systems,business,255,52474,5385,,
+NV,information-technology,computing,65,63545,8035,,
+NV,international-business,business,255,52474,5385,,
+NV,marketing,,41,49380,6274,,
+NV,materials-engineering,engineering,120,73321,5936,,
+NV,mechanical-engineering,engineering,120,73321,5936,,
+NV,special-education,education,62,47514,4260,,
+NV,subject-teaching,education,62,47514,4260,,
+NY,accounting,,404,72618,6804,53696,104947
+NY,aerospace-engineering,engineering,1025,82908,2733,60915,107392
+NY,agricultural-business,agriculture,68,53523,5492,,
+NY,agriculture-general,agriculture,68,53523,5492,,
+NY,animal-science,agriculture,68,53523,5492,,
+NY,anthropology,social science,1363,72618,2199,47369,115442
+NY,applied-mathematics,math and statistics,272,83097,7585,57721,123837
+NY,architectural-sciences,,114,65938,6400,41979,83789
+NY,architecture,,114,65938,6400,41979,83789
+NY,area-studies,,95,47730,5086,,
+NY,art,art and design,1442,47730,1246,29385,72099
+NY,biochemistry-and-molecular-biology,,76,60869,8298,,
+NY,biology,,431,52474,3043,35678,79431
+NY,biomedical-engineering,engineering,1025,82908,2733,60915,107392
+NY,business-administration,,1356,65628,4285,42453,97761
+NY,business-analytics-and-management-science,business,3358,72618,1812,48881,105005
+NY,business-economics,business,3358,72618,1812,48881,105005
+NY,chemical-engineering,,91,94452,5954,77159,114551
+NY,chemistry,physical science,343,60855,4841,,
+NY,civil-engineering,,109,78710,6223,61101,93073
+NY,communication-and-media-studies,,812,62968,3731,41763,83789
+NY,computer-engineering,,164,88300,9906,62946,146196
+NY,computer-science,,884,86296,7084,50944,157364
+NY,criminal-justice-and-criminology,,459,54991,4164,36661,73536
+NY,data-science-and-analytics,interdisciplinary,122,63242,7397,,
+NY,ecology-and-evolution,biology,658,53523,3487,36731,81220
+NY,economics,,594,95459,11630,59662,144198
+NY,education-general,,145,49156,4572,,
+NY,electrical-engineering,engineering,1025,82908,2733,60915,107392
+NY,elementary-and-secondary-education,education,394,48276,2517,29831,61467
+NY,engineering-general,engineering,1025,82908,2733,60915,107392
+NY,english,,402,54991,4020,40219,78204
+NY,environmental-engineering,engineering,1025,82908,2733,60915,107392
+NY,ethnic-and-gender-studies,,95,47730,5086,,
+NY,film-and-photography,,184,46162,5826,,
+NY,finance,,617,101425,9843,61446,152752
+NY,geography,social science,1363,72618,2199,47369,115442
+NY,geology-and-earth-science,physical science,343,60855,4841,,
+NY,graphic-and-applied-design,,374,61101,1630,41060,83097
+NY,health-care-administration,health,978,72618,3946,42957,97761
+NY,health-sciences,,102,48732,4009,,
+NY,history,,244,60915,2001,33516,94452
+NY,hospitality-management,,111,59662,3931,,
+NY,human-resources,business,3358,72618,1812,48881,105005
+NY,human-services,public service,120,51391,5429,,
+NY,industrial-engineering,engineering,1025,82908,2733,60915,107392
+NY,information-systems,business,3358,72618,1812,48881,105005
+NY,information-technology,,94,71068,8956,,
+NY,interdisciplinary-studies,interdisciplinary,122,63242,7397,,
+NY,international-business,business,3358,72618,1812,48881,105005
+NY,international-relations-and-global-studies,,109,72618,6227,,
+NY,journalism,communication,1139,64767,1868,42771,85541
+NY,kinesiology-and-exercise-science,,180,55860,7123,35534,86296
+NY,linguistics,,36,46702,6903,,
+NY,marketing,,556,67032,3144,47331,90254
+NY,materials-engineering,engineering,1025,82908,2733,60915,107392
+NY,mathematics,,210,79431,4936,,
+NY,mechanical-engineering,,216,82908,4371,62049,101425
+NY,medical-imaging-and-therapy,,123,56854,5977,,
+NY,medical-laboratory-science,health,978,72618,3946,42957,97761
+NY,microbiology,biology,658,53523,3487,36731,81220
+NY,music,,171,41763,5858,,
+NY,neuroscience,biology,658,53523,3487,36731,81220
+NY,nursing,,567,86296,4086,54991,106601
+NY,nutrition-and-dietetics,interdisciplinary,122,63242,7397,,
+NY,pharmacy-sciences,health,978,72618,3946,42957,97761
+NY,physics,physical science,343,60855,4841,,
+NY,physiology,biology,658,53523,3487,36731,81220
+NY,plant-science,agriculture,68,53523,5492,,
+NY,political-science,,337,65991,4343,44688,95459
+NY,pre-health-programs,health,978,72618,3946,42957,97761
+NY,psychology,,711,51319,3974,33516,74852
+NY,public-administration,public service,120,51391,5429,,
+NY,public-health,health,978,72618,3946,42957,97761
+NY,public-policy,public service,120,51391,5429,,
+NY,public-relations-and-advertising,,143,76144,6570,60979,89493
+NY,radio-television-and-digital-media,,230,60915,4436,39102,79947
+NY,rehabilitation-and-therapy,health,978,72618,3946,42957,97761
+NY,social-sciences-general,social science,1363,72618,2199,47369,115442
+NY,social-work,public service,120,51391,5429,,
+NY,sociology,,188,55622,8128,,
+NY,special-education,education,394,48276,2517,29831,61467
+NY,speech-and-hearing-sciences,health,978,72618,3946,42957,97761
+NY,statistics,,32,104947,12306,,
+NY,subject-teaching,,119,47730,3863,,
+NY,theater,,281,40610,4481,,
+NY,writing,English,481,53769,2519,39102,78204
+NY,zoology,biology,658,53523,3487,36731,81220
+OH,accounting,,219,71068,4549,51584,83527
+OH,aerospace-engineering,engineering,737,77561,1597,61446,91372
+OH,agricultural-business,agriculture,88,49156,6324,,
+OH,agriculture-general,agriculture,88,49156,6324,,
+OH,animal-science,agriculture,88,49156,6324,,
+OH,anthropology,social science,249,55860,6136,35797,73463
+OH,art,art and design,374,41336,1911,25397,52474
+OH,biochemistry-and-molecular-biology,biology,300,45686,3229,32845,62968
+OH,biology,,158,45686,5943,,
+OH,biomedical-engineering,,33,77561,5949,,
+OH,business-administration,,532,54991,2067,39471,77086
+OH,business-analytics-and-management-science,business,1521,60915,2110,41979,82334
+OH,business-economics,business,1521,60915,2110,41979,82334
+OH,chemical-engineering,,94,79760,6457,,
+OH,chemistry,physical science,117,47730,6802,,
+OH,civil-engineering,,52,77561,2518,69208,83527
+OH,communication-and-media-studies,,292,44970,4995,34518,62968
+OH,computer-engineering,,85,82908,2841,,
+OH,computer-science,,256,70877,4777,42771,87312
+OH,construction-management,,31,78204,11244,,
+OH,data-science-and-analytics,interdisciplinary,40,42771,3860,,
+OH,ecology-and-evolution,biology,300,45686,3229,32845,62968
+OH,economics,,63,76144,7328,,
+OH,education-general,,146,41763,4707,32488,50274
+OH,electrical-engineering,,74,77086,6663,61446,89205
+OH,elementary-and-secondary-education,,260,44078,2919,32218,52474
+OH,engineering-general,engineering,737,77561,1597,61446,91372
+OH,environmental-engineering,engineering,737,77561,1597,61446,91372
+OH,environmental-science,,69,50116,4619,,
+OH,family-and-consumer-sciences,,50,44688,3781,,
+OH,film-and-photography,art and design,374,41336,1911,25397,52474
+OH,finance,,207,63242,8937,48881,89493
+OH,forestry,environment and natural resources,74,50116,4551,,
+OH,geography,social science,249,55860,6136,35797,73463
+OH,geology-and-earth-science,physical science,117,47730,6802,,
+OH,graphic-and-applied-design,,143,42133,2761,,
+OH,health-care-administration,health,772,61101,1141,44688,73981
+OH,health-sciences,health,772,61101,1141,44688,73981
+OH,history,,59,40610,5956,31772,52791
+OH,hospitality-management,,42,55860,6288,,
+OH,human-development-and-family-studies,,50,44688,3781,,
+OH,human-resources,business,1521,60915,2110,41979,82334
+OH,human-services,public service,80,46177,5645,,
+OH,industrial-engineering,engineering,737,77561,1597,61446,91372
+OH,information-systems,business,1521,60915,2110,41979,82334
+OH,information-technology,computing,323,69655,5240,42957,88258
+OH,interdisciplinary-studies,interdisciplinary,40,42771,3860,,
+OH,international-business,business,1521,60915,2110,41979,82334
+OH,international-relations-and-global-studies,social science,249,55860,6136,35797,73463
+OH,journalism,,53,59662,8217,,
+OH,kinesiology-and-exercise-science,,132,42640,1900,,
+OH,liberal-arts,,35,36731,5382,,
+OH,marketing,,336,56854,5002,39105,81140
+OH,materials-engineering,engineering,737,77561,1597,61446,91372
+OH,mathematics,,47,55839,6245,,
+OH,mechanical-engineering,,238,76144,1948,60915,88155
+OH,medical-imaging-and-therapy,,62,50762,6854,,
+OH,medical-laboratory-science,health,772,61101,1141,44688,73981
+OH,microbiology,biology,300,45686,3229,32845,62968
+OH,music,art and design,374,41336,1911,25397,52474
+OH,neuroscience,biology,300,45686,3229,32845,62968
+OH,nursing,,538,65628,3072,50762,77159
+OH,nutrition-and-dietetics,interdisciplinary,40,42771,3860,,
+OH,pharmacy-sciences,health,772,61101,1141,44688,73981
+OH,physics,physical science,117,47730,6802,,
+OH,physiology,biology,300,45686,3229,32845,62968
+OH,plant-science,agriculture,88,49156,6324,,
+OH,political-science,social science,249,55860,6136,35797,73463
+OH,pre-health-programs,health,772,61101,1141,44688,73981
+OH,psychology,,223,40610,3736,30051,51424
+OH,public-administration,public service,80,46177,5645,,
+OH,public-health,health,772,61101,1141,44688,73981
+OH,public-policy,public service,80,46177,5645,,
+OH,public-relations-and-advertising,,38,48598,3831,43028,55839
+OH,radio-television-and-digital-media,communication,383,48598,3704,35797,62946
+OH,rehabilitation-and-therapy,health,772,61101,1141,44688,73981
+OH,social-sciences-general,social science,249,55860,6136,35797,73463
+OH,social-work,public service,80,46177,5645,,
+OH,sociology,social science,249,55860,6136,35797,73463
+OH,special-education,,59,45686,2723,35683,54991
+OH,speech-and-hearing-sciences,health,772,61101,1141,44688,73981
+OH,subject-teaching,,120,44639,2599,,
+OH,theater,art and design,374,41336,1911,25397,52474
+OH,wildlife-management,environment and natural resources,74,50116,4551,,
+OH,zoology,biology,300,45686,3229,32845,62968
+OK,accounting,business,273,50375,2822,35797,77561
+OK,agricultural-business,agriculture,53,42771,5895,,
+OK,agriculture-general,agriculture,53,42771,5895,,
+OK,animal-science,agriculture,53,42771,5895,,
+OK,anthropology,social science,55,45127,6389,,
+OK,business-administration,,120,49003,3764,,
+OK,business-analytics-and-management-science,business,273,50375,2822,35797,77561
+OK,business-economics,business,273,50375,2822,35797,77561
+OK,computer-science,,46,62968,9096,,
+OK,economics,social science,55,45127,6389,,
+OK,education-general,education,146,43571,1856,34298,48881
+OK,elementary-and-secondary-education,,68,46437,3636,40610,51814
+OK,finance,business,273,50375,2822,35797,77561
+OK,geography,social science,55,45127,6389,,
+OK,health-care-administration,health,148,55968,2702,40610,68216
+OK,health-sciences,health,148,55968,2702,40610,68216
+OK,hospitality-management,business,273,50375,2822,35797,77561
+OK,human-resources,business,273,50375,2822,35797,77561
+OK,information-systems,business,273,50375,2822,35797,77561
+OK,information-technology,computing,51,62968,9065,,
+OK,international-business,business,273,50375,2822,35797,77561
+OK,international-relations-and-global-studies,social science,55,45127,6389,,
+OK,marketing,,42,50762,6949,,
+OK,medical-imaging-and-therapy,health,148,55968,2702,40610,68216
+OK,medical-laboratory-science,health,148,55968,2702,40610,68216
+OK,nursing,,94,57721,3935,,
+OK,pharmacy-sciences,health,148,55968,2702,40610,68216
+OK,plant-science,agriculture,53,42771,5895,,
+OK,political-science,social science,55,45127,6389,,
+OK,pre-health-programs,health,148,55968,2702,40610,68216
+OK,public-health,health,148,55968,2702,40610,68216
+OK,rehabilitation-and-therapy,health,148,55968,2702,40610,68216
+OK,social-sciences-general,social science,55,45127,6389,,
+OK,sociology,social science,55,45127,6389,,
+OK,special-education,education,146,43571,1856,34298,48881
+OK,speech-and-hearing-sciences,health,148,55968,2702,40610,68216
+OK,subject-teaching,education,146,43571,1856,34298,48881
+OR,accounting,,51,68216,8625,,
+OR,aerospace-engineering,engineering,209,81220,3879,61446,96551
+OR,agricultural-business,agriculture,43,48881,4730,,
+OR,agriculture-general,agriculture,43,48881,4730,,
+OR,animal-science,agriculture,43,48881,4730,,
+OR,anthropology,social science,184,45686,4577,,
+OR,biochemistry-and-molecular-biology,biology,165,42957,3989,,
+OR,biology,,86,42453,3532,,
+OR,biomedical-engineering,engineering,209,81220,3879,61446,96551
+OR,business-administration,,211,53523,4666,40614,73098
+OR,business-analytics-and-management-science,business,414,58770,5470,42771,75969
+OR,business-economics,business,414,58770,5470,42771,75969
+OR,chemical-engineering,engineering,209,81220,3879,61446,96551
+OR,civil-engineering,engineering,209,81220,3879,61446,96551
+OR,communication-and-media-studies,,82,51309,4876,,
+OR,computer-engineering,engineering,209,81220,3879,61446,96551
+OR,computer-science,computing,95,83958,9396,,
+OR,ecology-and-evolution,biology,165,42957,3989,,
+OR,economics,social science,184,45686,4577,,
+OR,education-general,education,73,42957,6332,,
+OR,electrical-engineering,engineering,209,81220,3879,61446,96551
+OR,elementary-and-secondary-education,education,73,42957,6332,,
+OR,engineering-general,engineering,209,81220,3879,61446,96551
+OR,environmental-engineering,engineering,209,81220,3879,61446,96551
+OR,finance,business,414,58770,5470,42771,75969
+OR,geography,social science,184,45686,4577,,
+OR,health-care-administration,health,212,70877,4839,42234,94452
+OR,health-sciences,health,212,70877,4839,42234,94452
+OR,hospitality-management,business,414,58770,5470,42771,75969
+OR,human-resources,business,414,58770,5470,42771,75969
+OR,industrial-engineering,engineering,209,81220,3879,61446,96551
+OR,information-systems,business,414,58770,5470,42771,75969
+OR,information-technology,computing,95,83958,9396,,
+OR,international-business,business,414,58770,5470,42771,75969
+OR,international-relations-and-global-studies,social science,184,45686,4577,,
+OR,journalism,communication,130,51309,4480,,
+OR,kinesiology-and-exercise-science,,45,47730,6261,,
+OR,marketing,,65,64468,6299,,
+OR,materials-engineering,engineering,209,81220,3879,61446,96551
+OR,mechanical-engineering,,66,78204,6529,,
+OR,medical-imaging-and-therapy,health,212,70877,4839,42234,94452
+OR,medical-laboratory-science,health,212,70877,4839,42234,94452
+OR,microbiology,biology,165,42957,3989,,
+OR,neuroscience,biology,165,42957,3989,,
+OR,nursing,,115,89493,5793,65628,101665
+OR,pharmacy-sciences,health,212,70877,4839,42234,94452
+OR,physiology,biology,165,42957,3989,,
+OR,plant-science,agriculture,43,48881,4730,,
+OR,political-science,,38,45127,6556,,
+OR,pre-health-programs,health,212,70877,4839,42234,94452
+OR,psychology,,137,42771,3651,,
+OR,public-health,health,212,70877,4839,42234,94452
+OR,public-relations-and-advertising,communication,130,51309,4480,,
+OR,radio-television-and-digital-media,communication,130,51309,4480,,
+OR,rehabilitation-and-therapy,health,212,70877,4839,42234,94452
+OR,social-sciences-general,social science,184,45686,4577,,
+OR,sociology,social science,184,45686,4577,,
+OR,special-education,education,73,42957,6332,,
+OR,speech-and-hearing-sciences,health,212,70877,4839,42234,94452
+OR,subject-teaching,education,73,42957,6332,,
+OR,zoology,biology,165,42957,3989,,
+PA,accounting,,268,63242,4803,47730,79431
+PA,aerospace-engineering,engineering,733,77661,1869,61446,94452
+PA,anthropology,social science,385,50355,3044,35750,73321
+PA,applied-mathematics,math and statistics,94,71068,8716,,
+PA,art,,95,40610,4439,26884,54889
+PA,biochemistry-and-molecular-biology,biology,410,52491,2605,36661,68216
+PA,biology,,284,53696,749,38830,71068
+PA,biomedical-engineering,engineering,733,77661,1869,61446,94452
+PA,business-administration,,590,55860,3395,39102,73321
+PA,business-analytics-and-management-science,business,1697,59820,1715,42453,79431
+PA,business-economics,business,1697,59820,1715,42453,79431
+PA,chemical-engineering,,68,83958,7092,69208,98313
+PA,chemistry,physical science,171,54991,3297,41979,76144
+PA,civil-engineering,,83,73981,5178,62968,87985
+PA,communication-and-media-studies,,347,48881,4222,34216,67032
+PA,computer-engineering,engineering,733,77661,1869,61446,94452
+PA,computer-science,computing,393,68216,5998,,
+PA,criminal-justice-and-criminology,,314,51325,3350,34633,72413
+PA,data-science-and-analytics,interdisciplinary,73,46536,5814,,
+PA,ecology-and-evolution,biology,410,52491,2605,36661,68216
+PA,economics,,124,61446,7912,,
+PA,education-general,,102,46536,5129,35797,55860
+PA,electrical-engineering,engineering,733,77661,1869,61446,94452
+PA,elementary-and-secondary-education,,186,42771,4173,,
+PA,engineering-general,,73,75562,5984,,
+PA,english,,142,40610,2844,,
+PA,environmental-engineering,engineering,733,77661,1869,61446,94452
+PA,environmental-science,,106,45235,6741,,
+PA,film-and-photography,art and design,394,42031,3710,26884,60915
+PA,finance,,290,71500,6582,47730,91372
+PA,forestry,environment and natural resources,109,45023,5781,,
+PA,geography,social science,385,50355,3044,35750,73321
+PA,geology-and-earth-science,physical science,171,54991,3297,41979,76144
+PA,graphic-and-applied-design,,121,50762,6387,,
+PA,health-care-administration,health,736,64976,4383,43554,81220
+PA,health-sciences,health,736,64976,4383,43554,81220
+PA,history,,117,53696,6658,38830,65628
+PA,hospitality-management,business,1697,59820,1715,42453,79431
+PA,human-resources,business,1697,59820,1715,42453,79431
+PA,industrial-engineering,,34,85913,8828,75969,101425
+PA,information-systems,business,1697,59820,1715,42453,79431
+PA,information-technology,,47,71068,3870,,
+PA,interdisciplinary-studies,interdisciplinary,73,46536,5814,,
+PA,international-business,business,1697,59820,1715,42453,79431
+PA,international-relations-and-global-studies,social science,385,50355,3044,35750,73321
+PA,journalism,,49,50274,4470,,
+PA,linguistics,language,43,38208,5447,,
+PA,marketing,,299,55839,1989,35797,70877
+PA,materials-engineering,engineering,733,77661,1869,61446,94452
+PA,mathematics,math and statistics,94,71068,8716,,
+PA,mechanical-engineering,,204,78204,3979,62323,91651
+PA,medical-imaging-and-therapy,health,736,64976,4383,43554,81220
+PA,medical-laboratory-science,health,736,64976,4383,43554,81220
+PA,microbiology,biology,410,52491,2605,36661,68216
+PA,music,art and design,394,42031,3710,26884,60915
+PA,neuroscience,biology,410,52491,2605,36661,68216
+PA,nursing,,469,72413,2273,58094,85541
+PA,nutrition-and-dietetics,interdisciplinary,73,46536,5814,,
+PA,pharmacy-sciences,health,736,64976,4383,43554,81220
+PA,physics,physical science,171,54991,3297,41979,76144
+PA,physiology,biology,410,52491,2605,36661,68216
+PA,political-science,,98,52474,6124,,
+PA,pre-health-programs,health,736,64976,4383,43554,81220
+PA,psychology,,288,41763,3051,29831,61101
+PA,public-health,health,736,64976,4383,43554,81220
+PA,public-relations-and-advertising,communication,438,50762,2197,35797,71068
+PA,radio-television-and-digital-media,communication,438,50762,2197,35797,71068
+PA,rehabilitation-and-therapy,health,736,64976,4383,43554,81220
+PA,social-sciences-general,social science,385,50355,3044,35750,73321
+PA,sociology,social science,385,50355,3044,35750,73321
+PA,spanish-french-and-other-romance-languages,language,43,38208,5447,,
+PA,special-education,education,426,45515,3276,35682,55860
+PA,speech-and-hearing-sciences,health,736,64976,4383,43554,81220
+PA,statistics,math and statistics,94,71068,8716,,
+PA,subject-teaching,,103,48923,5737,,
+PA,theater,art and design,394,42031,3710,26884,60915
+PA,wildlife-management,environment and natural resources,109,45023,5781,,
+PA,writing,English,179,40610,2511,,
+PA,zoology,biology,410,52491,2605,36661,68216
+RI,accounting,business,124,54991,7477,33516,73321
+RI,aerospace-engineering,engineering,84,83527,4362,67032,94095
+RI,biomedical-engineering,engineering,84,83527,4362,67032,94095
+RI,business-administration,,44,54991,6377,,
+RI,business-analytics-and-management-science,business,124,54991,7477,33516,73321
+RI,business-economics,business,124,54991,7477,33516,73321
+RI,chemical-engineering,engineering,84,83527,4362,67032,94095
+RI,civil-engineering,engineering,84,83527,4362,67032,94095
+RI,computer-engineering,engineering,84,83527,4362,67032,94095
+RI,electrical-engineering,engineering,84,83527,4362,67032,94095
+RI,engineering-general,engineering,84,83527,4362,67032,94095
+RI,environmental-engineering,engineering,84,83527,4362,67032,94095
+RI,finance,business,124,54991,7477,33516,73321
+RI,hospitality-management,business,124,54991,7477,33516,73321
+RI,human-resources,business,124,54991,7477,33516,73321
+RI,industrial-engineering,engineering,84,83527,4362,67032,94095
+RI,information-systems,business,124,54991,7477,33516,73321
+RI,international-business,business,124,54991,7477,33516,73321
+RI,marketing,business,124,54991,7477,33516,73321
+RI,materials-engineering,engineering,84,83527,4362,67032,94095
+RI,mechanical-engineering,engineering,84,83527,4362,67032,94095
+SC,accounting,,56,62968,8499,,
+SC,aerospace-engineering,engineering,258,77561,3747,60915,86296
+SC,anthropology,social science,122,45127,5547,34968,67211
+SC,art,art and design,122,32175,3797,,
+SC,biomedical-engineering,engineering,258,77561,3747,60915,86296
+SC,business-administration,,258,47226,6347,36661,68216
+SC,business-analytics-and-management-science,business,567,52474,4296,39102,73463
+SC,business-economics,business,567,52474,4296,39102,73463
+SC,chemical-engineering,,34,85541,4412,72083,104947
+SC,chemistry,physical science,73,47717,4284,,
+SC,civil-engineering,engineering,258,77561,3747,60915,86296
+SC,communication-and-media-studies,,97,41763,2982,,
+SC,computer-engineering,engineering,258,77561,3747,60915,86296
+SC,computer-science,,98,72413,5661,55839,91304
+SC,economics,social science,122,45127,5547,34968,67211
+SC,education-general,education,222,43993,1525,,
+SC,electrical-engineering,,31,78710,4965,73321,85541
+SC,elementary-and-secondary-education,,125,44688,1342,41979,48529
+SC,engineering-general,engineering,258,77561,3747,60915,86296
+SC,english,,43,40219,5698,,
+SC,environmental-engineering,engineering,258,77561,3747,60915,86296
+SC,film-and-photography,art and design,122,32175,3797,,
+SC,finance,business,567,52474,4296,39102,73463
+SC,geography,social science,122,45127,5547,34968,67211
+SC,geology-and-earth-science,physical science,73,47717,4284,,
+SC,graphic-and-applied-design,art and design,122,32175,3797,,
+SC,health-care-administration,health,281,59662,6394,40610,74512
+SC,health-sciences,health,281,59662,6394,40610,74512
+SC,history,,32,44688,4853,,
+SC,hospitality-management,business,567,52474,4296,39102,73463
+SC,human-resources,business,567,52474,4296,39102,73463
+SC,industrial-engineering,engineering,258,77561,3747,60915,86296
+SC,information-systems,business,567,52474,4296,39102,73463
+SC,information-technology,computing,106,71594,8155,,
+SC,international-business,business,567,52474,4296,39102,73463
+SC,international-relations-and-global-studies,social science,122,45127,5547,34968,67211
+SC,journalism,communication,134,41763,2686,,
+SC,marketing,,110,48881,7179,,
+SC,materials-engineering,engineering,258,77561,3747,60915,86296
+SC,mechanical-engineering,,81,77561,6963,,
+SC,medical-imaging-and-therapy,health,281,59662,6394,40610,74512
+SC,medical-laboratory-science,health,281,59662,6394,40610,74512
+SC,music,art and design,122,32175,3797,,
+SC,nursing,,158,61101,2277,,
+SC,pharmacy-sciences,health,281,59662,6394,40610,74512
+SC,physics,physical science,73,47717,4284,,
+SC,political-science,social science,122,45127,5547,34968,67211
+SC,pre-health-programs,health,281,59662,6394,40610,74512
+SC,psychology,psychology,93,34423,4179,,
+SC,public-health,,45,46437,6841,,
+SC,public-relations-and-advertising,communication,134,41763,2686,,
+SC,radio-television-and-digital-media,communication,134,41763,2686,,
+SC,rehabilitation-and-therapy,health,281,59662,6394,40610,74512
+SC,social-sciences-general,social science,122,45127,5547,34968,67211
+SC,sociology,social science,122,45127,5547,34968,67211
+SC,special-education,education,222,43993,1525,,
+SC,speech-and-hearing-sciences,health,281,59662,6394,40610,74512
+SC,subject-teaching,education,222,43993,1525,,
+SC,theater,art and design,122,32175,3797,,
+SC,writing,English,43,40219,5698,,
+SD,accounting,business,72,54572,5982,45652,79190
+SD,aerospace-engineering,engineering,37,73098,5442,,
+SD,agricultural-business,agriculture,52,45686,3250,,
+SD,agriculture-general,agriculture,52,45686,3250,,
+SD,animal-science,agriculture,52,45686,3250,,
+SD,biomedical-engineering,engineering,37,73098,5442,,
+SD,business-administration,,33,48039,2494,,
+SD,business-analytics-and-management-science,business,72,54572,5982,45652,79190
+SD,business-economics,business,72,54572,5982,45652,79190
+SD,chemical-engineering,engineering,37,73098,5442,,
+SD,civil-engineering,engineering,37,73098,5442,,
+SD,computer-engineering,engineering,37,73098,5442,,
+SD,education-general,education,70,48881,1897,,
+SD,electrical-engineering,engineering,37,73098,5442,,
+SD,elementary-and-secondary-education,,37,46922,5025,,
+SD,engineering-general,engineering,37,73098,5442,,
+SD,environmental-engineering,engineering,37,73098,5442,,
+SD,finance,business,72,54572,5982,45652,79190
+SD,health-care-administration,health,69,65991,5477,,
+SD,health-sciences,health,69,65991,5477,,
+SD,hospitality-management,business,72,54572,5982,45652,79190
+SD,human-resources,business,72,54572,5982,45652,79190
+SD,industrial-engineering,engineering,37,73098,5442,,
+SD,information-systems,business,72,54572,5982,45652,79190
+SD,international-business,business,72,54572,5982,45652,79190
+SD,marketing,business,72,54572,5982,45652,79190
+SD,materials-engineering,engineering,37,73098,5442,,
+SD,mechanical-engineering,engineering,37,73098,5442,,
+SD,medical-imaging-and-therapy,health,69,65991,5477,,
+SD,medical-laboratory-science,health,69,65991,5477,,
+SD,nursing,,52,67032,3015,59662,76144
+SD,pharmacy-sciences,health,69,65991,5477,,
+SD,plant-science,agriculture,52,45686,3250,,
+SD,pre-health-programs,health,69,65991,5477,,
+SD,public-health,health,69,65991,5477,,
+SD,rehabilitation-and-therapy,health,69,65991,5477,,
+SD,special-education,education,70,48881,1897,,
+SD,speech-and-hearing-sciences,health,69,65991,5477,,
+SD,subject-teaching,education,70,48881,1897,,
+TN,accounting,business,888,57435,2790,41763,77561
+TN,aerospace-engineering,engineering,282,78204,5679,,
+TN,agricultural-business,agriculture,83,36731,4805,,
+TN,agriculture-general,agriculture,83,36731,4805,,
+TN,animal-science,agriculture,83,36731,4805,,
+TN,anthropology,social science,162,50274,2348,36731,69208
+TN,art,art and design,297,40327,3513,27325,59211
+TN,biochemistry-and-molecular-biology,biology,156,41763,3105,31484,62049
+TN,biology,,99,41763,3412,,
+TN,biomedical-engineering,engineering,282,78204,5679,,
+TN,business-administration,,379,52843,2692,40442,71068
+TN,business-analytics-and-management-science,business,888,57435,2790,41763,77561
+TN,business-economics,business,888,57435,2790,41763,77561
+TN,chemical-engineering,engineering,282,78204,5679,,
+TN,chemistry,physical science,77,48881,7239,,
+TN,civil-engineering,engineering,282,78204,5679,,
+TN,communication-and-media-studies,,179,46536,4856,30550,58046
+TN,computer-engineering,engineering,282,78204,5679,,
+TN,computer-science,computing,136,64767,8466,,
+TN,criminal-justice-and-criminology,,103,44688,4194,33516,59662
+TN,ecology-and-evolution,biology,156,41763,3105,31484,62049
+TN,economics,,40,71068,5518,,
+TN,education-general,,71,45215,1762,,
+TN,electrical-engineering,engineering,282,78204,5679,,
+TN,elementary-and-secondary-education,,126,43448,2201,33583,49747
+TN,engineering-general,engineering,282,78204,5679,,
+TN,environmental-engineering,engineering,282,78204,5679,,
+TN,environmental-science,environment and natural resources,34,45215,2095,,
+TN,film-and-photography,art and design,297,40327,3513,27325,59211
+TN,finance,,104,66821,3989,,
+TN,forestry,environment and natural resources,34,45215,2095,,
+TN,geography,social science,162,50274,2348,36731,69208
+TN,geology-and-earth-science,physical science,77,48881,7239,,
+TN,graphic-and-applied-design,art and design,297,40327,3513,27325,59211
+TN,health-care-administration,health,400,59662,3636,43571,78204
+TN,health-sciences,health,400,59662,3636,43571,78204
+TN,hospitality-management,business,888,57435,2790,41763,77561
+TN,human-resources,business,888,57435,2790,41763,77561
+TN,human-services,public service,45,41625,2368,,
+TN,industrial-engineering,engineering,282,78204,5679,,
+TN,information-systems,business,888,57435,2790,41763,77561
+TN,information-technology,computing,136,64767,8466,,
+TN,international-business,business,888,57435,2790,41763,77561
+TN,international-relations-and-global-studies,social science,162,50274,2348,36731,69208
+TN,journalism,communication,271,47730,3156,30550,59662
+TN,kinesiology-and-exercise-science,,115,45343,5630,,
+TN,marketing,,161,57869,5001,,
+TN,materials-engineering,engineering,282,78204,5679,,
+TN,mechanical-engineering,,96,79431,7640,,
+TN,mechanical-engineering-technology,engineering technology,36,65628,9209,52474,73321
+TN,medical-imaging-and-therapy,health,400,59662,3636,43571,78204
+TN,medical-laboratory-science,health,400,59662,3636,43571,78204
+TN,microbiology,biology,156,41763,3105,31484,62049
+TN,music,,116,36661,3359,,
+TN,neuroscience,biology,156,41763,3105,31484,62049
+TN,nursing,,282,62968,4936,52793,80205
+TN,pharmacy-sciences,health,400,59662,3636,43571,78204
+TN,physics,physical science,77,48881,7239,,
+TN,physiology,biology,156,41763,3105,31484,62049
+TN,plant-science,agriculture,83,36731,4805,,
+TN,political-science,,54,43571,6197,,
+TN,pre-health-programs,health,400,59662,3636,43571,78204
+TN,psychology,,146,45343,3105,27930,58046
+TN,public-administration,public service,45,41625,2368,,
+TN,public-health,health,400,59662,3636,43571,78204
+TN,public-policy,public service,45,41625,2368,,
+TN,public-relations-and-advertising,communication,271,47730,3156,30550,59662
+TN,radio-television-and-digital-media,communication,271,47730,3156,30550,59662
+TN,rehabilitation-and-therapy,health,400,59662,3636,43571,78204
+TN,social-sciences-general,social science,162,50274,2348,36731,69208
+TN,social-work,,33,41336,2041,,
+TN,sociology,social science,162,50274,2348,36731,69208
+TN,special-education,education,271,45686,942,34633,50762
+TN,speech-and-hearing-sciences,health,400,59662,3636,43571,78204
+TN,subject-teaching,,56,47226,1304,42957,51309
+TN,theater,art and design,297,40327,3513,27325,59211
+TN,wildlife-management,environment and natural resources,34,45215,2095,,
+TN,zoology,biology,156,41763,3105,31484,62049
+TX,accounting,,359,62968,3027,44498,85007
+TX,aerospace-engineering,,53,86296,8556,,
+TX,agricultural-business,,89,60915,4518,,
+TX,agriculture-general,,49,52474,4747,,
+TX,animal-science,,87,38580,5031,31772,57435
+TX,anthropology,social science,761,54991,1802,34737,76611
+TX,applied-mathematics,math and statistics,194,60915,3199,,
+TX,art,art and design,692,46177,4798,25712,62968
+TX,biochemistry-and-molecular-biology,biology,687,46177,4004,29941,67032
+TX,biology,,443,45343,5628,28638,65628
+TX,biomedical-engineering,engineering,1716,81140,3178,54824,102619
+TX,business-administration,,1253,56082,2857,35797,78710
+TX,business-analytics-and-management-science,business,3359,62049,1971,40219,85007
+TX,business-economics,business,3359,62049,1971,40219,85007
+TX,chemical-engineering,,167,96449,6061,71364,119324
+TX,chemistry,physical science,336,55860,4338,,
+TX,civil-engineering,,201,79431,1514,,
+TX,communication-and-media-studies,,631,50762,2978,31484,67032
+TX,computer-engineering,engineering,1716,81140,3178,54824,102619
+TX,computer-science,,706,78204,2763,50762,107392
+TX,criminal-justice-and-criminology,,490,48923,2805,35797,65628
+TX,data-science-and-analytics,interdisciplinary,279,58094,4202,39102,68216
+TX,ecology-and-evolution,biology,687,46177,4004,29941,67032
+TX,economics,,267,67211,4865,42900,94452
+TX,education-general,,354,54991,3754,36661,63680
+TX,electrical-engineering,,220,81220,6198,60328,114551
+TX,elementary-and-secondary-education,,327,55622,3673,44163,62968
+TX,engineering-general,engineering,1716,81140,3178,54824,102619
+TX,english,,206,42437,3949,27862,58657
+TX,environmental-engineering,engineering,1716,81140,3178,54824,102619
+TX,environmental-science,,129,55839,6563,,
+TX,family-and-consumer-sciences,,138,49850,7326,36549,60915
+TX,film-and-photography,art and design,692,46177,4798,25712,62968
+TX,finance,,543,78204,5960,53625,104947
+TX,forestry,environment and natural resources,135,53696,5589,,
+TX,geography,,40,47730,4536,,
+TX,geology-and-earth-science,,58,60915,8947,,
+TX,graphic-and-applied-design,,221,51325,3156,35534,71594
+TX,health-care-administration,health,1234,62049,2129,42771,78209
+TX,health-sciences,,87,47252,5944,,
+TX,hospitality-management,business,3359,62049,1971,40219,85007
+TX,human-development-and-family-studies,,138,49850,7326,36549,60915
+TX,human-resources,,68,59662,6345,,
+TX,human-services,public service,108,50762,7597,,
+TX,industrial-engineering,engineering,1716,81140,3178,54824,102619
+TX,information-systems,business,3359,62049,1971,40219,85007
+TX,information-technology,,57,71068,9340,,
+TX,interdisciplinary-studies,,154,58094,3400,,
+TX,international-business,business,3359,62049,1971,40219,85007
+TX,international-relations-and-global-studies,social science,761,54991,1802,34737,76611
+TX,journalism,,114,50832,5263,35750,75128
+TX,kinesiology-and-exercise-science,,450,48881,4009,28638,67032
+TX,liberal-arts,,161,47730,4387,,
+TX,linguistics,language,89,45343,6642,,
+TX,marketing,,577,60915,3888,40570,78762
+TX,materials-engineering,engineering,1716,81140,3178,54824,102619
+TX,mathematics,,163,60915,3500,,
+TX,mechanical-engineering,,432,83097,3908,62049,100547
+TX,medical-imaging-and-therapy,,115,56977,4262,40929,73321
+TX,medical-laboratory-science,health,1234,62049,2129,42771,78209
+TX,microbiology,biology,687,46177,4004,29941,67032
+TX,music,art and design,692,46177,4798,25712,62968
+TX,neuroscience,biology,687,46177,4004,29941,67032
+TX,nursing,,788,68216,2198,52474,83250
+TX,nutrition-and-dietetics,interdisciplinary,279,58094,4202,39102,68216
+TX,pharmacy-sciences,health,1234,62049,2129,42771,78209
+TX,physics,physical science,336,55860,4338,,
+TX,physiology,biology,687,46177,4004,29941,67032
+TX,plant-science,agriculture,277,50762,4587,31772,67006
+TX,political-science,,211,48881,6932,,
+TX,pre-health-programs,health,1234,62049,2129,42771,78209
+TX,psychology,,572,42771,3047,30550,61930
+TX,public-administration,public service,108,50762,7597,,
+TX,public-health,,64,42640,3750,,
+TX,public-policy,public service,108,50762,7597,,
+TX,public-relations-and-advertising,,166,59662,5327,50375,83250
+TX,radio-television-and-digital-media,,211,44688,6144,25695,61446
+TX,rehabilitation-and-therapy,health,1234,62049,2129,42771,78209
+TX,social-sciences-general,social science,761,54991,1802,34737,76611
+TX,social-work,public service,108,50762,7597,,
+TX,sociology,,126,49156,7007,34011,57721
+TX,spanish-french-and-other-romance-languages,language,89,45343,6642,,
+TX,special-education,,32,54824,3379,,
+TX,speech-and-hearing-sciences,health,1234,62049,2129,42771,78209
+TX,statistics,math and statistics,194,60915,3199,,
+TX,subject-teaching,,204,56082,5980,,
+TX,theater,art and design,692,46177,4798,25712,62968
+TX,wildlife-management,environment and natural resources,135,53696,5589,,
+TX,writing,English,231,42160,2862,26813,58657
+TX,zoology,biology,687,46177,4004,29941,67032
+UT,accounting,business,381,65628,5123,47730,83527
+UT,aerospace-engineering,engineering,184,79947,6604,59662,94961
+UT,biochemistry-and-molecular-biology,biology,100,45337,6687,,
+UT,biology,,55,42453,5900,,
+UT,biomedical-engineering,engineering,184,79947,6604,59662,94961
+UT,business-administration,,136,61101,4992,41979,80205
+UT,business-analytics-and-management-science,business,381,65628,5123,47730,83527
+UT,business-economics,business,381,65628,5123,47730,83527
+UT,chemical-engineering,engineering,184,79947,6604,59662,94961
+UT,civil-engineering,engineering,184,79947,6604,59662,94961
+UT,communication-and-media-studies,,127,45459,4757,,
+UT,computer-engineering,engineering,184,79947,6604,59662,94961
+UT,computer-science,,89,85553,6553,,
+UT,ecology-and-evolution,biology,100,45337,6687,,
+UT,education-general,education,169,47226,3598,,
+UT,electrical-engineering,engineering,184,79947,6604,59662,94961
+UT,elementary-and-secondary-education,,88,46775,6397,,
+UT,engineering-general,engineering,184,79947,6604,59662,94961
+UT,environmental-engineering,engineering,184,79947,6604,59662,94961
+UT,finance,,64,72413,6001,62968,95520
+UT,health-care-administration,health,202,55860,5047,36661,70877
+UT,health-sciences,health,202,55860,5047,36661,70877
+UT,hospitality-management,business,381,65628,5123,47730,83527
+UT,human-resources,business,381,65628,5123,47730,83527
+UT,industrial-engineering,engineering,184,79947,6604,59662,94961
+UT,information-systems,business,381,65628,5123,47730,83527
+UT,information-technology,computing,131,85913,4750,,
+UT,international-business,business,381,65628,5123,47730,83527
+UT,journalism,communication,147,45686,4117,36661,61101
+UT,kinesiology-and-exercise-science,,67,37676,4786,26237,48881
+UT,marketing,,81,62946,8697,,
+UT,materials-engineering,engineering,184,79947,6604,59662,94961
+UT,mechanical-engineering,,64,83527,7581,72618,94961
+UT,medical-imaging-and-therapy,health,202,55860,5047,36661,70877
+UT,medical-laboratory-science,health,202,55860,5047,36661,70877
+UT,microbiology,biology,100,45337,6687,,
+UT,neuroscience,biology,100,45337,6687,,
+UT,nursing,,94,61101,6246,,
+UT,pharmacy-sciences,health,202,55860,5047,36661,70877
+UT,physiology,biology,100,45337,6687,,
+UT,pre-health-programs,health,202,55860,5047,36661,70877
+UT,public-health,health,202,55860,5047,36661,70877
+UT,public-relations-and-advertising,communication,147,45686,4117,36661,61101
+UT,radio-television-and-digital-media,communication,147,45686,4117,36661,61101
+UT,rehabilitation-and-therapy,health,202,55860,5047,36661,70877
+UT,special-education,education,169,47226,3598,,
+UT,speech-and-hearing-sciences,health,202,55860,5047,36661,70877
+UT,subject-teaching,education,169,47226,3598,,
+UT,zoology,biology,100,45337,6687,,
+VA,accounting,,154,81140,4777,,
+VA,aerospace-engineering,,31,90493,11530,,
+VA,anthropology,social science,634,62968,2977,41979,90493
+VA,architectural-sciences,,30,64018,7247,,
+VA,architecture,,30,64018,7247,,
+VA,biochemistry-and-molecular-biology,biology,272,44688,4303,28651,70877
+VA,biology,,182,44688,6629,31473,69655
+VA,biomedical-engineering,engineering,566,85281,3002,61101,105093
+VA,business-administration,,431,60915,2023,44688,83958
+VA,business-analytics-and-management-science,,31,94266,9899,71500,102649
+VA,business-economics,business,1010,65991,2438,45686,89375
+VA,chemical-engineering,engineering,566,85281,3002,61101,105093
+VA,chemistry,physical science,147,51325,5792,,
+VA,civil-engineering,,72,81220,9184,,
+VA,communication-and-media-studies,,263,50762,3346,36661,71364
+VA,computer-engineering,,85,95434,11052,,
+VA,computer-science,,401,83527,7588,52793,111719
+VA,criminal-justice-and-criminology,,256,55860,4007,36661,73321
+VA,ecology-and-evolution,biology,272,44688,4303,28651,70877
+VA,economics,,163,65628,6082,50274,101425
+VA,education-general,,57,47751,4266,,
+VA,electrical-engineering,,77,92727,8428,,
+VA,elementary-and-secondary-education,,107,50899,2733,,
+VA,engineering-general,,48,81220,11393,,
+VA,english,,139,41979,3077,28427,57276
+VA,environmental-engineering,engineering,566,85281,3002,61101,105093
+VA,family-and-consumer-sciences,,34,45343,3940,,
+VA,finance,,123,79431,6509,62968,111678
+VA,geography,social science,634,62968,2977,41979,90493
+VA,geology-and-earth-science,physical science,147,51325,5792,,
+VA,health-care-administration,health,395,61101,2066,39105,79190
+VA,health-sciences,health,395,61101,2066,39105,79190
+VA,history,,124,56854,7560,,
+VA,hospitality-management,business,1010,65991,2438,45686,89375
+VA,human-development-and-family-studies,,34,45343,3940,,
+VA,human-resources,business,1010,65991,2438,45686,89375
+VA,human-services,public service,63,42771,5110,,
+VA,industrial-engineering,engineering,566,85281,3002,61101,105093
+VA,information-systems,,73,89375,9387,68216,104947
+VA,information-technology,,68,83958,8079,,
+VA,international-business,business,1010,65991,2438,45686,89375
+VA,international-relations-and-global-studies,social science,634,62968,2977,41979,90493
+VA,journalism,communication,330,50762,3173,39102,71364
+VA,liberal-arts,,38,47226,5022,,
+VA,marketing,,162,64976,8600,,
+VA,materials-engineering,engineering,566,85281,3002,61101,105093
+VA,mechanical-engineering,,145,86296,3613,67032,101425
+VA,medical-imaging-and-therapy,health,395,61101,2066,39105,79190
+VA,medical-laboratory-science,health,395,61101,2066,39105,79190
+VA,microbiology,biology,272,44688,4303,28651,70877
+VA,neuroscience,biology,272,44688,4303,28651,70877
+VA,nursing,,234,70383,5247,55860,83789
+VA,pharmacy-sciences,health,395,61101,2066,39105,79190
+VA,physics,physical science,147,51325,5792,,
+VA,physiology,biology,272,44688,4303,28651,70877
+VA,political-science,,202,69460,6925,42771,95317
+VA,pre-health-programs,health,395,61101,2066,39105,79190
+VA,psychology,,244,49325,6974,33411,69266
+VA,public-administration,public service,63,42771,5110,,
+VA,public-health,health,395,61101,2066,39105,79190
+VA,public-policy,public service,63,42771,5110,,
+VA,public-relations-and-advertising,communication,330,50762,3173,39102,71364
+VA,radio-television-and-digital-media,,67,50899,5015,,
+VA,rehabilitation-and-therapy,health,395,61101,2066,39105,79190
+VA,social-sciences-general,social science,634,62968,2977,41979,90493
+VA,social-work,,35,40610,1996,,
+VA,sociology,social science,634,62968,2977,41979,90493
+VA,special-education,education,233,50274,1736,,
+VA,speech-and-hearing-sciences,health,395,61101,2066,39105,79190
+VA,subject-teaching,,56,51424,1833,,
+VA,writing,English,163,42771,3116,28755,58469
+VA,zoology,biology,272,44688,4303,28651,70877
+VT,accounting,business,44,54824,7211,44688,73463
+VT,art,art and design,30,42453,4037,,
+VT,business-administration,business,44,54824,7211,44688,73463
+VT,business-analytics-and-management-science,business,44,54824,7211,44688,73463
+VT,business-economics,business,44,54824,7211,44688,73463
+VT,film-and-photography,art and design,30,42453,4037,,
+VT,finance,business,44,54824,7211,44688,73463
+VT,graphic-and-applied-design,art and design,30,42453,4037,,
+VT,health-care-administration,health,34,64976,7205,,
+VT,health-sciences,health,34,64976,7205,,
+VT,hospitality-management,business,44,54824,7211,44688,73463
+VT,human-resources,business,44,54824,7211,44688,73463
+VT,information-systems,business,44,54824,7211,44688,73463
+VT,international-business,business,44,54824,7211,44688,73463
+VT,marketing,business,44,54824,7211,44688,73463
+VT,medical-imaging-and-therapy,health,34,64976,7205,,
+VT,medical-laboratory-science,health,34,64976,7205,,
+VT,music,art and design,30,42453,4037,,
+VT,nursing,health,34,64976,7205,,
+VT,pharmacy-sciences,health,34,64976,7205,,
+VT,pre-health-programs,health,34,64976,7205,,
+VT,public-health,health,34,64976,7205,,
+VT,rehabilitation-and-therapy,health,34,64976,7205,,
+VT,speech-and-hearing-sciences,health,34,64976,7205,,
+VT,theater,art and design,30,42453,4037,,
+WA,accounting,,104,71594,8726,,
+WA,aerospace-engineering,engineering,631,98313,3868,70401,136431
+WA,anthropology,social science,379,61101,4450,39102,89375
+WA,applied-mathematics,math and statistics,85,73463,7628,,
+WA,art,art and design,254,46437,6692,,
+WA,biochemistry-and-molecular-biology,biology,285,47730,3821,,
+WA,biology,,168,49156,6477,,
+WA,biomedical-engineering,engineering,631,98313,3868,70401,136431
+WA,business-administration,,367,73098,7470,48276,102540
+WA,business-analytics-and-management-science,business,848,73321,3030,50762,103812
+WA,business-economics,business,848,73321,3030,50762,103812
+WA,chemical-engineering,,43,94418,7322,,
+WA,chemistry,,31,60328,4688,,
+WA,civil-engineering,,55,93073,8111,,
+WA,communication-and-media-studies,,212,59662,6637,40610,85541
+WA,computer-engineering,,129,154318,13405,110602,202851
+WA,computer-science,,476,130756,5921,73321,183303
+WA,ecology-and-evolution,biology,285,47730,3821,,
+WA,economics,,104,76144,11046,50836,113954
+WA,education-general,education,172,47730,7019,,
+WA,electrical-engineering,,94,102649,6236,,
+WA,elementary-and-secondary-education,education,172,47730,7019,,
+WA,engineering-general,engineering,631,98313,3868,70401,136431
+WA,environmental-engineering,engineering,631,98313,3868,70401,136431
+WA,film-and-photography,art and design,254,46437,6692,,
+WA,finance,business,848,73321,3030,50762,103812
+WA,geography,social science,379,61101,4450,39102,89375
+WA,geology-and-earth-science,physical science,128,62049,4511,,
+WA,graphic-and-applied-design,art and design,254,46437,6692,,
+WA,health-care-administration,health,296,71594,3205,50762,89375
+WA,health-sciences,health,296,71594,3205,50762,89375
+WA,hospitality-management,business,848,73321,3030,50762,103812
+WA,human-resources,business,848,73321,3030,50762,103812
+WA,industrial-engineering,engineering,631,98313,3868,70401,136431
+WA,information-systems,,59,107046,8185,,
+WA,information-technology,computing,545,125936,8988,68216,180179
+WA,international-business,business,848,73321,3030,50762,103812
+WA,international-relations-and-global-studies,social science,379,61101,4450,39102,89375
+WA,journalism,communication,260,59662,4999,40610,83958
+WA,kinesiology-and-exercise-science,,93,42957,4949,,
+WA,linguistics,language,44,45686,6647,,
+WA,marketing,,119,70383,9683,53696,94452
+WA,materials-engineering,engineering,631,98313,3868,70401,136431
+WA,mathematics,,60,76611,10536,,
+WA,mechanical-engineering,,164,88155,9185,,
+WA,medical-imaging-and-therapy,health,296,71594,3205,50762,89375
+WA,medical-laboratory-science,health,296,71594,3205,50762,89375
+WA,microbiology,biology,285,47730,3821,,
+WA,music,art and design,254,46437,6692,,
+WA,neuroscience,biology,285,47730,3821,,
+WA,nursing,,174,77561,4596,59662,91880
+WA,pharmacy-sciences,health,296,71594,3205,50762,89375
+WA,physics,physical science,128,62049,4511,,
+WA,physiology,biology,285,47730,3821,,
+WA,political-science,,103,59662,7091,,
+WA,pre-health-programs,health,296,71594,3205,50762,89375
+WA,psychology,,195,42640,5310,,
+WA,public-health,health,296,71594,3205,50762,89375
+WA,public-relations-and-advertising,communication,260,59662,4999,40610,83958
+WA,radio-television-and-digital-media,communication,260,59662,4999,40610,83958
+WA,rehabilitation-and-therapy,health,296,71594,3205,50762,89375
+WA,social-sciences-general,social science,379,61101,4450,39102,89375
+WA,sociology,social science,379,61101,4450,39102,89375
+WA,spanish-french-and-other-romance-languages,language,44,45686,6647,,
+WA,special-education,education,172,47730,7019,,
+WA,speech-and-hearing-sciences,health,296,71594,3205,50762,89375
+WA,statistics,math and statistics,85,73463,7628,,
+WA,subject-teaching,,32,53696,5827,47730,63122
+WA,theater,art and design,254,46437,6692,,
+WA,zoology,biology,285,47730,3821,,
+WI,accounting,,89,64018,4287,51778,76144
+WI,aerospace-engineering,engineering,326,82908,3628,63545,95459
+WI,agricultural-business,agriculture,117,55804,4032,45215,71068
+WI,agriculture-general,agriculture,117,55804,4032,45215,71068
+WI,animal-science,agriculture,117,55804,4032,45215,71068
+WI,anthropology,social science,133,48732,5636,41336,68433
+WI,art,art and design,131,40610,4012,28336,50274
+WI,biochemistry-and-molecular-biology,biology,175,51424,5078,40610,67211
+WI,biology,,105,53402,6793,40938,67032
+WI,biomedical-engineering,engineering,326,82908,3628,63545,95459
+WI,business-administration,,229,60915,3030,44688,79431
+WI,business-analytics-and-management-science,business,603,62563,3065,47226,79431
+WI,business-economics,business,603,62563,3065,47226,79431
+WI,chemical-engineering,engineering,326,82908,3628,63545,95459
+WI,chemistry,physical science,65,47730,5260,36990,74543
+WI,civil-engineering,,31,71594,6336,,
+WI,communication-and-media-studies,,108,47730,4603,35750,62968
+WI,computer-engineering,,33,89205,11785,,
+WI,computer-science,,104,79431,7418,,
+WI,ecology-and-evolution,biology,175,51424,5078,40610,67211
+WI,economics,social science,133,48732,5636,41336,68433
+WI,education-general,,55,48039,2075,,
+WI,electrical-engineering,engineering,326,82908,3628,63545,95459
+WI,elementary-and-secondary-education,,148,43763,2014,34633,49325
+WI,engineering-general,engineering,326,82908,3628,63545,95459
+WI,english,,59,49646,6479,,
+WI,environmental-engineering,engineering,326,82908,3628,63545,95459
+WI,film-and-photography,art and design,131,40610,4012,28336,50274
+WI,finance,,89,62968,8855,,
+WI,geography,social science,133,48732,5636,41336,68433
+WI,geology-and-earth-science,physical science,65,47730,5260,36990,74543
+WI,graphic-and-applied-design,,56,41549,2866,,
+WI,health-care-administration,health,302,65991,6353,50762,73981
+WI,health-sciences,health,302,65991,6353,50762,73981
+WI,hospitality-management,business,603,62563,3065,47226,79431
+WI,human-resources,business,603,62563,3065,47226,79431
+WI,human-services,public service,45,42957,4123,33516,53696
+WI,industrial-engineering,engineering,326,82908,3628,63545,95459
+WI,information-systems,business,603,62563,3065,47226,79431
+WI,information-technology,computing,132,77159,6460,54991,97761
+WI,international-business,business,603,62563,3065,47226,79431
+WI,international-relations-and-global-studies,social science,133,48732,5636,41336,68433
+WI,journalism,communication,149,52474,6411,36155,64435
+WI,marketing,,112,66117,9820,47226,78209
+WI,materials-engineering,engineering,326,82908,3628,63545,95459
+WI,mechanical-engineering,,113,80438,6803,,
+WI,medical-imaging-and-therapy,health,302,65991,6353,50762,73981
+WI,medical-laboratory-science,health,302,65991,6353,50762,73981
+WI,microbiology,biology,175,51424,5078,40610,67211
+WI,music,art and design,131,40610,4012,28336,50274
+WI,neuroscience,biology,175,51424,5078,40610,67211
+WI,nursing,,191,71594,1831,60915,78204
+WI,pharmacy-sciences,health,302,65991,6353,50762,73981
+WI,physics,physical science,65,47730,5260,36990,74543
+WI,physiology,biology,175,51424,5078,40610,67211
+WI,plant-science,agriculture,117,55804,4032,45215,71068
+WI,political-science,,30,47928,5318,41979,58469
+WI,pre-health-programs,health,302,65991,6353,50762,73981
+WI,psychology,,93,43993,2738,,
+WI,public-administration,public service,45,42957,4123,33516,53696
+WI,public-health,health,302,65991,6353,50762,73981
+WI,public-policy,public service,45,42957,4123,33516,53696
+WI,public-relations-and-advertising,communication,149,52474,6411,36155,64435
+WI,radio-television-and-digital-media,communication,149,52474,6411,36155,64435
+WI,rehabilitation-and-therapy,health,302,65991,6353,50762,73981
+WI,social-sciences-general,social science,133,48732,5636,41336,68433
+WI,social-work,public service,45,42957,4123,33516,53696
+WI,sociology,social science,133,48732,5636,41336,68433
+WI,special-education,education,306,45127,1701,34216,51424
+WI,speech-and-hearing-sciences,health,302,65991,6353,50762,73981
+WI,subject-teaching,,71,48326,4540,42002,53696
+WI,theater,art and design,131,40610,4012,28336,50274
+WI,writing,English,62,49646,6507,,
+WI,zoology,biology,175,51424,5078,40610,67211
+WV,accounting,business,99,48732,3833,33516,60915
+WV,business-administration,,41,47226,3845,35682,60915
+WV,business-analytics-and-management-science,business,99,48732,3833,33516,60915
+WV,business-economics,business,99,48732,3833,33516,60915
+WV,finance,business,99,48732,3833,33516,60915
+WV,health-care-administration,health,89,59662,6546,47730,76611
+WV,health-sciences,health,89,59662,6546,47730,76611
+WV,hospitality-management,business,99,48732,3833,33516,60915
+WV,human-resources,business,99,48732,3833,33516,60915
+WV,information-systems,business,99,48732,3833,33516,60915
+WV,international-business,business,99,48732,3833,33516,60915
+WV,marketing,business,99,48732,3833,33516,60915
+WV,medical-imaging-and-therapy,health,89,59662,6546,47730,76611
+WV,medical-laboratory-science,health,89,59662,6546,47730,76611
+WV,nursing,,62,62968,3939,50762,78204
+WV,pharmacy-sciences,health,89,59662,6546,47730,76611
+WV,pre-health-programs,health,89,59662,6546,47730,76611
+WV,public-health,health,89,59662,6546,47730,76611
+WV,rehabilitation-and-therapy,health,89,59662,6546,47730,76611
+WV,speech-and-hearing-sciences,health,89,59662,6546,47730,76611
+US,accounting,,4881,66821,1542,47541,85541
+US,aerospace-engineering,,537,87985,4218,68216,102848
+US,agricultural-business,,1016,56854,3002,40610,78204
+US,agriculture-general,,483,51325,3667,34216,67032
+US,animal-science,,888,43124,3157,31484,61446
+US,anthropology,,879,42771,1531,26237,63242
+US,applied-mathematics,,278,71068,7374,42957,104947
+US,architectural-sciences,,1137,56679,3162,37781,72618
+US,architecture,,1137,56679,3162,37781,72618
+US,area-studies,,645,47226,1534,28224,67211
+US,art,,2705,40327,1145,23865,59662
+US,aviation,,581,64976,4693,38580,91372
+US,biochemistry-and-molecular-biology,,1248,51424,2662,35797,75174
+US,biology,,6060,47717,845,30550,67032
+US,biomedical-engineering,,626,83789,2859,59662,102848
+US,business-administration,,16309,57721,920,39102,81220
+US,business-analytics-and-management-science,,913,77561,2930,52474,99039
+US,business-economics,,390,66821,2807,47730,94095
+US,chemical-engineering,,1650,87312,3267,65628,103899
+US,chemistry,,1173,54889,2877,35438,75128
+US,civil-engineering,,2079,77561,1198,62968,92353
+US,communication-and-media-studies,,8488,51167,967,33583,71364
+US,computer-engineering,,2062,89375,1602,58412,121830
+US,computer-science,,9367,81220,1683,50762,116092
+US,construction-management,,761,76144,2902,60915,94418
+US,criminal-justice-and-criminology,,6034,50274,488,35750,67032
+US,ecology-and-evolution,,446,41763,3084,26813,58779
+US,economics,,4137,73463,1356,48881,104947
+US,education-general,,2647,45686,961,31484,56854
+US,electrical-engineering,,2265,83958,3218,60915,104947
+US,elementary-and-secondary-education,,4702,45686,469,35797,53625
+US,engineering-general,,1594,73463,3727,48039,97464
+US,english,,3558,45686,814,29950,62968
+US,environmental-engineering,,271,70314,1724,54991,86296
+US,environmental-science,,2416,50274,1456,35534,69037
+US,ethnic-and-gender-studies,,645,47226,1534,28224,67211
+US,family-and-consumer-sciences,,1536,42640,1523,29328,57721
+US,film-and-photography,,1439,42771,1589,26031,62946
+US,finance,,6012,73988,2861,52474,101799
+US,forestry,,211,53696,6001,38580,68433
+US,geography,,539,52474,3265,37985,73981
+US,geology-and-earth-science,,570,52474,2250,35797,67166
+US,graphic-and-applied-design,,3411,47730,1008,30435,65991
+US,health-care-administration,,894,50762,2180,35940,69655
+US,health-sciences,,1278,46437,1873,31484,65628
+US,history,,2453,48132,1450,31772,67211
+US,hospitality-management,,1431,48732,2258,34003,67032
+US,human-development-and-family-studies,,1536,42640,1523,29328,57721
+US,human-resources,,789,57721,3036,41763,73463
+US,human-services,,314,45442,2714,34410,55860
+US,industrial-engineering,,826,83789,1145,57156,101425
+US,information-systems,,1588,75174,4290,48881,97761
+US,information-technology,,914,67032,3520,42453,95317
+US,interdisciplinary-studies,,550,45805,3580,30550,61101
+US,international-business,,598,55839,3834,35797,80205
+US,international-relations-and-global-studies,,1285,57721,3385,35797,81140
+US,journalism,,1694,53625,1797,38184,72083
+US,kinesiology-and-exercise-science,,4263,44688,1324,30458,63961
+US,legal-studies,,248,50762,4105,38306,73321
+US,liberal-arts,,1608,42771,1391,25381,60915
+US,linguistics,,344,42453,2986,24138,62968
+US,marketing,,6878,60915,634,42771,81555
+US,materials-engineering,,116,81220,6935,61101,97601
+US,mathematics,,1900,65244,4362,42771,91880
+US,mechanical-engineering,,5099,81220,777,62968,97464
+US,mechanical-engineering-technology,,261,71068,3388,55622,87141
+US,medical-imaging-and-therapy,,1509,52474,984,35797,69265
+US,medical-laboratory-science,,690,59662,2804,42453,73321
+US,music,,1582,39996,1938,23218,59662
+US,neuroscience,,546,53808,5448,36394,78710
+US,nursing,,9758,68216,727,52474,83789
+US,nutrition-and-dietetics,,459,50762,5376,31168,68015
+US,philosophy,,764,46702,2632,26237,71068
+US,physics,,690,66821,5651,43993,91610
+US,physiology,,465,48732,3493,30864,72618
+US,plant-science,,403,48881,2499,34216,62968
+US,political-science,,3535,55839,719,36549,78204
+US,pre-health-programs,,158,48881,6575,35559,70314
+US,psychology,,8265,44671,1055,30458,61446
+US,public-administration,,107,54824,4285,35797,68022
+US,public-health,,1128,50762,1880,35797,68022
+US,public-relations-and-advertising,,1487,59662,1568,41979,78710
+US,radio-television-and-digital-media,,2145,46536,2721,29385,65991
+US,rehabilitation-and-therapy,,819,47226,2729,31484,62968
+US,religious-studies,,764,46702,2632,26237,71068
+US,social-sciences-general,,223,45127,2713,33516,58884
+US,social-work,,1190,42957,1758,31484,55860
+US,sociology,,2243,48881,1400,32488,67032
+US,spanish-french-and-other-romance-languages,,705,45686,2405,30458,61101
+US,special-education,,508,47730,945,36661,55860
+US,speech-and-hearing-sciences,,375,40219,4136,25381,54991
+US,statistics,,340,83527,7554,51325,114723
+US,subject-teaching,,2469,47226,891,35750,56213
+US,theater,,1476,36731,2409,23218,52474
+US,wildlife-management,,718,47730,1696,35797,67211
+US,writing,,602,41979,2138,25381,57721
+US,zoology,,212,35797,2630,25662,47730
+US,,agriculture,3103,50762,1225,35534,70052
+US,,environment and natural resources,2627,50274,687,35797,69037
+US,,communication,11669,52474,214,35750,72083
+US,,computing,11184,78710,1096,49747,111719
+US,,education,10550,46437,465,34518,55524
+US,,engineering,18502,81779,824,60915,101425
+US,,engineering technology,1244,67032,2888,44366,85541
+US,,language,1300,44604,2071,27930,62049
+US,,English,4160,44688,1375,29328,62563
+US,,biology,9712,47730,506,31473,68022
+US,,math and statistics,2518,68216,2691,43351,96653
+US,,interdisciplinary,2194,50274,1771,32261,71594
+US,,physical science,4088,54991,974,36661,78204
+US,,psychology,8726,44602,1058,30458,61446
+US,,public service,1851,45343,763,33516,60915
+US,,social science,13030,58094,1127,37985,83789
+US,,art and design,11428,41979,698,25416,61101
+US,,health,15852,61919,1138,41979,79190
+US,,business,40269,61919,1100,42453,85541

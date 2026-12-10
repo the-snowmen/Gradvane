@@ -1,11 +1,14 @@
 """The files in public/data/, against figures worked out separately from the same sources
 before this pipeline was written."""
+import csv
+import hashlib
 import json
+import shutil
 
 import pytest
 
-from pipeline.config import OUT
-from pipeline.validate import check, load
+from pipeline.config import DOWNLOADS, OUT, RELEASE
+from pipeline.validate import check, check_downloads, load
 
 MAJORS = {m["name"]: m for m in json.loads((OUT / "majors.json").read_text(encoding="utf-8"))}
 SCHOOLS = {s["name"]: s for s in load(OUT / "schools.json")}
@@ -192,3 +195,50 @@ def test_the_costs_the_list_reads_match_each_school():
     assert costs[madison] == {"id": madison, "tuition_in": 12166, "tuition_out": 44191, "net": 16600}
     counts = json.loads((OUT / "manifest.json").read_text())["counts"]
     assert (counts["schools_with_tuition"], counts["schools_with_net_price"], counts["rows_with_debt"]) == (2048, 2016, 20310)
+
+
+def download(table):
+    with (DOWNLOADS / RELEASE / f"{table}.csv").open(encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def test_the_download_tables_say_what_the_page_says():
+    rows = check_downloads(OUT, DOWNLOADS)
+    assert rows == {"colleges": 2142, "majors": 348, "program_earnings": 53264, "state_field_earnings": 2786, "state_prices": 438, "college_costs": 2142}
+    assert json.loads((OUT / "manifest.json").read_text())["downloads"] == {"release": RELEASE, "rows": rows}
+    latest = json.loads((DOWNLOADS / "latest.json").read_text(encoding="utf-8"))
+    assert latest["release"] == RELEASE and all(t["file"].startswith(f"{RELEASE}/") for t in latest["tables"])
+
+
+def test_the_download_tables_hold_every_college_and_give_a_reason_for_an_empty_figure():
+    madison = SCHOOLS["University of Wisconsin-Madison"]["id"]
+    pay = {(r["unitid"], r["major_id"]): r for r in download("program_earnings")}
+    assert pay[(madison, "accounting")] == {"unitid": madison, "major_id": "accounting", "cip4": "5203", "median_1yr": "69389", "median_4yr": "101390", "graduates_counted": "90",
+                                            "share_working_in_state": "42", "median_debt": "19500", "earnings_note": "", "debt_note": ""}
+    clarke = pay[(SCHOOLS["Clarke University"]["id"], "accounting")]
+    assert (clarke["median_4yr"], clarke["earnings_note"]) == ("", "privacy")
+    # Never a 0 in place of a figure the source does not give.
+    assert not any(r[k] == "0" for r in pay.values() for k in ("median_1yr", "median_4yr", "median_debt"))
+    cost = {r["unitid"]: r for r in download("college_costs")}[madison]
+    assert (cost["tuition_in_state"], cost["tuition_out_of_state"], cost["net_price"], cost["net_price_0_30k"], cost["net_price_counts"], cost["median_debt"]) == (
+        "12166", "44191", "16600", "3424", "in-state students", "18375")
+    us = [r for r in download("state_field_earnings") if r["state"] == "US"]
+    assert len(us) == 97 + 19 and sum(r["major_id"] == "" for r in us) == 19
+    assert [r["kind"] for r in download("state_prices")].count("metro") == 387
+
+
+def test_a_download_table_that_differs_from_the_page_stops_the_build(tmp_path):
+    shutil.copytree(DOWNLOADS, tmp_path / "downloads")
+    table = tmp_path / "downloads" / RELEASE / "college_costs.csv"
+    table.write_text(table.read_text(encoding="utf-8").replace(",12166,44191,", ",12167,44191,"), encoding="utf-8")
+    with pytest.raises(SystemExit, match="college_costs.csv is not the file latest.json describes"):
+        check_downloads(OUT, tmp_path / "downloads")
+    # With the checksum made to fit, the cell itself is caught.
+    latest = tmp_path / "downloads" / "latest.json"
+    described = json.loads(latest.read_text(encoding="utf-8"))
+    for t in described["tables"]:
+        if t["id"] == "college_costs":
+            t["sha256"] = hashlib.sha256(table.read_bytes()).hexdigest()
+    latest.write_text(json.dumps(described), encoding="utf-8")
+    with pytest.raises(SystemExit, match="college_costs differs from the page for a college"):
+        check_downloads(OUT, tmp_path / "downloads")

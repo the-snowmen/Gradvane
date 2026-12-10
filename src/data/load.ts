@@ -1,13 +1,13 @@
 // Reads the files in public/data. Each is asked for once; a failed one can be asked for again.
 
-import { unpack, type Areas, type Campus, type Cost, type ListCost, type Major, type Pay, type School, type SchoolFile, type StateWork, type States, type Table, type Taught, type Town, type UsWork } from './types'
+import { unpack, type Areas, type Campus, type Cost, type Downloads, type ListCost, type Major, type Pay, type School, type SchoolFile, type StateWork, type States, type Table, type Taught, type Town, type UsWork } from './types'
 
 const waiting = new Map<string, Promise<unknown>>()
 
-function once<T>(path: string, shape: (file: unknown) => T): Promise<T> {
+function once<T>(path: string, shape: (file: unknown) => T, folder = 'data'): Promise<T> {
   let found = waiting.get(path) as Promise<T> | undefined
   if (!found) {
-    found = fetch(`${import.meta.env.BASE_URL}data/${path}`).then(async (response) => {
+    found = fetch(`${import.meta.env.BASE_URL}${folder}/${path}`).then(async (response) => {
       if (!response.ok) throw new Error(`${path}: ${response.status}`)
       return shape(await response.json())
     })
@@ -57,3 +57,9 @@ export type Zip = [number, number, string, number]
 
 /** The ZIP codes that start with a digit. */
 export const loadZips = (digit: string): Promise<Record<string, Zip>> => once(`zips/${digit}.json`, (file) => file as Record<string, Zip>)
+
+/** Where the whole tables are, for a link to one. */
+export const DOWNLOADS = `${import.meta.env.BASE_URL}downloads/`
+
+/** The newest release of the whole tables: each file with its size, its rows and its columns. */
+export const loadDownloads = (): Promise<Downloads> => once('latest.json', (file) => file as Downloads, 'downloads')

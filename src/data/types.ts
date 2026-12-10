@@ -160,3 +160,25 @@ export interface Table {
 export function unpack<T>(table: Table): T[] {
   return table.rows.map((row) => Object.fromEntries(table.columns.map((column, i) => [column, row[i]])) as T)
 }
+
+/** One of the whole tables the Data page offers as a file. */
+export interface DownloadTable {
+  id: string
+  name: string
+  /** What one row is: "One row per college". */
+  per: string
+  /** Where the file is, under downloads/. */
+  file: string
+  rows: number
+  bytes: number
+  sha256: string
+  /** Each column with what it means. */
+  columns: [string, string][]
+}
+
+/** downloads/latest.json: the newest release of the tables. */
+export interface Downloads {
+  /** The day the release is named after: 2026-12-09. */
+  release: string
+  tables: DownloadTable[]
+}

@@ -7,7 +7,7 @@
 
 import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -205,6 +205,16 @@ async function desktop(browser, colorScheme) {
   await page.getByRole('button', { name: /^Miles/ }).click()
   await page.getByRole('button', { name: /^Miles/ }).click()
   check(!page.url().includes('last=') && (await miles())[0] === String(Math.max(...numbers)), 'back on the share who work in state, farthest first')
+
+  // ---- the list as a file
+  const foot = (await page.locator('.foot--last').innerText()).replace(/\s+/g, ' ')
+  check(foot.endsWith('Download this list (CSV) · About · Data · Credits'), 'the link to the list as a file starts the links at the foot')
+  const [saved] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download this list (CSV)' }).click()])
+  const file = (await readFile(await saved.path(), 'utf8')).trimEnd().split('\n')
+  check(saved.suggestedFilename() === 'gradvane-accounting-100-miles-from-la-crosse-wi.csv', `the file is named after the list: ${saved.suggestedFilename()}`)
+  check(file[0] === 'school,state,miles,median_1yr,median_4yr,share_working_in_state,unitid,major,cip4,source', 'it has the columns on screen, then the federal ID, the code and the release')
+  const shownNames = await page.locator('button.row b').evaluateAll((names) => names.map((name) => name.title))
+  check(file.length === 13 && file.slice(1).map((line) => line.split(',')[0]).join('|') === shownNames.join('|'), `and the ${file.length - 1} schools listed, in the order shown`)
   await page.reload()
   await page.locator('button.row').first().waitFor()
   check((await rows(page)) === 12 && (await miles())[0] === String(Math.max(...numbers)), 'the address keeps the order and the check box')
@@ -609,6 +619,31 @@ async function notes(browser, colorScheme) {
   check((await page.locator('.source small').allInnerTexts()).every((terms) => terms.startsWith('Terms: ')) && (await page.locator('.words').innerText()).includes('MIT License'), 'each with its terms, and the license of the code')
   check(!(await overflows(page)), 'nothing sticks out of Data')
   await shot(page, `data-${colorScheme}`)
+
+  // ---- the whole tables as files
+  await page.locator('.dl').first().waitFor()
+  const tables = await page.locator('.dl > b').allInnerTexts()
+  check(tables.join('|') === 'Colleges|Majors|Pay by college and major|Pay by state and field|Price levels|Cost and debt by college', `Data offers the ${tables.length} whole tables`)
+  const words = (await page.locator('.words').innerText()).replace(/\s+/g, ' ')
+  const parts = (await page.locator('.words h3').allTextContents()).join('|')
+  check(words.includes('Every college and major, not only the ones listed.') && parts === 'Download|Sources', `over the sources, and says they hold every college and major: ${parts}`)
+  check((await page.locator('.dl').first().innerText()).replace(/\s+/g, ' ') === 'Colleges CSV 0.2 MB One row per college · 2,142 rows Columns', 'each says what a row is, how many rows it has and how large the file is')
+  const csvLinks = await page.locator('.dl__get a').evaluateAll((all) => all.map((link) => [link.getAttribute('href'), link.hasAttribute('download'), link.textContent]))
+  check(csvLinks.length === 6 && csvLinks.every(([href, saves, text]) => /^\.?\/?downloads\/\d{4}-\d{2}-\d{2}\/[a-z_]+\.csv$/.test(href) && saves && text === 'CSV'), `each has one link, to a CSV file of its release: ${csvLinks[0][0]}`)
+  const fetched = await page.evaluate(async (href) => {
+    const response = await fetch(href)
+    return [response.status, (await response.text()).split('\n', 2)]
+  }, csvLinks[2][0])
+  check(fetched[0] === 200 && fetched[1][0].startsWith('unitid,major_id,cip4,median_1yr,median_4yr') && /^\d{6},/.test(fetched[1][1]), 'the file is there, with its columns in the first line')
+  check((await page.locator('.cols:visible').count()) === 0, 'the columns stay behind their button')
+  await page.locator('.dl', { hasText: 'Pay by college and major' }).getByRole('button', { name: 'Columns' }).click()
+  const meanings = (await page.locator('.cols:visible').innerText()).replace(/\s+/g, ' ')
+  check((await page.locator('.cols:visible').count()) === 1 && meanings.includes('earnings_note Why the 4-year figure is empty') && meanings.startsWith('unitid The college'), 'Columns opens what each column means, in place')
+  const note = (await page.locator('p.dlnote').innerText()).replace(/\s+/g, ' ')
+  check(note === 'Release of December 9, 2026. Free to use with credit to the sources below. A figure a source holds back is an empty cell with its reason. Checksums', `the note names the release: ${note.slice(0, 28)}`)
+  check(!(await overflows(page)), 'nothing sticks out of Data with the columns open')
+  await page.locator('.dl').first().scrollIntoViewIfNeeded()
+  await shot(page, `download-${colorScheme}`)
   await page.locator('.foot--last').getByRole('button', { name: 'Credits' }).click()
   const credits = (await page.locator('.words').innerText()).replace(/\s+/g, ' ')
   check(credits.includes('“Can Your College Affect Your Income?”, a New York Times video by Arfa Momin, Nour Idriss, Rafaela Balster and Edward Vega (October 8, 2026).'), 'Credits names what the app was inspired by')
@@ -624,7 +659,7 @@ async function notes(browser, colorScheme) {
   await page.goto(`${ORIGIN}/?list${LA_CROSSE}`)
   await page.locator('button.row').first().waitFor()
   const links = await page.locator('.foot--last .linkish').allInnerTexts()
-  check(links.join(' · ') === 'About · Data · Credits', 'the note under the list links to the three pages')
+  check(links.join(' · ') === 'Download this list (CSV) · About · Data · Credits', 'the note under the list links to the list as a file and to the three pages')
   await page.locator('.foot--last').getByRole('button', { name: 'Credits' }).click()
   check((await page.locator('.back').innerText()) === '‹ Back to accounting' && (await page.locator('.school').count()) === 13, 'from the list, the map keeps its schools')
   await page.locator('.back').click()

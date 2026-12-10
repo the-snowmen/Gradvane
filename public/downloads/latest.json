@@ -1,0 +1,304 @@
+{
+ "release": "2026-12-09",
+ "dollars": 2024,
+ "tables": [
+  {
+   "id": "colleges",
+   "name": "Colleges",
+   "per": "One row per college",
+   "file": "2026-12-09/colleges.csv",
+   "rows": 2142,
+   "bytes": 168129,
+   "sha256": "07cd3cca2fa3f057cc9f20f937a6839dbf7d985bbc57c8c0dde7bf935d67ac10",
+   "columns": [
+    [
+     "unitid",
+     "The college's federal ID"
+    ],
+    [
+     "name",
+     "Its name"
+    ],
+    [
+     "city",
+     "Its city"
+    ],
+    [
+     "state",
+     "Its state, as two letters"
+    ],
+    [
+     "latitude",
+     "Where it is, in degrees north"
+    ],
+    [
+     "longitude",
+     "Where it is, in degrees east"
+    ],
+    [
+     "admission_rate",
+     "Share of applicants it admits, 0 to 1. Empty when the source has none"
+    ],
+    [
+     "campuses",
+     "How many campuses share its figures. 1 when its figures are its own"
+    ],
+    [
+     "campus_states",
+     "How many states those campuses are in"
+    ],
+    [
+     "majors",
+     "How many majors it teaches"
+    ]
+   ]
+  },
+  {
+   "id": "majors",
+   "name": "Majors",
+   "per": "One row per major, with its federal codes",
+   "file": "2026-12-09/majors.csv",
+   "rows": 348,
+   "bytes": 40423,
+   "sha256": "2e5a8a9aa008d6c97dd7e389c311795442979e12ddcf4576c0d8a44abbe19630",
+   "columns": [
+    [
+     "major_id",
+     "The major's ID in these tables"
+    ],
+    [
+     "name",
+     "Its name"
+    ],
+    [
+     "family",
+     "The federal family of majors it belongs to"
+    ],
+    [
+     "cip4",
+     "The federal codes it covers, with ; between them"
+    ],
+    [
+     "colleges",
+     "How many colleges teach it"
+    ],
+    [
+     "colleges_with_pay",
+     "How many of them show pay 4 years after graduating"
+    ],
+    [
+     "us_median_1yr",
+     "Median pay of all its graduates in the US, 1 year after graduating, in 2024 dollars"
+    ],
+    [
+     "us_median_4yr",
+     "The same, 4 years after graduating"
+    ],
+    [
+     "colleges_low_4yr",
+     "1 of 10 colleges has a median 4 years out below this. Empty with fewer than 10 colleges"
+    ],
+    [
+     "colleges_high_4yr",
+     "1 of 10 colleges has a median 4 years out above this"
+    ]
+   ]
+  },
+  {
+   "id": "program_earnings",
+   "name": "Pay by college and major",
+   "per": "One row per college and major",
+   "file": "2026-12-09/program_earnings.csv",
+   "rows": 53264,
+   "bytes": 3009394,
+   "sha256": "500c9b1b785f7ce27c1bf99b5c617eb4864af305c2642f6b92ac96ebccfca079",
+   "columns": [
+    [
+     "unitid",
+     "The college's federal ID"
+    ],
+    [
+     "major_id",
+     "The major, as in the table of majors"
+    ],
+    [
+     "cip4",
+     "The federal code the figures are reported under"
+    ],
+    [
+     "median_1yr",
+     "Median pay 1 year after graduating, in 2024 dollars"
+    ],
+    [
+     "median_4yr",
+     "Median pay 4 years after graduating, in 2024 dollars"
+    ],
+    [
+     "graduates_counted",
+     "About how many graduates the 4-year figure is for. The source adds noise to it"
+    ],
+    [
+     "share_working_in_state",
+     "Percent who work in the college's state"
+    ],
+    [
+     "median_debt",
+     "Median federal debt of the major's graduates there who borrowed"
+    ],
+    [
+     "earnings_note",
+     "Why the 4-year figure is empty: privacy when the source holds it back to protect graduates, not available when the source has none"
+    ],
+    [
+     "debt_note",
+     "Why the debt is empty: privacy when the source holds it back to protect graduates, not available when the source has none"
+    ]
+   ]
+  },
+  {
+   "id": "state_field_earnings",
+   "name": "Pay by state and field",
+   "per": "One row per state and major",
+   "file": "2026-12-09/state_field_earnings.csv",
+   "rows": 2786,
+   "bytes": 150977,
+   "sha256": "78fbcbbb74ae62f091a0701f27a4d59313fa6327c597222f143a6d89e51114cc",
+   "columns": [
+    [
+     "state",
+     "The state people work in, as two letters. US is all states together"
+    ],
+    [
+     "major_id",
+     "The major, as in the table of majors. Empty in a row for a whole group of majors"
+    ],
+    [
+     "field_group",
+     "The group of majors the figure is for, when a major has too few people of its own"
+    ],
+    [
+     "people",
+     "How many people in the Census sample the figure is from"
+    ],
+    [
+     "median",
+     "Median pay of graduates aged 24 to 28 who work in the state, in 2024 dollars"
+    ],
+    [
+     "margin",
+     "The 90% margin of error of the median"
+    ],
+    [
+     "middle_half_low",
+     "A quarter earn less than this. Empty when it is too uncertain"
+    ],
+    [
+     "middle_half_high",
+     "A quarter earn more than this"
+    ]
+   ]
+  },
+  {
+   "id": "state_prices",
+   "name": "Price levels",
+   "per": "One row per state or metro area",
+   "file": "2026-12-09/state_prices.csv",
+   "rows": 438,
+   "bytes": 16080,
+   "sha256": "b7e5621641b8d291a048894b80f40d9fef835767ac39e48dec75339b733e9d80",
+   "columns": [
+    [
+     "kind",
+     "state or metro"
+    ],
+    [
+     "code",
+     "The state's two letters, or the metro area's federal code"
+    ],
+    [
+     "name",
+     "Its name"
+    ],
+    [
+     "price_level",
+     "Its prices beside the US at 100"
+    ],
+    [
+     "states",
+     "The states a metro area reaches into, with ; between them"
+    ],
+    [
+     "year",
+     "The year of the prices"
+    ]
+   ]
+  },
+  {
+   "id": "college_costs",
+   "name": "Cost and debt by college",
+   "per": "One row per college",
+   "file": "2026-12-09/college_costs.csv",
+   "rows": 2142,
+   "bytes": 176938,
+   "sha256": "9130f3abca615598f51eda28e3b9943ee794248665bc34ee911f240da5a00fd6",
+   "columns": [
+    [
+     "unitid",
+     "The college's federal ID"
+    ],
+    [
+     "tuition_in_state",
+     "Tuition and fees for a year for a student from the state, before aid"
+    ],
+    [
+     "tuition_out_of_state",
+     "The same for a student from outside the state"
+    ],
+    [
+     "net_price",
+     "What a year cost full-time, first-year students with federal aid after grants, with housing, food and books"
+    ],
+    [
+     "net_price_0_30k",
+     "Net price for a family income of $30,000 or less"
+    ],
+    [
+     "net_price_30k_48k",
+     "Net price for a family income of $30,001 to $48,000"
+    ],
+    [
+     "net_price_48k_75k",
+     "Net price for a family income of $48,001 to $75,000"
+    ],
+    [
+     "net_price_75k_110k",
+     "Net price for a family income of $75,001 to $110,000"
+    ],
+    [
+     "net_price_over_110k",
+     "Net price for a family income of over $110,000"
+    ],
+    [
+     "net_price_counts",
+     "Whose net price it is: in-state students at a public college, all students elsewhere"
+    ],
+    [
+     "cost_before_grants",
+     "The cost of a year before grants, with housing, food and books"
+    ],
+    [
+     "median_debt",
+     "Median federal debt of graduates who borrowed. It leaves out private loans and what parents borrowed"
+    ],
+    [
+     "share_finishing",
+     "Share of full-time, first-time students who finish within 6 years, 0 to 1"
+    ],
+    [
+     "debt_note",
+     "Why the debt is empty: privacy when the source holds it back to protect graduates, not available when the source has none"
+    ]
+   ]
+  }
+ ]
+}

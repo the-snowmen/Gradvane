@@ -1783,8 +1783,12 @@ button.row:focus-visible {
 .row .head__top .head__mark {
   margin: 0;
 }
-/* "Whole degree" is wider than the last column. It stays on one line and runs out to the left, where the row of headings is empty. */
+/* "Whole degree" is as wide as the last column. It stays on one line over the whole column, the
+   menu's button too, so it does not run over the column to its left. */
 .head-last .head__top {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
   white-space: nowrap;
 }
 li.has-more {

@@ -657,6 +657,14 @@ async function allMajors(browser, colorScheme) {
   check(choices.join('|') === 'Net price, a year|Debt, all majors, whole degree|Tuition, in state, a year|Tuition, out of state, a year' && (await page.getByRole('menuitemradio', { checked: true }).innerText()) === 'Net price, a year', `the last column offers the four figures of a whole school: ${choices.join(', ')}`)
   await page.getByRole('menuitemradio', { name: 'Debt, all majors' }).click()
   const debts = await page.locator('button.row > .num:last-child').allInnerTexts()
+  // "Whole degree" over the last column stays over it: it does not reach the column of majors.
+  const over = await page.evaluate(() => {
+    const range = document.createRange()
+    range.selectNodeContents(document.querySelector('.head-last .head__top'))
+    const [text, column, line] = [range.getBoundingClientRect(), document.querySelector('button.row > .num:last-child').getBoundingClientRect(), document.querySelector('.head-last .head').getBoundingClientRect()]
+    return { left: Math.round(column.left - text.left), right: Math.round(text.right - column.right), gap: Math.round(line.top - text.bottom) }
+  })
+  check(over.left <= 0 && over.right <= 0 && over.gap >= -1 && over.gap <= 2, `its upper line stays over its own column, on top of the name: ${JSON.stringify(over)}`)
   check(page.url().includes('last=debt_all') && debts.every((text) => /^\$[\d,]+00$|^–$/.test(text)) && (await figureNotes(page)).includes('Debt, for the whole degree: median federal loans of all the school’s graduates') && (await page.locator('.head-last .head').innerText()).replace(/\s+/g, ' ') === 'Whole degree Debt, all majors', `choosing the debt of all graduates shows it: ${debts.slice(0, 3).join(', ')}`)
   await page.getByRole('checkbox', { name: 'Hide schools with nothing to compare' }).check()
   check((await rows(page)) === 35 && (await page.locator('.school').count()) === 35 && !(await page.locator('.paykey--map').innerText()).includes('None to compare'), 'the check box hides the two schools with nothing to compare, in the list, on the map and in the key')

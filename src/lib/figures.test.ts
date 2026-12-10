@@ -335,8 +335,10 @@ describe('sentences', () => {
     expect(acrossLine(majorOf('accounting').across!)).toBe('8 of 10 schools have a median between **$58,000 and $96,000**. The lowest is $20,000 and the highest $142,000.')
     const all = measured(programsOf(payOf('accounting'), schools), null).filter((program) => program.year4 !== null)
     expect(all.every((program) => program.miles === null)).toBe(true)
-    expect(awayLine(all)).toBe('27 more are in Alaska, Hawaii, Puerto Rico and the Virgin Islands.')
-    expect(awayLine([{ state: 'GU' }])).toBe('1 more is in Guam.')
+    expect(awayLine(all)).toBe('27 more are outside the 48 states.')
+    expect(awayLine([{ state: 'GU' }])).toBe('1 more is outside the 48 states.')
+    // Washington, DC is on the map of the 48 states.
+    expect(awayLine([{ state: 'DC' }])).toBeNull()
     expect(awayLine([{ state: 'WI' }])).toBeNull()
   })
 

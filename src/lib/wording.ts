@@ -250,13 +250,14 @@ export const AWAY: Readonly<Record<string, string>> = {
   PW: 'Palau',
 }
 
-/** "27 more are in Alaska, Hawaii and Puerto Rico." Null when every school is in the 48 states. */
+/**
+ * "27 more are outside the 48 states.", for the key of the map of the whole US. One line, whichever
+ * places they are in: the list says each school's state. Null when every school is in the 48 states.
+ */
 export function awayLine(programs: readonly { state: string }[]): string | null {
-  const away = programs.filter((program) => program.state in AWAY)
-  if (away.length === 0) return null
-  const names = Object.keys(AWAY).filter((code) => away.some((program) => program.state === code)).map((code) => AWAY[code])
-  const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
-  return `${away.length} more ${away.length === 1 ? 'is' : 'are'} in ${list}.`
+  const away = programs.filter((program) => program.state in AWAY).length
+  if (away === 0) return null
+  return `${away} more ${away === 1 ? 'is' : 'are'} outside the 48 states.`
 }
 
 /** How many of a school's majors pay more than the US median for the major: a figure, or a sentence for none or one. */

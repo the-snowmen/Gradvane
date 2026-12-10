@@ -791,7 +791,7 @@ async function wholeUS(browser, colorScheme) {
   // The bars are drawn once the chart's width is measured.
   await page.locator('.spread rect.spread__bar').first().waitFor()
   check((await page.locator('.spread h2').innerText()) === 'How 666 US schools spread' && (await page.locator('.spread .ksw--dot').count()) === 0 && (await page.locator('.spread__dot').count()) === 0 && (await page.locator('.spread rect.spread__bar').count()) > 15, 'the chart has bars only, with every school listed')
-  check((await page.locator('.paykey--map').innerText()).includes('27 more are in Alaska, Hawaii, Puerto Rico and the Virgin Islands.'), 'the key names the places off the map')
+  check((await page.locator('.paykey--map').innerText()).includes('27 more are outside the 48 states.'), 'the key counts the schools off the map, in one line')
   check((await ringBox(page)) === null && (await page.locator('.here').count()) === 0, 'with no circle and no state card')
   check((await page.getByRole('slider').isDisabled()) && (await page.locator('.distance').innerText()).includes('Whole US'), 'the distance waits for a place')
   check((await page.locator('button.row').first().innerText()).includes('DC'), 'the list has states in place of miles')

@@ -11,7 +11,9 @@ from .majors import FIELD_GROUPS, all_majors, family_of
 from .sources import checksum, fetch
 from .validate import check, check_downloads
 
-SCHOOL_COLUMNS = ["id", "name", "city", "state", "lat", "lon", "admits", "campuses", "states", "majors"]
+# `compared` and `above` are for the list of all majors: how many of a school's majors show pay and have a US median,
+# and how many of those are above it.
+SCHOOL_COLUMNS = ["id", "name", "city", "state", "lat", "lon", "admits", "campuses", "states", "majors", "compared", "above"]
 ROW_COLUMNS = ["school", "code", "year1", "year4", "counted", "in_state", "debt"]
 # What the list can show in its last column for every school, read only when it is asked for.
 # `debt_all` is the debt of all the school's graduates, beside the debt of one major in a major's rows.
@@ -83,8 +85,10 @@ def build(out: Path = OUT, tables: Path = DOWNLOADS) -> None:
         shared = by_id[school]["shared"]
         cost = by_id[school]["cost"]
         write(out / "schools" / f"{school}.json", {**table(SCHOOL_ROW_COLUMNS, rows), **({"campuses": shared} if shared else {}), **({"cost": cost} if cost else {})})
+    us_year4 = {m["id"]: m["us"]["year4"] for m in index}
     for s in schools:
         s["majors"] = len(taught[s["id"]])
+        s["compared"], s["above"] = colleges.above_us(taught[s["id"]], us_year4)
     write(out / "schools.json", table(SCHOOL_COLUMNS, [{**s, "lat": round(s["lat"], 5), "lon": round(s["lon"], 5)} for s in schools]))
     write(out / "costs.json", table(COST_COLUMNS, [{"id": s["id"], **{k: (s["cost"] or {}).get(COST_FROM.get(k, k)) for k in COST_COLUMNS[1:]}} for s in schools]))
     states = {abbr: {"name": name, "prices": levels[name]} for name, abbr in prices.STATES.items()}

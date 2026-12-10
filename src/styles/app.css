@@ -1512,3 +1512,29 @@ li.has-more {
     margin-bottom: 4px;
   }
 }
+
+/* ---------- the list of all majors: a count of majors in place of pay ---------- */
+.rows--count .row {
+  grid-template-columns: minmax(0, 1fr) 36px 150px 62px 44px 70px;
+}
+.rows--count.rows--narrow .row {
+  grid-template-columns: minmax(0, 1fr) 116px 62px;
+}
+/* A school's bar: every major with earnings, and over it those above the US median. */
+.count-all {
+  fill: var(--line-strong);
+}
+.count-above {
+  fill: var(--muted);
+}
+.axis-name {
+  fill: var(--muted);
+  font: 600 11px var(--sans);
+}
+.rows--narrow .axis-name {
+  font-size: 10px;
+}
+/* A school on the map of all majors, which has no pay to color it by. */
+.dot--plain {
+  fill: var(--muted);
+}

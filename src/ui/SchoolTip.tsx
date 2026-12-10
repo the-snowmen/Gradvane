@@ -1,17 +1,22 @@
 import type { Program } from '../data/types'
 import { money } from '../lib/pay'
 import { shortName } from '../lib/programs'
-import { admitsText, campusLine, countedLine } from '../lib/wording'
+import { aboveLine, admitsText, campusLine, countedLine } from '../lib/wording'
 
-/** What a school says when it is pressed: its pay, how many applicants it admits, how many graduates the pay is for, and where its figure is filed. */
-export function SchoolTip({ program, filed }: { program: Program; filed: string | null }) {
+/**
+ * What a school says when it is pressed: its pay, how many applicants it admits, how many graduates the pay is for, and where its figure is filed.
+ * In the list of all majors it says how many of its majors are above the US median in place of pay.
+ */
+export function SchoolTip({ program, filed, all = false }: { program: Program; filed: string | null; all?: boolean }) {
   return (
     <>
       <b>
-        {shortName(program.name)} · {program.year4 === null ? 'earnings not shown' : money(program.year4)}
+        {shortName(program.name)}
+        {!all && ` · ${program.year4 === null ? 'earnings not shown' : money(program.year4)}`}
         {program.admits !== null && ` · ${admitsText(program.admits)}`}
       </b>
-      {campusLine(program) && <span>{campusLine(program)}</span>}
+      {all && <span>{aboveLine(program)}</span>}
+      {campusLine(program, all) && <span>{campusLine(program, all)}</span>}
       {countedLine(program) && <span>{countedLine(program)}</span>}
       {filed && <span>Filed under {filed}</span>}
     </>

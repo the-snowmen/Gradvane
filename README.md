@@ -92,6 +92,14 @@ npm run build && npm run smoke   # drives the installed Chrome, saves screenshot
   same link for its majors. Figures in a file are as the source gives them, not rounded.
 - The Data page offers the whole tables as CSV files: every college and major, not only the
   ones a search lists. "Columns" opens what each column means.
+- "All majors" is the first choice in the Major field, shown when the field is cleared or
+  "all" is typed. It lists every school near the place, or in the whole US, whatever it
+  teaches. In place of pay each school shows how many of its majors have a higher median 4
+  years out than the US median for the same major ("52 of 70"), the same count its own
+  page opens with, and a bar as long as its count of majors with earnings. The dots on the
+  map are plain. There is no admission view and no card of pay in the state, and the last
+  column shows a figure of the whole school: the net price, the debt of all graduates, or
+  a tuition. The address keeps it as `major=all`.
 - What is on the screen is kept in the address, so a link opens the same view.
 - About, Data and Credits open in the panel from the links under the list. Data lists each
   source with its release and its terms; a test compares it with `manifest.json`.
@@ -116,7 +124,7 @@ A Python pipeline run offline turns eight public sources into small JSON files i
 |---|---|
 | `majors.json` | 348 majors: name, federal family, other words to search for, US median pay, the range across schools, typical pay by admission rate |
 | `majors/<id>.json` | One row for each school that teaches the major, with its pay and the debt of the major's graduates there |
-| `schools.json` | 2,142 schools: place, admission rate, how many campuses share its figures, and how many majors it teaches |
+| `schools.json` | 2,142 schools: place, admission rate, how many campuses share its figures, how many majors it teaches, how many of those show pay and have a US median (`compared`), and how many of those are above it (`above`) |
 | `schools/<id>.json` | One row for each major a school teaches, with how many graduates its pay is for, the campuses that share the school's figures, and what a year costs there, for its page |
 | `costs.json` | Tuition in and out of state, the net price and the debt of all graduates of each school. Loaded when the list's last column first shows one of them |
 | `states.json` | The price level of each state |
@@ -169,6 +177,10 @@ checksum and columns. The Data page reads `latest.json`, so it cannot fall behin
 - Debt is the median federal loans of graduates who borrowed. It leaves out private loans and
   what parents borrowed. 1,910 schools have a figure, and 20,310 of the 53,264 rows have one
   for the major. Tuition shows to the dollar, net price and debt to the nearest $100.
+- The count of majors above the US median takes only majors that show pay 4 years out and
+  have a US median for the major. A major at the median is not above it. 1,755 of the 2,142
+  schools have a major to compare, from 1 to 90 of them, so a count says little where few
+  were compared. It does not show that the school is the reason.
 - Online-only schools and programs are left out.
 - The share who work in the school's state is capped at 100%. The noise can push it over.
 - Pay of young graduates who work in a state counts people whose job is in the state,

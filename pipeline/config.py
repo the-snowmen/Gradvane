@@ -6,7 +6,7 @@ CACHE = ROOT / "pipeline" / ".cache"
 OUT = ROOT / "public" / "data"
 DOWNLOADS = ROOT / "public" / "downloads"
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 # The name of this release of the download tables: the day its figures were built. Change
 # it when a source or a rule changes, so each release keeps its own address.
 RELEASE = "2026-12-09"

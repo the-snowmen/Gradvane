@@ -3,7 +3,7 @@
 import type { AdmissionGroup, Campus, Cost, Major, Program, School, UsWork, WorkPay } from '../data/types'
 import type { Last } from './order'
 import { dollars, hundreds, money } from './pay'
-import { shortName, withPay, type Near } from './programs'
+import { hasFigure, shortName, withPay, type Near } from './programs'
 import { lowerFirst } from './words'
 
 const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six']
@@ -37,6 +37,22 @@ export function countLine(near: readonly Near[], where: string): string {
   const shown = paid === near.length ? 'All show' : paid === 0 ? 'None show' : paid === 1 ? '1 shows' : `${paid} show`
   return `**${near.length} schools**${where} have data for it. ${shown} earnings${people}.`
 }
+
+/**
+ * The same line for the list of all majors: "37 schools within 100 miles. 35 have a major with earnings to compare."
+ * `where` is "within 100 miles", "in Wisconsin" or "in the US".
+ */
+export function allCountLine(near: readonly Pick<School, 'compared'>[], where: string): string {
+  if (near.length === 0) return `**No school** ${where}.`
+  const compared = near.filter((school) => school.compared > 0).length
+  if (near.length === 1) return `**1 school** ${where}. It has ${compared ? 'a major' : 'no major'} with earnings to compare.`
+  const have = compared === near.length ? 'All have' : compared === 0 ? 'None has' : compared === 1 ? '1 has' : `${compared.toLocaleString('en-US')} have`
+  return `**${near.length.toLocaleString('en-US')} schools** ${where}. ${have} a major with earnings to compare.`
+}
+
+/** A school's count in the list of all majors, as its tip and the finder say it. */
+export const aboveLine = ({ above, compared }: Pick<School, 'above' | 'compared'>): string =>
+  compared === 0 ? 'No major with earnings to compare' : `${above} of ${compared} ${compared === 1 ? 'major' : 'majors'} above the US median`
 
 export const offerLine = (offer: { miles: number; schools: number }): string =>
   `Within ${offer.miles} miles, ${offer.schools === 1 ? '1 school shows' : `${offer.schools} schools show`} earnings.`
@@ -150,8 +166,9 @@ export const rateNote = (major: Major): string =>
   `Typical is the median of the colleges’ own medians, 4 years after a bachelor’s degree, in 2024 dollars. ${major.admission.counted.toLocaleString('en-US')} of the ${major.admission.teach.toLocaleString('en-US')} colleges in the 50 states and DC with data for it are counted. The others show no earnings, share one figure between campuses, or have no admission rate.`
 
 /** That a school's figure is for several campuses. Null when it is the school's own, or there is none. */
-export const campusLine = ({ campuses, states, year4 }: Program): string | null =>
-  campuses > 1 && year4 !== null ? `Covers ${campuses} campuses, ${states} ${states === 1 ? 'state' : 'states'}` : null
+/** "Covers 2 campuses, 1 state", beside a school whose figure is shared. `all` is the list of all majors. */
+export const campusLine = (program: Program, all = false): string | null =>
+  program.campuses > 1 && hasFigure(program, all) ? `Covers ${program.campuses} campuses, ${program.states} ${program.states === 1 ? 'state' : 'states'}` : null
 
 const listed = (names: readonly string[]): string => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`)
 
@@ -277,6 +294,10 @@ export const LAST_NOTES: Readonly<Record<Last, string | null>> = {
 /** What the list's note says about the figures. */
 export const FIGURES =
   'Median: half earn more and half earn less. For graduates with a bachelor’s degree who had federal aid, in 2024 dollars. They may work anywhere now. 1 and 4 years out are different classes, so the gap is not a raise.'
+
+/** What the note says in place of that under the list of all majors. */
+export const ALL_FIGURES =
+  'Above US median: how many of a school’s majors have a higher median pay 4 years out than the US median for the same major. Only majors that show earnings count. This does not show that the school is the reason.'
 
 /** Miles as the list shows them. */
 export const milesText = (miles: number): string => (miles < 0.5 ? '<1' : String(Math.round(miles)))

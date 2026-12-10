@@ -8,7 +8,7 @@ import { listScale, money, shortMoney, stepOf, type Scale } from '../lib/pay'
 import { shortName } from '../lib/programs'
 import { saveText } from '../lib/save'
 import { AWAY, aboutCount, admitsText, campusesLine, costCard, schoolLine, schoolNote } from '../lib/wording'
-import { lowerFirst, plain } from '../lib/words'
+import { plain } from '../lib/words'
 import { CostCard } from './CostCard'
 import { Dot } from './Dot'
 import { KeyItem } from './Key'
@@ -23,8 +23,8 @@ interface Line extends Taught {
 interface Props {
   base: Base
   school: School
-  /** The major the list was showing, to go back to. */
-  major: Major
+  /** What the list was showing, to go back to: "accounting" or "all majors". */
+  back: string
   narrow: boolean
   /** Links to the pages about the app, for the foot. */
   links: ReactNode
@@ -34,7 +34,7 @@ interface Props {
 }
 
 /** One school with all its majors: its pay, the US median, and where 8 of 10 schools are. */
-export function SchoolPage({ base, school, major, narrow, links, onBack, onMajor }: Props) {
+export function SchoolPage({ base, school, back, narrow, links, onBack, onMajor }: Props) {
   const [taught, setTaught] = useState<({ id: string } & SchoolFile) | null>(null)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
@@ -87,7 +87,7 @@ export function SchoolPage({ base, school, major, narrow, links, onBack, onMajor
   return (
     <>
       <button type="button" className="back" onClick={onBack}>
-        ‹ Back to {lowerFirst(major.name)}
+        ‹ Back to {back}
       </button>
       <div className="page__name">
         <h2>{shortName(school.name)}</h2>

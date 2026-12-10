@@ -9,6 +9,9 @@ export const WHOLE_US = DISTANCE.high + DISTANCE.step
 /** With fewer schools than this showing pay, the list offers a longer distance. */
 export const FEW = 5
 
+/** What the address and the Major field call the list of every school, whatever it teaches. No major has this id. */
+export const ALL_MAJORS = 'all'
+
 export interface Near extends Program {
   /** Null when no place was chosen. */
   miles: number | null
@@ -21,6 +24,13 @@ export function programsOf(pay: readonly Pay[], schools: ReadonlyMap<string, Sch
     return found ? [{ ...found, ...figures, ...costs?.get(school) }] : []
   })
 }
+
+/** Every school as a row of the list of all majors: no pay of one major, and its tuition and net price once those are read. */
+export const everySchool = (schools: ReadonlyMap<string, School>, costs?: ReadonlyMap<string, ListCost> | null): Program[] =>
+  [...schools.values()].map((school) => ({ ...school, code: '', year1: null, year4: null, counted: null, in_state: null, debt: null, ...costs?.get(school.id) }))
+
+/** Whether a school has the figure the list is about: pay for the major, or with all majors a major to set beside the US median. */
+export const hasFigure = (program: Program, all: boolean): boolean => (all ? program.compared > 0 : program.year4 !== null)
 
 /** Every school with its distance from a place, if there is one. */
 export const measured = (programs: readonly Program[], place: Place | null): Near[] =>

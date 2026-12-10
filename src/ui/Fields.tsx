@@ -4,7 +4,8 @@ import { loadTowns, loadZips, type Base, type Zip } from '../data/load'
 import type { Major, Place, Town } from '../data/types'
 import { findMajors } from '../lib/majorSearch'
 import { findTowns, inArea } from '../lib/placeSearch'
-import { DISTANCE, WHOLE_US } from '../lib/programs'
+import { ALL_MAJORS, DISTANCE, WHOLE_US } from '../lib/programs'
+import { plain } from '../lib/words'
 import { Marked } from './Marked'
 import { Picker } from './Picker'
 
@@ -31,9 +32,23 @@ function MajorChoice({ major, typed }: { major: Major; typed: string }) {
   )
 }
 
+/** What the Major field says when no major is picked, and its first choice. */
+export const ALL_NAME = 'All majors'
+
+/** Whether what is typed asks for all majors: nothing yet, or the start of its name. */
+const asksForAll = (typed: string): boolean => plain(ALL_NAME).startsWith(plain(typed).trim())
+
+const AllChoice = () => (
+  <>
+    <b>{ALL_NAME}</b>
+    <small>Every school, whatever it teaches</small>
+  </>
+)
+
 interface Props {
   base: Base
-  major: Major
+  /** Null when no major is picked: the list of all majors. */
+  major: Major | null
   /** Null for the whole US. */
   from: Place | null
   miles: number
@@ -49,18 +64,21 @@ export function Fields({ base, major, from, miles, onMajor, onFrom, onMiles, onO
   const [majorText, setMajorText] = useState('')
   const majors = useMemo(() => findMajors(base.majors, majorText), [base, majorText])
   const shown = !from || miles === WHOLE_US ? 'Whole US' : `${miles} miles`
+  const name = major?.name ?? ALL_NAME
+  // All majors is the first choice, over the majors, when the field is empty or its name is being typed.
+  const first = asksForAll(majorText) ? [{ id: ALL_MAJORS, content: <AllChoice /> }] : []
 
   return (
     <div className="fields">
       <Picker
         label="Major"
         menu
-        value={major.name}
-        choices={majors.slice(0, MOST).map((found) => ({ id: found.id, content: <MajorChoice major={found} typed={majorText} /> }))}
+        value={name}
+        choices={[...first, ...majors.slice(0, MOST).map((found) => ({ id: found.id, content: <MajorChoice major={found} typed={majorText} /> }))]}
         hint={
-          majors.length === 0
+          majors.length === 0 && first.length === 0
             ? 'No major has a name like that. Try one word of it.'
-            : majorText === major.name
+            : majorText === name
               ? 'Type to find another major, or clear the field to see them all.'
               : `Search by the everyday name, the name the government uses, or its family.${majors.length > MOST ? ` ${majors.length - MOST} more majors are not listed here.` : ''}`
         }

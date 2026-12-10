@@ -54,6 +54,29 @@ export function listCsv(listed: readonly Near[], major: Major, last: Last): stri
   )
 }
 
+/**
+ * The list of all majors, in the order shown: each school's count of majors above the US
+ * median for the same major, how many were compared, and how many it teaches.
+ */
+export function allCsv(listed: readonly Near[], last: Last): string {
+  const near = listed.some((program) => program.miles !== null)
+  return toCsv(
+    ['school', 'state', ...(near ? ['miles'] : []), 'majors_above_us_median', 'majors_compared', 'majors', LAST_NAMES[last], 'unitid', 'source'],
+    listed.map((program) => [
+      program.name,
+      program.state,
+      ...(near ? [program.miles === null ? null : Math.round(program.miles * 10) / 10] : []),
+      // No count where there was nothing to compare, never 0.
+      program.compared === 0 ? null : program.above,
+      program.compared,
+      program.majors,
+      program[last],
+      program.id,
+      PAY_SOURCE,
+    ]),
+  )
+}
+
 /** The majors listed on a school's page, in the order shown. */
 export function pageCsv(school: School, lines: readonly (Taught & { of: Major })[]): string {
   return toCsv(
@@ -81,7 +104,7 @@ const slug = (words: string): string =>
     .replace(/^-|-$/g, '')
 
 /** The name of the list's file: the major, and the place with its distance or the whole US. */
-export const listFileName = (major: Major, where: string): string => `gradvane-${slug(major.name)}-${slug(where)}.csv`
+export const listFileName = (major: Pick<Major, 'name'>, where: string): string => `gradvane-${slug(major.name)}-${slug(where)}.csv`
 export const pageFileName = (school: string): string => `gradvane-${slug(school)}-majors.csv`
 
 /** The size of a file as the Data page says it. */

@@ -2,23 +2,23 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { loadAreas, loadBase, loadCosts, loadPay, loadUsWork, loadWork, type Base } from './data/load'
 import type { Areas, ListCost, Major, Pay, Place, StateWork, UsWork } from './data/types'
-import { listCsv, listFileName } from './lib/csv'
+import { allCsv, listCsv, listFileName } from './lib/csv'
 import { US48, circle } from './lib/geo'
-import { inOrder, menuOrders, orderFor, orderFrom, orderKey, orderName } from './lib/order'
+import { inOrder, lastFor, menuOrders, orderFor, orderFrom, orderKey, orderName } from './lib/order'
 import { areaOf, stateOf, townOf } from './lib/placeSearch'
 import { saveText } from './lib/save'
 import { lowerFirst } from './lib/words'
-import { WHOLE_US, longerDistance, measured, programsOf, rated, shortName, within, type Near } from './lib/programs'
+import { ALL_MAJORS, WHOLE_US, everySchool, hasFigure, longerDistance, measured, programsOf, rated, shortName, within, type Near } from './lib/programs'
 import { useTheme } from './lib/theme'
 import { START, hides, isWhole, readState, writeState, type AppState } from './lib/urlState'
 import { NARROW_QUERY, SHEET_QUERY, useMediaQuery } from './lib/useMediaQuery'
 import { sheetVisible, useSheetDrag } from './lib/useSheetDrag'
-import { AWAY, FIGURES, LAST_NOTES, acrossLine, awayLine, countLine, coversLine, noWorkLine, offerLine, rateLine, rateNote, usFigure } from './lib/wording'
+import { ALL_FIGURES, AWAY, FIGURES, LAST_NOTES, acrossLine, allCountLine, awayLine, countLine, coversLine, noWorkLine, offerLine, rateLine, rateNote, usFigure } from './lib/wording'
 import { MapView, type Inset } from './map/MapView'
-import { Fields } from './ui/Fields'
+import { ALL_NAME, Fields } from './ui/Fields'
 import { Finder } from './ui/Finder'
 import { InfoLinks, InfoPage, isInfo, type Info } from './ui/InfoPage'
-import { PayKey } from './ui/Key'
+import { CountKey, PayKey } from './ui/Key'
 import { RateChart } from './ui/RateChart'
 import { Rich } from './ui/Rich'
 import { SchoolList } from './ui/SchoolList'
@@ -66,8 +66,10 @@ export function App() {
     }
   }, [attempt])
 
+  // No major is picked: every school, whatever it teaches, with how many of its majors are above the US median.
+  const allMajors = state.major === ALL_MAJORS
   // An address can name a major that does not exist.
-  const major: Major | null = base && (base.majors.find((found) => found.id === state.major) ?? base.majors.find((found) => found.id === START.major) ?? null)
+  const major: Major | null = allMajors ? null : base && (base.majors.find((found) => found.id === state.major) ?? base.majors.find((found) => found.id === START.major) ?? null)
   const majorId = major?.id
   useEffect(() => {
     if (!majorId) return
@@ -87,7 +89,8 @@ export function App() {
 
   // Pay of young graduates in the state a search starts from. Each state has a file of its own, kept once it is read.
   const stateCode = from ? stateOf(from) : ''
-  const hasWork = base !== null && !whole && stateCode in base.states.states
+  // The card is about one major, so all majors have none.
+  const hasWork = base !== null && !allMajors && !whole && stateCode in base.states.states
   const [works, setWorks] = useState<Record<string, StateWork>>({})
   // What the card sets the state beside: the same people in all states together, and the price levels of metro areas.
   const [beside, setBeside] = useState<{ us: UsWork; areas: Areas } | null>(null)
@@ -110,12 +113,10 @@ export function App() {
   // Whether the card shows its details. Kept while the page is open.
   const [details, setDetails] = useState(false)
   const hide = hides(state)
-  const ready = base !== null && pay !== null && pay.major === majorId
-  // The list waits for the state's pay, so its scale does not move when the pay arrives.
-  const listReady = ready && (!hasWork || workRead)
   // Tuition and net price of every school are one file, read when the last column first shows one of them.
   // A phone has no column for it and keeps the share who work in state. The address keeps the choice.
-  const last = narrow ? START.last : state.last
+  // With all majors it shows a figure of the whole school: the net price, unless another one was chosen.
+  const last = useMemo(() => lastFor(narrow ? START.last : state.last, allMajors), [narrow, state.last, allMajors])
   const needsCosts = last !== 'in_state' && last !== 'debt'
   const [costs, setCosts] = useState<Map<string, ListCost> | null>(null)
   useEffect(() => {
@@ -129,20 +130,26 @@ export function App() {
       gone = true
     }
   }, [needsCosts, costs, attempt])
-  const programs = useMemo(() => (ready ? programsOf(pay.rows, base.schools, costs) : null), [ready, pay, base, costs])
+  const programs = useMemo(
+    () => (!base ? null : allMajors ? everySchool(base.schools, costs) : pay && pay.major === majorId ? programsOf(pay.rows, base.schools, costs) : null),
+    [base, allMajors, pay, majorId, costs],
+  )
+  // The list waits for the state's pay, so its scale does not move when the pay arrives.
+  const listReady = programs !== null && (major !== null || allMajors) && (!hasWork || workRead)
   const all = useMemo(() => programs && measured(programs, from), [programs, from])
   const byId = useMemo(() => new Map((all ?? []).map((program) => [program.id, program])), [all])
   const area = useMemo(() => (all ? within(all, whole ? null : miles) : NOTHING), [all, whole, miles])
-  const offer = useMemo(() => (all && !whole ? longerDistance(all, miles) : null), [all, whole, miles])
+  // A longer distance is offered for more schools with pay. All majors have no pay to look for.
+  const offer = useMemo(() => (all && !whole && !allMajors ? longerDistance(all, miles) : null), [all, whole, allMajors, miles])
 
   // The field over the list can narrow it to one state.
   const [focus, setFocus] = useState<string | null>(null)
   const [found, setFound] = useState<string | null>(null)
   const near = useMemo(() => (focus ? area.filter((program) => program.state === focus) : area), [area, focus])
   // The map keeps an order of its own, so its dots stay where they are when the list is sorted.
-  const order = orderFor(state.order, whole, last)
-  const shown = useMemo(() => (hide ? near.filter((program) => program.year4 !== null) : near), [near, hide])
-  const mapped = useMemo(() => (hide ? area.filter((program) => program.year4 !== null) : area), [area, hide])
+  const order = orderFor(state.order, whole, last, allMajors)
+  const shown = useMemo(() => (hide ? near.filter((program) => hasFigure(program, allMajors)) : near), [near, hide, allMajors])
+  const mapped = useMemo(() => (hide ? area.filter((program) => hasFigure(program, allMajors)) : area), [area, hide, allMajors])
   const listed = useMemo(() => inOrder(shown, order), [shown, order])
   const colleges = useMemo(() => (all && base ? rated(all, base.states.states) : []), [all, base])
 
@@ -153,6 +160,8 @@ export function App() {
 
   const [pointed, setPointed] = useState<string | null>(null)
   // A page about the app itself. Its link back returns to what was open before it, and the map stays on that.
+  // The chart by admission rate needs one pay figure for each college, so all majors have the list only.
+  const rate = state.view === 'rate' && !allMajors
   const info = isInfo(state.view) ? state.view : null
   const [before, setBefore] = useState<'near' | 'rate' | 'school'>('near')
   const viewed = isInfo(state.view) ? before : state.view
@@ -223,13 +232,14 @@ export function App() {
   const ring = useMemo(() => (from && !whole && !page ? circle(from, miles) : null), [from, whole, miles, page])
   const area48 = useMemo(() => (page ? circle(page, 100, 24) : (ring ?? US48)), [page, ring])
 
-  const fields = base && major && (
+  const fields = base && (major || allMajors) && (
     <Fields
       base={base}
       major={major}
       from={from}
       miles={miles}
-      onMajor={(id) => setState((now) => ({ ...now, major: id, view: now.view === 'rate' ? 'rate' : 'near' }))}
+      // The admission view stays open for another major. All majors have none, to stay in or to come back to.
+      onMajor={(id) => setState((now) => ({ ...now, major: id, view: now.view === 'rate' && id !== ALL_MAJORS && now.major !== ALL_MAJORS ? 'rate' : 'near' }))}
       onFrom={(place) => {
         setState((now) => ({ ...now, view: now.view === 'rate' ? 'rate' : 'near' }))
         startFrom(place)
@@ -256,9 +266,18 @@ export function App() {
     </div>
   )
 
-  const nearView = major && base && (
+  // What the dots mean: over the map, or in the sheet on a phone.
+  const keyOf = (schools: readonly Near[], over = false) =>
+    !allMajors ? (
+      <PayKey near={schools} note={page ? null : away} over={over} />
+    ) : page ? null : (
+      <CountKey near={schools} title={whole ? 'Schools in the whole US' : `Schools within ${miles} miles of ${town}`} note={away} over={over} />
+    )
+  const what = major ? lowerFirst(major.name) : 'all majors'
+
+  const nearView = base && (major || allMajors) && (
     <>
-      {coversLine(major, near) && (
+      {major && coversLine(major, near) && (
         <p className="covers">
           <Rich text={coversLine(major, near)!} />
         </p>
@@ -279,16 +298,16 @@ export function App() {
           </button>
         </div>
       )}
-      {work && beside && from && (
+      {major && work && beside && from && (
         <StateCard major={major} work={work} us={usFigure(major, work, beside.us)} state={base.states.states[stateCode]} area={areaOf(from, beside.areas)} open={details} onOpen={setDetails} />
       )}
-      {!work && !whole && from && <p className="covers no-work">{noWorkLine(major, stateName, hasWork)}</p>}
-      {whole && !focus && major.across && (
+      {major && !work && !whole && from && <p className="covers no-work">{noWorkLine(major, stateName, hasWork)}</p>}
+      {major?.across && whole && !focus && (
         <p className="say say--across">
           <Rich text={acrossLine(major.across)} />
         </p>
       )}
-      {sheetLayout && <PayKey near={mapped} note={away} />}
+      {sheetLayout && keyOf(mapped)}
       {area.length > 0 && (
         <div className="tools">
           <Finder
@@ -304,7 +323,7 @@ export function App() {
               setFocus(null)
               setFound(id)
               const program = byId.get(id)
-              const inList = program && area.includes(program) && (!hide || program.year4 !== null)
+              const inList = program && area.includes(program) && (!hide || hasFigure(program, allMajors))
               if (inList) change({ school: id })
               else openPage(id)
             }}
@@ -315,13 +334,13 @@ export function App() {
           />
           <label>
             <input type="checkbox" checked={hide} onChange={(event) => change({ hide: event.target.checked })} />
-            Hide schools without pay
+            {allMajors ? 'Hide schools with nothing to compare' : 'Hide schools without pay'}
           </label>
           {narrow && (
             <label>
               Sort by
               <select value={orderKey(order)} onChange={(event) => change({ order: orderFrom(event.target.value) ?? order })}>
-                {menuOrders(order, whole, last).map((choice) => (
+                {menuOrders(order, whole, last, allMajors).map((choice) => (
                   <option key={orderKey(choice)} value={orderKey(choice)}>
                     {orderName(choice)}
                   </option>
@@ -331,8 +350,10 @@ export function App() {
           )}
         </div>
       )}
-      {near.length > 0 && shown.length === 0 && <p className="say">No school here shows pay, so there is nothing left to list.</p>}
-      {focus && near.length === 0 && (
+      {near.length > 0 && shown.length === 0 && (
+        <p className="say">{allMajors ? 'No school here has a major with earnings to compare, so there is nothing left to list.' : 'No school here shows pay, so there is nothing left to list.'}</p>
+      )}
+      {focus && near.length === 0 && !allMajors && (
         <p className="say">
           No school in {focusName} has data for it
           {whole ? '' : ` within ${miles} miles`}.
@@ -341,12 +362,13 @@ export function App() {
       {shown.length > 0 && (
         <SchoolList
           near={listed}
+          all={allMajors}
           order={order}
           onOrder={(next) => change({ order: next })}
           last={last}
           // An order by the figure that leaves the column goes with it.
-          onLast={(next) => setState((now) => ({ ...now, last: next, order: orderFor(now.order, whole, next) }))}
-          us={major.us.year4}
+          onLast={(next) => setState((now) => ({ ...now, last: next, order: orderFor(now.order, whole, next, allMajors) }))}
+          us={major?.us.year4 ?? null}
           work={work}
           state={stateCode}
           whole={whole}
@@ -359,12 +381,16 @@ export function App() {
         />
       )}
       <p className="foot foot--last">
-        {FIGURES}
+        {allMajors ? ALL_FIGURES : FIGURES}
         {work && ` ${stateCode} is from a Census Bureau sample.`}
         {LAST_NOTES[last] && ` ${LAST_NOTES[last]}`}{' '}
         {listed.length > 0 && (
           <>
-            <button type="button" className="linkish" onClick={() => saveText(listFileName(major, [focusName, where].filter(Boolean).join(' ')), listCsv(listed, major, last))}>
+            <button
+              type="button"
+              className="linkish"
+              onClick={() => saveText(listFileName(major ?? { name: ALL_NAME }, [focusName, where].filter(Boolean).join(' ')), major ? listCsv(listed, major, last) : allCsv(listed, last))}
+            >
               Download this list (CSV)
             </button>
             {' · '}
@@ -414,6 +440,7 @@ export function App() {
         ring={ring}
         area={area48}
         near={page ? pageSchool : mapped}
+        all={allMajors}
         focus={page ? null : focus}
         selected={page ? null : state.school}
         pointed={page ? null : pointed}
@@ -430,12 +457,12 @@ export function App() {
         }}
         tip={!sheetLayout}
       />
-      {!sheetLayout && <PayKey near={page ? pageSchool : mapped} note={away} over />}
+      {!sheetLayout && keyOf(page ? pageSchool : mapped, true)}
 
       {sheetLayout && (
         <header className="summary">
           <span>
-            <b>{page ? shortName(page.name) : (major?.name ?? 'Gradvane')}</b>
+            <b>{page ? shortName(page.name) : (major?.name ?? (allMajors ? ALL_NAME : 'Gradvane'))}</b>
             <span>{page ? 'All majors' : where}</span>
           </span>
           <button type="button" className="button button--tap" disabled={!fields} onClick={() => changeRef.current?.showModal()}>
@@ -461,16 +488,16 @@ export function App() {
               {name}
               <InfoPage
                 page={info}
-                back={page ? shortName(page.name) : major ? lowerFirst(major.name) : 'the list'}
+                back={page ? shortName(page.name) : major || allMajors ? what : 'the list'}
                 onBack={() => change({ view: page ? 'school' : viewed })}
                 onGo={openInfo}
               />
             </>
-          ) : page && base && major ? (
+          ) : page && base && (major || allMajors) ? (
             <SchoolPage
               base={base}
               school={page}
-              major={major}
+              back={what}
               narrow={narrow}
               links={infoLinks}
               onBack={() => change({ view: 'near' })}
@@ -483,7 +510,7 @@ export function App() {
             <>
               {name}
               {!sheetLayout && fields}
-              {failed && !(listReady && major) ? (
+              {failed && !listReady ? (
                 <div className="card offer" role="alert">
                   <span>The data did not load. Check the connection.</span>
                   <button
@@ -497,7 +524,7 @@ export function App() {
                     Try again
                   </button>
                 </div>
-              ) : !listReady || !major ? (
+              ) : !listReady ? (
                 <p className="loading" role="status">
                   Loading the schools.
                 </p>
@@ -505,17 +532,19 @@ export function App() {
                 <>
                   <div className="bar">
                     <p data-testid="count" role="status">
-                      {state.view === 'near' ? (
+                      {allMajors ? (
+                        <Rich text={allCountLine(near, [focus && `in ${focusName}`, !whole && `within ${miles} miles`].filter(Boolean).join(' ') || 'in the US')} />
+                      ) : !rate ? (
                         <Rich text={countLine(near, [focus && `in ${focusName}`, sheetLayout && !whole && `within ${miles} miles`].filter(Boolean).join(' '))} />
                       ) : (
                         <>
-                          <b>{major.name}</b>, all US colleges
+                          <b>{major?.name}</b>, all US colleges
                         </>
                       )}
                     </p>
-                    {views}
+                    {!allMajors && views}
                   </div>
-                  {state.view === 'rate' ? rateView : nearView}
+                  {rate ? rateView : nearView}
                 </>
               )}
             </>

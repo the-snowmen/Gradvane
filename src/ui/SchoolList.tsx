@@ -1,17 +1,19 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 
 import type { WorkPay } from '../data/types'
-import { FLAGS, along, apart, flags } from '../lib/axis'
-import { COLUMNS, LAST, LAST_CHOICES, orderKey, orderName, pressed, type Column, type Last, type Order } from '../lib/order'
+import { FLAGS, along, apart, countTicks, flags } from '../lib/axis'
+import { COLUMNS, LAST, LAST_CHOICES, LAST_FOR_ALL, orderKey, orderName, pressed, type Column, type Last, type Order } from '../lib/order'
 import { dollars, hundreds, listScale, money, shortMoney, stepOf, type Scale } from '../lib/pay'
-import { shortName, type Near } from '../lib/programs'
-import { aboutCount, campusLine, milesText } from '../lib/wording'
+import { hasFigure, shortName, type Near } from '../lib/programs'
+import { aboutCount, aboveLine, campusLine, milesText } from '../lib/wording'
 import { Dot } from './Dot'
 
 const PAD = 10
 
 interface Props {
   near: readonly Near[]
+  /** No major is picked: how many of each school's majors are above the US median, in place of pay. */
+  all?: boolean
   order: Order
   onOrder: (order: Order) => void
   /** What the last column shows, and a new choice for it. */
@@ -34,7 +36,7 @@ interface Props {
 }
 
 /** The schools near a place with their pay, and a chart that runs down the list. */
-export function SchoolList({ near, order, onOrder, last, onLast, us, work, state, whole, narrow, selected, pointed, onSelect, onPoint, onPage }: Props) {
+export function SchoolList({ near, all = false, order, onOrder, last, onLast, us, work, state, whole, narrow, selected, pointed, onSelect, onPoint, onPage }: Props) {
   const width = narrow ? 116 : 150
   const boxRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
@@ -46,6 +48,9 @@ export function SchoolList({ near, order, onOrder, last, onLast, us, work, state
     if (work) pays.push(work.median - work.margin, work.median + work.margin)
     return listScale(pays)
   }, [near, us, work])
+
+  // The bars of the list of all majors are as long as the count of majors with earnings: the longest fills the column.
+  const most = useMemo(() => (all ? Math.max(0, ...near.map((program) => program.compared)) : 0), [near, all])
 
   // A school pressed on the map comes into view in the list. A list that has just
   // opened stays at its top.
@@ -70,13 +75,22 @@ export function SchoolList({ near, order, onOrder, last, onLast, us, work, state
   const head = (by: Column, mark?: number, over?: string) => <Head by={by} mark={mark} over={over} order={order} onOrder={onOrder} />
 
   return (
-    <div className={`rows${narrow ? ' rows--narrow' : ''}`} ref={boxRef}>
+    <div className={`rows${narrow ? ' rows--narrow' : ''}${all ? ' rows--count' : ''}`} ref={boxRef}>
       <div className="row row--head" role="group" aria-label="Order of the list">
         {narrow ? <span>School</span> : head('name')}
         {!narrow && head(whole ? 'state' : 'miles')}
-        {scale ? <Axis scale={scale} width={width} us={us} work={work} state={state} short={narrow} /> : <span />}
-        {!narrow && head('year1', 3, 'Median')}
-        {narrow ? (
+        {all ? most > 0 ? <CountAxis most={most} width={width} /> : <span /> : scale ? <Axis scale={scale} width={width} us={us} work={work} state={state} short={narrow} /> : <span />}
+        {!all && !narrow && head('year1', 3, 'Median')}
+        {all ? (
+          narrow ? (
+            <span className="num">Above US median</span>
+          ) : (
+            <>
+              {head('above')}
+              {head('majors')}
+            </>
+          )
+        ) : narrow ? (
           <span className="num">
             <small>Median</small>
             4 years out
@@ -88,7 +102,7 @@ export function SchoolList({ near, order, onOrder, last, onLast, us, work, state
         {!narrow && (
           <span className="head-last">
             {head(last)}
-            <LastMenu last={last} onLast={onLast} />
+            <LastMenu last={last} choices={all ? LAST_FOR_ALL : LAST} onLast={onLast} />
           </span>
         )}
       </div>
@@ -97,6 +111,8 @@ export function SchoolList({ near, order, onOrder, last, onLast, us, work, state
           <Row
             key={program.id}
             program={program}
+            all={all}
+            most={most}
             step={program.year4 === null ? null : stepOf(program.year4)}
             last={last}
             scale={scale}
@@ -182,7 +198,7 @@ const SPOKEN: Readonly<Record<Last, (figure: string) => string>> = {
 }
 
 /** The button beside the last column's name. It opens the choices of what the column shows. */
-function LastMenu({ last, onLast }: { last: Last; onLast: (last: Last) => void }) {
+function LastMenu({ last, choices, onLast }: { last: Last; /** The figures the list can show: fewer when no major is picked. */ choices: readonly Last[]; onLast: (last: Last) => void }) {
   const [open, setOpen] = useState(false)
   const boxRef = useRef<HTMLSpanElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -221,7 +237,7 @@ function LastMenu({ last, onLast }: { last: Last; onLast: (last: Last) => void }
       </button>
       {open && (
         <span className="colmenu" role="menu" aria-label="What the last column shows">
-          {LAST.map((choice) => (
+          {choices.map((choice) => (
             <button
               key={choice}
               type="button"
@@ -291,8 +307,39 @@ function Axis({ scale, width, us, work, state, short }: { scale: Scale; width: n
   )
 }
 
+/** The scale of the bars in the list of all majors: a count of majors, from none to the most any school listed has. */
+function CountAxis({ most, width }: { most: number; width: number }) {
+  return (
+    <svg width={width} height="32" aria-hidden="true">
+      <text className="axis-name" x="0" y="11">
+        Majors with earnings
+      </text>
+      {countTicks(most).map((tick) => (
+        <text key={tick} className="tick" x={(tick / most) * (width - PAD)} y="28">
+          {tick}
+        </text>
+      ))}
+    </svg>
+  )
+}
+
+/** A school's bar: as long as its count of majors with earnings, and the dark part is those above the US median. */
+function Bar({ program, most, width, height }: { program: Near; most: number; width: number; height: number }) {
+  const long = (count: number): number => (count / most) * (width - PAD)
+  const y = height / 2 - 4
+  return (
+    <svg width={width} height={height}>
+      {program.compared > 0 && <rect className="count-all" x="0" y={y} width={long(program.compared)} height="8" rx="2" />}
+      {program.above > 0 && <rect className="count-above" x="0" y={y} width={long(program.above)} height="8" rx="2" />}
+    </svg>
+  )
+}
+
 interface RowProps {
   program: Near
+  all: boolean
+  /** The most majors with earnings any school listed has, for the bars of all majors. */
+  most: number
   step: number | null
   last: Last
   scale: Scale | null
@@ -307,13 +354,13 @@ interface RowProps {
   onPage: (id: string) => void
 }
 
-const Row = memo(function Row({ program, step, last, scale, width, us, work, narrow, on, pointed, onSelect, onPoint, onPage }: RowProps) {
+const Row = memo(function Row({ program, all, most, step, last, scale, width, us, work, narrow, on, pointed, onSelect, onPoint, onPage }: RowProps) {
   const { id, year1, year4 } = program
   const figure = lastText(program, last)
   const name = shortName(program.name)
   const miles = program.miles === null ? null : milesText(program.miles)
   const where = miles === null ? program.state : `${miles} ${miles === '1' || miles === '<1' ? 'mile' : 'miles'}`
-  const covers = campusLine(program)
+  const covers = campusLine(program, all)
   // A pressed school has a link to its page under its name.
   const height = (narrow ? 48 : 25) + (covers ? (narrow ? 14 : 17) : 0) + (on ? 18 : 0)
   const first = year4 === null ? null : year1
@@ -321,10 +368,11 @@ const Row = memo(function Row({ program, step, last, scale, width, us, work, nar
   const spoken = [
     name,
     miles === null ? program.state : `${miles === '<1' ? 'under 1' : miles} ${miles === '1' || miles === '<1' ? 'mile' : 'miles'}`,
-    year4 === null ? 'earnings not shown' : `${money(year4)} 4 years out`,
-    first !== null && `${money(first)} 1 year out`,
+    ...(all
+      ? [aboveLine(program), `${program.majors} ${program.majors === 1 ? 'major' : 'majors'}`]
+      : [year4 === null ? 'earnings not shown' : `${money(year4)} 4 years out`, first !== null && `${money(first)} 1 year out`]),
     figure && SPOKEN[last](figure),
-    year4 !== null && program.counted !== null && aboutCount(program.counted),
+    !all && year4 !== null && program.counted !== null && aboutCount(program.counted),
     covers,
   ]
 
@@ -353,9 +401,20 @@ const Row = memo(function Row({ program, step, last, scale, width, us, work, nar
           {on && <span className="row__room" />}
         </span>
         {!narrow && <span className="num">{miles ?? program.state}</span>}
-        {scale ? <Plot scale={scale} width={width} height={height} us={us} work={work} year1={first} year4={year4} step={step} /> : <span />}
-        {!narrow && (first === null ? <span className="num dim">–</span> : <span className="num">{money(first)}</span>)}
-        {year4 === null ? (
+        {all ? most > 0 ? <Bar program={program} most={most} width={width} height={height} /> : <span /> : scale ? <Plot scale={scale} width={width} height={height} us={us} work={work} year1={first} year4={year4} step={step} /> : <span />}
+        {!all && !narrow && (first === null ? <span className="num dim">–</span> : <span className="num">{money(first)}</span>)}
+        {all ? (
+          <>
+            {hasFigure(program, true) ? (
+              <span className="num pay">
+                {program.above} of {program.compared}
+              </span>
+            ) : (
+              <span className="num dim">–</span>
+            )}
+            {!narrow && <span className="num">{program.majors}</span>}
+          </>
+        ) : year4 === null ? (
           <span className="num dim">Not shown</span>
         ) : (
           <span className="num pay">

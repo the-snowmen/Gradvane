@@ -142,6 +142,8 @@ def test_each_school_has_a_file_of_its_majors():
     assert madison["majors"] == len(own) == 97
     assert sum(r["year4"] is not None for r in own.values()) == 70
     assert own["computer-science"]["year4"] == 119655
+    # What the list of all majors shows: 70 majors with pay and a US median for the major, 52 of them above it.
+    assert (madison["compared"], madison["above"]) == (70, 52)
 
 
 def test_each_major_names_its_federal_family():

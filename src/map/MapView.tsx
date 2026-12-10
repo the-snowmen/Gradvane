@@ -7,7 +7,7 @@ import type { Place } from '../data/types'
 import { boundsOf, labelSpot, spread } from '../lib/geo'
 import { stepOf } from '../lib/pay'
 import { townOf } from '../lib/placeSearch'
-import type { Near } from '../lib/programs'
+import { hasFigure, type Near } from '../lib/programs'
 import type { Theme } from '../lib/theme'
 import { prefersReducedMotion, useMediaQuery } from '../lib/useMediaQuery'
 import { Dot } from '../ui/Dot'
@@ -38,6 +38,8 @@ interface Props {
   /** What the map keeps in view. */
   area: [number, number][]
   near: readonly Near[]
+  /** No major is picked: the dots are plain, and a small one is a school with no major to compare. */
+  all?: boolean
   /** A state whose schools stand out. The others are faint. */
   focus: string | null
   /** The school that was pressed, and the one under the pointer. */
@@ -165,7 +167,7 @@ export function MapView(props: Props) {
 }
 
 /** The circle, the starting town and the schools, drawn over the map and moved with it. */
-function Schools({ map, ring, place, near, focus, selected, pointed, filedUnder, inset, onSelect, onPoint, dotsRef }: Props & { map: MapLibreMap; dotsRef: RefObject<GeoJSON.FeatureCollection> }) {
+function Schools({ map, ring, place, near, all = false, focus, selected, pointed, filedUnder, inset, onSelect, onPoint, dotsRef }: Props & { map: MapLibreMap; dotsRef: RefObject<GeoJSON.FeatureCollection> }) {
   const ringRef = useRef<SVGPathElement>(null)
   const startRef = useRef<SVGGElement>(null)
   const nameRef = useRef<SVGTextElement>(null)
@@ -260,8 +262,8 @@ function Schools({ map, ring, place, near, focus, selected, pointed, filedUnder,
     }
   }, [map, draw])
 
-  // Schools with pay over those without, and the one that is pressed on top.
-  const order = near.toSorted((a, b) => Number(a.id === shownId) - Number(b.id === shownId) || Number(a.year4 !== null) - Number(b.year4 !== null))
+  // Schools with a figure over those without, and the one that is pressed on top.
+  const order = near.toSorted((a, b) => Number(a.id === shownId) - Number(b.id === shownId) || Number(hasFigure(a, all)) - Number(hasFigure(b, all)))
 
   return (
     <>
@@ -287,7 +289,7 @@ function Schools({ map, ring, place, near, focus, selected, pointed, filedUnder,
             }}
           >
             <circle className="reach" r={r + 4} />
-            <Dot step={program.year4 === null ? null : stepOf(program.year4)} r={r} on={program.id === shownId} />
+            <Dot step={!hasFigure(program, all) ? null : all ? 'plain' : stepOf(program.year4!)} r={all ? r - 1 : r} on={program.id === shownId} />
           </g>
         ))}
         {place && (
@@ -302,7 +304,7 @@ function Schools({ map, ring, place, near, focus, selected, pointed, filedUnder,
       </svg>
       {shown && (
         <div className="tip" ref={tipRef}>
-          <SchoolTip program={shown} filed={filedUnder(shown)} />
+          <SchoolTip program={shown} filed={filedUnder(shown)} all={all} />
         </div>
       )}
     </>

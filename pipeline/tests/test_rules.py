@@ -1,7 +1,7 @@
 """The rules, on small made-up cases. No downloads."""
 import pytest
 
-from pipeline.colleges import by_admission, cost_of, rows_of, share_in_state
+from pipeline.colleges import above_us, by_admission, cost_of, rows_of, share_in_state
 from pipeline.majors import FAMILIES, FIELD_GROUPS, MAJORS, Major, all_majors, family_of, tidy
 from pipeline.pay import estimate, figure, for_major, quantile
 from pipeline.towns import town_name
@@ -136,6 +136,13 @@ def test_family_names_are_short_and_not_twice():
 
 
 COST = {"tuition_in": 9000, "tuition_out": 19000, "net": 14000, "bands": [8000, 9000, 10000, 15000, 18000], "full": 20000, "debt": 21000, "finish": 0.5562, "public": True}
+
+
+def test_majors_above_the_us_median_count_only_those_with_both_figures():
+    rows = [{"major": "a", "year4": 60_000}, {"major": "b", "year4": 50_000}, {"major": "c", "year4": None}, {"major": "d", "year4": 70_000}, {"major": "e", "year4": 40_000}]
+    # b is at the median, which is not above it. c shows no pay, and d has no US median.
+    assert above_us(rows, {"a": 55_000, "b": 50_000, "c": 45_000, "d": None, "e": 45_000}) == (3, 1)
+    assert above_us([], {}) == (0, 0)
 
 
 def test_cost_keeps_only_what_the_source_has():

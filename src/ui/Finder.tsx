@@ -5,6 +5,7 @@ import type { Major } from '../data/types'
 import { money } from '../lib/pay'
 import { shortName, type Near } from '../lib/programs'
 import { findSchools, findStates } from '../lib/schoolSearch'
+import { aboveLine } from '../lib/wording'
 import { lowerFirst } from '../lib/words'
 import { Marked } from './Marked'
 import { Picker } from './Picker'
@@ -12,8 +13,9 @@ import { Picker } from './Picker'
 
 interface Props {
   base: Base
-  major: Major
-  /** Every school that teaches the major, by its id. */
+  /** Null for the list of all majors. */
+  major: Major | null
+  /** Every school that teaches the major, by its id. With all majors, every school. */
   programs: ReadonlyMap<string, Near>
   /** What the field shows when it is not in use: the state or school that was chosen. */
   value: string
@@ -27,7 +29,7 @@ export function Finder({ base, major, programs, value, onState, onSchool, onClea
   const [typed, setTyped] = useState('')
   const states = useMemo(() => findStates(base.states.states, typed), [base, typed])
   const schools = useMemo(() => findSchools(base.schools.values(), typed, (id) => (programs.has(id) ? programs.get(id)!.year4 : undefined)), [base, programs, typed])
-  const what = lowerFirst(major.name)
+  const what = major && lowerFirst(major.name)
 
   const choices = [
     ...states.map((state) => {
@@ -39,7 +41,7 @@ export function Finder({ base, major, programs, value, onState, onSchool, onClea
             <b>
               <Marked text={state.name} typed={typed} />
             </b>
-            <small>{count === 0 ? 'No data for this major' : `${count} ${count === 1 ? 'school has' : 'schools have'} data for ${what}`}</small>
+            <small>{what === null ? (count === 1 ? '1 school' : `${count} schools`) : count === 0 ? 'No data for this major' : `${count} ${count === 1 ? 'school has' : 'schools have'} data for ${what}`}</small>
           </>
         ),
       }
@@ -54,7 +56,7 @@ export function Finder({ base, major, programs, value, onState, onSchool, onClea
               <Marked text={shortName(school.name)} typed={typed} />
             </b>
             {/* A school not in the major's list may still teach it, with no recent graduates counted or only online. */}
-            <small>{!program ? 'No data for this major' : program.year4 === null ? `No pay figure for ${what}` : `${money(program.year4)} for ${what}`}</small>
+            <small>{what === null ? aboveLine(school) : !program ? 'No data for this major' : program.year4 === null ? `No pay figure for ${what}` : `${money(program.year4)} for ${what}`}</small>
             <small className="found__more">
               <Marked text={school.city} typed={typed} />, {school.state}
             </small>

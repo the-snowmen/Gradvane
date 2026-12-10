@@ -5,6 +5,12 @@ import type { Scale } from './pay'
 /** The place of a pay figure on a scale that runs from `from` to `to`. */
 export const along = (pay: number, scale: Scale, from: number, to: number): number => from + ((pay / 1000 - scale.low) / (scale.high - scale.low)) * (to - from)
 
+/** The values a scale of counts names, from 0 to `most`: at most five, in round steps. */
+export function countTicks(most: number): number[] {
+  const step = [1, 2, 5, 10, 20, 50, 100, 200].find((size) => most / size <= 5) ?? 500
+  return Array.from({ length: Math.floor(most / step) }, (_, i) => (i + 1) * step)
+}
+
 export interface Label {
   text: string
   /** The middle of the label. */

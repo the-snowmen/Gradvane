@@ -22,6 +22,7 @@ def check(out: Path) -> dict:
     need(len(states) == 51, "a state or DC has no price level")
     need(len({m["id"] for m in majors}) == len(majors), "two majors have the same id")
     need(len({m["name"] for m in majors}) == len(majors), "two majors have the same name")
+    need(all(m["id"] != "all" for m in majors), "a major has the id the page keeps for all majors")
     need(all(m["family"] and m["family"][0].isupper() and not m["family"].isupper() for m in majors), "a major has no family, or one in capitals")
     codes = [c for m in majors for c, _ in m["codes"]]
     need(len(set(codes)) == len(codes), "a code is in two majors")
@@ -56,6 +57,14 @@ def check(out: Path) -> dict:
     need(taught == schools.keys(), "a school teaches no major")
     need(sum(map(len, by_school.values())) == rows, "the files of the schools have other rows")
     need(all(len(by_school[s]) == schools[s]["majors"] for s in schools), "a count of majors is wrong")
+    us_year4 = {m["id"]: m["us"]["year4"] for m in majors}
+    compared = above = 0
+    for s in schools.values():
+        # Counted here as the page of a school counts them, from the school's own file.
+        beside = [(r["year4"], us_year4[r["major"]]) for r in by_school[s["id"]].values() if r["year4"] is not None and us_year4[r["major"]] is not None]
+        need((s["compared"], s["above"]) == (len(beside), sum(own > us for own, us in beside)), f"{s['name']} counts its majors above the US median wrong")
+        compared += s["compared"] > 0
+        above += s["above"]
     for s in schools.values():
         named = json.loads((out / "schools" / f"{s['id']}.json").read_text(encoding="utf-8")).get("campuses")
         need((named is None) == (s["campuses"] == 1), f"{s['name']} shares its figures and names no campus, or the other way around")
@@ -93,7 +102,7 @@ def check(out: Path) -> dict:
     return {"towns": len(towns), "zips": len(zips), "metro_areas": len(areas["areas"]), "towns_and_zips_in_an_area": len(in_area), "schools": len(schools), "majors": len(majors), "rows": rows, "rows_with_pay": pay,
             "rows_with_debt": owed, **{f"schools_with_{name}": sum(c[k] is not None for c in costs.values()) for k, name in (("tuition_in", "tuition"), ("net", "net_price"), ("debt_all", "debt"))},
             "majors_with_state_pay": {state: len(figures) for state, figures in work.items()},
-            "majors_with_us_pay": len(us["majors"]), "groups_with_us_pay": len(us["groups"])}
+            "schools_with_a_major_to_compare": compared, "majors_above_the_us_median": above, "majors_with_us_pay": len(us["majors"]), "groups_with_us_pay": len(us["groups"])}
 
 
 def number(cell: str) -> float | None:

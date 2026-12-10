@@ -57,6 +57,9 @@ export interface School {
   states: number
   /** How many majors it teaches. */
   majors: number
+  /** How many of them show pay 4 years out and have a US median for the major, and how many of those are above it. */
+  compared: number
+  above: number
 }
 
 /** One of a school's majors, from its own file. */

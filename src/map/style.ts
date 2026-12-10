@@ -1,16 +1,25 @@
-// A quiet base map drawn from OpenFreeMap's vector tiles (OpenMapTiles schema, no key).
-// The schools are not in it: MapView.tsx draws them over the map.
+// A quiet base map drawn from OpenFreeMap's vector tiles (OpenMapTiles schema, no key), with the
+// circle of a search and the schools on top. dots.ts makes what those two show.
 
 import type { ExpressionSpecification, LayerSpecification, StyleSpecification } from 'maplibre-gl'
 
 import type { Theme } from '../lib/theme'
+import { token } from '../lib/tokens'
 import { paletteFor } from './palette'
 
 const BASE = 'openmaptiles'
 const NAME: ExpressionSpecification = ['coalesce', ['get', 'name:en'], ['get', 'name']]
-/** Where the dots are on the map. Set from code, after they have been moved apart. */
+/** The schools, and the circle of the distance. Set from code. */
 export const DOTS = 'dots'
-export const NO_DOTS: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] }
+export const RING = 'ring'
+const NOTHING: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] }
+
+/** What the map draws over the base map: the schools and the circle. */
+export interface Overlay {
+  dots: GeoJSON.FeatureCollection
+  ring: GeoJSON.FeatureCollection
+}
+export const NO_OVERLAY: Overlay = { dots: NOTHING, ring: NOTHING }
 
 const REGULAR = ['Noto Sans Regular']
 const BOLD = ['Noto Sans Bold']
@@ -28,7 +37,7 @@ export const townFilters = (start: string): Record<string, ExpressionSpecificati
   'place-city': ['all', ['==', ['get', 'class'], 'city'], ['!=', NAME, start]],
 })
 
-export function createMapStyle(theme: Theme, start: string, dots: GeoJSON.FeatureCollection): StyleSpecification {
+export function createMapStyle(theme: Theme, start: string, overlay: Overlay): StyleSpecification {
   const c = paletteFor(theme)
   const towns = townFilters(start)
 
@@ -102,13 +111,24 @@ export function createMapStyle(theme: Theme, start: string, dots: GeoJSON.Featur
       paint: { 'text-color': c.labelDim, 'text-halo-color': c.halo, 'text-halo-width': 1 },
     },
     placeLabel('place-city', towns['place-city'], 5, 13, 12.5, c.label, BOLD),
+    // The circle of the distance, over the names as it was when it was SVG: a light wash and a dashed line.
+    { id: 'ring-fill', type: 'fill', source: RING, paint: { 'fill-color': token('--wash', theme), 'fill-antialias': false } },
+    // A dash is counted in widths of the line: 5 pixels on, 5 off.
+    { id: 'ring-line', type: 'line', source: RING, paint: { 'line-color': token('--gv-ink', theme), 'line-width': 1.5, 'line-dasharray': [5 / 1.5, 5 / 1.5] } },
     {
-      // Letters no one sees, where the schools are. The names of towns move out of their way.
+      // The schools, last, so they are over everything and the names of towns move out of their way.
       id: DOTS,
       type: 'symbol',
       source: DOTS,
-      layout: { 'text-field': 'O', 'text-font': REGULAR, 'text-size': ['get', 'size'], 'text-allow-overlap': true, 'text-padding': 0 },
-      paint: { 'text-opacity': 0 },
+      layout: {
+        'icon-image': ['get', 'icon'],
+        // A pair made of two numbers: "semiliteral" evaluates what is in it.
+        'icon-offset': ['semiliteral', [['to-number', ['get', 'dx']], ['to-number', ['get', 'dy']]]],
+        'icon-allow-overlap': true,
+        'icon-padding': 0,
+        'symbol-sort-key': ['get', 'order'],
+      },
+      paint: { 'icon-opacity': ['case', ['get', 'faint'], 0.2, 1] },
     },
   ]
 
@@ -116,7 +136,11 @@ export function createMapStyle(theme: Theme, start: string, dots: GeoJSON.Featur
     version: 8,
     name: theme === 'light' ? 'Gradvane day' : 'Gradvane night',
     glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
-    sources: { [BASE]: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' }, [DOTS]: { type: 'geojson', data: dots } },
+    sources: {
+      [BASE]: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' },
+      [RING]: { type: 'geojson', data: overlay.ring },
+      [DOTS]: { type: 'geojson', data: overlay.dots },
+    },
     layers,
   }
 }

@@ -78,24 +78,7 @@ input {
   overflow: visible;
   pointer-events: none;
 }
-.school {
-  pointer-events: auto;
-  cursor: pointer;
-}
-.school.is-faint {
-  opacity: 0.2;
-  pointer-events: none;
-}
-/* A dot can be pressed a little outside its edge. */
-.reach {
-  fill: transparent;
-}
-.ring {
-  fill: var(--wash);
-  stroke: var(--gv-ink);
-  stroke-width: 1.5;
-  stroke-dasharray: 5 5;
-}
+/* The circle and the schools are layers of the map: map/style.ts and map/dots.ts. */
 .start {
   fill: var(--gv-ink);
   stroke: var(--map-ink-casing);

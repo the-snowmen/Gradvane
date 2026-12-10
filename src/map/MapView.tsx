@@ -1,4 +1,4 @@
-import { AttributionControl, Map as MapLibreMap, NavigationControl, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl'
+import { AttributionControl, Map as MapLibreMap, NavigationControl, setWorkerUrl, type GeoJSONSource, type MapMouseEvent } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
@@ -15,7 +15,8 @@ import { Dot } from '../ui/Dot'
 import { SchoolTip } from '../ui/SchoolTip'
 import { MapTip, PickBar, markSpotPicked, markTipClosed, tipWanted } from './MapTip'
 import { StartMenu } from './StartMenu'
-import { DOTS, NO_DOTS, createMapStyle, townFilters } from './style'
+import { addDotImage, dotFeatures, dotRadius, drawnRadius, reach, ringFeatures } from './dots'
+import { DOTS, NO_OVERLAY, RING, createMapStyle, townFilters, type Overlay } from './style'
 
 // MapLibre looks for its worker beside its own module, which a bundler moves.
 // Naming the file makes Vite ship it and hand back where it ended up.
@@ -81,7 +82,8 @@ export function MapView(props: Props) {
   const live = useRef(props)
   live.current = props
 
-  const dotsRef = useRef(NO_DOTS)
+  // What the map draws over the base map, kept for a new style when the theme changes.
+  const overlayRef = useRef<Overlay>(NO_OVERLAY)
 
   const areaRef = useRef(area)
   areaRef.current = area
@@ -100,7 +102,7 @@ export function MapView(props: Props) {
     try {
       made = new MapLibreMap({
         container,
-        style: createMapStyle(applied.current.theme, applied.current.town, NO_DOTS),
+        style: createMapStyle(applied.current.theme, applied.current.town, NO_OVERLAY),
         bounds: boundsOf(areaRef.current),
         fitBoundsOptions: { padding: padding() },
         minZoom: 2.5,
@@ -130,6 +132,10 @@ export function MapView(props: Props) {
     made.on('render', closeCredit)
     made.once('idle', () => made.off('render', closeCredit))
     made.on('error', (event) => console.warn('Map error', event.error))
+    // The dots' pictures are drawn when the map first needs them, in the colors of the theme in their name.
+    made.setMissingStyleImageResolver((id) => {
+      addDotImage(made, id)
+    })
     setMap(made)
     return () => {
       made.remove()
@@ -140,7 +146,7 @@ export function MapView(props: Props) {
   useEffect(() => {
     if (!map) return
     const town = place ? townOf(place) : ''
-    if (applied.current.theme !== theme) map.setStyle(createMapStyle(theme, town, dotsRef.current))
+    if (applied.current.theme !== theme) map.setStyle(createMapStyle(theme, town, overlayRef.current))
     else if (applied.current.town !== town) {
       const name = () => {
         const now = live.current.place
@@ -166,7 +172,7 @@ export function MapView(props: Props) {
   return (
     <>
       <div className="map" ref={boxRef} role="region" aria-label="Map of the schools" />
-      {map && createPortal(<Schools {...props} map={map} dotsRef={dotsRef} />, map.getCanvasContainer())}
+      {map && createPortal(<Schools {...props} map={map} overlayRef={overlayRef} />, map.getCanvasContainer())}
       {map && <StartMenu map={map} inset={inset} onStart={props.onStart} onOpen={spotPicked} picking={props.picking} onCancel={props.onCancelPick} />}
       {map && props.picking && <PickBar touch={touch} onCancel={props.onCancelPick} />}
       {map && props.tip && tipOn && !props.picking && <MapTip touch={touch} onHide={closeTip} />}
@@ -175,89 +181,99 @@ export function MapView(props: Props) {
   )
 }
 
-/** The circle, the starting town and the schools, drawn over the map and moved with it. */
-function Schools({ map, ring, place, near, all = false, focus, selected, pointed, filedUnder, inset, onSelect, onPoint, dotsRef }: Props & { map: MapLibreMap; dotsRef: RefObject<GeoJSON.FeatureCollection> }) {
-  const ringRef = useRef<SVGPathElement>(null)
+/**
+ * Over the map, and moved with it: the town a search starts from, and the school pressed or under
+ * the pointer, with its ring and its label. The circle and the other schools are layers of the
+ * map (dots.ts), so the map moves them and no code runs for each school while it pans or zooms.
+ */
+function Schools({ map, theme, ring, place, near, all = false, focus, selected, pointed, filedUnder, inset, picking, onSelect, onPoint, overlayRef }: Props & { map: MapLibreMap; overlayRef: RefObject<Overlay> }) {
   const startRef = useRef<SVGGElement>(null)
   const nameRef = useRef<SVGTextElement>(null)
-  const dotRefs = useRef(new Map<string, SVGGElement>())
+  const shownRef = useRef<SVGGElement>(null)
   const tipRef = useRef<HTMLDivElement>(null)
-  const pressedAt = useRef<[number, number]>([0, 0])
 
-  // Many schools get smaller dots, so a large city is not one blob.
-  const r = near.length > 300 ? 4 : near.length > 60 ? 5.5 : 8
+  const r = dotRadius(near.length)
+  const drawn = drawnRadius(r, all)
   const shownId = pointed ?? selected
   const shown = near.find((program) => program.id === shownId) ?? null
 
-  // Schools of one town are moved apart by a number of pixels that depends on the zoom only.
-  const shifts = useRef<{ zoom: number; near: readonly Near[]; by: [number, number][] } | null>(null)
+  // How far each school's dot is moved from it, in pixels, by its id. Schools of one town are
+  // moved apart by a number of pixels that depends on the zoom only: it is worked out when a
+  // zoom ends, and while the map zooms the dots keep the gaps they had.
+  const shifts = useRef(new Map<string, [number, number]>())
 
-  const draw = useCallback(() => {
+  // What the handlers of the pointer read, so they are not added again for every change.
+  const live = useRef({ near, drawn, focus, picking, onPoint, onSelect })
+  live.current = { near, drawn, focus, picking, onPoint, onSelect }
+
+  // Move the schools of one town apart at this zoom, put the name of the town where they leave
+  // room, and hand the dots to the map.
+  const settle = useCallback(() => {
     const xy = (lon: number, lat: number): [number, number] => {
       const point = map.project([lon, lat])
       return [point.x, point.y]
     }
     const start = place ? xy(place.lon, place.lat) : null
     const spots = near.map((program) => xy(program.lon, program.lat))
-    const zoom = map.getZoom()
-    // While the map zooms, the dots keep the shifts they had: with a thousand of them, working
-    // them out for every frame would make it stutter. They are worked out again when it stops.
-    if (!shifts.current || shifts.current.near !== near || (shifts.current.zoom !== zoom && !map.isZooming())) {
-      const apart = spread(spots, start, r * 2 + 3)
-      shifts.current = { zoom, near, by: apart.map(([x, y], i) => [x - spots[i][0], y - spots[i][1]]) }
-      const name = nameRef.current
-      if (name && start) {
-        const spot = labelSpot(start, name.getComputedTextLength(), apart, r)
-        name.setAttribute('x', String(spot.x))
-        name.setAttribute('y', String(spot.y))
-      }
+    const apart = spread(spots, start, r * 2 + 3)
+    const by = apart.map(([x, y], i): [number, number] => [Math.round((x - spots[i][0]) * 10) / 10, Math.round((y - spots[i][1]) * 10) / 10])
+    shifts.current = new Map(near.map((program, i) => [program.id, by[i]]))
+    const name = nameRef.current
+    if (name && start) {
+      const spot = labelSpot(start, name.getComputedTextLength(), apart, r)
+      name.setAttribute('x', String(spot.x))
+      name.setAttribute('y', String(spot.y))
     }
-    const { by } = shifts.current
-    if (ring) ringRef.current?.setAttribute('d', `M${ring.map(([lon, lat]) => xy(lon, lat).map((v) => v.toFixed(1)).join(' ')).join('L')}Z`)
-    if (start) startRef.current?.setAttribute('transform', `translate(${start.join(' ')})`)
-    near.forEach((program, i) => {
-      const [x, y] = [spots[i][0] + by[i][0], spots[i][1] + by[i][1]]
-      dotRefs.current.get(program.id)?.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`)
-      const tip = tipRef.current
-      if (!tip || program.id !== shown?.id) return
-      const { clientWidth: width, clientHeight: height } = map.getContainer()
-      const [w, h] = [tip.offsetWidth, tip.offsetHeight]
-      const [least, most] = [inset.left + 8, width - w - 8]
-      // Beside the dot where there is room, else under it or over it.
-      let [left, top] = [x + 18, y - 14]
-      if (left > most) left = x - 18 - w
-      if (left < least) {
-        left = Math.max(least, Math.min(x - w / 2, most))
-        top = y + 18 + h > height - inset.bottom ? y - 18 - h : y + 18
-      }
-      tip.style.transform = `translate(${Math.round(left)}px, ${Math.round(Math.max(inset.top + 4, top))}px)`
-    })
-  }, [map, ring, place, near, r, shown?.id, inset])
+    overlayRef.current = { ...overlayRef.current, dots: dotFeatures(near, by, { all, focus, r, theme, start: place ? [place.lon, place.lat] : null }) }
+    map.getSource<GeoJSONSource>(DOTS)?.setData(overlayRef.current.dots)
+  }, [map, near, place, r, all, focus, theme, overlayRef])
 
-  // Tell the base map where the dots are, so its labels keep clear of them.
-  useEffect(() => {
-    const tell = () => {
-      const points = [
-        ...near.map((program, i) => ({ at: map.project([program.lon, program.lat]), by: shifts.current?.by[i] ?? [0, 0] })),
-        ...(place ? [{ at: map.project([place.lon, place.lat]), by: [0, 0] }] : []),
-      ]
-      dotsRef.current = {
-        type: 'FeatureCollection',
-        features: points.map(({ at, by }) => {
-          const { lng, lat } = map.unproject([at.x + by[0], at.y + by[1]])
-          return { type: 'Feature', geometry: { type: 'Point', coordinates: [lng, lat] }, properties: { size: r * 2 + 4 } }
-        }),
-      }
-      map.getSource<GeoJSONSource>(DOTS)?.setData(dotsRef.current)
-    }
-    tell()
-    map.on('load', tell)
-    map.on('zoomend', tell)
+  // Before the drawing below, so it moves the pressed dot by the gaps of this zoom.
+  useLayoutEffect(() => {
+    settle()
+    map.on('load', settle)
+    map.on('zoomend', settle)
     return () => {
-      map.off('load', tell)
-      map.off('zoomend', tell)
+      map.off('load', settle)
+      map.off('zoomend', settle)
     }
-  }, [map, near, place, r, dotsRef])
+  }, [map, settle])
+
+  useEffect(() => {
+    overlayRef.current = { ...overlayRef.current, ring: ringFeatures(ring) }
+    const set = () => map.getSource<GeoJSONSource>(RING)?.setData(overlayRef.current.ring)
+    set()
+    map.on('load', set)
+    return () => {
+      map.off('load', set)
+    }
+  }, [map, ring, overlayRef])
+
+  // Only a few things to move for each frame: the start and the school that is shown.
+  const draw = useCallback(() => {
+    if (place) {
+      const at = map.project([place.lon, place.lat])
+      startRef.current?.setAttribute('transform', `translate(${at.x.toFixed(1)} ${at.y.toFixed(1)})`)
+    }
+    if (!shown) return
+    const at = map.project([shown.lon, shown.lat])
+    const [dx, dy] = shifts.current.get(shown.id) ?? [0, 0]
+    const [x, y] = [at.x + dx, at.y + dy]
+    shownRef.current?.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`)
+    const tip = tipRef.current
+    if (!tip) return
+    const { clientWidth: width, clientHeight: height } = map.getContainer()
+    const [w, h] = [tip.offsetWidth, tip.offsetHeight]
+    const [least, most] = [inset.left + 8, width - w - 8]
+    // Beside the dot where there is room, else under it or over it.
+    let [left, top] = [x + 18, y - 14]
+    if (left > most) left = x - 18 - w
+    if (left < least) {
+      left = Math.max(least, Math.min(x - w / 2, most))
+      top = y + 18 + h > height - inset.bottom ? y - 18 - h : y + 18
+    }
+    tip.style.transform = `translate(${Math.round(left)}px, ${Math.round(Math.max(inset.top + 4, top))}px)`
+  }, [map, place, shown, inset])
 
   useLayoutEffect(() => {
     draw()
@@ -271,36 +287,65 @@ function Schools({ map, ring, place, near, all = false, focus, selected, pointed
     }
   }, [map, draw])
 
-  // Schools with a figure over those without, and the one that is pressed on top.
-  const order = near.toSorted((a, b) => Number(a.id === shownId) - Number(b.id === shownId) || Number(hasFigure(a, all)) - Number(hasFigure(b, all)))
+  // The school under a point of the map: the nearest one whose dot reaches it. Faint ones cannot be pressed.
+  useEffect(() => {
+    const box = map.getCanvasContainer()
+    const canvas = map.getCanvas()
+    const schoolAt = (x: number, y: number): string | null => {
+      if (!map.getLayer(DOTS)) return null
+      const { near: now, drawn: size, focus: state } = live.current
+      const most = reach(size)
+      let found: string | null = null
+      let nearest = most
+      for (const feature of map.queryRenderedFeatures([[x - most, y - most], [x + most, y + most]], { layers: [DOTS] })) {
+        const id = feature.properties.school as string | undefined
+        const program = id === undefined ? undefined : now.find((one) => one.id === id)
+        if (!program || (state && program.state !== state)) continue
+        const at = map.project([program.lon, program.lat])
+        const [dx, dy] = shifts.current.get(program.id) ?? [0, 0]
+        const far = Math.hypot(at.x + dx - x, at.y + dy - y)
+        if (far <= nearest) [found, nearest] = [program.id, far]
+      }
+      return found
+    }
+    let last: string | null = null
+    const point = (id: string | null) => {
+      canvas.style.cursor = id && !live.current.picking ? 'pointer' : ''
+      if (id === last) return
+      last = id
+      live.current.onPoint(id)
+    }
+    // A mouse only: a finger has no pointer that rests on a dot.
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return
+      const { left, top } = box.getBoundingClientRect()
+      point(schoolAt(event.clientX - left, event.clientY - top))
+    }
+    const onLeave = () => point(null)
+    // The map sends a click only when the pointer did not move the map in between.
+    const onClick = (event: MapMouseEvent) => {
+      const id = schoolAt(event.point.x, event.point.y)
+      if (id) live.current.onSelect(id)
+    }
+    box.addEventListener('pointermove', onMove)
+    box.addEventListener('pointerleave', onLeave)
+    map.on('click', onClick)
+    return () => {
+      box.removeEventListener('pointermove', onMove)
+      box.removeEventListener('pointerleave', onLeave)
+      map.off('click', onClick)
+      canvas.style.cursor = ''
+    }
+  }, [map])
 
   return (
     <>
       <svg className="schools" aria-hidden="true">
-        {ring && <path className="ring" ref={ringRef} />}
-        {order.map((program) => (
-          <g
-            key={program.id}
-            className={focus && program.state !== focus ? 'school is-faint' : 'school'}
-            data-school={program.id}
-            ref={(node) => {
-              if (node) dotRefs.current.set(program.id, node)
-              else dotRefs.current.delete(program.id)
-            }}
-            onPointerEnter={(event) => event.pointerType === 'mouse' && onPoint(program.id)}
-            onPointerLeave={() => onPoint(null)}
-            onPointerDown={(event) => {
-              pressedAt.current = [event.clientX, event.clientY]
-            }}
-            onClick={(event) => {
-              // A dot goes along when the map is dragged by it. That is not a press.
-              if (Math.hypot(event.clientX - pressedAt.current[0], event.clientY - pressedAt.current[1]) < 5) onSelect(program.id)
-            }}
-          >
-            <circle className="reach" r={r + 4} />
-            <Dot step={!hasFigure(program, all) ? null : all ? 'plain' : stepOf(program.year4!)} r={all ? r - 1 : r} on={program.id === shownId} />
+        {shown && (
+          <g ref={shownRef} className="school-on" data-school={shown.id}>
+            <Dot step={!hasFigure(shown, all) ? null : all ? 'plain' : stepOf(shown.year4!)} r={drawn} on />
           </g>
-        ))}
+        )}
         {place && (
           <g ref={startRef}>
             <circle className="start" r="7" />

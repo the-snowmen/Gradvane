@@ -1,5 +1,5 @@
 /** How large the mark of a school without pay is, beside dots of a size. */
-const small = (r: number): number => Math.max(2.5, r * 0.44)
+export const small = (r: number): number => Math.max(2.5, r * 0.44)
 
 /** The mark of a school, the same on the map, in the list and in the key. A part of an SVG. */
 export function Dot({ step, r = 8, on = false, x = 0, y = 0 }: {

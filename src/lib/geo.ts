@@ -73,59 +73,76 @@ export function labelSpot(at: [number, number], width: number, dots: readonly [n
  * Moves points that are closer than `gap` apart, so each can be seen and pressed.
  * `fixed`, if there is one, stays where it is and pushes the others away. No point moves
  * farther than `most`, so a crowded city stays in its place. Points are looked up in a grid
- * of cells `gap` wide, so a thousand points take milliseconds.
+ * of cells `gap` wide, so a thousand points take milliseconds. It runs when a zoom of the map
+ * ends, so the points are kept in typed arrays and nothing is made anew for each point.
  */
 export function spread(points: readonly [number, number][], fixed: [number, number] | null, gap: number, most = gap * 2): [number, number][] {
-  const out = points.map(([x, y]): [number, number] => [x, y])
-  const push = (point: [number, number], dx: number, dy: number, i: number): void => {
-    const [x, y] = [point[0] + dx - points[i][0], point[1] + dy - points[i][1]]
-    const far = Math.hypot(x, y)
+  const n = points.length
+  // Where each point starts, where it is now, and where it was at the start of a round.
+  const [fromX, fromY, x, y, beforeX, beforeY] = Array.from({ length: 6 }, () => new Float64Array(n))
+  points.forEach(([px, py], i) => {
+    fromX[i] = x[i] = px
+    fromY[i] = y[i] = py
+  })
+  const push = (i: number, dx: number, dy: number): void => {
+    const [ox, oy] = [x[i] + dx - fromX[i], y[i] + dy - fromY[i]]
+    const far = Math.hypot(ox, oy)
     const keep = far > most ? most / far : 1
-    point[0] = points[i][0] + x * keep
-    point[1] = points[i][1] + y * keep
+    x[i] = fromX[i] + ox * keep
+    y[i] = fromY[i] + oy * keep
   }
   // Cells of a grid `gap` wide, as one number: a pair closer than `gap` is in cells side by side.
-  const key = (x: number, y: number): number => Math.floor(x / gap) * 65_536 + Math.floor(y / gap)
-  const grid = new Map<number, number[]>()
+  const key = (px: number, py: number): number => Math.floor(px / gap) * 65_536 + Math.floor(py / gap)
+  // Each cell holds the last point put in it, and each point the one put in before it.
+  const first = new Map<number, number>()
+  const after = new Int32Array(n)
+  const near = new Int32Array(n)
   for (let round = 0; round < 60; round++) {
     // Where each point is at the start of the round. A pair that comes close during it is
     // found in the next one, and a round that moves nothing had an exact grid.
-    grid.clear()
-    out.forEach(([x, y], i) => {
-      const found = grid.get(key(x, y))
-      if (found) found.push(i)
-      else grid.set(key(x, y), [i])
-    })
-    const before = out.map(([x, y]) => [x, y])
-    for (let i = 0; i < out.length; i++) {
-      const at = key(out[i][0], out[i][1])
-      const near: number[] = []
-      for (const dx of [-65_536, 0, 65_536]) for (const dy of [-1, 0, 1]) for (const j of grid.get(at + dx + dy) ?? []) if (j < i) near.push(j)
-      near.sort((a, b) => a - b)
-      for (const j of near) {
-        let dx = out[i][0] - out[j][0]
-        let dy = out[i][1] - out[j][1]
+    first.clear()
+    for (let i = 0; i < n; i++) {
+      beforeX[i] = x[i]
+      beforeY[i] = y[i]
+      const cell = key(x[i], y[i])
+      after[i] = first.get(cell) ?? -1
+      first.set(cell, i)
+    }
+    for (let i = 0; i < n; i++) {
+      const at = key(x[i], y[i])
+      let found = 0
+      for (const across of [-65_536, 0, 65_536]) {
+        for (let down = -1; down <= 1; down++) {
+          for (let j = first.get(at + across + down) ?? -1; j !== -1; j = after[j]) if (j < i) near[found++] = j
+        }
+      }
+      // The points before this one, in their order, as the pairs were always taken.
+      const before = near.subarray(0, found).sort()
+      for (const j of before) {
+        let dx = x[i] - x[j]
+        let dy = y[i] - y[j]
         if (Math.abs(dx) >= gap || Math.abs(dy) >= gap) continue
         let d = Math.hypot(dx, dy)
         if (d >= gap - 0.01) continue
         // Two points in one spot have no direction of their own, so each pair gets one.
         if (d < 0.1) [dx, dy, d] = [Math.cos(i * 2.4), Math.sin(i * 2.4), 1]
         const m = (gap - Math.min(d, gap)) / 2 + (d === 1 ? 0.5 : 0)
-        push(out[i], (dx / d) * m, (dy / d) * m, i)
-        push(out[j], (-dx / d) * m, (-dy / d) * m, j)
+        push(i, (dx / d) * m, (dy / d) * m)
+        push(j, (-dx / d) * m, (-dy / d) * m)
       }
       if (!fixed) continue
-      const dx = out[i][0] - fixed[0]
-      const dy = out[i][1] - fixed[1]
+      const dx = x[i] - fixed[0]
+      const dy = y[i] - fixed[1]
       const d = Math.hypot(dx, dy)
       if (d < gap + 2.99) {
         const m = gap + 3 - d
-        push(out[i], d < 0.1 ? m : (dx / d) * m, d < 0.1 ? 0 : (dy / d) * m, i)
+        push(i, d < 0.1 ? m : (dx / d) * m, d < 0.1 ? 0 : (dy / d) * m)
       }
     }
     // Points held back at the farthest they may go no longer count as moving.
-    const moved = out.some(([x, y], i) => Math.abs(x - before[i][0]) + Math.abs(y - before[i][1]) > 0.02)
+    let moved = false
+    for (let i = 0; i < n && !moved; i++) moved = Math.abs(x[i] - beforeX[i]) + Math.abs(y[i] - beforeY[i]) > 0.02
     if (!moved) break
   }
-  return out
+  return Array.from({ length: n }, (_, i): [number, number] => [x[i], y[i]])
 }

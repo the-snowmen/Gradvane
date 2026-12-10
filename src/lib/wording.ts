@@ -4,10 +4,18 @@ import type { AdmissionGroup, Campus, Cost, Major, Program, School, UsWork, Work
 import type { Last } from './order'
 import { dollars, hundreds, money } from './pay'
 import { hasFigure, shortName, withPay, type Near } from './programs'
-import type { Measure } from './spread'
 import { lowerFirst } from './words'
 
 const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six']
+
+/** The source of the pay figures, as the notes and the map's credit name it. */
+export const SCORECARD = 'College Scorecard, October 2026'
+
+/** A figure with a few words beside it, as the panel shows counts: "13 · schools teach it". */
+export interface Stat {
+  value: string
+  label: string
+}
 const ORDER = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth']
 
 /**
@@ -15,40 +23,36 @@ const ORDER = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth']
  * a count is rounded and called "about": 145 is "about 150 graduates".
  */
 export function aboutCount(counted: number): string {
-  const rounded = counted >= 1000 ? Math.round(counted / 100) * 100 : counted >= 100 ? Math.round(counted / 10) * 10 : counted
+  const rounded = roundCount(counted)
   return `about ${rounded.toLocaleString('en-US')} ${rounded === 1 ? 'graduate' : 'graduates'}`
 }
+
+const roundCount = (counted: number): number => (counted >= 1000 ? Math.round(counted / 100) * 100 : counted >= 100 ? Math.round(counted / 10) * 10 : counted)
 
 /** How many graduates a school's pay is for. Null when it shows no pay. */
 export const countedLine = ({ counted, year4 }: Pick<Program, 'counted' | 'year4'>): string | null =>
   counted !== null && year4 !== null ? `Pay is for ${aboutCount(counted)}` : null
 
-/**
- * "13 schools have data for it. 12 show earnings, for about 960 graduates." `where` is "within 100 miles" or "in Wisconsin", or
- * empty where the fields beside it say it.
- */
-export function countLine(near: readonly Near[], where: string): string {
-  if (near.length === 0) return `**No school** ${where || 'here'} has data for it.`
-  if (where) where = ` ${where}`
+/** The counts over the list: "13 · schools teach it", "12 · show pay", "About 550 · graduates". No graduates when none show pay. */
+export function countStats(near: readonly Near[]): Stat[] {
   const paid = withPay(near)
   // The graduates behind the figures that are shown, all schools together.
   const counted = near.reduce((sum, program) => sum + (program.year4 === null ? 0 : (program.counted ?? 0)), 0)
-  const people = counted > 0 ? `, for ${aboutCount(counted)}` : ''
-  if (near.length === 1) return `**1 school**${where} has data for it. It ${paid ? 'shows' : 'does not show'} earnings${people}.`
-  const shown = paid === near.length ? 'All show' : paid === 0 ? 'None show' : paid === 1 ? '1 shows' : `${paid} show`
-  return `**${near.length} schools**${where} have data for it. ${shown} earnings${people}.`
+  const stats: Stat[] = [
+    { value: near.length.toLocaleString('en-US'), label: near.length === 1 ? 'school teaches it' : 'schools teach it' },
+    { value: paid.toLocaleString('en-US'), label: paid === 1 ? 'shows pay' : 'show pay' },
+  ]
+  if (counted > 0) stats.push({ value: `About ${roundCount(counted).toLocaleString('en-US')}`, label: roundCount(counted) === 1 ? 'graduate' : 'graduates' })
+  return stats
 }
 
-/**
- * The same line for the list of all majors: "37 schools within 100 miles. 35 have a major with earnings to compare."
- * `where` is "within 100 miles", "in Wisconsin" or "in the US".
- */
-export function allCountLine(near: readonly Pick<School, 'compared'>[], where: string): string {
-  if (near.length === 0) return `**No school** ${where}.`
+/** The same for the list of all majors: "37 · schools", "35 · have a major with earnings to compare". */
+export function allCountStats(near: readonly Pick<School, 'compared'>[]): Stat[] {
   const compared = near.filter((school) => school.compared > 0).length
-  if (near.length === 1) return `**1 school** ${where}. It has ${compared ? 'a major' : 'no major'} with earnings to compare.`
-  const have = compared === near.length ? 'All have' : compared === 0 ? 'None has' : compared === 1 ? '1 has' : `${compared.toLocaleString('en-US')} have`
-  return `**${near.length.toLocaleString('en-US')} schools** ${where}. ${have} a major with earnings to compare.`
+  return [
+    { value: near.length.toLocaleString('en-US'), label: near.length === 1 ? 'school' : 'schools' },
+    { value: compared.toLocaleString('en-US'), label: `${compared === 1 ? 'has' : 'have'} a major with earnings to compare` },
+  ]
 }
 
 /** A school's count in the list of all majors, as its tip and the finder say it. */
@@ -78,12 +82,13 @@ export function coversLine(major: Major, near: readonly Near[]): string | null {
 
 export interface StateCard {
   title: string
-  /** The state's name and figure, and the figure of all states together when there is one. */
-  place: string
+  /** Who the figures are for. */
+  who: string
+  /** The state's figure, and the figure of all states together when there is one. */
   pay: string
   us: string | null
-  /** Who the figures are for, and how the state compares. */
-  who: string
+  /** How the state compares with the US, in a few words. Null when the US has no figure. */
+  compared: string | null
   /** Shown when the card is opened. */
   ranges: string
   half: string | null
@@ -101,7 +106,7 @@ const count = (people: number): string => people.toLocaleString('en-US')
 export function against(work: WorkPay, us: WorkPay): string {
   const percent = Math.round((work.median / us.median - 1) * 100)
   const clear = Math.abs(work.median - us.median) > Math.hypot(work.margin, us.margin)
-  return clear && percent !== 0 ? `About ${Math.abs(percent)}% ${percent > 0 ? 'higher' : 'lower'} than the US.` : 'No clear difference from the US.'
+  return clear && percent !== 0 ? `About ${Math.abs(percent)}% ${percent > 0 ? 'higher' : 'lower'}` : 'No clear difference'
 }
 
 /** The figure of all states together that matches a state's: of the major itself, or of the same group of majors. */
@@ -133,13 +138,12 @@ export function pricesLine(median: number, state: { name: string; prices: number
  */
 export function stateCard(major: Major, work: WorkPay, us: WorkPay | null, state: { name: string; prices: number }, area: { name: string; prices: number } | null = null): StateCard {
   const round = (pay: number): string => money(Math.round(pay / 5000) * 5000)
-  const who = work.group ? `All ${work.group} majors, not ${lowerFirst(major.name)} alone.` : `${major.name} graduates.`
   return {
-    title: `Working in ${state.name}, ages 24 to 28`,
-    place: state.name,
+    title: `Working in ${state.name}`,
+    who: `${work.group ? `All ${work.group} majors` : `${major.name} graduates`}, ages 24 to 28`,
     pay: money(work.median),
     us: us && money(us.median),
-    who: us ? `${who} ${against(work, us)}` : who,
+    compared: us && against(work, us),
     ranges: `${state.name}: median likely between ${likely(work)}, from ${count(work.people)} people.${us ? ` All US: between ${likely(us)}, from ${count(us.people)} people.` : ''}`,
     half: work.half ? `Half earn between about **${round(work.half[0])} and ${round(work.half[1])}**. A quarter earn less, and a quarter earn more.` : null,
     prices: pricesLine(work.median, state, area),
@@ -154,14 +158,27 @@ export function stateCard(major: Major, work: WorkPay, us: WorkPay | null, state
 export const noWorkLine = (major: Major, state: string, inSample: boolean): string =>
   inSample ? `Too few ${lowerFirst(major.name)} graduates in the Census sample to show pay in ${state}.` : `No pay for working in ${state} yet.`
 
-/** What the admission chart shows, in one sentence. */
-export function rateLine(counted: number, groups: readonly AdmissionGroup[]): string {
-  if (counted === 0) return 'No college with data for it shows both earnings and an admission rate.'
+/**
+ * What the admission chart shows, in three figures: typical pay where few get in, where most
+ * get in, and how many colleges count. A sentence instead when there is nothing to compare.
+ */
+export function rateSummary(counted: number, groups: readonly AdmissionGroup[]): { stats: Stat[] } | { line: string } {
+  if (counted === 0) return { line: 'No college with data for it shows both earnings and an admission rate.' }
   const [first, last] = [groups[0], groups.at(-1)]
-  if (!first || !last || first === last) return 'Too few colleges at some admission rates to compare typical pay.'
+  if (!first || !last || first === last) return { line: 'Too few colleges at some admission rates to compare typical pay.' }
   const percent = (share: number): string => `${Math.round(share * 100)}%`
-  return `Typical pay 4 years out is **${money(first.typical)}** at colleges that admit under ${percent(first.to)} of applicants, and **${money(last.typical)}** at colleges that admit ${percent(last.from)} or more.`
+  return {
+    stats: [
+      { value: money(first.typical), label: `typical pay where under ${percent(first.to)} get in` },
+      { value: money(last.typical), label: `where ${percent(last.from)} or more get in` },
+      { value: counted.toLocaleString('en-US'), label: counted === 1 ? 'college counted' : 'colleges counted' },
+    ],
+  }
 }
+
+/** What the admission view says under the chart, and what "Why" adds. */
+export const CAUSE = 'This does not show that the college is the reason.'
+export const CAUSE_WHY = 'Selective colleges enroll students with higher test scores and often more family money, and pay also depends on where graduates live.'
 
 export const rateNote = (major: Major): string =>
   `Typical is the median of the colleges’ own medians, 4 years after a bachelor’s degree, in 2024 dollars. ${major.admission.counted.toLocaleString('en-US')} of the ${major.admission.teach.toLocaleString('en-US')} colleges in the 50 states and DC with data for it are counted. The others show no earnings, share one figure between campuses, or have no admission rate.`
@@ -226,11 +243,11 @@ export function awayLine(programs: readonly { state: string }[]): string | null 
   return `${away.length} more ${away.length === 1 ? 'is' : 'are'} in ${list}.`
 }
 
-/** How many of a school's majors pay more than the US median for the major. */
-export function schoolLine(above: number, counted: number): string {
+/** How many of a school's majors pay more than the US median for the major: a figure, or a sentence for none or one. */
+export function schoolLine(above: number, counted: number): Stat | string {
   if (counted === 0) return 'No major here shows earnings and a US median to compare.'
   if (counted === 1) return `Its one major with earnings has a ${above ? 'higher' : 'lower'} median than the US median for the major, 4 years out.`
-  return `**${above} of ${counted} majors** here ${above === 1 ? 'has' : 'have'} a higher median than the US median for the major, 4 years out.`
+  return { value: `${above} of ${counted}`, label: `majors here ${above === 1 ? 'pays' : 'pay'} more than the US median for the major, 4 years out` }
 }
 
 export function schoolNote(majors: number, paid: number): string {
@@ -238,16 +255,24 @@ export function schoolNote(majors: number, paid: number): string {
   return `${majors} ${majors === 1 ? 'major' : 'majors'}. ${shown}. This does not show that the school is the reason: students differ in test scores, family money and where they go to work.`
 }
 
+/** What "About these figures" says on a school's page. */
+export const pageNotes = (majors: number, paid: number): string[] => [
+  ...FIGURES,
+  'Graduates: about how many people the pay 4 years out is for.',
+  schoolNote(majors, paid),
+  `Source: ${SCORECARD}. More on the Data page.`,
+]
+
 /** The five bands of family income the net price comes in, the lowest first. */
 export const INCOMES = ['$30,000 or less', '$30,001 to $48,000', '$48,001 to $75,000', '$75,001 to $110,000', 'Over $110,000'] as const
 
 /** What the card of a school's cost says. */
 export interface CostCard {
-  /** One, two or three figures, each with its name. */
+  /** Up to four figures, each with a short name: tuition, net price and what graduates borrowed. */
   figures: { name: string; value: string }[]
-  /** Who the figures are for, in a sentence or two. */
+  /** Who the figures are for, in a sentence or two. Behind "Details". */
   who: string
-  /** What graduates borrowed. Null when the source has no figure. */
+  /** What graduates borrowed, in a sentence. Behind "Details". Null when the source has no figure. */
   debt: string | null
   /** The net price for each band of family income, with its length as a share of the longest. A band the source holds back has no price. Empty when the source has none. */
   bands: { income: string; price: string | null; share: number }[]
@@ -263,9 +288,10 @@ export function costCard(cost: Cost | null): CostCard | null {
   if (tuition === undefined && net === undefined && debt === undefined) return null
   const figures: CostCard['figures'] = []
   // Both show when they differ. The card never guesses which one a reader pays.
-  if (inState !== undefined && outOfState !== undefined && inState !== outOfState) figures.push({ name: 'In state', value: dollars(inState) }, { name: 'Out of state', value: dollars(outOfState) })
-  else if (tuition !== undefined) figures.push({ name: 'Tuition and fees', value: dollars(tuition) })
-  if (net !== undefined) figures.push({ name: 'Net price', value: hundreds(net) })
+  if (inState !== undefined && outOfState !== undefined && inState !== outOfState) figures.push({ name: 'Tuition, in state', value: dollars(inState) }, { name: 'Tuition, out of state', value: dollars(outOfState) })
+  else if (tuition !== undefined) figures.push({ name: 'Tuition', value: dollars(tuition) })
+  if (net !== undefined) figures.push({ name: 'Net price, after grants', value: hundreds(net) })
+  if (debt !== undefined) figures.push({ name: 'Borrowed, whole degree', value: hundreds(debt) })
   const counted = cost.public ? 'in-state students' : 'students'
   const longest = Math.max(1, ...(cost.bands ?? []).map((price) => price ?? 0))
   return {
@@ -297,25 +323,36 @@ export const LAST_NOTES: Readonly<Record<Last, string | null>> = {
   tuition_out: 'Tuition and fees for a year, before aid.',
 }
 
-/** What the list's note says about the figures. */
-export const FIGURES =
-  'Pay is for one year. Median: half earn more and half earn less. For graduates with a bachelor’s degree who had federal aid, in 2024 dollars. They may work anywhere now. 1 and 4 years out are different classes, so the gap is not a raise.'
+/** What "About these figures" says of the pay figures. */
+export const FIGURES: readonly string[] = [
+  'Pay is for one year, in 2024 dollars.',
+  'A median: half earn more, half earn less.',
+  'Graduates with a bachelor’s degree who had federal aid. They may work anywhere now.',
+  '1 and 4 years out are different classes, so the gap is not a raise.',
+]
 
-/** What the note says in place of that under the list of all majors. */
-export const ALL_FIGURES =
-  'Above US median: how many of a school’s majors have a higher median pay 4 years out than the US median for the same major. Only majors that show earnings count. This does not show that the school is the reason.'
+/** What it says in place of that over the list of all majors. */
+const ALL_FIGURES: readonly string[] = [
+  'Above US median: how many of a school’s majors have a higher median pay 4 years out than the US median for the same major.',
+  'Only majors that show earnings count.',
+  'This does not show that the school is the reason.',
+]
 
 /**
- * What the chart of the spread draws: how many US schools its bars count, and which schools its dots are.
- * `listed` is null when every school is in the list, and the chart then has bars only.
+ * Every point of "About these figures" for what is shown: the figures, the state's sample when
+ * there is a card of pay in the state, what the last column shows, and where it all comes from.
  */
-export function spreadLine(measure: Measure, counted: number, listed: number | null, where: string, major: string): string {
-  const what = measure === 'year4' ? 'pay' : measure === 'year1' ? 'pay 1 year out' : 'pay and an admission rate'
-  const schools = counted === 1 ? 'The one US school that shows' : `The ${counted} US schools that show`
-  if (listed === null) return `${schools} ${what} for ${major}.`
-  const dots = listed === 0 ? `None of them is ${where}.` : listed === 1 ? `Dot: the one ${where}.` : `Dots: the ${listed} ${where}.`
-  return `Bars: ${schools[0].toLowerCase()}${schools.slice(1)} ${what}. ${dots}`
+export function figureNotes({ all, state, last }: { all: boolean; state: string | null; last: Last }): string[] {
+  return [
+    ...(all ? ALL_FIGURES : FIGURES),
+    ...(state ? [`The ${state} figure is from a Census Bureau sample of people aged 24 to 28.`] : []),
+    ...(LAST_NOTES[last] ? [LAST_NOTES[last]] : []),
+    `Source: ${SCORECARD}. More on the Data page.`,
+  ]
 }
+
+/** The chart's title: how many US schools its bars count. */
+export const spreadTitle = (counted: number): string => (counted === 1 ? 'Where the one US school is' : `How ${counted.toLocaleString('en-US')} US schools spread`)
 
 /** The name of the mark on the chart of admission rates: the school in the middle. */
 export const halfAdmitLine = (rate: number): string => `Half of schools admit under ${Math.round(rate * 100)}%`

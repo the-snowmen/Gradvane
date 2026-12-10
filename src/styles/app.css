@@ -311,11 +311,24 @@ input {
   flex-direction: column;
   gap: 10px;
   height: 100%;
-  padding: 16px 20px;
+  padding: 12px 20px 0;
+  overflow: hidden;
+}
+.panel__body > * {
+  flex: none;
+}
+.panel__scroll {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  margin: 0 -20px;
+  padding: 2px 20px 12px;
   overflow-x: hidden;
   overflow-y: auto;
 }
-.panel__body > * {
+.panel__scroll > * {
   flex: none;
 }
 .name {
@@ -339,27 +352,139 @@ input {
   color: var(--gv-ink-2);
   font: 500 var(--text-xs) / 1.3 var(--gv-sans);
 }
-.bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  font-size: var(--text-sm);
-}
-.bar p {
-  min-width: 0;
-}
 .loading {
   color: var(--gv-ink-2);
   font-size: var(--text-sm);
 }
-.foot {
+/* The tabs of the two views. */
+.tabs {
+  display: flex;
+  gap: 24px;
+  margin: 0 -20px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--gv-line);
+}
+.tab {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  margin-bottom: -1px;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--gv-ink-2);
+  font: 500 var(--text-sm) var(--gv-sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tab:hover {
+  color: var(--gv-ink);
+}
+.tab[aria-pressed='true'] {
+  border-bottom-color: var(--gv-ink);
+  color: var(--gv-ink);
+  font-weight: 600;
+}
+
+/* Figures with a few words: "13 schools teach it". */
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 22px;
+}
+.stat {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+.stat b {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.stat span {
+  color: var(--gv-ink-2);
+  font-size: var(--text-sm);
+}
+/* Figures whose words are longer stand over them. */
+.stats--rate .stat,
+.stats--cost .stat {
+  display: grid;
+  gap: 0;
+}
+.stats--rate .stat span,
+.stats--cost .stat span {
   color: var(--gv-ink-3);
   font-size: var(--text-xs);
-  line-height: 1.4;
 }
-.foot--last {
-  margin-top: auto;
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  background: var(--gv-surface);
+  color: var(--gv-ink-2);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* The last line of the panel. */
+.foot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 -20px;
+  padding: 8px 16px 8px 12px;
+  border-top: 1px solid var(--gv-line);
+}
+.foot__space {
+  flex: 1;
+}
+/* The notes on the figures, over the foot. */
+.pop {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: calc(100% + 6px);
+  z-index: 3;
+  padding: 14px 40px 14px 16px;
+  border: 1px solid var(--gv-line);
+  border-radius: var(--radius);
+  background: var(--gv-surface);
+  box-shadow: 0 6px 24px var(--shadow);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+.pop[hidden] {
+  display: none;
+}
+.pop h2 {
+  margin-bottom: 8px;
+  font: 600 var(--text-md) / 1.3 var(--gv-sans);
+}
+.pop ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--gv-ink-2);
+  list-style: disc;
+}
+.pop li .btn {
+  margin-left: 4px;
+  vertical-align: middle;
+}
+.pop__close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
 }
 .covers {
   color: var(--gv-ink-2);
@@ -379,7 +504,15 @@ input {
   background: var(--gv-surface-2);
 }
 .cause {
+  color: var(--gv-ink-2);
   font-size: var(--text-sm);
+}
+.cause .btn {
+  margin-left: 2px;
+  vertical-align: middle;
+}
+.cause__why {
+  margin-top: 4px;
 }
 .offer {
   display: flex;
@@ -545,10 +678,43 @@ input {
   justify-content: space-between;
   gap: var(--space-3);
 }
-.spread__top small {
+.spread__top h2 {
+  min-width: 0;
+  font: 600 var(--text-sm) / 1.3 var(--gv-sans);
+}
+.spread__keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
   color: var(--gv-ink-2);
   font-size: var(--text-xs);
-  line-height: 1.35;
+}
+.spread__axis {
+  margin-left: auto;
+  color: var(--gv-ink-3);
+}
+/* A swatch of the key, in words' line. */
+.ksw {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 5px;
+  vertical-align: -1px;
+}
+.ksw--bar {
+  border-radius: 2px;
+  background: var(--gv-bar);
+}
+.ksw--dot {
+  border-radius: 50%;
+  background: var(--pay-2);
+}
+.ksw--us {
+  width: 14px;
+  height: 0;
+  border-top: 1.5px dashed var(--gv-ink-2);
+  vertical-align: 3px;
 }
 .spread svg {
   display: block;
@@ -741,65 +907,68 @@ input {
 
 /* ---------- pay in the state ---------- */
 .here {
+  padding: 4px 4px 4px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--gv-surface-2);
+}
+.here__line {
+  display: flex;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 32px;
+}
+.here__line > * {
+  flex: none;
+}
+.here__who {
   display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-  gap: 0 12px;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--text-sm);
+  line-height: 1.3;
 }
-.here h2 {
-  font: 700 var(--text-sm) / 1.5 var(--gv-sans);
+.here__who b {
+  font-weight: 500;
+  white-space: nowrap;
 }
-.here small {
-  color: var(--gv-ink-2);
+.here__who span {
+  color: var(--gv-ink-3);
   font-size: var(--text-xs);
-  line-height: 1.35;
 }
 .here__figures {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  justify-content: flex-end;
-  gap: 14px;
-  color: var(--gv-ink-2);
+  gap: 4px 12px;
+  margin-left: auto;
+  color: var(--gv-ink-3);
   font-size: var(--text-xs);
   white-space: nowrap;
 }
 .here__figures b {
-  margin-left: 4px;
   color: var(--gv-ink);
   font-size: var(--text-md);
+  font-weight: 600;
 }
-.here__figures .here__state b {
-  font-size: var(--text-lg);
+.here__figures abbr {
+  text-decoration: none;
 }
-.here__more {
-  display: flex;
-  align-items: center;
-  justify-self: end;
-  gap: 5px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--gv-ink);
-  font: 600 var(--text-xs) / 1.35 var(--gv-sans);
-  white-space: nowrap;
-  cursor: pointer;
-}
-.here__more svg {
-  fill: currentColor;
-}
-.here__more:focus-visible {
-  outline: 2px solid var(--gv-ink);
-  outline-offset: 3px;
-  border-radius: var(--radius-sm);
+.here__figures .chip {
+  align-self: center;
 }
 .here__details {
   display: grid;
-  grid-column: 1 / -1;
   gap: 4px;
-  margin-top: 4px;
+  padding: 4px 8px 8px 0;
+  color: var(--gv-ink-2);
+  font-size: var(--text-xs);
+  line-height: 1.4;
 }
 .here__details[hidden] {
   display: none;
+}
+.here__details small {
+  font-size: inherit;
 }
 .here .here__half {
   color: var(--gv-ink);
@@ -879,7 +1048,7 @@ input {
   color: var(--gv-ink);
   font: 500 var(--text-sm) var(--gv-sans);
 }
-.panel__body > .rows {
+.panel__scroll > .rows {
   flex: 0 1 auto;
   min-height: 210px;
   margin: 0 -8px;
@@ -1007,7 +1176,7 @@ button.row:focus-visible {
 }
 
 /* ---------- pay by admission rate ---------- */
-.panel__body > .scatter {
+.panel__scroll > .scatter {
   position: relative;
   flex: 1 1 346px;
   min-height: 260px;
@@ -1121,11 +1290,21 @@ button.row:focus-visible {
     line-height: 1.3;
   }
   .summary b,
-  .summary span span {
+  .summary > span:first-child > span {
     display: block;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .summary > .summary__tools {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 2px;
+  }
+  .summary__tools .btn--icon {
+    width: var(--tap);
+    height: var(--tap);
   }
   .panel {
     left: 0;
@@ -1164,7 +1343,23 @@ button.row:focus-visible {
     /* Only the part of the sheet that is on the screen scrolls. */
     height: calc(88dvh - 29px - var(--sheet-ty, 0px));
     padding: 0 16px calc(16px + env(safe-area-inset-bottom));
+    overflow-x: hidden;
+    overflow-y: auto;
     overscroll-behavior: contain;
+  }
+  /* In the sheet the whole of it scrolls, not a part. */
+  .panel__scroll {
+    flex: none;
+    margin: 0 -16px;
+    padding: 2px 16px 12px;
+    overflow: visible;
+  }
+  .tabs,
+  .foot {
+    margin: 0 -16px;
+  }
+  .foot {
+    flex-wrap: wrap;
   }
   /* The header over the map says what is shown. The name is there for screen readers. */
   .name {
@@ -1174,17 +1369,14 @@ button.row:focus-visible {
     overflow: hidden;
     clip-path: inset(50%);
   }
-  .panel__body > .rows {
+  .panel__scroll > .rows {
     flex: none;
     min-height: 0;
     overflow: visible;
   }
-  .panel__body > .scatter {
+  .panel__scroll > .scatter {
     flex: none;
     height: 300px;
-  }
-  .foot--last {
-    margin-top: 0;
   }
   .tools label {
     min-height: 36px;
@@ -1254,11 +1446,6 @@ button.row:focus-visible {
 }
 
 @media (max-width: 640px) {
-  .bar {
-    flex-direction: column-reverse;
-    align-items: stretch;
-    gap: 10px;
-  }
   .seg {
     max-width: none;
   }
@@ -1274,14 +1461,14 @@ button.row:focus-visible {
   .seg button:last-child {
     flex: 1 1 0;
   }
-  /* The figures get a line of their own under the title. */
-  .here h2,
-  .here__figures {
-    grid-column: 1 / -1;
+  .here__line {
+    flex-wrap: wrap;
   }
-  .here__figures {
-    justify-content: flex-start;
-    margin: 2px 0;
+  /* The figures go on a line of their own, and the words beside them under it where it is narrow. */
+  .here__line > .here__figures {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-left: 0;
   }
 }
 
@@ -1324,33 +1511,12 @@ li.has-more {
 }
 .row__room {
   display: block;
-  height: 16px;
+  height: 30px;
 }
 .row__more {
   position: absolute;
   left: 8px;
   bottom: 5px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--gv-ink);
-  font: 600 var(--text-xs) / 1.3 var(--gv-sans);
-  cursor: pointer;
-}
-.row__more:hover {
-  text-decoration: underline;
-}
-.back {
-  align-self: flex-start;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--gv-ink);
-  font: 600 var(--text-sm) / 1.3 var(--gv-sans);
-  cursor: pointer;
-}
-.back:hover {
-  text-decoration: underline;
 }
 .page__name h2 {
   font: 600 var(--text-xl) / 1.2 var(--gv-sans);
@@ -1370,33 +1536,24 @@ li.has-more {
 }
 
 /* ---------- what a year costs at a school ---------- */
-/* The card of pay in a state, with the button on the title's line and the figures under it. */
-.here.cost h2 {
-  grid-column: auto;
+.costs {
+  display: grid;
+  gap: 8px;
+  padding: 12px 0;
+  border-top: 1px solid var(--gv-line);
+  border-bottom: 1px solid var(--gv-line);
 }
-.cost .here__figures {
-  grid-column: 1 / -1;
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  gap: 0 14px;
-  margin: 2px 0 3px;
+.costs__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
 }
-.cost > small,
-.cost > .costline {
-  grid-column: 1 / -1;
+.costs__top h3 {
+  font: 600 var(--text-sm) / 1.3 var(--gv-sans);
 }
-.cost > .costline {
-  margin-top: 4px;
-}
-.costline {
-  color: var(--gv-ink-2);
-  font-size: var(--text-sm);
-  line-height: 1.5;
-}
-.costline b {
-  color: var(--gv-ink);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+.stats--cost {
+  gap: 6px 28px;
 }
 .bands {
   display: grid;
@@ -1575,17 +1732,6 @@ li.has-more {
 }
 
 /* ---------- pages about the app ---------- */
-.linkish {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--gv-ink);
-  font: 600 var(--text-sm) var(--gv-sans);
-  cursor: pointer;
-}
-.foot .linkish {
-  font-size: var(--text-xs);
-}
 .words {
   display: flex;
   flex-direction: column;

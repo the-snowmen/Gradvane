@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { majorOf, payOf, schools, states } from '../data/files'
 import { measured, programsOf, rated, within, type Near } from './programs'
 import { ADMITS_BARS, MEASURES, MEASURE_NAMES, counts, isMeasure, middle, payBars, rowsOf, valueOf } from './spread'
-import { halfAdmitLine, spreadLine } from './wording'
+import { halfAdmitLine, spreadTitle } from './wording'
 
 const MADISON = { label: 'Madison, WI', lat: 43.0731, lon: -89.4012 }
 const all = measured(programsOf(payOf('accounting'), schools), MADISON)
@@ -68,11 +68,9 @@ describe('the chart of how schools spread', () => {
   })
 
   it('says what the bars count and which schools the dots are', () => {
-    expect(spreadLine('year4', 666, 14, 'near Madison', 'accounting')).toBe('Bars: the 666 US schools that show pay. Dots: the 14 near Madison.')
-    expect(spreadLine('year1', 494, 11, 'near Madison', 'accounting')).toBe('Bars: the 494 US schools that show pay 1 year out. Dots: the 11 near Madison.')
-    expect(spreadLine('admits', 532, 1, 'in the list', 'accounting')).toBe('Bars: the 532 US schools that show pay and an admission rate. Dot: the one in the list.')
-    expect(spreadLine('year4', 666, 0, 'near Nome', 'accounting')).toBe('Bars: the 666 US schools that show pay. None of them is near Nome.')
-    expect(spreadLine('year4', 666, null, '', 'accounting')).toBe('The 666 US schools that show pay for accounting.')
+    expect(spreadTitle(666)).toBe('How 666 US schools spread')
+    expect(spreadTitle(1_234)).toBe('How 1,234 US schools spread')
+    expect(spreadTitle(1)).toBe('Where the one US school is')
     expect(halfAdmitLine(0.7891)).toBe('Half of schools admit under 79%')
     expect(having(near, 'year4')).toHaveLength(14)
   })

@@ -26,8 +26,10 @@ interface Props {
   listed: readonly Near[] | null
   /** The major's US median for the measure. Null for the admission rate, which has none: the school in the middle is marked. */
   us: number | null
-  /** What the bars count and which schools the dots are. */
-  caption: string
+  /** What the bars count: "How 666 US schools spread". */
+  title: string
+  /** Which schools the dots are, for the key: "Near La Crosse". */
+  dotsName: string
   /** The school the pointer is on, or the one that is pressed. */
   shown: string | null
   onSelect: (id: string) => void
@@ -35,7 +37,7 @@ interface Props {
 }
 
 /** How the schools of a major spread: a bar for each range of pay or of admission rate, and a dot for each school in the list. */
-export function SpreadChart({ measure, onMeasure, all, counted, listed, us, caption, shown, onSelect, onPoint }: Props) {
+export function SpreadChart({ measure, onMeasure, all, counted, listed, us, title, dotsName, shown, onSelect, onPoint }: Props) {
   const boxRef = useRef<HTMLDivElement>(null)
   const { width } = useSize(boxRef)
 
@@ -73,11 +75,12 @@ export function SpreadChart({ measure, onMeasure, all, counted, listed, us, capt
   const named = on ? { x: on.x, text: `${shortName(on.program.name)} ${say(on.value)}` } : alone && aloneValue !== null ? { x: x(aloneValue), text: `${shortName(alone.name)} ${say(aloneValue)}` } : null
   const side = (at: number): 'start' | 'middle' | 'end' => (at < EDGE ? 'start' : at > width - EDGE ? 'end' : 'middle')
   const markRight = mark !== null && x(mark) > width / 2
+  const axisName = pay ? `Median pay ${MEASURE_NAMES[measure]} at each school` : 'Share of applicants admitted'
 
   return (
     <div className="spread">
       <div className="spread__top">
-        <small>{caption}</small>
+        <h2>{title}</h2>
         <div className="seg seg--small" role="group" aria-label="What the chart measures">
           {MEASURES.map((choice) => (
             <button key={choice} type="button" aria-pressed={choice === measure} onClick={() => onMeasure(choice)}>
@@ -86,9 +89,28 @@ export function SpreadChart({ measure, onMeasure, all, counted, listed, us, capt
           ))}
         </div>
       </div>
+      <p className="spread__keys">
+        <span>
+          <i className="ksw ksw--bar" />
+          US schools
+        </span>
+        {listed && (
+          <span>
+            <i className="ksw ksw--dot" />
+            {dotsName}
+          </span>
+        )}
+        {pay && (
+          <span>
+            <i className="ksw ksw--us" />
+            All schools
+          </span>
+        )}
+        <span className="spread__axis">{axisName}</span>
+      </p>
       <div ref={boxRef}>
         {scale && width > 0 && (
-          <svg width={width} height={under + 16} role="img" aria-label={`${caption} By ${pay ? `median pay ${MEASURE_NAMES[measure]}` : 'the share of applicants admitted'}.`}>
+          <svg width={width} height={under + 16} role="img" aria-label={`${title}, by ${axisName.toLowerCase()}.${listed ? ` Dots: ${listed.length} ${dotsName.toLowerCase()}.` : ''}`}>
             {bars.map((count, i) => count > 0 && <rect key={i} className="across" x={i * wide + 1} width={Math.max(1, wide - 2)} y={base - (count / most) * TALL} height={(count / most) * TALL} />)}
             <line className="spread__base" x1="0" x2={width} y1={base} y2={base} />
             {mark !== null && (

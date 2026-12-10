@@ -7,6 +7,7 @@ import { dollars, hundreds, listScale, money, shortMoney, stepOf, type Scale } f
 import { hasFigure, shortName, type Near } from '../lib/programs'
 import { aboutCount, aboveLine, campusLine, milesText } from '../lib/wording'
 import { Dot } from './Dot'
+import { Icon } from './Icon'
 import { Menu } from './Menu'
 
 const PAD = 10
@@ -387,8 +388,9 @@ const Row = memo(function Row({ program, all, most, step, last, scale, width, us
         {!narrow && (figure === null ? <span className="num dim">–</span> : <span className="num">{figure}</span>)}
       </button>
       {on && (
-        <button type="button" className="row__more" onClick={() => onPage(id)}>
-          All {program.majors} majors here ›
+        <button type="button" className="btn btn--small row__more" onClick={() => onPage(id)}>
+          All {program.majors} majors here
+          <Icon name="right" size={14} />
         </button>
       )}
     </li>

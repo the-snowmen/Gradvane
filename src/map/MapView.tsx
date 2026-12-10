@@ -10,6 +10,7 @@ import { townOf } from '../lib/placeSearch'
 import { hasFigure, type Near } from '../lib/programs'
 import type { Theme } from '../lib/theme'
 import { prefersReducedMotion, useMediaQuery } from '../lib/useMediaQuery'
+import { SCORECARD } from '../lib/wording'
 import { Dot } from '../ui/Dot'
 import { SchoolTip } from '../ui/SchoolTip'
 import { MapTip, markTipSeen, tipSeen } from './MapTip'
@@ -20,7 +21,7 @@ import { DOTS, NO_DOTS, createMapStyle, townFilters } from './style'
 // Naming the file makes Vite ship it and hand back where it ended up.
 setWorkerUrl(workerUrl)
 
-const CREDIT = 'Data: College Scorecard, October 2026; Census Bureau; Bureau of Economic Analysis'
+const CREDIT = `Data: ${SCORECARD}; Census Bureau; Bureau of Economic Analysis`
 
 /** Parts of the map the panel, the key or the phone's header covers, in pixels. */
 export interface Inset {

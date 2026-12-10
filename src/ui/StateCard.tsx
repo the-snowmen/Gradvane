@@ -2,6 +2,7 @@ import { useId } from 'react'
 
 import type { Areas, Major, States, WorkPay } from '../data/types'
 import { stateCard } from '../lib/wording'
+import { Icon } from './Icon'
 import { Rich } from './Rich'
 
 interface Props {
@@ -10,6 +11,8 @@ interface Props {
   /** The same people in all states together. Null when there is no such figure. */
   us: WorkPay | null
   state: States['states'][string]
+  /** The state's two letters, beside its figure. */
+  code: string
   /** The metro area of the place. Null when it is in none. */
   area: Areas['areas'][string] | null
   open: boolean
@@ -18,31 +21,34 @@ interface Props {
 
 /**
  * Pay of young graduates who work in the state a search starts from, beside the US figure
- * for the same people. Short, so the list keeps its room: the rest opens on a press.
+ * for the same people. One line, so the list keeps its room: the rest opens on a press.
  */
-export function StateCard({ major, work, us, state, area, open, onOpen }: Props) {
+export function StateCard({ major, work, us, state, code, area, open, onOpen }: Props) {
   const card = stateCard(major, work, us, state, area)
   const details = useId()
   return (
-    <section className="card here" aria-label={card.title}>
-      <h2>{card.title}</h2>
-      <p className="here__figures">
-        <span className="here__state">
-          {card.place} <b>{card.pay}</b>
-        </span>
-        {card.us && (
+    <section className="here" aria-label={card.title}>
+      <div className="here__line">
+        <p className="here__who">
+          <b>{card.title}</b>
+          <span>{card.who}</span>
+        </p>
+        <p className="here__figures">
           <span>
-            All US <b>{card.us}</b>
+            <b>{card.pay}</b> <abbr title={state.name}>{code}</abbr>
           </span>
-        )}
-      </p>
-      <small>{card.who}</small>
-      <button type="button" className="here__more" aria-expanded={open} aria-controls={details} onClick={() => onOpen(!open)}>
-        {open ? 'Hide details' : 'Details'}
-        <svg width="7" height="6" viewBox="0 0 7 6" aria-hidden="true">
-          <path d={open ? 'M3.5 0 7 6H0Z' : 'M3.5 6 0 0h7Z'} />
-        </svg>
-      </button>
+          {card.us && (
+            <span>
+              <b>{card.us}</b> US
+            </span>
+          )}
+          {card.compared && <span className="chip">{card.compared}</span>}
+        </p>
+        <button type="button" className="btn btn--quiet btn--small" aria-expanded={open} aria-controls={details} onClick={() => onOpen(!open)}>
+          {open ? 'Hide details' : 'Details'}
+          <Icon name={open ? 'up' : 'down'} size={14} />
+        </button>
+      </div>
       <div id={details} className="here__details" hidden={!open}>
         <small>{card.ranges}</small>
         {card.half && (

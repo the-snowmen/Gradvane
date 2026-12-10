@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import { loadTowns, loadZips, type Base, type Zip } from '../data/load'
 import type { Major, Place, Town } from '../data/types'
@@ -12,21 +12,14 @@ import { Picker } from './Picker'
 /** More than this is scrolling, not choosing. Typing narrows the list. */
 const MOST = 60
 
+/** A major in the menu, in two lines: its name, then its family and how many schools show pay. */
 function MajorChoice({ major, typed }: { major: Major; typed: string }) {
   const pay = major.with_pay === 0 ? 'No school shows pay' : major.with_pay === 1 ? '1 school shows pay' : `${major.with_pay} schools show pay`
   return (
     <>
       <b>{major.name}</b>
-      <small>{pay}</small>
-      <small className="found__more">
-        {major.codes.length > 1 ? 'Federal names: ' : 'Federal name: '}
-        {major.codes.map(([code, name], i) => (
-          <Fragment key={code}>
-            {i > 0 && '; '}
-            <Marked text={name} typed={typed} />
-          </Fragment>
-        ))}
-        . Family: <Marked text={major.family} typed={typed} />
+      <small>
+        <Marked text={major.family} typed={typed} /> · {pay}
       </small>
     </>
   )
@@ -80,7 +73,7 @@ export function Fields({ base, major, from, miles, onMajor, onFrom, onMiles, onO
             ? 'No major has a name like that. Try one word of it.'
             : majorText === name
               ? 'Type to find another major, or clear the field to see them all.'
-              : `Search by the everyday name, the name the government uses, or its family.${majors.length > MOST ? ` ${majors.length - MOST} more majors are not listed here.` : ''}`
+              : `Everyday name, federal name, or family.${majors.length > MOST ? ` ${majors.length - MOST} more majors are not listed here.` : ''}`
         }
         onType={setMajorText}
         onPick={onMajor}

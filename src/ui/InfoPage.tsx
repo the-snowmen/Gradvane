@@ -1,5 +1,8 @@
 import { Fragment, useEffect, useId, useState, type ReactNode } from 'react'
 
+import { BackButton } from './BackButton'
+import { Icon } from './Icon'
+
 import { DOWNLOADS, loadDownloads } from '../data/load'
 import type { DownloadTable, Downloads } from '../data/types'
 import { releaseDay, sizeText } from '../lib/csv'
@@ -18,19 +21,6 @@ const Out = ({ href, children }: { href: string; children: ReactNode }) => (
     {children}
   </a>
 )
-
-/** Links to the pages about the app, without the one that is open. */
-export function InfoLinks({ on, onGo }: { on?: Info; onGo: (page: Info) => void }) {
-  const others = (Object.keys(INFO) as Info[]).filter((page) => page !== on)
-  return others.map((page, i) => (
-    <Fragment key={page}>
-      {i > 0 && ' · '}
-      <button type="button" className="linkish" onClick={() => onGo(page)}>
-        {INFO[page]}
-      </button>
-    </Fragment>
-  ))
-}
 
 function About() {
   return (
@@ -162,11 +152,11 @@ function Credits({ onGo }: { onGo: (page: Info) => void }) {
     <>
       <h3>Data</h3>
       <p>
-        The sources, their releases and their terms are on the{' '}
-        <button type="button" className="linkish" onClick={() => onGo('data')}>
-          Data
-        </button>{' '}
-        page.
+        The sources, their releases and their terms are on the Data page.{' '}
+        <button type="button" className="btn btn--small" onClick={() => onGo('data')}>
+          Data page
+          <Icon name="right" size={14} />
+        </button>
       </p>
       <h3>Map</h3>
       <p>MapLibre GL draws the map. The tiles are from OpenFreeMap, in the OpenMapTiles format, with data from OpenStreetMap.</p>
@@ -190,7 +180,7 @@ function Credits({ onGo }: { onGo: (page: Info) => void }) {
 
 interface Props {
   page: Info
-  /** What the link back names: the major whose list it returns to. */
+  /** What the button back names: the list or the school it returns to. */
   back: string
   onBack: () => void
   onGo: (page: Info) => void
@@ -199,16 +189,13 @@ interface Props {
 export function InfoPage({ page, back, onBack, onGo }: Props) {
   return (
     <>
-      <button type="button" className="back" onClick={onBack}>
-        ‹ Back to {back}
-      </button>
+      <BackButton to={back} onBack={onBack} />
       <div className="page__name">
         <h2>{TITLES[page]}</h2>
       </div>
-      <div className="words">{page === 'about' ? <About /> : page === 'data' ? <Data /> : <Credits onGo={onGo} />}</div>
-      <p className="foot foot--last">
-        <InfoLinks on={page} onGo={onGo} />
-      </p>
+      <div className="panel__scroll">
+        <div className="words">{page === 'about' ? <About /> : page === 'data' ? <Data /> : <Credits onGo={onGo} />}</div>
+      </div>
     </>
   )
 }

@@ -8,7 +8,7 @@ import { allCsv, listFileName } from './csv'
 import { HIGHEST_PAY, LAST, LAST_FOR_ALL, MOST_ABOVE, inOrder, lastFor, menuOrders, orderFor, orderKey, orderName } from './order'
 import { ALL_MAJORS, everySchool, hasFigure, measured, within, type Near } from './programs'
 import { readState, writeState } from './urlState'
-import { aboveLine, allCountLine, campusLine } from './wording'
+import { aboveLine, allCountStats, campusLine } from './wording'
 
 const MADISON = { label: 'Madison, WI', lat: 43.0731, lon: -89.4012 }
 const near = within(measured(everySchool(schools, costs), MADISON), 100)
@@ -74,14 +74,12 @@ describe('all majors', () => {
   })
 
   it('says how many schools there are and how many can be compared', () => {
-    expect(allCountLine(near, 'within 100 miles')).toBe('**37 schools** within 100 miles. 35 have a major with earnings to compare.')
-    expect(allCountLine(everySchool(schools), 'in the US')).toBe('**2,142 schools** in the US. 1,755 have a major with earnings to compare.')
-    expect(allCountLine([], 'within 25 miles')).toBe('**No school** within 25 miles.')
-    expect(allCountLine([madison], 'in Wisconsin within 25 miles')).toBe('**1 school** in Wisconsin within 25 miles. It has a major with earnings to compare.')
-    expect(allCountLine([{ compared: 0 }], 'within 25 miles')).toBe('**1 school** within 25 miles. It has no major with earnings to compare.')
-    expect(allCountLine([{ compared: 3 }, { compared: 1 }], 'within 25 miles')).toBe('**2 schools** within 25 miles. All have a major with earnings to compare.')
-    expect(allCountLine([{ compared: 0 }, { compared: 1 }], 'within 25 miles')).toBe('**2 schools** within 25 miles. 1 has a major with earnings to compare.')
-    expect(allCountLine([{ compared: 0 }, { compared: 0 }], 'within 25 miles')).toBe('**2 schools** within 25 miles. None has a major with earnings to compare.')
+    const said = (schools: readonly { compared: number }[]) => allCountStats(schools).map((stat) => `${stat.value} ${stat.label}`)
+    expect(said(near)).toEqual(['37 schools', '35 have a major with earnings to compare'])
+    expect(said(everySchool(schools))).toEqual(['2,142 schools', '1,755 have a major with earnings to compare'])
+    expect(said([])).toEqual(['0 schools', '0 have a major with earnings to compare'])
+    expect(said([madison])).toEqual(['1 school', '1 has a major with earnings to compare'])
+    expect(said([{ compared: 0 }, { compared: 1 }])).toEqual(['2 schools', '1 has a major with earnings to compare'])
   })
 
   it('says a school’s count in words, and that it covers several campuses', () => {

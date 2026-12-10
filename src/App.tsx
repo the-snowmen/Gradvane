@@ -7,38 +7,33 @@ import { US48, circle } from './lib/geo'
 import { inOrder, lastFor, menuOrders, orderFor, orderFrom, orderKey, orderName } from './lib/order'
 import { areaOf, stateOf, townOf } from './lib/placeSearch'
 import { saveText } from './lib/save'
-import { lowerFirst } from './lib/words'
 import { ALL_MAJORS, WHOLE_US, everySchool, hasFigure, longerDistance, measured, programsOf, rated, shortName, within, type Near } from './lib/programs'
-import { useTheme, type ThemeChoice } from './lib/theme'
+import { useTheme } from './lib/theme'
 import { START, hides, isWhole, readState, writeState, type AppState } from './lib/urlState'
 import { NARROW_QUERY, SHEET_QUERY, useMediaQuery } from './lib/useMediaQuery'
 import { sheetVisible, useSheetDrag } from './lib/useSheetDrag'
 import { useSize } from './lib/useSize'
 import { valueOf } from './lib/spread'
-import { ALL_FIGURES, AWAY, FIGURES, LAST_NOTES, acrossLine, allCountLine, awayLine, countLine, coversLine, noWorkLine, offerLine, rateLine, rateNote, spreadLine, usFigure } from './lib/wording'
+import { AWAY, CAUSE, CAUSE_WHY, SCORECARD, acrossLine, allCountStats, awayLine, countStats, coversLine, figureNotes, noWorkLine, offerLine, rateNote, rateSummary, spreadTitle, usFigure } from './lib/wording'
 import { MapView, type Inset } from './map/MapView'
 import { ALL_NAME, Fields } from './ui/Fields'
 import { Finder } from './ui/Finder'
 import { Icon } from './ui/Icon'
-import { InfoLinks, InfoPage, isInfo, type Info } from './ui/InfoPage'
+import { InfoPage, isInfo, type Info } from './ui/InfoPage'
 import { CountKey, PayKey } from './ui/Key'
-import { Menu } from './ui/Menu'
+import { PanelFoot } from './ui/PanelFoot'
+import { PageTools, PanelHead } from './ui/PanelHead'
 import { RateChart } from './ui/RateChart'
 import { SpreadChart } from './ui/SpreadChart'
 import { Rich } from './ui/Rich'
 import { SchoolList } from './ui/SchoolList'
 import { SchoolPage } from './ui/SchoolPage'
 import { StateCard } from './ui/StateCard'
+import { Stats } from './ui/Stats'
 
 /** The height of the key over the map, with the gap above it. */
 const KEY = 64
 const NOTHING: readonly Near[] = []
-/** The theme menu's choices, in its order. */
-const THEMES = [
-  ['auto', 'Match this device', 'monitor'],
-  ['light', 'Light', 'sun'],
-  ['dark', 'Dark', 'moon'],
-] as const satisfies readonly (readonly [ThemeChoice, string, 'monitor' | 'sun' | 'moon'])[]
 
 export function App() {
   const { theme, choice: themeChoice, choose: chooseTheme } = useTheme()
@@ -193,7 +188,6 @@ export function App() {
     },
     [state.view, change],
   )
-  const infoLinks = <InfoLinks onGo={openInfo} />
   const select = useCallback((id: string) => setState((now) => ({ ...now, school: now.school === id ? null : id })), [])
   const openPage = useCallback((id: string) => setState((now) => ({ ...now, view: 'school', school: id })), [])
   /** A new place, or none: a place from the whole US starts at 100 miles. */
@@ -284,37 +278,13 @@ export function App() {
     />
   )
 
-  const themeMenu = (
-    <Menu
-      buttonClass="btn btn--icon btn--quiet"
-      name="Theme"
-      menuName="Theme"
-      heading="Theme"
-      choices={THEMES.map(([key, label, icon]) => ({ key, label, icon, checked: key === themeChoice, onPick: () => chooseTheme(key) }))}
-    >
-      <Icon name="theme" />
-    </Menu>
-  )
-  const name = (
-    <div className="name">
-      <h1>Gradvane</h1>
-      <span>College earnings by major</span>
-      <span className="name__tools">
-        {!sheetLayout && (
-          <button type="button" className="btn btn--icon btn--quiet" ref={foldRef} aria-label="Hide the panel" title="Hide the panel" onClick={() => setFolded(true)}>
-            <Icon name="panel" />
-          </button>
-        )}
-        {themeMenu}
-      </span>
-    </div>
-  )
-  const views = (
-    <div className="seg" role="group" aria-label="View">
-      <button type="button" aria-pressed={state.view === 'near'} onClick={() => change({ view: 'near' })}>
+  const head = <PanelHead theme={themeChoice} onTheme={chooseTheme} onInfo={openInfo} tools={!sheetLayout} onHide={() => setFolded(true)} hideRef={foldRef} />
+  const tabs = !allMajors && (
+    <div className="tabs" role="group" aria-label="View">
+      <button type="button" className="tab" aria-pressed={state.view === 'near'} onClick={() => change({ view: 'near' })}>
         {whole ? 'Whole US' : `Near ${town}`}
       </button>
-      <button type="button" aria-pressed={state.view === 'rate'} onClick={() => change({ view: 'rate' })}>
+      <button type="button" className="tab" aria-pressed={state.view === 'rate'} onClick={() => change({ view: 'rate' })}>
         By admission rate
       </button>
     </div>
@@ -327,10 +297,19 @@ export function App() {
     ) : page ? null : (
       <CountKey near={schools} title={whole ? 'Schools in the whole US' : `Schools within ${miles} miles of ${town}`} note={away} over={over} />
     )
-  const what = major ? lowerFirst(major.name) : 'all majors'
+  // What the button back from a page names: the list it returns to.
+  const listName = `${major?.name ?? ALL_NAME}${whole ? ', whole US' : ` near ${town}`}`
+  const download =
+    listed.length > 0
+      ? () => saveText(listFileName(major ?? { name: ALL_NAME }, [focusName, where].filter(Boolean).join(' ')), major ? listCsv(listed, major, last) : allCsv(listed, last))
+      : null
+  // The admission view says it on the chart, so a notes' first points are of its own.
+  const notes = rate && major ? [rateNote(major), `Source: ${SCORECARD}. More on the Data page.`] : figureNotes({ all: allMajors, state: work ? stateName : null, last })
+  const [why, setWhy] = useState(false)
 
   const nearView = base && (major || allMajors) && (
     <>
+      <Stats stats={allMajors ? allCountStats(near) : countStats(near)} testId="count" />
       {major && coversLine(major, near) && (
         <p className="covers">
           <Rich text={coversLine(major, near)!} />
@@ -339,7 +318,7 @@ export function App() {
       {sheetLayout && !from && (
         <div className="card offer">
           <span>Add a town to see only the schools near it.</span>
-          <button type="button" className="button" onClick={() => changeRef.current?.showModal()}>
+          <button type="button" className="btn" onClick={() => changeRef.current?.showModal()}>
             Add a town
           </button>
         </div>
@@ -347,13 +326,22 @@ export function App() {
       {offer && (
         <div className="card offer">
           <span>{offerLine(offer)}</span>
-          <button type="button" className="button" onClick={() => change({ miles: offer.miles })}>
+          <button type="button" className="btn" onClick={() => change({ miles: offer.miles })}>
             Go to {offer.miles} miles
           </button>
         </div>
       )}
       {major && work && beside && from && (
-        <StateCard major={major} work={work} us={usFigure(major, work, beside.us)} state={base.states.states[stateCode]} area={areaOf(from, beside.areas)} open={details} onOpen={setDetails} />
+        <StateCard
+          major={major}
+          work={work}
+          us={usFigure(major, work, beside.us)}
+          state={base.states.states[stateCode]}
+          code={stateCode}
+          area={areaOf(from, beside.areas)}
+          open={details}
+          onOpen={setDetails}
+        />
       )}
       {major && !work && !whole && from && <p className="covers no-work">{noWorkLine(major, stateName, hasWork)}</p>}
       {major?.across && whole && !focus && (
@@ -369,7 +357,8 @@ export function App() {
           counted={counted}
           listed={dotted}
           us={state.spread === 'admits' ? null : major.us[state.spread]}
-          caption={spreadLine(state.spread, counted.length, dotted && dotted.length, focus ? 'in the list' : `near ${town}`, what)}
+          title={spreadTitle(counted.length)}
+          dotsName={focus ? 'In the list' : `Near ${town}`}
           shown={pointed ?? state.school}
           onSelect={select}
           onPoint={setPointed}
@@ -448,32 +437,19 @@ export function App() {
           onPage={openPage}
         />
       )}
-      <p className="foot foot--last">
-        {allMajors ? ALL_FIGURES : FIGURES}
-        {work && ` ${stateCode} is from a Census Bureau sample.`}
-        {LAST_NOTES[last] && ` ${LAST_NOTES[last]}`}{' '}
-        {listed.length > 0 && (
-          <>
-            <button
-              type="button"
-              className="linkish"
-              onClick={() => saveText(listFileName(major ?? { name: ALL_NAME }, [focusName, where].filter(Boolean).join(' ')), major ? listCsv(listed, major, last) : allCsv(listed, last))}
-            >
-              Download this list (CSV)
-            </button>
-            {' · '}
-          </>
-        )}
-        {infoLinks}
-      </p>
     </>
   )
 
-  const rateView = major && (
+  const summary = major && rateSummary(colleges.length, major.admission.groups)
+  const rateView = major && summary && (
     <>
-      <p className="say">
-        <Rich text={rateLine(colleges.length, major.admission.groups)} />
-      </p>
+      {'stats' in summary ? (
+        <Stats stats={summary.stats} className="stats--rate" testId="count" />
+      ) : (
+        <p className="say" role="status" data-testid="count">
+          {summary.line}
+        </p>
+      )}
       {colleges.length > 0 && (
         <RateChart
           colleges={colleges}
@@ -489,14 +465,17 @@ export function App() {
       )}
       {sheetLayout && <PayKey near={shown} />}
       {colleges.length > 0 && (
-        <p className="card cause">
-          This does not show that the college is the reason. Selective colleges enroll students with higher test scores and often more family money, and pay also depends on where graduates live.
-        </p>
+        <div className="cause">
+          <p>
+            {CAUSE}{' '}
+            <button type="button" className="btn btn--quiet btn--small" aria-expanded={why} onClick={() => setWhy(!why)}>
+              Why
+              <Icon name={why ? 'up' : 'down'} size={14} />
+            </button>
+          </p>
+          {why && <p className="cause__why">{CAUSE_WHY}</p>}
+        </div>
       )}
-      <p className="foot foot--last">
-        {colleges.length > 0 && `${rateNote(major)} `}
-        {infoLinks}
-      </p>
     </>
   )
 
@@ -533,9 +512,12 @@ export function App() {
             <b>{page ? shortName(page.name) : (major?.name ?? (allMajors ? ALL_NAME : 'Gradvane'))}</b>
             <span>{page ? 'All majors' : where}</span>
           </span>
-          <button type="button" className="button button--tap" disabled={!fields} onClick={() => changeRef.current?.showModal()}>
-            Change
-          </button>
+          <span className="summary__tools">
+            <PageTools theme={themeChoice} onTheme={chooseTheme} onInfo={openInfo} />
+            <button type="button" className="button button--tap" disabled={!fields} onClick={() => changeRef.current?.showModal()}>
+              Change
+            </button>
+          </span>
         </header>
       )}
 
@@ -557,24 +539,22 @@ export function App() {
           />
         )}
         <div className="panel__body">
+          {head}
           {info ? (
-            <>
-              {name}
-              <InfoPage
-                page={info}
-                back={page ? shortName(page.name) : major || allMajors ? what : 'the list'}
-                onBack={() => change({ view: page ? 'school' : viewed })}
-                onGo={openInfo}
-              />
-            </>
+            <InfoPage
+              page={info}
+              back={page ? shortName(page.name) : major || allMajors ? listName : 'the list'}
+              onBack={() => change({ view: page ? 'school' : viewed })}
+              onGo={openInfo}
+            />
           ) : page && base && (major || allMajors) ? (
             <SchoolPage
               base={base}
               school={page}
-              back={what}
+              back={listName}
               narrow={narrow}
-              links={infoLinks}
               onBack={() => change({ view: 'near' })}
+              onData={() => openInfo('data')}
               onMajor={(id) => {
                 setFocus(null)
                 change({ major: id, view: 'near' })
@@ -582,14 +562,13 @@ export function App() {
             />
           ) : (
             <>
-              {name}
               {!sheetLayout && fields}
               {failed && !listReady ? (
                 <div className="card offer" role="alert">
                   <span>The data did not load. Check the connection.</span>
                   <button
                     type="button"
-                    className="button"
+                    className="btn"
                     onClick={() => {
                       setFailed(false)
                       setAttempt((now) => now + 1)
@@ -604,21 +583,9 @@ export function App() {
                 </p>
               ) : (
                 <>
-                  <div className="bar">
-                    <p data-testid="count" role="status">
-                      {allMajors ? (
-                        <Rich text={allCountLine(near, [focus && `in ${focusName}`, !whole && `within ${miles} miles`].filter(Boolean).join(' ') || 'in the US')} />
-                      ) : !rate ? (
-                        <Rich text={countLine(near, [focus && `in ${focusName}`, sheetLayout && !whole && `within ${miles} miles`].filter(Boolean).join(' '))} />
-                      ) : (
-                        <>
-                          <b>{major?.name}</b>, all US colleges
-                        </>
-                      )}
-                    </p>
-                    {!allMajors && views}
-                  </div>
-                  {rate ? rateView : nearView}
+                  {tabs}
+                  <div className="panel__scroll">{rate ? rateView : nearView}</div>
+                  <PanelFoot notes={notes} onData={() => openInfo('data')} onDownload={rate ? null : download} />
                 </>
               )}
             </>

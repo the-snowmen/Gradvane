@@ -9,7 +9,7 @@ import { RANGES, chartScale, dollars, hundreds, listScale, money, stepOf } from 
 import { longerDistance, measured, programsOf, rated, shortName, withPay, within, type Near } from './programs'
 import { areaOf, findTowns, placeAt } from './placeSearch'
 
-import { DEBT_NOTE, FIGURES, LAST_NOTES, aboutCount, acrossLine, against, awayLine, campusLine, campusesLine, costCard, countLine, countedLine, coversLine, milesText, offerLine, noWorkLine, rateLine, rateNote, schoolLine, schoolNote, pricesLine, stateCard, usFigure } from './wording'
+import { DEBT_NOTE, FIGURES, LAST_NOTES, aboutCount, acrossLine, against, awayLine, campusLine, campusesLine, costCard, countStats, countedLine, coversLine, figureNotes, milesText, offerLine, noWorkLine, rateNote, rateSummary, schoolLine, schoolNote, pricesLine, stateCard, usFigure } from './wording'
 
 const at = (id: string, place: Place): Near[] => measured(programsOf(payOf(id), schools), place)
 const LA_CROSSE: Place = { label: 'La Crosse, WI', lat: 43.825, lon: -91.225 }
@@ -111,13 +111,18 @@ describe('the admission view', () => {
 
   it('says what it shows, with four groups, two, or none', () => {
     const { admission } = majorOf('accounting')
-    expect(rateLine(admission.counted, admission.groups)).toBe(
-      'Typical pay 4 years out is **$109,000** at colleges that admit under 30% of applicants, and **$73,000** at colleges that admit 75% or more.',
-    )
+    expect(rateSummary(admission.counted, admission.groups)).toEqual({
+      stats: [
+        { value: '$109,000', label: 'typical pay where under 30% get in' },
+        { value: '$73,000', label: 'where 75% or more get in' },
+        { value: '532', label: 'colleges counted' },
+      ],
+    })
     const two = majors.find((major) => major.admission.groups.length === 2)!
-    expect(rateLine(two.admission.counted, two.admission.groups)).toMatch(/under 50% of applicants, and .* admit 50% or more\.$/)
-    expect(rateLine(12, [])).toMatch(/^Too few/)
-    expect(rateLine(0, [])).toBe('No college with data for it shows both earnings and an admission rate.')
+    const said = rateSummary(two.admission.counted, two.admission.groups)
+    expect('stats' in said && said.stats.map((stat) => stat.label).slice(0, 2)).toEqual(['typical pay where under 50% get in', 'where 50% or more get in'])
+    expect(rateSummary(12, [])).toEqual({ line: expect.stringMatching(/^Too few/) })
+    expect(rateSummary(0, [])).toEqual({ line: 'No college with data for it shows both earnings and an admission rate.' })
     expect(rateNote(majorOf('accounting'))).toMatch(/ of the 908 colleges in the 50 states and DC with data for it are counted\./)
   })
 })
@@ -153,13 +158,14 @@ describe('sentences', () => {
   const cs = within(at('computer-science', LA_CROSSE), 100)
 
   it('count the schools', () => {
-    expect(countLine(near, '')).toBe('**13 schools** have data for it. 12 show earnings, for about 550 graduates.')
-    expect(countLine(near, 'within 100 miles')).toBe('**13 schools** within 100 miles have data for it. 12 show earnings, for about 550 graduates.')
-    expect(countLine(near.slice(0, 12), '')).toBe('**12 schools** have data for it. All show earnings, for about 550 graduates.')
-    expect(countLine(near.slice(0, 1), '')).toBe('**1 school** has data for it. It shows earnings, for about 30 graduates.')
-    expect(countLine(near.slice(-2), '')).toBe('**2 schools** have data for it. 1 shows earnings, for about 16 graduates.')
-    expect(countLine(near.slice(-1), '')).toBe('**1 school** has data for it. It does not show earnings.')
-    expect(countLine([], 'within 25 miles')).toBe('**No school** within 25 miles has data for it.')
+    const said = (schools: readonly Near[]) => countStats(schools).map((stat) => `${stat.value} ${stat.label}`)
+    expect(said(near)).toEqual(['13 schools teach it', '12 show pay', 'About 550 graduates'])
+    expect(said(near.slice(0, 12))).toEqual(['12 schools teach it', '12 show pay', 'About 550 graduates'])
+    expect(said(near.slice(0, 1))).toEqual(['1 school teaches it', '1 shows pay', 'About 30 graduates'])
+    expect(said(near.slice(-2))).toEqual(['2 schools teach it', '1 shows pay', 'About 16 graduates'])
+    // No graduates to count when no school shows pay.
+    expect(said(near.slice(-1))).toEqual(['1 school teaches it', '0 show pay'])
+    expect(said([])).toEqual(['0 schools teach it', '0 show pay'])
     expect(offerLine({ miles: 125, schools: 1 })).toBe('Within 125 miles, 1 school shows earnings.')
   })
 
@@ -174,17 +180,17 @@ describe('sentences', () => {
   it('describe pay in the state beside the same people in the US', () => {
     const [accounting, work] = [majorOf('accounting'), workIn('WI').accounting]
     expect(stateCard(accounting, work, usFigure(accounting, work, usWork), states.WI)).toEqual({
-      title: 'Working in Wisconsin, ages 24 to 28',
-      place: 'Wisconsin',
+      title: 'Working in Wisconsin',
+      who: 'Accounting graduates, ages 24 to 28',
       pay: '$64,000',
       us: '$67,000',
-      who: 'Accounting graduates. No clear difference from the US.',
+      compared: 'No clear difference',
       ranges: 'Wisconsin: median likely between $60,000 and $68,000, from 89 people. All US: between $65,000 and $68,000, from 4,881 people.',
       half: 'Half earn between about **$50,000 and $75,000**. A quarter earn less, and a quarter earn more.',
       prices: 'Prices in Wisconsin are about 6% below the US average, so this buys what $68,000 buys at US average prices.',
     })
     const [business, ny] = [majorOf('business-administration'), workIn('NY')['business-administration']]
-    expect(stateCard(business, ny, usFigure(business, ny, usWork), states.NY).who).toBe('Business administration graduates. About 14% higher than the US.')
+    expect(stateCard(business, ny, usFigure(business, ny, usWork), states.NY).compared).toBe('About 14% higher')
   })
 
   it('compare a group of majors with the same group in the US', () => {
@@ -192,7 +198,7 @@ describe('sentences', () => {
     expect(work.group).toBe('social science')
     expect(usFigure(anthropology, work, usWork)).toBe(usWork.groups['social science'])
     const card = stateCard(anthropology, work, usFigure(anthropology, work, usWork), states.WI)
-    expect(card.who).toBe('All social science majors, not anthropology alone. About 16% lower than the US.')
+    expect([card.who, card.compared]).toEqual(['All social science majors, ages 24 to 28', 'About 16% lower'])
     expect(card.us).toBe('$58,000')
   })
 
@@ -200,17 +206,17 @@ describe('sentences', () => {
     const [microbiology, work] = [majorOf('microbiology'), workIn('CA').microbiology]
     expect(usFigure(microbiology, work, usWork)).toBeNull()
     const card = stateCard(microbiology, work, null, states.CA)
-    expect([card.us, card.who]).toEqual([null, 'Microbiology graduates.'])
+    expect([card.us, card.who, card.compared]).toEqual([null, 'Microbiology graduates, ages 24 to 28', null])
     expect(card.ranges).toBe('California: median likely between $62,000 and $83,000, from 49 people.')
   })
 
   it('call a difference clear only when it is larger than both margins together', () => {
     const figure = (median: number, margin: number) => ({ people: 100, median, margin })
-    expect(against(figure(60_000, 3_000), figure(50_000, 4_000))).toBe('About 20% higher than the US.')
-    expect(against(figure(40_000, 3_000), figure(50_000, 4_000))).toBe('About 20% lower than the US.')
-    expect(against(figure(54_000, 3_000), figure(50_000, 4_000))).toBe('No clear difference from the US.')
+    expect(against(figure(60_000, 3_000), figure(50_000, 4_000))).toBe('About 20% higher')
+    expect(against(figure(40_000, 3_000), figure(50_000, 4_000))).toBe('About 20% lower')
+    expect(against(figure(54_000, 3_000), figure(50_000, 4_000))).toBe('No clear difference')
     // Larger than the margins, and still under half a percent.
-    expect(against(figure(50_200, 50), figure(50_000, 50))).toBe('No clear difference from the US.')
+    expect(against(figure(50_200, 50), figure(50_000, 50))).toBe('No clear difference')
   })
 
   it('add the price level of the place\'s metro area to the state\'s', () => {
@@ -320,8 +326,8 @@ describe('sentences', () => {
   })
 
   it('compare a school with the US', () => {
-    expect(schoolLine(51, 70)).toBe('**51 of 70 majors** here have a higher median than the US median for the major, 4 years out.')
-    expect(schoolLine(1, 3)).toMatch(/^\*\*1 of 3 majors\*\* here has /)
+    expect(schoolLine(51, 70)).toEqual({ value: '51 of 70', label: 'majors here pay more than the US median for the major, 4 years out' })
+    expect(schoolLine(1, 3)).toEqual({ value: '1 of 3', label: 'majors here pays more than the US median for the major, 4 years out' })
     expect(schoolLine(0, 1)).toMatch(/^Its one major with earnings has a lower median/)
     expect(schoolNote(97, 70)).toMatch(/^97 majors\. 70 show earnings\. This does not show/)
     expect(schoolNote(1, 1)).toMatch(/^1 major\. All show earnings\./)
@@ -330,9 +336,10 @@ describe('sentences', () => {
   it('say what a year costs at a public school, with both tuitions and who the net price is for', () => {
     const card = costCard(costOf('240444'))!
     expect(card.figures).toEqual([
-      { name: 'In state', value: '$12,166' },
-      { name: 'Out of state', value: '$44,191' },
-      { name: 'Net price', value: '$16,600' },
+      { name: 'Tuition, in state', value: '$12,166' },
+      { name: 'Tuition, out of state', value: '$44,191' },
+      { name: 'Net price, after grants', value: '$16,600' },
+      { name: 'Borrowed, whole degree', value: '$18,400' },
     ])
     expect(card.who).toBe('Tuition and fees before aid. Net price is after grants, for in-state students with federal aid.')
     // Debt is for the whole degree, in a card of what one year costs, and it is what was borrowed: the source counts no interest.
@@ -349,7 +356,7 @@ describe('sentences', () => {
   })
 
   it('say which figures are for one year and which for the whole degree', () => {
-    expect(FIGURES).toMatch(/^Pay is for one year\. Median: half earn more and half earn less\./)
+    expect(FIGURES.slice(0, 2)).toEqual(['Pay is for one year, in 2024 dollars.', 'A median: half earn more, half earn less.'])
     expect([LAST_NOTES.net, LAST_NOTES.tuition_in, LAST_NOTES.tuition_out].every((note) => note!.includes('a year'))).toBe(true)
     expect([LAST_NOTES.debt, LAST_NOTES.debt_all].every((note) => note!.startsWith('Debt, for the whole degree: '))).toBe(true)
     expect(LAST_NOTES.in_state).toBeNull()
@@ -357,7 +364,7 @@ describe('sentences', () => {
 
   it('say one tuition where a school charges everyone the same, and never that a net price is in state at a private one', () => {
     const card = costCard(costOf('239105'))!
-    expect(card.figures.map((figure) => figure.name)).toEqual(['Tuition and fees', 'Net price'])
+    expect(card.figures.map((figure) => figure.name)).toEqual(['Tuition', 'Net price, after grants', 'Borrowed, whole degree'])
     expect(card.figures[0].value).toBe('$53,270')
     expect(card.who).toBe('Tuition and fees before aid. Net price is after grants, for students with federal aid.')
     expect(card.notes.join(' ')).not.toContain('in-state')
@@ -367,9 +374,9 @@ describe('sentences', () => {
     expect(costCard(null)).toBeNull()
     expect(costCard({ finish: 0.5, public: false })).toBeNull()
     // A service academy charges nothing, and that is a figure.
-    expect(costCard(costOf('128328'))!.figures).toEqual([{ name: 'Tuition and fees', value: '$0' }])
+    expect(costCard(costOf('128328'))!.figures).toEqual([{ name: 'Tuition', value: '$0' }])
     const debtOnly = costCard({ debt: 21449, public: true })!
-    expect([debtOnly.figures, debtOnly.who, debtOnly.bands]).toEqual([[], '', []])
+    expect([debtOnly.figures, debtOnly.who, debtOnly.bands]).toEqual([[{ name: 'Borrowed, whole degree', value: '$21,400' }], '', []])
     expect(debtOnly.debt).toContain('**$21,400**')
     const held = costCard({ net: 9000, bands: [4000, null, 8000, 12000, 16000], public: false })!
     expect(held.bands[1]).toEqual({ income: '$30,001 to $48,000', price: null, share: 0 })
@@ -380,6 +387,13 @@ describe('sentences', () => {
     expect([dollars(12166), hundreds(16649), hundreds(16650), hundreds(-420)]).toEqual(['$12,166', '$16,600', '$16,700', '$0'])
     expect(Object.values(LAST_NOTES).filter(Boolean)).toHaveLength(5)
     expect(LAST_NOTES.debt).not.toBe(LAST_NOTES.debt_all)
+  })
+
+  it('list the notes on the figures, with the state and the last column only when they apply', () => {
+    const notes = figureNotes({ all: false, state: 'Wisconsin', last: 'in_state' })
+    expect(notes).toEqual([...FIGURES, 'The Wisconsin figure is from a Census Bureau sample of people aged 24 to 28.', 'Source: College Scorecard, October 2026. More on the Data page.'])
+    expect(figureNotes({ all: false, state: null, last: 'debt' })).toContain(LAST_NOTES.debt)
+    expect(figureNotes({ all: true, state: null, last: 'net' })[0]).toMatch(/^Above US median: /)
   })
 
   it('show short distances', () => expect([0.2, 0.6, 69.7].map(milesText)).toEqual(['<1', '1', '70']))

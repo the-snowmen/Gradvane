@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import { loadSchool, type Base } from '../data/load'
 import type { Major, School, SchoolFile, Taught } from '../data/types'
@@ -7,12 +7,15 @@ import { pageCsv, pageFileName } from '../lib/csv'
 import { listScale, money, shortMoney, stepOf, type Scale } from '../lib/pay'
 import { shortName } from '../lib/programs'
 import { saveText } from '../lib/save'
-import { AWAY, aboutCount, admitsText, campusesLine, costCard, schoolLine, schoolNote } from '../lib/wording'
+import { AWAY, aboutCount, admitsText, campusesLine, costCard, pageNotes, schoolLine } from '../lib/wording'
 import { plain } from '../lib/words'
+import { BackButton } from './BackButton'
 import { CostCard } from './CostCard'
 import { Dot } from './Dot'
 import { KeyItem } from './Key'
+import { PanelFoot } from './PanelFoot'
 import { Rich } from './Rich'
+import { Stats } from './Stats'
 
 const PAD = 10
 
@@ -23,18 +26,18 @@ interface Line extends Taught {
 interface Props {
   base: Base
   school: School
-  /** What the list was showing, to go back to: "accounting" or "all majors". */
+  /** What the list was showing, to go back to: "Accounting near La Crosse". */
   back: string
   narrow: boolean
-  /** Links to the pages about the app, for the foot. */
-  links: ReactNode
   onBack: () => void
+  /** Opens the Data page, which the notes name. */
+  onData: () => void
   /** A major was pressed: show its list. */
   onMajor: (id: string) => void
 }
 
 /** One school with all its majors: its pay, the US median, and where 8 of 10 schools are. */
-export function SchoolPage({ base, school, back, narrow, links, onBack, onMajor }: Props) {
+export function SchoolPage({ base, school, back, narrow, onBack, onData, onMajor }: Props) {
   const [taught, setTaught] = useState<({ id: string } & SchoolFile) | null>(null)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
@@ -83,12 +86,11 @@ export function SchoolPage({ base, school, back, narrow, links, onBack, onMajor 
   const ready = taught?.id === school.id
   const cost = ready ? costCard(taught.cost) : null
   const campuses = ready ? campusesLine(school, taught.campuses, (code) => base.states.states[code]?.name ?? AWAY[code] ?? code) : null
+  const said = schoolLine(above, compared.length)
 
   return (
     <>
-      <button type="button" className="back" onClick={onBack}>
-        ‹ Back to {back}
-      </button>
+      <BackButton to={back} onBack={onBack} />
       <div className="page__name">
         <h2>{shortName(school.name)}</h2>
         <span>
@@ -96,10 +98,11 @@ export function SchoolPage({ base, school, back, narrow, links, onBack, onMajor 
           {school.admits !== null && ` · ${admitsText(school.admits)} of applicants`}
         </span>
       </div>
+      <div className="panel__scroll">
       {failed && !ready ? (
         <div className="card offer" role="alert">
           <span>This school’s majors did not load. Check the connection.</span>
-          <button type="button" className="button" onClick={() => setAttempt((now) => now + 1)}>
+          <button type="button" className="btn" onClick={() => setAttempt((now) => now + 1)}>
             Try again
           </button>
         </div>
@@ -115,9 +118,7 @@ export function SchoolPage({ base, school, back, narrow, links, onBack, onMajor 
             </p>
           )}
           {cost && <CostCard card={cost} />}
-          <p className="say">
-            <Rich text={schoolLine(above, compared.length)} />
-          </p>
+          {typeof said === 'string' ? <p className="say">{said}</p> : <Stats stats={[said]} testId="above" />}
           {scale && (
             <div className="key">
               <KeyItem mark={<circle className="plain" cx="7" cy="7" r="6" />}>This school</KeyItem>
@@ -165,21 +166,10 @@ export function SchoolPage({ base, school, back, narrow, links, onBack, onMajor 
               </ul>
             </div>
           )}
-          <p className="foot foot--last">
-            Pay is for one year. Medians, 4 years after a bachelor’s degree, for graduates who had federal aid, in 2024 dollars.{narrow ? '' : ' Graduates: about how many people the pay 4 years out is for.'}{' '}
-            {schoolNote(all.length, paid.length)}{' '}
-            {lines.length > 0 && (
-              <>
-                <button type="button" className="linkish" onClick={() => saveText(pageFileName(shortName(school.name)), pageCsv(school, lines))}>
-                  Download these majors (CSV)
-                </button>
-                {' · '}
-              </>
-            )}
-            {links}
-          </p>
         </>
       )}
+      </div>
+      <PanelFoot notes={pageNotes(all.length, paid.length)} onData={onData} onDownload={ready && lines.length > 0 ? () => saveText(pageFileName(shortName(school.name)), pageCsv(school, lines)) : null} />
     </>
   )
 }

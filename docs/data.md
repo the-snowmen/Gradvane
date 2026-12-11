@@ -1,0 +1,137 @@
+# The data
+
+A Python pipeline run offline turns eight public sources into small JSON files in
+`public/data/`.
+
+| Source | What it gives |
+|---|---|
+| College Scorecard, by field of study (October 2026), US Department of Education | Median pay 1 and 4 years after a bachelor's degree, and median federal debt, for each school and major |
+| College Scorecard, schools (November 2026), US Department of Education | Where a school is, the share of applicants it admits, its tuition, its net price, what its graduates owe and how many finish |
+| American Community Survey public use sample, 2020 to 2024, US Census Bureau: the files of the 50 states and DC | Pay of graduates aged 24 to 28 who work in each state |
+| Regional price parities by state (2024), US Bureau of Economic Analysis | Each state's price level, with the US at 100 |
+| Regional price parities by metropolitan area (2024), US Bureau of Economic Analysis | The price level of each of the 387 metro areas |
+| Outlines of metropolitan areas, 1:500,000 (2024), US Census Bureau | Which metro area a town or a ZIP code is in |
+| Gazetteer (2025), US Census Bureau: places, and ZIP code areas | Where towns and ZIP codes are |
+| ZIP code areas and their counties (2020), US Census Bureau | The state of each ZIP code |
+
+| File | What is in it |
+|---|---|
+| `majors.json` | 348 majors: name, federal family, other words to search for, US median pay, the range across schools, typical pay by admission rate |
+| `majors/<id>.json` | One row for each school that teaches the major, with its pay and the debt of the major's graduates there |
+| `schools.json` | 2,142 schools: place, admission rate, how many campuses share its figures, how many majors it teaches, how many of those show pay and have a US median (`compared`), and how many of those are above it (`above`) |
+| `schools/<id>.json` | One row for each major a school teaches, with how many graduates its pay is for, the campuses that share the school's figures, what a year costs there, and its shares of students with a Pell grant and with a federal loan, for its page |
+| `costs.json` | Tuition in and out of state, the net price and the debt of all graduates of each school. Loaded when the list's last column first shows one of them |
+| `states.json` | The price level of each state |
+| `areas.json` | The price level of each metro area, and the states it reaches into. Loaded with the first state |
+| `us.json` | Pay of young graduates in all states together, by major and by group of majors. Loaded with the first state |
+| `work/<state>.json` | Pay of young graduates who work in the state, by major. Loaded for the state a search starts from |
+| `towns.json` | 32,125 towns a search can start from, each with its metro area. Loaded when the field is first used |
+| `zips/<digit>.json` | 33,791 ZIP codes, by first digit |
+| `manifest.json` | Sources with their checksums, the rules used, and counts |
+
+The folder is 8.1 MB. The first screen loads about 100 KB of it, packed. Every pay figure is in 2024 dollars.
+
+## The download tables
+
+The same run writes six CSV files to `public/downloads/<release>/`, and
+`public/downloads/latest.json`, which names the release and gives each file's rows, size,
+checksum and columns. The Data page reads `latest.json`, so it cannot fall behind the files.
+
+| Table | Rows |
+|---|---|
+| `colleges.csv` | 2,142, one per college |
+| `majors.csv` | 348, one per major, with its federal codes |
+| `program_earnings.csv` | 53,264, one per college and major: pay, the count of graduates, the share who work in state and debt |
+| `state_field_earnings.csv` | 2,786, one per state and major, and for all states together |
+| `state_prices.csv` | 438, one per state or metro area |
+| `college_costs.csv` | 2,142, one per college: tuition, net price, debt and the share who finish |
+
+- A figure a source holds back is an empty cell, never 0. Beside pay and debt a column says
+  why: `privacy` when the source holds it back, `not available` when it has none.
+- The build compares every cell of every table with the files the page reads, and stops when
+  one differs.
+- `RELEASE` in `pipeline/config.py` names the release. Change it when a source or a rule
+  changes, so an older release keeps its address.
+- The records of people from the Census sample are not offered. The Census Bureau offers them.
+
+## What to know about the figures
+
+- College Scorecard pay covers graduates who had federal aid, work, and are not in school.
+  They may work anywhere. The source adds noise to it for privacy.
+- Federal aid is a Pell grant or a federal loan, so graduates who paid without one are not
+  counted. A school's page says how many of its students the pay could count: the larger of
+  its shares of undergraduates with a Pell grant and with a federal loan, as "at least", since
+  the source has no share with either. These are undergraduates in one year, not the graduates
+  the pay is for. 2,136 of the 2,142 schools have both shares. The page does not say whether
+  leaving the others out raises or lowers pay: that is not measured here.
+- The figures for 1 and 4 years out are different classes, so the gap is not a raise.
+- A school with too few graduates has no figure. 22,820 of 53,264 rows have pay 4 years out.
+- Campuses under one federal ID share one figure for each major. 323 of the 2,142 schools
+  share theirs, the largest group with 31 campuses.
+- The count of graduates behind a figure is not a sample size, and the source adds noise to it.
+- Tuition and fees are the published price of a year, before aid. 2,048 of the 2,142 schools
+  have it. Net price is what a year cost full-time, first-year students with federal aid after
+  grants, with housing, food and books. At a public school it counts in-state students only.
+  2,016 schools have one, and 2,017 have it for at least one band of family income. A band
+  the source holds back says "Not shown".
+- Debt is for the whole degree, where tuition, net price and pay are for one year. It is the
+  median of what graduates who took federal student loans borrowed at that school, as the
+  College Scorecard's documentation defines it: the loans added up to the day they left, with
+  no interest. It leaves out private loans, loans parents took, Perkins loans and loans from an
+  earlier school. Graduates who did not borrow are not counted. The page says "borrowed", not
+  "owe", for that reason. 1,910 schools have a figure, and 20,310 of the 53,264 rows have one
+  for the major. Tuition shows to the dollar, net price and debt to the nearest $100.
+- The count of majors above the US median takes only majors that show pay 4 years out and
+  have a US median for the major. A major at the median is not above it. 1,755 of the 2,142
+  schools have a major to compare, from 1 to 90 of them, so a count says little where few
+  were compared. It does not show that the school is the reason.
+- Online-only schools and programs are left out.
+- The share who work in the school's state is capped at 100%. The noise can push it over.
+- Pay of young graduates who work in a state counts people whose job is in the state,
+  wherever they live, so it includes people who drive in from the next state. They have a
+  bachelor's degree and no more, are not in school, and are 24 to 28 years old.
+- The 51 files hold 2,670 figures: 729 for a major's own field, and 1,941 for its group of
+  majors. California has a figure for 94 majors and Wisconsin for 74. Alaska and Wyoming
+  have none, and the app says that the sample has too few people there. The territories
+  are not in the files.
+- A figure needs 30 people and a 90% margin of error
+  within 15% of the median. A major that misses gets the figure of its group of majors,
+  marked as such, or none. The range that half of them earn is left out when either end
+  has a margin over 20%. A margin of 0 fails both rules: it means the people around that
+  point report the same rounded pay, so the margin could not be measured.
+- The Census file has no margin of error column. The pipeline works it out from the file's
+  80 replicate weights, by the Census Bureau's method, at 90% confidence. The card says it as
+  the range it gives: "likely between $60,000 and $68,000".
+- The all-states figure on the card is for the same people as the state's: the same major or group
+  of majors, ages and rules, in all 50 states and DC together. The card calls the state higher
+  or lower only when the difference is larger than the two margins of error taken together
+  (the square root of the sum of their squares). Otherwise it says "No clear
+  difference", which is the case for 6 of 10 figures of a major's own field.
+- The mark on the list's scale is another measure: College Scorecard's national median of the
+  major's graduates, 4 years out (1 year out on the chart's switch). It counts each graduate,
+  so it is not the middle school: for accounting it is $76,194, while the middle of the 828
+  programs' own medians is about $72,500. It is named "All US graduates", and the card's figure
+  "all states", so neither is read as the other.
+- A town or a ZIP code is in the metro area whose outline holds its point: 16,791 towns and
+  18,558 ZIP codes are in one. The card then adds the area's price level after the state's:
+  "In the La Crosse area prices are about 8% below." The area is called by the first city of
+  its name. Pay is of the whole state, so only the state's prices turn it into what it buys.
+  A place outside every metro area gets the state's sentence alone.
+- The link keeps the code of the place's metro area (`area=29100`), so opening a link reads
+  no list of towns. A link without it, or with an area that does not reach into the place's
+  state, shows the state's prices alone.
+- The range across schools uses the schools' own medians 4 years out: the lowest, the
+  highest, and the two that leave out a tenth of the schools at each end. A major needs 10
+  schools with pay for it; 173 have that.
+- Typical pay by admission rate is the median of the colleges' own medians, in the 50
+  states and DC. It uses four groups when each has 10 colleges, else two, else none. It
+  does not show that a college is the reason for its graduates' pay.
+
+## Majors with more than one code
+
+Schools file the same degree under different federal codes. UW-Madison's computing degrees
+are under "Computer and Information Sciences, General", not "Computer Science". So 12
+majors read more than one code. `pipeline/majors.py` holds the table, the rule for putting
+codes together, and the ones that were looked at and kept apart. Each school is listed
+once, under the code the major is named for when that has pay, and the row keeps the code
+its figure came from. The US median is the one of the code the major is named for.

@@ -1,4 +1,4 @@
-// The shapes of the files in public/data. README.md says what each one holds.
+// The shapes of the files in public/data. docs/data.md says what each one holds.
 
 export interface WorkPay {
   /** Set when the figure is for a group of majors, such as "computing". */

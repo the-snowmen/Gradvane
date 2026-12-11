@@ -31,8 +31,21 @@ export function sheetVisible(detent: Detent, h: number): number {
   return Math.round(h * SHEET_VH) - detentY(detent, h)
 }
 
+/**
+ * The room the map's credits keep clear above the bottom edge: the part of the
+ * sheet that shows, up to its middle height. Raised past that, the sheet slides
+ * over them.
+ */
+export function creditsInset(ty: number, h: number): number {
+  return Math.min(Math.round(h * SHEET_VH) - ty, sheetVisible('half', h))
+}
+
 export interface SheetControls {
   detent: Detent
+  /** True while a finger holds the sheet. */
+  dragging: boolean
+  /** See `creditsInset`, for the sheet where it is now. */
+  creditsInset: number
   setDetent: (d: Detent) => void
   style: CSSProperties
   onGrabPointerDown: (e: ReactPointerEvent) => void
@@ -122,5 +135,14 @@ export function useSheetDrag(enabled: boolean): SheetControls {
     [ty, dragging],
   )
 
-  return { detent, setDetent, style, onGrabPointerDown, onGrabClick, onGrabKeyDown }
+  return {
+    detent,
+    setDetent,
+    dragging,
+    creditsInset: creditsInset(ty, window.innerHeight),
+    style,
+    onGrabPointerDown,
+    onGrabClick,
+    onGrabKeyDown,
+  }
 }

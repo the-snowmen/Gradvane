@@ -520,6 +520,18 @@ async function phone(browser, colorScheme) {
   await page.goto(`${ORIGIN}/${LA_CROSSE}`)
   await page.locator('button.row').first().waitFor()
   check((await count(page)) === '13 schools 12 show pay' && (await page.locator('.sumline .chip').innerText()) === 'WI $64k · all states $67k', 'the sheet opens on the count and pay in the state')
+  // The map's credits rest on the sheet's top edge and move with it.
+  const creditsGap = () =>
+    page.evaluate(() => Math.round(document.querySelector('.panel').getBoundingClientRect().top - document.querySelector('.maplibregl-ctrl-bottom-right').getBoundingClientRect().bottom))
+  await settled(page)
+  check((await creditsGap()) === 0, 'the credits rest on the sheet at its middle height')
+  await page.getByRole('button', { name: 'Raise the list' }).press('ArrowDown')
+  await page.waitForTimeout(600)
+  check((await page.locator('.panel').getAttribute('data-detent')) === 'peek' && (await creditsGap()) === 0, 'lowered, the sheet takes the credits down with it')
+  await shot(page, `phone-lowered-${colorScheme}`)
+  await page.getByRole('button', { name: 'Raise the list' }).press('ArrowUp')
+  await page.waitForTimeout(600)
+  check((await page.locator('.panel').getAttribute('data-detent')) === 'half' && (await creditsGap()) === 0, 'raised to the middle, the credits come back up with it')
   await page.locator('.sumline .chip').tap()
   check((await page.locator('.here').innerText()).replace(/\s+/g, ' ').includes('Accounting graduates from any school, ages 24 to 28'), 'the chip opens the line of pay in the state')
   await page.locator('.sumline .chip').tap()

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 
 import { loadAreas, loadBase, loadCosts, loadPay, loadUsWork, loadWork, type Base } from './data/load'
 import type { Areas, ListCost, Major, Pay, Place, StateWork, UsWork } from './data/types'
@@ -533,7 +533,12 @@ export function App() {
   )
 
   return (
-    <div className={folded && !sheetLayout ? 'stage is-folded' : 'stage'}>
+    <div
+      className={folded && !sheetLayout ? 'stage is-folded' : 'stage'}
+      // On a phone the map's credits rest on the sheet and move with it.
+      style={sheetLayout ? ({ '--sheet-shown': `${sheet.creditsInset}px` } as CSSProperties) : undefined}
+      data-dragging={sheetLayout && sheet.dragging ? '' : undefined}
+    >
       <MapView
         theme={theme}
         place={page ? null : from}

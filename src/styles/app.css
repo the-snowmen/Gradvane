@@ -1346,8 +1346,13 @@ button.row:focus-visible {
     display: none;
   }
   .map .maplibregl-ctrl-bottom-right {
-    /* Over the sheet at its middle height. */
-    bottom: 60dvh;
+    /* On the sheet's top edge at its low and middle heights, moving with it.
+       Raised past the middle, the sheet slides over the credits. */
+    bottom: var(--sheet-shown, 56dvh);
+    transition: bottom 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .stage[data-dragging] .map .maplibregl-ctrl-bottom-right {
+    transition: none;
   }
   .summary {
     position: absolute;
@@ -1734,7 +1739,8 @@ button.row:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .panel {
+  .panel,
+  .map .maplibregl-ctrl-bottom-right {
     transition: none;
   }
   .filters__switch input::before {

@@ -372,6 +372,6 @@ reads at 4.5:1 and pay dots at 3:1 in both themes.
 
 Code: MIT, see `LICENSE`. The source data is published by US federal agencies. Fonts: the page
 is set in IBM Plex Sans; Inter and Fraunces come with the shared tokens and are not used. All
-three are under the SIL Open Font License 1.1, which is next to each file in
-`src/styles/fonts/` or in the shared Drafting Table. The MIT license does not cover the name
+three are under the SIL Open Font License 1.1, whose text is next to each file in
+`src/styles/fonts/`. The MIT license does not cover the name
 Gradvane or its icon: see `TRADEMARK.md`.

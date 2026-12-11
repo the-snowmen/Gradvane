@@ -71,6 +71,17 @@ describe('design tokens', () => {
     for (const file of files) expect(existsSync(path.join(ROOT, 'src/styles/fonts', file)), file).toBe(true)
   })
 
+  it('every font file has its license text beside it', () => {
+    const fonts = path.join(ROOT, 'src/styles/fonts')
+    const files = readdirSync(fonts).filter((name) => name.endsWith('.woff2'))
+    expect(files.length).toBeGreaterThan(0)
+    for (const file of files) {
+      const text = path.join(fonts, `${file.replace(/-latin.*$/, '')}-OFL.txt`)
+      expect(existsSync(text), `${file} needs ${path.basename(text)}`).toBe(true)
+      expect(readFileSync(text, 'utf8'), path.basename(text)).toContain('SIL Open Font License, Version 1.1')
+    }
+  })
+
   describe.each([
     ['dark', dark],
     ['light', light],

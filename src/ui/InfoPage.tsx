@@ -160,6 +160,7 @@ function Credits({ onGo }: { onGo: (page: Info) => void }) {
       </p>
       <h3>Map</h3>
       <p>MapLibre GL draws the map. The tiles are from OpenFreeMap, in the OpenMapTiles format, with data from OpenStreetMap.</p>
+      <p>The Alaska, Hawaii and Puerto Rico insets use the US Census Bureau’s <Out href="https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_state_20m.zip">2024 cartographic boundaries</Out>. Each inset has its own scale.</p>
       <h3>Inspired by</h3>
       <p>
         <Out href="https://www.nytimes.com/video/business/100000011168809/can-your-college-affect-your-income.html">“Can Your College Affect Your Income?”</Out>, a New York Times video by

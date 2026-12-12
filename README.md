@@ -16,6 +16,32 @@ whole US.
 It is a static page: no server, no account, no key. What a person types stays in the page.
 The only other site it calls is OpenFreeMap, for the base map.
 
+### Explore schools
+
+Choose a metric from the title of the map key to switch between pay, net price,
+tuition, debt and admission rate. On a phone, use **Filter** or lower the list to
+see the key. The national map has separate maps for Alaska, Hawaii and Puerto Rico
+when those regions have matching schools. Choose one to zoom in and see its schools.
+
+**Cost limits** filters the map, list and CSV by annual net price, in-state tuition,
+out-of-state tuition and federal debt at graduation. Shared links include the limits
+and the map metric.
+
+Press the heart on a selected row or school page to save a favorite in this browser.
+Open the heart in the heading or **Favorites** in the phone menu to revisit a school
+across searches. The favorites list stays out of shared links.
+
+### Compare schools
+
+Select a school in the list or on the map, then choose **Add to compare** under its name.
+Choose up to four schools and press **Compare** to see earnings, borrowing, costs and
+admission rates side by side. **Copy link** in the comparison opens the same table for
+someone else. The link includes the schools and the place you selected.
+
+Select a pay range in the map key to narrow the results. On a phone, **Filter** also
+lets you choose the figure under each school, such as net price or tuition. The menu
+above the map has **Download CSV** and **Copy link**.
+
 ## Run it on your computer
 
 Needs Node 22 and git. The data is in the repo, so nothing else is needed.
@@ -108,7 +134,7 @@ npm run typecheck
 npm run lint
 npm test
 npm run build && npm run smoke   # drives the installed Chrome, saves screenshots in scripts/out/
-npm run smoke -- theme phone     # only the passes named: desktop, phone, whole, all, notes, theme, fold, rare, trouble, sizes
+npm run smoke -- theme phone     # only the passes named: desktop, phone, whole, all, notes, theme, fold, rare, trouble, sizes, navigation, comparison
 ```
 
 A shared link shows `public/share.jpg`. `npm run build && npm run share` draws it again from
@@ -123,7 +149,7 @@ How the owner releases the live site is in [docs/releasing.md](docs/releasing.md
 which live in a private repo. Leave the copy as it is; `npm run tokens` refreshes it only on
 the owner's computer. The page uses the Gradvane-only grays (`--gv-*`), one font
 (`--gv-sans`, IBM Plex Sans) and four steps of one violet for pay (`--pay-1` to `--pay-4`).
-Buttons and marks of the place are ink, so color always means pay. `tokens.test.ts` checks
+Alternative map metrics use four blue steps from the shared map palette. `tokens.test.ts` checks
 that text reads at 4.5:1 and pay dots at 3:1 in both themes.
 
 ## Licenses

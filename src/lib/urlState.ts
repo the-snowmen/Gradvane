@@ -1,11 +1,18 @@
 // What is on the screen, kept in the address, so a link opens the same view.
 
 import type { Place } from '../data/types'
+import { COSTS, readLimits, readMetric, type Limits, type Metric } from './explore'
 import { HIGHEST_PAY, isLast, orderFrom, orderKey, type Last, type Order } from './order'
 import { DISTANCE, WHOLE_US } from './programs'
 import { isMeasure, type Measure } from './spread'
 
+export const MAX_COMPARE = 4
+
 export interface AppState {
+  limits: Limits
+  metric: Metric
+  compare: string[]
+  comparing: boolean
   major: string
   /** Null for the whole US. */
   from: Place | null
@@ -14,6 +21,10 @@ export interface AppState {
   /** The list of schools, colleges by admission rate, the page of one school, or a page about the app itself. */
   view: 'near' | 'rate' | 'school' | 'about' | 'data' | 'credits'
   school: string | null
+  /** State or territory selected in the school finder. */
+  focus: string | null
+  /** One of the four pay ranges in the map key. */
+  band: number | null
   order: Order
   /** What the last column of the list shows. */
   last: Last
@@ -25,11 +36,17 @@ export interface AppState {
 
 /** What the page opens on: the whole US. */
 export const START: AppState = {
+  limits: {},
+  metric: 'pay',
+  compare: [],
+  comparing: false,
   major: 'accounting',
   from: null,
   miles: 100,
   view: 'near',
   school: null,
+  focus: null,
+  band: null,
   order: HIGHEST_PAY,
   last: 'in_state',
   hide: null,
@@ -44,6 +61,12 @@ export const hides = (state: AppState): boolean => state.hide ?? isWhole(state)
 
 export function writeState(state: AppState): string {
   const out = new URLSearchParams({ major: state.major })
+  if (state.metric !== START.metric) out.set('map', state.metric)
+  for (const key of COSTS) if (state.limits[key] !== undefined) out.set(key, String(state.limits[key]))
+  if (state.compare.length) {
+    out.set('compare', state.compare.join(','))
+    if (state.comparing) out.set('table', 'open')
+  }
   if (state.from) {
     out.set('from', state.from.label)
     out.set('at', `${state.from.lat},${state.from.lon}`)
@@ -51,6 +74,8 @@ export function writeState(state: AppState): string {
     out.set('miles', String(state.miles))
   }
   if (state.view !== 'near') out.set('view', state.view)
+  if (state.focus) out.set('state', state.focus)
+  if (state.band) out.set('pay', String(state.band))
   if (state.school) out.set('school', state.school)
   if (orderKey(state.order) !== orderKey(HIGHEST_PAY)) out.set('sort', orderKey(state.order))
   if (state.last !== START.last) out.set('last', state.last)
@@ -62,17 +87,26 @@ export function writeState(state: AppState): string {
 /** Anything missing or wrong in the address is what the page opens on. */
 export function readState(hash: string): AppState {
   const given = new URLSearchParams(hash.replace(/^#/, ''))
+  const compare = [...new Set((given.get('compare') ?? '').split(',').filter((id) => /^\d{6,8}$/.test(id)))].slice(0, MAX_COMPARE)
   const miles = Number(given.get('miles'))
   const view = given.get('view')
+  const focus = given.get('state')
+  const band = given.get('pay')
   const at = /^(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)$/.exec(given.get('at') ?? '')
   const label = given.get('from') ?? ''
   const [lat, lon] = [Number(at?.[1]), Number(at?.[2])]
   const goodPlace = at !== null && /^.{1,60}, [A-Z]{2}$/.test(label) && Math.abs(lat) <= 80 && Math.abs(lon) <= 180
   return {
+    limits: readLimits(given),
+    metric: readMetric(given.get('map')),
+    compare,
+    comparing: compare.length > 0 && given.get('table') === 'open',
     major: /^[a-z0-9-]{1,120}$/.test(given.get('major') ?? '') ? given.get('major')! : START.major,
     from: goodPlace ? { label, lat, lon, ...(/^[1-9]\d{4}$/.test(given.get('area') ?? '') && { area: Number(given.get('area')) }) } : START.from,
     miles: miles >= DISTANCE.low && miles <= WHOLE_US && miles % DISTANCE.step === 0 ? miles : START.miles,
     view: view === 'rate' || view === 'about' || view === 'data' || view === 'credits' ? view : view === 'school' && /^\d{6,8}$/.test(given.get('school') ?? '') ? 'school' : 'near',
+    focus: focus && /^[A-Z]{2}$/.test(focus) ? focus : null,
+    band: band && /^[1-4]$/.test(band) ? Number(band) : null,
     school: /^\d{6,8}$/.test(given.get('school') ?? '') ? given.get('school') : null,
     order: orderFrom(given.get('sort')) ?? HIGHEST_PAY,
     last: isLast(given.get('last')) ? (given.get('last') as Last) : START.last,

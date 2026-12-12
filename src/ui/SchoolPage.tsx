@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 
 import { loadSchool, type Base } from '../data/load'
 import type { Major, School, SchoolFile, Taught } from '../data/types'
@@ -12,6 +12,7 @@ import { plain } from '../lib/words'
 import { BackButton } from './BackButton'
 import { CostCard } from './CostCard'
 import { Dot } from './Dot'
+import { FavoriteButton } from './Favorites'
 import { KeyItem } from './Key'
 import { PanelFoot } from './PanelFoot'
 import { Rich } from './Rich'
@@ -26,6 +27,9 @@ interface Line extends Taught {
 interface Props {
   base: Base
   school: School
+  saved: boolean
+  onFavorite: () => void
+  renderMenu?: (save: (() => void) | null) => ReactNode
   /** What the list was showing, to go back to: "Accounting near La Crosse". */
   back: string
   narrow: boolean
@@ -37,7 +41,7 @@ interface Props {
 }
 
 /** One school with all its majors: its pay, the US median, and where 8 of 10 schools are. */
-export function SchoolPage({ base, school, back, narrow, onBack, onData, onMajor }: Props) {
+export function SchoolPage({ base, school, saved, onFavorite, renderMenu, back, narrow, onBack, onData, onMajor }: Props) {
   const [taught, setTaught] = useState<({ id: string } & SchoolFile) | null>(null)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
@@ -87,12 +91,15 @@ export function SchoolPage({ base, school, back, narrow, onBack, onData, onMajor
   const cost = ready ? costCard(taught.cost) : null
   const aid = ready ? aidLine(taught.aid) : null
   const campuses = ready ? campusesLine(school, taught.campuses, (code) => base.states.states[code]?.name ?? AWAY[code] ?? code) : null
+  const download = ready && lines.length > 0 ? () => saveText(pageFileName(shortName(school.name)), pageCsv(school, lines)) : null
   const said = schoolLine(above, compared.length)
 
   return (
     <>
+      {renderMenu?.(download)}
       <BackButton to={back} onBack={onBack} />
       <div className="page__name">
+        <FavoriteButton saved={saved} onToggle={onFavorite} />
         <h2>{shortName(school.name)}</h2>
         <span>
           {school.city}, {school.state}
@@ -176,7 +183,7 @@ export function SchoolPage({ base, school, back, narrow, onBack, onData, onMajor
         </>
       )}
       </div>
-      <PanelFoot notes={pageNotes(all.length, paid.length)} onData={onData} onDownload={ready && lines.length > 0 ? () => saveText(pageFileName(shortName(school.name)), pageCsv(school, lines)) : null} />
+      <PanelFoot notes={pageNotes(all.length, paid.length)} onData={onData} onDownload={download} />
     </>
   )
 }

@@ -8,14 +8,14 @@
 
 import type { Map as MapLibreMap } from 'maplibre-gl'
 
-import { stepOf } from '../lib/pay'
-import { hasFigure, type Near } from '../lib/programs'
+import { mapStep, type Metric } from '../lib/explore'
+import type { Near } from '../lib/programs'
 import type { Theme } from '../lib/theme'
 import { token } from '../lib/tokens'
 import { small } from '../ui/Dot'
 
 /** What a dot shows: a range of pay, a school of the list of all majors, or a school with no figure. A gap is the start of a search: room the town names keep clear of, drawn by the SVG. */
-export type DotKind = 'pay-1' | 'pay-2' | 'pay-3' | 'pay-4' | 'plain' | 'none' | 'gap'
+export type DotKind = `${'pay' | 'ramp'}-${1 | 2 | 3 | 4}` | 'plain' | 'none' | 'gap'
 
 /** The size of the dots: many schools get smaller ones, so a large city is not one blob. */
 export const dotRadius = (schools: number): number => (schools > 300 ? 4 : schools > 60 ? 5.5 : 8)
@@ -26,9 +26,10 @@ export const drawnRadius = (r: number, all: boolean): number => (all ? r - 1 : r
 /** How far from its center a dot can be pressed: a little outside its edge. */
 export const reach = (drawn: number): number => drawn + 4
 
-export function dotKind(program: Near, all: boolean): DotKind {
-  if (!hasFigure(program, all)) return 'none'
-  return all ? 'plain' : (`pay-${stepOf(program.year4!)}` as DotKind)
+export function dotKind(program: Near, all: boolean, metric: Metric = 'pay'): DotKind {
+  const step = mapStep(program, all, metric)
+  if (step === null || step === 'plain') return step ?? 'none'
+  return `${metric === 'pay' ? 'pay' : 'ramp'}-${step}` as DotKind
 }
 
 /** The name of a dot's picture in the map's style. The theme is in it, so a new theme draws new ones. */
@@ -52,11 +53,11 @@ export interface DotProperties {
 export function dotFeatures(
   near: readonly Near[],
   by: readonly [number, number][],
-  { all, focus, r, theme, start }: { all: boolean; focus: string | null; r: number; theme: Theme; start: [number, number] | null },
+  { all, focus, r, theme, start, metric }: { metric?: Metric; all: boolean; focus: string | null; r: number; theme: Theme; start: [number, number] | null },
 ): GeoJSON.FeatureCollection<GeoJSON.Point, DotProperties> {
   const drawn = drawnRadius(r, all)
   const features = near.map((program, i): GeoJSON.Feature<GeoJSON.Point, DotProperties> => {
-    const kind = dotKind(program, all)
+    const kind = dotKind(program, all, metric)
     const faint = focus !== null && program.state !== focus
     return {
       type: 'Feature',

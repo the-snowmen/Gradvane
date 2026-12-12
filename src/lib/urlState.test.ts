@@ -5,7 +5,7 @@ import { START, hides, isWhole, readState, writeState, type AppState } from './u
 
 describe('the address', () => {
   it('gives back what was written', () => {
-    const state: AppState = { major: 'computer-science', from: { label: "Coeur d'Alene, ID", lat: 47.694, lon: -116.79 }, miles: 250, view: 'rate', school: '240268', order: { by: 'miles', up: false }, last: 'net', hide: true, spread: 'admits' }
+    const state: AppState = { ...START, major: 'computer-science', from: { label: "Coeur d'Alene, ID", lat: 47.694, lon: -116.79 }, miles: 250, view: 'rate', focus: 'ID', band: 2, school: '240268', order: { by: 'miles', up: false }, last: 'net', hide: true, spread: 'admits' }
     expect(readState(writeState(state))).toEqual(state)
     expect(readState(writeState(START))).toEqual(START)
     expect(readState(writeState({ ...START, hide: false }))).toEqual({ ...START, hide: false })
@@ -34,6 +34,24 @@ describe('the address', () => {
     expect(isWhole({ ...old, miles: WHOLE_US })).toBe(true)
     expect(hides(START)).toBe(true)
     expect(hides({ ...START, hide: false })).toBe(false)
+  })
+
+  it('shares a comparison of up to four different schools in the chosen order', () => {
+    const state = readState('#compare=240444,240444,123,240268,no,123456,123457,123458&table=open')
+    expect(state.compare).toEqual(['240444', '240268', '123456', '123457'])
+    expect(state.comparing).toBe(true)
+    expect(readState(writeState(state))).toEqual(state)
+    expect(readState('#compare=no&table=open')).toEqual(START)
+  })
+
+  it('keeps the state filter separate from the starting place', () => {
+    const local = readState('#major=accounting&from=La+Crosse%2C+WI&at=43.825,-91.225&miles=100&state=MN')
+    expect(local.focus).toBe('MN')
+    expect(readState('#pay=4').band).toBe(4)
+    for (const pay of ['0', '5', '1.5', '']) expect(readState('#pay=' + pay).band).toBeNull()
+    expect(readState(writeState(local))).toEqual(local)
+    expect(writeState({ ...START, focus: 'PR' })).toBe('#major=accounting&state=PR')
+    for (const code of ['WI1', 'w', 'constructor', '']) expect(readState('#state=' + code).focus).toBeNull()
   })
 
   it('keeps the metro area of a place, and takes only a code for one', () => {

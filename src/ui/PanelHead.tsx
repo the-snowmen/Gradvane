@@ -3,7 +3,8 @@
 import type { ThemeChoice } from '../lib/theme'
 import { Icon } from './Icon'
 import { INFO, type Info } from './InfoPage'
-import { Menu } from './Menu'
+import { Menu, type MenuChoice } from './Menu'
+import { useCopyLink } from './useCopyLink'
 
 /** The theme menu's choices, in its order. */
 const THEMES = [
@@ -15,33 +16,46 @@ const THEMES = [
 const PAGES: readonly Info[] = ['about', 'data', 'credits']
 
 interface Tools {
+  saved: number
+  onFavorites: () => void
   theme: ThemeChoice
   onTheme: (choice: ThemeChoice) => void
   onInfo: (page: Info) => void
 }
 
 /** The theme, and the pages about the app, in one menu: over the map on a phone. */
-export function PageMenu({ theme, onTheme, onInfo }: Tools) {
+export function PageMenu({ saved, onFavorites, theme, onTheme, onInfo, onDownload }: Tools & { onDownload: (() => void) | null }) {
+  const { copy, copied, fallback } = useCopyLink()
+  const actions: MenuChoice[] = [{ key: 'copy', label: 'Copy link', icon: 'link', onPick: copy }]
+  if (onDownload) actions.push({ key: 'csv', label: 'Download CSV', icon: 'download', onPick: onDownload })
   return (
-    <Menu
-      buttonClass="btn btn--icon btn--quiet"
-      name="Theme, about, data"
-      menuName="Theme, about, data"
-      heading="Theme"
-      choices={[
-        ...THEMES.map(([key, label, icon]) => ({ key, label, icon, checked: key === theme, onPick: () => onTheme(key) })),
-        ...PAGES.map((page, i) => ({ key: page, label: INFO[page], section: i === 0 ? '' : undefined, onPick: () => onInfo(page) })),
-      ]}
-    >
-      <Icon name="more" />
-    </Menu>
+    <>
+      {fallback}
+      {copied && <span className="copy-status" role="status">Link copied</span>}
+      <Menu
+        buttonClass="btn btn--icon btn--quiet"
+        name="Share, theme and information"
+        menuName="Share, theme and information"
+        choices={[
+          ...actions,
+          { key: 'favorites', label: `Favorites (${saved})`, icon: 'heart', onPick: onFavorites },
+          ...THEMES.map(([key, label, icon], i) => ({ key, label, icon, section: i === 0 ? 'Theme' : undefined, checked: key === theme, onPick: () => onTheme(key) })),
+          ...PAGES.map((page, i) => ({ key: page, label: INFO[page], section: i === 0 ? '' : undefined, onPick: () => onInfo(page) })),
+        ]}
+      >
+        <Icon name="more" />
+      </Menu>
+    </>
   )
 }
 
 /** The theme, and the pages about the app, in two menus: in the panel's heading. */
-function PageTools({ theme, onTheme, onInfo }: Tools) {
+function PageTools({ saved, onFavorites, theme, onTheme, onInfo }: Tools) {
   return (
     <>
+      <button type="button" className="btn btn--icon btn--quiet favorite" data-saved={saved > 0} aria-label={`Favorites (${saved})`} title={`Favorites (${saved})`} onClick={onFavorites}>
+        <Icon name="heart" />
+      </button>
       <Menu
         buttonClass="btn btn--icon btn--quiet"
         name="Theme"

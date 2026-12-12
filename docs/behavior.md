@@ -20,12 +20,16 @@ What each part of the page does, and why. The README has the short version.
 - The page opens on every school in the US, with schools that show no pay hidden. A place
   narrows it to 100 miles around it, and the distance slider goes from 25 to 300 miles. The
   slider's last stop, or clearing the place, goes back to the whole US. Pay in one state says
-  little beside a school in another, so the whole US has no state card.
+  little beside a school in another, so the whole US has no state card. At the last stop
+  the address still holds the place for a return to a shorter distance. The list shows
+  states, and the CSV omits miles.
 - Distances are in a straight line. With fewer than 5 schools showing pay, the list offers
-  the shortest longer distance that has 5.
+  the shortest longer distance that has 5. The offer counts only schools in the selected
+  state and stays hidden while a pay range is selected.
 - The field over the list finds a school by its name or town, or a state. A state narrows
-  the list, and its schools stand out on the map. A school in the list is marked; any other
-  opens on its own page.
+  the list and its schools stand out on the map. In the whole US the map zooms to the
+  state's matching schools. With a place, the search circle stays in view. A school in
+  the list is marked and any other opens on its own page.
 - Every pay figure is a median: half earn more and half earn less. A school's page shows,
   for each major, the US median and where 8 of 10 schools are. The source has no range of
   pay inside a school, so a range is always across schools.
@@ -36,17 +40,36 @@ What each part of the page does, and why. The README has the short version.
   campus is named too, and marked.
 - Dots that would cover each other are moved apart, up to twice their own spacing. With a
   thousand schools this is worked out when the map stops zooming, not for every frame.
-- Colors stand for four fixed pay ranges: under $50,000, $50,000 to $70,000, $70,000 to
+- Violet stands for four fixed pay ranges, under $50,000, $50,000 to $70,000, $70,000 to
   $90,000, and $90,000 or more. They are the same for every major and place, so a color
   always means the same pay. The figure as shown, rounded to $1,000, decides.
+  Press a range in the key to filter the list, map and CSV. Press it again to clear it.
+  The summary keeps the counts for the search area and a separate line counts matches
+  in the range. The admission view keeps its national comparison.
+- The title of the map key changes the map metric. Net price, tuition, school-wide
+  federal debt and admission rate use a blue scale, with a small gray dot for unknown
+  values. The displayed figure determines the color. The map selection leaves the
+  list columns, sort order, pay range and "Hide schools without pay" setting alone.
+- Cost limits apply together and include the upper bound. They use the original dollar
+  amounts before rounding. A school must report every figure with an active limit.
+  The area counts stay visible, with a separate count for the filtered list. A failed
+  cost request offers a retry and withholds results that require the missing data.
+- Alaska, Hawaii and Puerto Rico appear as clickable insets on the national map
+  when there are matches, on phones when the sheet is lowered. Choosing an inset
+  applies the same state filter as the finder. Each inset uses a local projection
+  and its own scale. To rebuild the bundled paths from the
+  [Census 2024 state boundaries](https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_state_20m.zip),
+  run `.venv/bin/python scripts/insets.py path/to/cb_2024_us_state_20m.zip`.
 - Pressing a column's name sorts the list by it, and pressing it again turns the order
   around. Schools that show no pay come last in every order, and a check box hides them from
   the list and the map.
 - On a phone the list is a sheet over the map. Halfway open it starts with the count and the
   pay in the state as a chip that opens the whole line, then the two views, a search button
-  and Filter, then the schools. Filter opens a sheet of its own with the order and the switch
-  that hides schools without pay. Lowered, the sheet shows the count and the key. The bar over
-  the map has Change and one menu for the theme and the pages about the app.
+  and Filter, then the schools. Filter holds the order, the figure below each name, a pay
+  range for a single major, map colors, cost limits and the switch to hide schools without figures. Lowered, the
+  sheet shows the count and the key. The major in the header opens the major field.
+  "Add a town" opens the place field and "Edit search" shows all search settings. The
+  menu above the map offers sharing, downloads, favorites, theme and the pages about the app.
 - A right-click on the map, or a press and hold on a phone, offers to use that spot as the
   place. The spot takes the name of the nearest town, and the town's state decides the pay card.
   The list under the place field always ends with "Pick a spot on the map". It starts picking:
@@ -57,13 +80,20 @@ What each part of the page does, and why. The README has the short version.
   for the rest of the visit (the browser tab) and comes back on the next, until a spot has been
   picked once, in any way.
 - On a wide screen the panel runs down the left edge: 40% of the window, from 640 to 820
-  pixels. A button in its heading hides it, and "Show list" over the map brings it back. The
-  map keeps its circle in the part the panel leaves free, measured, not assumed.
+  pixels by default. When space allows, drag its edge or focus it and use the arrow keys
+  to resize. Double-click or press Enter to reset the width. A button in the heading hides
+  the panel and "Show list" over the map brings it back. The map fits the space left
+  beside the panel as the window changes. After panning or zooming, "Reset map view"
+  returns to the search area.
 - The theme button in the panel's heading offers Match this device, Light and Dark. Light or
   dark wins over the device's setting.
-- The browser remembers three things, and nothing else: that a spot was picked once
+- Local and session storage hold three preferences. They record whether a spot was picked
   (`gradvane.map-tip`), that the tip was closed in this tab (the same key, kept for the tab
   only), and a theme of light or dark (`gradvane.theme`). Match this device forgets the theme.
+- The heart on a selected row or school page saves or removes a school. The Favorites
+  dialog lists schools across searches. Local storage keeps the IDs under
+  `gradvane.favorites` and changes sync between tabs. If storage is unavailable,
+  favorites last until reload and the page shows a warning.
 - Over the list, three figures: how many schools teach the major, how many show pay, and about
   how many graduates the pay is for. Under them, one line of pay in the state: the state's
   figure for graduates from any school who work there, the figure for the same people in all
@@ -75,9 +105,10 @@ What each part of the page does, and why. The README has the short version.
   rows at most. Pointing at a bar says its range and its count. A switch takes it to pay 1
   year out, on the same scale, or to the admission rate, in bars 5 points wide, for the
   schools the admission view counts. With every school listed there are bars only. A button
-  beside the switch hides the chart. It counts schools, not graduates: the source has one
-  median for each school and major. Majors with fewer than 10 schools that show pay have no
-  chart, and neither do all majors or a phone.
+  beside the switch hides the chart. It starts collapsed at heights of 700 pixels or less.
+  The bars count schools because the source has one median for each school and major.
+  Majors with fewer than 10 schools that show pay have no chart, and neither do all
+  majors or a phone.
 - In each row of the list, an open dot is pay 1 year out and a filled one pay 4 years out.
   The median of all US graduates is a dashed line, named over the scale. Pay in the state has
   no line in the rows: it counts other people, by where they work. The heads of the two pay
@@ -99,7 +130,8 @@ What each part of the page does, and why. The README has the short version.
   of the major's graduates at the school, the debt of all the school's graduates, or either
   tuition. The button beside its name opens
   the choices. The menu and a line over the heading say whether a figure is for a year or
-  the whole degree. A phone keeps the share who work in state.
+  the whole degree. The phone shows this figure below the school name. A pending cost
+  file pauses the CSV download. If it fails, the schools stay visible with a retry button.
 - The last line of the panel has three buttons. "About these figures" opens short notes. They
   start with whom each kind of figure counts, in bold: each school and All US graduates
   (College Scorecard), then, with a line of pay in a state, that state and all states (the
@@ -116,10 +148,19 @@ What each part of the page does, and why. The README has the short version.
   teaches. In place of pay each school shows how many of its majors have a higher median 4
   years out than the US median for the same major ("52 of 70"), the same count its own
   page opens with, and a bar as long as its count of majors with earnings. The dots on the
-  map are plain. There is no admission view and no card of pay in the state, and the last
+  map start out plain. There is no admission view and no card of pay in the state, and the last
   column shows a figure of the whole school: the net price, the debt of all graduates, or
   a tuition. The address keeps it as `major=all`.
-- What is on the screen is kept in the address, so a link opens the same view.
+- Select a school and press "Add to compare" in its row. The comparison keeps up to four
+  schools in selection order, even as the search changes. It uses the current major,
+  distinguishes missing data with a dash and shows the difference between the displayed
+  school and US medians. Under All majors it shows counts instead of pay. The address holds
+  the selected IDs in `compare` and opens the table with `table=open`.
+- Shared links include the state filter (`state`), pay range (`pay`), map metric
+  (`map`) and cost limits (`net`, `tuition_in`, `tuition_out`, `debt_all`). Opening a school
+  or the information pages adds a browser history entry. Returning to the list restores
+  its scroll position and selected row. Editing filters updates the current entry. If the
+  clipboard is unavailable, "Copy link" opens a field for manual copying.
 - About, Data and Credits open in the panel from the button with three dots in its heading, or over the map
   on a phone. Data lists each source with its release and its terms; a test compares it with
   `manifest.json`.

@@ -5,9 +5,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 
 import { Icon } from './Icon'
 import { Rich } from './Rich'
-
-/** How long "Link copied" stays on the button. */
-const COPIED_FOR = 2000
+import { useCopyLink } from './useCopyLink'
 
 export function PanelFoot({ notes, onData, onDownload }: {
   /** The points "About these figures" opens. Words between ** marks are bold. */
@@ -18,7 +16,7 @@ export function PanelFoot({ notes, onData, onDownload }: {
   onDownload: (() => void) | null
 }) {
   const [open, setOpen] = useState(false)
-  const [copied, setCopied] = useState(false)
+  const { copy, copied, fallback } = useCopyLink()
   const id = useId()
   const buttonRef = useRef<HTMLButtonElement>(null)
   const popRef = useRef<HTMLDivElement>(null)
@@ -40,21 +38,9 @@ export function PanelFoot({ notes, onData, onDownload }: {
     }
   }, [open])
 
-  useEffect(() => {
-    if (!copied) return
-    const done = window.setTimeout(() => setCopied(false), COPIED_FOR)
-    return () => window.clearTimeout(done)
-  }, [copied])
-
-  // The address holds everything that is shown, so it is the link.
-  const copy = () =>
-    navigator.clipboard.writeText(window.location.href).then(
-      () => setCopied(true),
-      () => setCopied(false),
-    )
-
   return (
     <footer className="foot">
+      {fallback}
       <button type="button" className={open ? 'btn btn--quiet is-open' : 'btn btn--quiet'} ref={buttonRef} aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
         <Icon name="info" />
         About these figures

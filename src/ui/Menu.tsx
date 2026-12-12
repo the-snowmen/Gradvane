@@ -52,7 +52,10 @@ export function Menu({ name, menuName, heading, choices, buttonClass, children, 
     const at = buttonRef.current?.getBoundingClientRect()
     if (!spot || !menu || !at) return
     const tall = menu.offsetHeight
-    if (spot.top + tall > window.innerHeight - EDGE && at.top - GAP - tall >= EDGE) setSpot({ ...spot, top: at.top - GAP - tall })
+    const above = at.top - GAP - tall
+    const top = spot.top + tall > window.innerHeight - EDGE && above >= EDGE ? above : spot.top
+    const right = Math.max(EDGE, Math.min(spot.right, window.innerWidth - menu.offsetWidth - EDGE))
+    if (top !== spot.top || right !== spot.right) setSpot({ top, right })
   }, [spot])
 
   // A press anywhere else closes it, and so does a window that changes size under it.

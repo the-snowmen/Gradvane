@@ -3,6 +3,7 @@ import { useMemo, useRef, useState } from 'react'
 import { money, stepOf } from '../lib/pay'
 import { shortName, type Near } from '../lib/programs'
 import { ADMITS_BARS, MEASURES, MEASURE_NAMES, barName, counts, gridCount, middle, payBars, rowsOf, valueOf, type Measure } from '../lib/spread'
+import { useMediaQuery } from '../lib/useMediaQuery'
 import { useSize } from '../lib/useSize'
 import { ALL_US, halfAdmitLine } from '../lib/wording'
 import { Dot } from './Dot'
@@ -77,7 +78,9 @@ export function SpreadChart({ measure, onMeasure, all, counted, listed, us, titl
   const side = (at: number): 'start' | 'middle' | 'end' => (at < EDGE ? 'start' : at > width - EDGE ? 'end' : 'middle')
   const markRight = mark !== null && x(mark) > width / 2
   const grid = gridCount(most)
-  const [open, setOpen] = useState(true)
+  const short = useMediaQuery('(max-height: 700px)')
+  const [expanded, setOpen] = useState<boolean | null>(null)
+  const open = expanded ?? !short
   // The bar the pointer is on, for its tip.
   const [bar, setBar] = useState<number | null>(null)
   const axisName = pay ? `Median pay ${MEASURE_NAMES[measure]} at each school` : 'Share of applicants admitted'

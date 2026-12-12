@@ -12,6 +12,7 @@ import { Picker } from './Picker'
 
 
 interface Props {
+  autoFocus?: boolean
   base: Base
   /** Null for the list of all majors. */
   major: Major | null
@@ -25,7 +26,7 @@ interface Props {
 }
 
 /** The field over the list: find a school by its name or town, or show the schools of one state. */
-export function Finder({ base, major, programs, value, onState, onSchool, onClear }: Props) {
+export function Finder({ autoFocus, base, major, programs, value, onState, onSchool, onClear }: Props) {
   const [typed, setTyped] = useState('')
   const states = useMemo(() => findStates(base.states.states, typed), [base, typed])
   const schools = useMemo(() => findSchools(base.schools.values(), typed, (id) => (programs.has(id) ? programs.get(id)!.year4 : undefined)), [base, programs, typed])
@@ -70,6 +71,7 @@ export function Finder({ base, major, programs, value, onState, onSchool, onClea
     <div className="finder">
       <Picker
         label="Find a school or a state"
+        autoFocus={autoFocus}
         quiet
         placeholder="Find a school or a state"
         value={value}

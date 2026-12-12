@@ -1,19 +1,22 @@
 import { AttributionControl, Map as MapLibreMap, NavigationControl, setWorkerUrl, type GeoJSONSource, type MapMouseEvent } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 
 import type { Place } from '../data/types'
 import { boundsOf, labelSpot, milesBetween, mostShift, spread } from '../lib/geo'
-import { stepOf } from '../lib/pay'
+import { LABELS, mapStep, metricText, type Metric } from '../lib/explore'
 import { townOf } from '../lib/placeSearch'
-import { hasFigure, type Near } from '../lib/programs'
+import type { Near } from '../lib/programs'
 import type { Theme } from '../lib/theme'
 import { prefersReducedMotion, useMediaQuery } from '../lib/useMediaQuery'
+import { useSize } from '../lib/useSize'
+import { Icon } from '../ui/Icon'
 import { SCORECARD } from '../lib/wording'
 import { Dot } from '../ui/Dot'
 import { SchoolTip } from '../ui/SchoolTip'
 import { MapTip, PickBar, markSpotPicked, markTipClosed, tipWanted } from './MapTip'
+import { Regions } from './Regions'
 import { StartMenu } from './StartMenu'
 import { addDotImage, dotFeatures, dotRadius, drawnRadius, reach, ringFeatures } from './dots'
 import { DOTS, NO_OVERLAY, RING, createMapStyle, townFilters, type Overlay } from './style'
@@ -42,6 +45,8 @@ interface Props {
   near: readonly Near[]
   /** No major is picked: the dots are plain, and a small one is a school with no major to compare. */
   all?: boolean
+  metric: Metric
+  onRegion?: (code: string) => void
   /** A state whose schools stand out. The others are faint. */
   focus: string | null
   /** The school that was pressed, and the one under the pointer. */
@@ -64,6 +69,7 @@ interface Props {
 export function MapView(props: Props) {
   const { theme, place, area, inset } = props
   const boxRef = useRef<HTMLDivElement>(null)
+  const size = useSize(boxRef)
   const [map, setMap] = useState<MapLibreMap | null>(null)
   const [failed, setFailed] = useState(false)
   // The tip about choosing a spot shows on each visit until a spot is picked. Closed, it is gone for the visit.
@@ -105,7 +111,7 @@ export function MapView(props: Props) {
         style: createMapStyle(applied.current.theme, applied.current.town, NO_OVERLAY),
         bounds: boundsOf(areaRef.current),
         fitBoundsOptions: { padding: padding() },
-        minZoom: 2.5,
+        minZoom: 1,
         maxZoom: 14,
         attributionControl: false,
         dragRotate: false,
@@ -158,24 +164,50 @@ export function MapView(props: Props) {
     applied.current = { theme, town }
   }, [map, theme, place])
 
-  // Keep the whole circle, or the 48 states, in view, in the part of the map that nothing covers.
-  const fitted = useRef<string | null>(null)
-  useEffect(() => {
+  // A fixed-width panel can leave very different amounts of map as the window resizes.
+  const [west, south, east, north] = useMemo(() => boundsOf(area), [area])
+  const fit = useCallback((animate: boolean) => {
     if (!map) return
-    const wanted = JSON.stringify([area[0], area.length, inset])
-    const first = fitted.current === null
-    if (fitted.current === wanted) return
-    fitted.current = wanted
-    map.fitBounds(boundsOf(area), { padding: padding(), duration: first || prefersReducedMotion() ? 0 : 500 })
-  }, [map, area, inset, padding])
+    map.fitBounds([west, south, east, north], { padding: padding(), duration: animate && !prefersReducedMotion() ? 500 : 0 })
+  }, [map, west, south, east, north, padding])
+  const previousSize = useRef(size)
+  const previousLeft = useRef(inset.left)
+  const [moved, setMoved] = useState(false)
+  useEffect(() => {
+    if (!map || !size.width || !size.height) return
+    map.resize()
+    const resizing = previousLeft.current !== inset.left && previousLeft.current > 0 && inset.left > 0
+    fit(previousSize.current === size && !resizing)
+    previousLeft.current = inset.left
+    previousSize.current = size
+    setMoved(false)
+    const onMove = () => setMoved(true)
+    map.on('movestart', onMove)
+    return () => {
+      map.off('movestart', onMove)
+    }
+  }, [map, fit, inset, size])
 
   return (
     <>
       <div className="map" ref={boxRef} role="region" aria-label="Map of the schools" />
+      <div className="map-corner">
+        {map && !moved && !props.picking && props.onRegion && (
+          <Regions schools={props.near} all={!!props.all} metric={props.metric} onFocus={props.onRegion} />
+        )}
+        {map && props.tip && tipOn && !props.picking && <MapTip touch={touch} onHide={closeTip} />}
+      </div>
+      {map && moved && !props.picking && (
+        <button type="button" className="btn btn--icon map-reset" title="Reset map view" aria-label="Reset map view" onClick={() => {
+          fit(true)
+          setMoved(false)
+        }}>
+          <Icon name="reset" size={18} />
+        </button>
+      )}
       {map && createPortal(<Schools {...props} map={map} overlayRef={overlayRef} />, map.getCanvasContainer())}
       {map && <StartMenu map={map} inset={inset} onStart={props.onStart} onOpen={spotPicked} picking={props.picking} onCancel={props.onCancelPick} />}
       {map && props.picking && <PickBar touch={touch} onCancel={props.onCancelPick} />}
-      {map && props.tip && tipOn && !props.picking && <MapTip touch={touch} onHide={closeTip} />}
       {failed && <p className="map-failed">The map cannot be shown in this browser. The list still works.</p>}
     </>
   )
@@ -186,7 +218,7 @@ export function MapView(props: Props) {
  * the pointer, with its ring and its label. The circle and the other schools are layers of the
  * map (dots.ts), so the map moves them and no code runs for each school while it pans or zooms.
  */
-function Schools({ map, theme, ring, place, near, all = false, focus, selected, pointed, filedUnder, inset, picking, onSelect, onPoint, overlayRef }: Props & { map: MapLibreMap; overlayRef: RefObject<Overlay> }) {
+function Schools({ map, theme, ring, place, near, all = false, metric, focus, selected, pointed, filedUnder, inset, picking, onSelect, onPoint, overlayRef }: Props & { map: MapLibreMap; overlayRef: RefObject<Overlay> }) {
   const startRef = useRef<SVGGElement>(null)
   const nameRef = useRef<SVGTextElement>(null)
   const shownRef = useRef<SVGGElement>(null)
@@ -228,9 +260,9 @@ function Schools({ map, theme, ring, place, near, all = false, focus, selected, 
       name.setAttribute('x', String(spot.x))
       name.setAttribute('y', String(spot.y))
     }
-    overlayRef.current = { ...overlayRef.current, dots: dotFeatures(near, by, { all, focus, r, theme, start: place ? [place.lon, place.lat] : null }) }
+    overlayRef.current = { ...overlayRef.current, dots: dotFeatures(near, by, { all, metric, focus, r, theme, start: place ? [place.lon, place.lat] : null }) }
     map.getSource<GeoJSONSource>(DOTS)?.setData(overlayRef.current.dots)
-  }, [map, near, place, r, all, focus, theme, overlayRef])
+  }, [map, near, place, r, all, metric, focus, theme, overlayRef])
 
   // Before the drawing below, so it moves the pressed dot by the gaps of this zoom.
   useLayoutEffect(() => {
@@ -289,7 +321,7 @@ function Schools({ map, theme, ring, place, near, all = false, focus, selected, 
       map.off('zoomend', draw)
       map.off('resize', draw)
     }
-  }, [map, draw])
+  }, [map, draw, metric])
 
   // The school under a point of the map: the nearest one whose dot reaches it. Faint ones cannot be pressed.
   useEffect(() => {
@@ -347,7 +379,7 @@ function Schools({ map, theme, ring, place, near, all = false, focus, selected, 
       <svg className="schools" aria-hidden="true">
         {shown && (
           <g ref={shownRef} className="school-on" data-school={shown.id}>
-            <Dot step={!hasFigure(shown, all) ? null : all ? 'plain' : stepOf(shown.year4!)} r={drawn} on />
+            <Dot step={mapStep(shown, all, metric)} ramp={metric !== 'pay'} r={drawn} on />
           </g>
         )}
         {place && (
@@ -363,6 +395,7 @@ function Schools({ map, theme, ring, place, near, all = false, focus, selected, 
       {shown && (
         <div className="tip" ref={tipRef}>
           <SchoolTip program={shown} filed={filedUnder(shown)} all={all} />
+          {metric !== 'pay' && (metric !== 'admits' || shown.admits === null) && <span>{LABELS[metric]} · {metricText(shown, metric)}</span>}
         </div>
       )}
     </>

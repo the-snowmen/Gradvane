@@ -9,6 +9,7 @@ const SHAPES = {
   down: <path d="M4.5 6.5 8 10l3.5-3.5" />,
   download: <path d="M8 2.5v7.5M4.5 6.5 8 10l3.5-3.5M3 13h10" />,
   filter: <path d="M2.5 4.5h11M4.5 8h7M6.5 11.5h3" />,
+  heart: <path d="M8 13.6 2.5 8A3.6 3.6 0 0 1 8 3.4 3.6 3.6 0 0 1 13.5 8Z" />,
   info: (
     <>
       <circle cx="8" cy="8" r="6" />
@@ -37,6 +38,7 @@ const SHAPES = {
       <path d="M6.5 3v10" />
     </>
   ),
+  reset: <path d="M2 6V2m0 4h4M2 6a6 6 0 1 1 .6 5" />,
   right: <path d="M6.5 3.5 11 8l-4.5 4.5" />,
   search: (
     <>

@@ -1,11 +1,13 @@
-import { memo, useEffect, useMemo, useRef } from 'react'
+import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 
 import { along, apart, countTicks } from '../lib/axis'
 import { COLUMNS, LAST, LAST_CHOICES, LAST_FOR_ALL, LAST_UNITS, orderKey, orderName, pressed, type Column, type Last, type Order } from '../lib/order'
 import { dollars, hundreds, listScale, money, shortMoney, stepOf, type Scale } from '../lib/pay'
 import { hasFigure, shortName, type Near } from '../lib/programs'
+import { MAX_COMPARE } from '../lib/urlState'
 import { ALL_US, aboutCount, aboveLine, campusLine, milesText } from '../lib/wording'
 import { Dot } from './Dot'
+import { FavoriteButton } from './Favorites'
 import { Icon } from './Icon'
 import { Menu } from './Menu'
 
@@ -13,6 +15,10 @@ const PAD = 10
 
 interface Props {
   near: readonly Near[]
+  favorites: readonly string[]
+  compare: readonly string[]
+  onFavorite: (id: string) => void
+  onCompare: (id: string) => void
   /** No major is picked: how many of each school's majors are above the US median, in place of pay. */
   all?: boolean
   order: Order
@@ -35,7 +41,7 @@ interface Props {
 }
 
 /** The schools near a place with their pay, and a chart that runs down the list. */
-export function SchoolList({ near, all = false, order, onOrder, last, onLast, us, whole, narrow, selected, pointed, onSelect, onPoint, onPage }: Props) {
+export function SchoolList({ near, favorites, onFavorite, compare, onCompare, all = false, order, onOrder, last, onLast, us, whole, narrow, selected, pointed, onSelect, onPoint, onPage }: Props) {
   const width = narrow ? 116 : 150
   const boxRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
@@ -60,13 +66,13 @@ export function SchoolList({ near, all = false, order, onOrder, last, onLast, us
     const box = boxRef.current
     if (!row || !box) return
     // A row out of sight comes to the middle, where the rows around it show too.
-    const [at, view] = [row.getBoundingClientRect(), box.getBoundingClientRect()]
-    if (at.top < view.top + 40 || at.bottom > view.bottom) row.scrollIntoView({ block: 'center' })
+    const [at, view] = [row.parentElement!.getBoundingClientRect(), box.getBoundingClientRect()]
+    if (at.top < view.top + 48 || at.bottom > Math.min(innerHeight, view.bottom)) row.parentElement!.scrollIntoView({ block: 'center' })
   }, [selected])
 
   // A new order starts at its first school.
   const sorted = orderKey(order)
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (boxRef.current) boxRef.current.scrollTop = 0
   }, [sorted])
 
@@ -122,6 +128,11 @@ export function SchoolList({ near, all = false, order, onOrder, last, onLast, us
             onSelect={onSelect}
             onPoint={onPoint}
             onPage={onPage}
+            saved={favorites.includes(program.id)}
+            onFavorite={onFavorite}
+            pinned={compare.includes(program.id)}
+            full={compare.length >= MAX_COMPARE}
+            onCompare={onCompare}
           />
         ))}
       </ul>
@@ -272,6 +283,11 @@ function Bar({ program, most, width, height }: { program: Near; most: number; wi
 }
 
 interface RowProps {
+  saved: boolean
+  pinned: boolean
+  full: boolean
+  onFavorite: (id: string) => void
+  onCompare: (id: string) => void
   program: Near
   all: boolean
   /** The most majors with earnings any school listed has, for the bars of all majors. */
@@ -289,16 +305,14 @@ interface RowProps {
   onPage: (id: string) => void
 }
 
-const Row = memo(function Row({ program, all, most, step, last, scale, width, us, narrow, on, pointed, onSelect, onPoint, onPage }: RowProps) {
+const Row = memo(function Row({ program, saved, onFavorite, pinned, full, onCompare, all, most, step, last, scale, width, us, narrow, on, pointed, onSelect, onPoint, onPage }: RowProps) {
   const { id, year1, year4 } = program
   const figure = lastText(program, last)
   const name = shortName(program.name)
   const miles = program.miles === null ? null : milesText(program.miles)
   const where = miles === null ? program.state : `${miles} ${miles === '1' || miles === '<1' ? 'mile' : 'miles'}`
   const covers = campusLine(program, all)
-  // A pressed school has a link to its page under its name: as tall as the button (26 px in
-  // app.css), with the room under the name that .row__room keeps clear for it.
-  const height = (narrow ? 48 : 25) + (covers ? (narrow ? 14 : 17) : 0) + (on ? 26 : 0)
+  const height = (narrow ? 48 : 32) + (covers ? (narrow ? 14 : 17) : 0)
   const first = year4 === null ? null : year1
 
   const spoken = [
@@ -317,7 +331,7 @@ const Row = memo(function Row({ program, all, most, step, last, scale, width, us
       <button
         type="button"
         className={`row${on ? ' is-on' : ''}${pointed ? ' is-pointed' : ''}`}
-        style={{ height }}
+        style={narrow ? { minHeight: height } : { height }}
         data-row={id}
         aria-pressed={on}
         aria-label={spoken.filter(Boolean).join(', ')}
@@ -334,7 +348,6 @@ const Row = memo(function Row({ program, all, most, step, last, scale, width, us
             </small>
           )}
           {covers && <small>{covers}</small>}
-          {on && <span className="row__room" />}
         </span>
         {!narrow && <span className="num">{miles ?? program.state}</span>}
         {all ? most > 0 ? <Bar program={program} most={most} width={width} height={height} /> : <span /> : scale ? <Plot scale={scale} width={width} height={height} us={us} year1={first} year4={year4} step={step} /> : <span />}
@@ -361,10 +374,16 @@ const Row = memo(function Row({ program, all, most, step, last, scale, width, us
         {!narrow && (figure === null ? <span className="num dim">–</span> : <span className="num">{figure}</span>)}
       </button>
       {on && (
-        <button type="button" className="btn btn--small row__more" onClick={() => onPage(id)}>
-          All {program.majors} majors here
-          <Icon name="right" size={14} />
-        </button>
+        <div className="row__actions">
+          <FavoriteButton saved={saved} onToggle={() => onFavorite(id)} />
+          <button type="button" className="btn btn--small row__more" onClick={() => onPage(id)}>
+            All {program.majors} majors here
+            <Icon name="right" size={14} />
+          </button>
+          <button type="button" className="btn btn--small" disabled={full && !pinned} onClick={() => onCompare(id)}>
+            {pinned ? 'Remove from compare' : full ? 'Compare limit reached' : 'Add to compare'}
+          </button>
+        </div>
       )}
     </li>
   )

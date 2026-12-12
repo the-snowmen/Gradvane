@@ -6,6 +6,7 @@ export interface Choice {
 }
 
 interface Props {
+  autoFocus?: boolean
   label: string
   /** What is chosen now. It shows while the field is not in use. */
   value: string
@@ -31,7 +32,7 @@ interface Props {
 }
 
 /** A text field with a list of matches under it. */
-export function Picker({ label, value, placeholder, menu, choices, hint, onType, onPick, onOpen, onClear, clearName, quiet, last }: Props) {
+export function Picker({ autoFocus, label, value, placeholder, menu, choices, hint, onType, onPick, onOpen, onClear, clearName, quiet, last }: Props) {
   const id = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
@@ -116,6 +117,7 @@ export function Picker({ label, value, placeholder, menu, choices, hint, onType,
         aria-controls={`${id}-list`}
         aria-autocomplete="list"
         aria-activedescendant={!open ? undefined : atLast ? `${id}-last` : choices?.[active] ? `${id}-${active}` : undefined}
+        autoFocus={autoFocus}
         autoComplete="off"
         spellCheck={false}
         placeholder={placeholder}

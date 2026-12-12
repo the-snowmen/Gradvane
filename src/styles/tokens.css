@@ -134,6 +134,28 @@
   --gv-bar: #6b737e;
   --gv-band: #2f353d;
 
+  /* Terravane only, from the layout terravane-first-screen-2026-12-11, not picked yet. Depth to
+     bedrock (rock), to the water table (water) and to any hard layer (hard): one hue each in
+     five steps, shallowest first. The shallowest is the palest on a dark map. Every step is at
+     least 2:1 on map land. none: no such layer met. blank: ground that nobody described. */
+  --tv-rock-1: #ffd8c2;
+  --tv-rock-2: #f2ac81;
+  --tv-rock-3: #da8249;
+  --tv-rock-4: #b56124;
+  --tv-rock-5: #8a4613;
+  --tv-water-1: #b3eeee;
+  --tv-water-2: #65d2d2;
+  --tv-water-3: #0eb1b1;
+  --tv-water-4: #068c8c;
+  --tv-water-5: #016869;
+  --tv-hard-1: #f3d5fc;
+  --tv-hard-2: #d9a9e8;
+  --tv-hard-3: #bd80cf;
+  --tv-hard-4: #9a5fac;
+  --tv-hard-5: #744582;
+  --tv-none: #2d333c;
+  --tv-blank: #41454c;
+
   /* type */
   --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
@@ -253,4 +275,23 @@
   --gv-ink-3: #656c76;
   --gv-bar: #8a9199;
   --gv-band: #dde1e6;
+
+  /* The shallowest is the darkest on a light map. */
+  --tv-rock-1: #562600;
+  --tv-rock-2: #7d3a01;
+  --tv-rock-3: #a4520f;
+  --tv-rock-4: #c57036;
+  --tv-rock-5: #db9062;
+  --tv-water-1: #013e3e;
+  --tv-water-2: #055c5c;
+  --tv-water-3: #027c7c;
+  --tv-water-4: #0b9d9d;
+  --tv-water-5: #36baba;
+  --tv-hard-1: #482453;
+  --tv-hard-2: #6a377a;
+  --tv-hard-3: #8a509c;
+  --tv-hard-4: #aa6ebc;
+  --tv-hard-5: #c18ed1;
+  --tv-none: #e0e0d7;
+  --tv-blank: #bbbfbc;
 }

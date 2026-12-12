@@ -46,6 +46,14 @@ What each part of the page does, and why. The README has the short version.
   Press a range in the key to filter the list, map and CSV. Press it again to clear it.
   The summary keeps the counts for the search area and a separate line counts matches
   in the range. The admission view keeps its national comparison.
+- A filter bar stays above the results, including when the list is empty. It counts
+  matching schools against all schools for the selected major and search area before
+  the state, pay range, cost limits and missing-figure setting apply. Each limit has
+  its own remove button. The nationwide default of hiding schools without figures
+  appears as an active filter. "Clear all" includes those schools and keeps the
+  major, location, radius, sort order, comparison and map metric.
+  On phones, swipe the filters sideways to see more. When the sheet is lowered,
+  tap the filter count to raise it and see the filters.
 - The title of the map key changes the map metric. Net price, tuition, school-wide
   federal debt and admission rate use a blue scale, with a small gray dot for unknown
   values. The displayed figure determines the color. The map selection leaves the

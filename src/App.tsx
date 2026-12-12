@@ -20,6 +20,7 @@ import { useSize } from './lib/useSize'
 import { valueOf } from './lib/spread'
 import { AWAY, CAUSE, CAUSE_WHY, SCORECARD, acrossLine, allCountStats, allSheetStats, awayLine, countStats, sheetStats, coversLine, figureNotes, noWorkLine, offerLine, rateNote, rateSummary, spreadTitle, usFigure } from './lib/wording'
 import { MapView, type Inset } from './map/MapView'
+import { ActiveFilters, type ActiveFilter } from './ui/ActiveFilters'
 import { BudgetDialog } from './ui/Budget'
 import { Favorites, useFavorites } from './ui/Favorites'
 import { Comparison } from './ui/Comparison'
@@ -408,22 +409,94 @@ export function App() {
   )
   const hideName = allMajors ? 'Hide schools with nothing to compare' : 'Hide schools without pay'
 
+  // The major and search radius define the pool. These controls narrow that pool.
+  const filters: ActiveFilter[] = []
+  if (bandName) filters.push({
+    key: 'pay', label: `Pay 4 years out · ${bandName}`, action: 'Clear pay range', clear: () => filterPay(null),
+  })
+  if (focusName) filters.push({
+    key: 'state', label: focusName, action: `Clear state filter for ${focusName}`,
+    clear: () => {
+      setSearching(false)
+      change({ focus: null })
+    },
+  })
+  for (const key of activeCosts) {
+    filters.push({
+      key, label: `${LABELS[key]} ≤ ${dollars(limits[key]!)}`,
+      action: activeCosts.length === 1 ? 'Clear cost limits' : `Clear ${LABELS[key].toLowerCase()} limit`,
+      clear: () => {
+        const next = { ...limits }
+        delete next[key]
+        budget.onLimits(next)
+      },
+    })
+  }
+  if (hide) filters.push({
+    key: 'hide', label: allMajors ? 'Comparable majors only' : 'Reported pay only',
+    action: allMajors ? 'Include schools with nothing to compare' : 'Include schools without pay',
+    clear: () => change({ hide: false }),
+  })
+  const filtered = !rate && filters.length > 0
+  const peek = sheetLayout && sheet.detent === 'peek'
+  const shortlist = !rate && compared.length > 0 && (
+    <div className="shortlist">
+      <span>{compared.map((one) => shortName(one.name)).join(' · ')}</span>
+      <button type="button" className="btn btn--primary" onClick={() => change({ comparing: true })}>
+        Compare ({compared.length})
+      </button>
+      <button type="button" className="btn btn--icon btn--quiet" aria-label="Clear comparison" title="Clear comparison" onClick={() => change({ compare: [], comparing: false })}>
+        <Icon name="x" />
+      </button>
+    </div>
+  )
+  // Start at the newly expanded results, even when clearing a filter far down the list.
+  const resetResults = () => {
+    const panel = panelRef.current
+    panel?.querySelector('.rows')?.scrollTo(0, 0)
+    panel?.querySelector('.panel__scroll')?.scrollTo(0, 0)
+    if (sheetLayout) panel?.querySelector('.panel__body')?.scrollTo(0, 0)
+  }
+  const filterBar = filtered && (
+    <ActiveFilters
+      filters={filters}
+      total={area.length}
+      shown={limited && waitingForCosts ? (costFailed ? 'Costs unavailable' : 'Loading costs…') : shown.length}
+      onRaise={peek ? () => sheet.setDetent('half') : undefined}
+      onRemove={resetResults}
+      onClear={() => {
+        resetResults()
+        setSearching(false)
+        change({ band: null, focus: null, limits: {}, hide: hide ? false : state.hide })
+      }}
+    />
+  )
+
+  const resultActions = (filterBar || (!peek && shortlist)) && (
+    <div className="result-actions">
+      {filterBar}
+      {!peek && shortlist}
+    </div>
+  )
+
   // On a phone the sheet starts with the counts and pay in the state, then the views and the buttons over the list.
   const usPay = major && work && beside ? usFigure(major, work, beside.us) : null
   const findOpen = searching || focus !== null || (found !== null && found === state.school)
   const sheetTop = (major || allMajors) && (
     <>
-      <div className="sumline">
-        <Stats stats={allMajors ? allSheetStats(near) : sheetStats(near)} className="stats--sheet" testId={rate ? undefined : 'count'} />
-        {stateCard && work && (
-          <button type="button" className="chip chip--button" aria-expanded={chipOpen} onClick={() => setChipOpen(!chipOpen)}>
-            {stateCode} {shortMoney(work.median)}
-            {/* "All states", as on the line it opens: "US" would read as the figure of all US graduates. */}
-            {usPay && ` · all states ${shortMoney(usPay.median)}`}
-          </button>
-        )}
-      </div>
-      {sheet.detent === 'peek' && keyOf(mapped)}
+      {!(peek && filtered) && (
+        <div className="sumline">
+          <Stats stats={allMajors ? allSheetStats(near) : sheetStats(near)} className="stats--sheet" testId={rate ? undefined : 'count'} />
+          {stateCard && work && (
+            <button type="button" className="chip chip--button" aria-expanded={chipOpen} onClick={() => setChipOpen(!chipOpen)}>
+              {stateCode} {shortMoney(work.median)}
+              {/* "All states", as on the line it opens: "US" would read as the figure of all US graduates. */}
+              {usPay && ` · all states ${shortMoney(usPay.median)}`}
+            </button>
+          )}
+        </div>
+      )}
+      {peek && keyOf(mapped)}
       {chipOpen && stateCard}
       <div className="sheetbar">
         {!allMajors && (
@@ -437,7 +510,7 @@ export function App() {
           </div>
         )}
         <span className="sheetbar__space" />
-        {!rate && (area.length > 0 || focus || limited || band || metric !== 'pay') && (
+        {!rate && (area.length > 0 || filtered || metric !== 'pay') && (
           <>
             <button type="button" className={findOpen ? 'btn btn--icon is-open' : 'btn btn--icon'} aria-label="Find a school or a state" title="Find a school or a state" aria-expanded={findOpen} onClick={() => {
               if (findOpen && !searching) panelRef.current?.querySelector<HTMLInputElement>('.finder input')?.focus()
@@ -447,7 +520,7 @@ export function App() {
             </button>
             <button type="button" className="btn" aria-label="Sort and filter" onClick={() => setFiltering(true)}>
               <Icon name="filter" />
-              Filter{limited ? ` (${activeCosts.length})` : ''}
+              Filter
             </button>
           </>
         )}
@@ -459,19 +532,8 @@ export function App() {
     <>
       {(area.length > 0 || focus) && sheetLayout && findOpen && <div className="tools">{finder}</div>}
       {!sheetLayout && <Stats stats={allMajors ? allCountStats(near) : countStats(near)} testId="count" />}
-      {limited && (
-        <div className="card offer">
-          <span>{!waitingForCosts && !band && <b>{shown.length.toLocaleString('en-US')} {shown.length === 1 ? 'school' : 'schools'} · </b>}
-            {activeCosts.map((key) => `${LABELS[key]} ≤ ${dollars(limits[key]!)}`).join(' · ')}
-          </span>
-          <button type="button" className="btn" onClick={() => budget.onLimits({})}>Clear cost limits</button>
-        </div>
-      )}
-      {bandName && (
-        <div className="card offer">
-          <span>{!(limited && waitingForCosts) && <b>{shown.length.toLocaleString('en-US')} {shown.length === 1 ? 'school' : 'schools'} · </b>}{bandName} after 4 years</span>
-          <button type="button" className="btn" onClick={() => filterPay(null)}>Clear pay range</button>
-        </div>
+      {(limited || band) && !budget.status && near.length > 0 && shown.length === 0 && (
+        <p className="say">No schools match these filters. Remove a filter or clear all to see more schools.</p>
       )}
       {major && coversLine(major, near) && (
         <p className="covers">
@@ -665,6 +727,7 @@ export function App() {
         <button type="button" className="btn unfold" ref={unfoldRef} onClick={() => setFolded(false)}>
           <Icon name="panel" />
           Show list
+          {filtered && !page && !info && listReady && <span className="unfold__filters"><Icon name="filter" size={14} />{filters.length} {filters.length === 1 ? 'filter' : 'filters'}</span>}
         </button>
       )}
       <main className="panel" ref={panelRef} data-detent={sheet.detent} style={sheet.style} hidden={folded && !sheetLayout}>
@@ -678,6 +741,7 @@ export function App() {
             onKeyDown={sheet.onGrabKeyDown}
           />
         )}
+        {sheetLayout && listReady && !page && !info && resultActions}
         <div className="panel__body">
           {head}
           {info ? (
@@ -725,17 +789,8 @@ export function App() {
               ) : (
                 <>
                   {sheetLayout ? sheetTop : tabs}
-                  {!rate && compared.length > 0 && (
-                    <div className="shortlist">
-                      <span>{compared.map((one) => shortName(one.name)).join(' · ')}</span>
-                      <button type="button" className="btn btn--primary" onClick={() => change({ comparing: true })}>
-                        Compare ({compared.length})
-                      </button>
-                      <button type="button" className="btn btn--icon btn--quiet" aria-label="Clear comparison" title="Clear comparison" onClick={() => change({ compare: [], comparing: false })}>
-                        <Icon name="x" />
-                      </button>
-                    </div>
-                  )}
+                  {!sheetLayout && resultActions}
+                  {peek && shortlist}
                   <div className="panel__scroll">{rate ? rateView : nearView}</div>
                   <PanelFoot notes={notes} onData={() => openInfo('data')} onDownload={rate ? null : download} />
                 </>

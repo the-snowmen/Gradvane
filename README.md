@@ -23,6 +23,10 @@ tuition, debt and admission rate. On a phone, use **Filter** or lower the list t
 see the key. The national map has separate maps for Alaska, Hawaii and Puerto Rico
 when those regions have matching schools. Choose one to zoom in and see its schools.
 
+The filter bar shows how many schools match. Press a filter to remove it, or
+**Clear all** to see every school for your major and search area, including schools
+without reported earnings.
+
 **Cost limits** filters the map, list and CSV by annual net price, in-state tuition,
 out-of-state tuition and federal debt at graduation. Shared links include the limits
 and the map metric.
@@ -134,7 +138,7 @@ npm run typecheck
 npm run lint
 npm test
 npm run build && npm run smoke   # drives the installed Chrome, saves screenshots in scripts/out/
-npm run smoke -- theme phone     # only the passes named: desktop, phone, whole, all, notes, theme, fold, rare, trouble, sizes, navigation, comparison
+npm run smoke -- theme phone     # only the passes named: filters, explore, desktop, phone, whole, all, notes, theme, fold, rare, trouble, sizes, navigation, comparison
 ```
 
 A shared link shows `public/share.jpg`. `npm run build && npm run share` draws it again from

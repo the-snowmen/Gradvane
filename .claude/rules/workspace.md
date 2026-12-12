@@ -20,6 +20,7 @@ another, and never run git from the parent folder.
 | `Mapvane/` | KML/KMZ viewer built on Isovell (TypeScript, MapLibre). |
 | `Isovell Construct/` | Simple 3D models of real buildings, built from their footprints and shown on a map (Rust, SQLite, MapLibre). |
 | `Gradvane/` | What college graduates earn, by major and place (Python and DuckDB pipeline, React, MapLibre) |
+| `Terravane/` | How deep bedrock and the water table lie in Wisconsin soil, from the soil survey (PMTiles, React, MapLibre) |
 | `Drafting Table/` | Private local design workbench. Never deployed. |
 
 ## UI changes start on the Drafting Table
@@ -126,8 +127,8 @@ asked to use a private work repository as a reference, do not open its source; s
 
 ## Working rules
 
-- Isovell, Isovell Construct, Mapvane, Gradvane, Portfolio Map, Overture Explorer and Prospect Atlas use `dev` for finished
-  changes and `main` for production releases. Commit small, tested changes to `dev`. For work that spans several
+- Isovell, Isovell Construct, Mapvane, Gradvane, Terravane, Portfolio Map, Overture Explorer and
+  Prospect Atlas use `dev` for finished changes and `main` for production releases. Commit small, tested changes to `dev`. For work that spans several
   commits, branch from `dev` using names like `feat/layer-summary`, `fix/legend`
   or `docs/release-guide`. Commit locally on that branch, test, then merge into
   `dev` and push `dev`. Publishing the short-lived branch is optional.
@@ -143,6 +144,9 @@ asked to use a private work repository as a reference, do not open its source; s
 - When the owner asks to release, merge the ready batch into `main` and push it.
   Portfolio Map deploys from that push. For Mapvane, Gradvane, Overture Explorer and
   Prospect Atlas, build the released commit locally and deploy with Wrangler.
+- Terravane has no site yet, and the Dell does not check it. Run its checks on this
+  computer, the browser check too. Its data files are not in its repo: its README says
+  which files the page reads. Putting it online, or on the Dell, is the owner's call.
 - Isovell has no site and nothing to deploy. Run its tests on this computer. The Dell
   checks its new `dev` revisions too: the tests, the linter, the native build and the
   WebAssembly build. It serves one page that names the revision that passed. It does

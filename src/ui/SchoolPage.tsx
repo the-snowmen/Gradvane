@@ -5,7 +5,7 @@ import type { Major, School, SchoolFile, Taught } from '../data/types'
 import { along } from '../lib/axis'
 import { pageCsv, pageFileName } from '../lib/csv'
 import { listScale, money, shortMoney, stepOf, type Scale } from '../lib/pay'
-import { shortName } from '../lib/programs'
+import { hasPay, shortName } from '../lib/programs'
 import { saveText } from '../lib/save'
 import { AWAY, aboutCount, admitsText, aidLine, campusesLine, costCard, pageNotes, schoolLine } from '../lib/wording'
 import { plain } from '../lib/words'
@@ -68,21 +68,21 @@ export function SchoolPage({ base, school, saved, onFavorite, renderMenu, back, 
         : [],
     [taught, school.id, majors],
   )
-  const paid = useMemo(() => all.filter((line) => line.year4 !== null), [all])
-  const compared = paid.filter((line) => line.of.us.year4 !== null)
+  const paid = useMemo(() => all.filter(hasPay), [all])
+  const compared = paid.filter((line) => line.year4 !== null && line.of.us.year4 !== null)
   const above = compared.filter((line) => line.year4! > line.of.us.year4!).length
 
   const words = plain(typed).trim()
+  const matching = useMemo(() => words ? all.filter((line) => plain(`${line.of.name} ${line.of.also.join(' ')}`).includes(words)) : all, [all, words])
   const lines = useMemo(
     () =>
-      all
-        .filter((line) => (!hide || line.year4 !== null) && (!words || plain(`${line.of.name} ${line.of.also.join(' ')}`).includes(words)))
-        .toSorted((a, b) => Number(a.year4 === null) - Number(b.year4 === null) || (b.year4 ?? 0) - (a.year4 ?? 0) || a.of.name.localeCompare(b.of.name)),
-    [all, hide, words],
+      (hide ? matching.filter(hasPay) : matching)
+        .toSorted((a, b) => Number(hasPay(b)) - Number(hasPay(a)) || (b.year4 ?? -1) - (a.year4 ?? -1) || (b.year1 ?? 0) - (a.year1 ?? 0) || a.of.name.localeCompare(b.of.name)),
+    [matching, hide],
   )
 
   const scale = useMemo((): Scale | null => {
-    const pays = paid.flatMap((line) => [line.year4!, ...(line.of.us.year4 === null ? [] : [line.of.us.year4]), ...(line.of.across ? [line.of.across[1], line.of.across[2]] : [])])
+    const pays = paid.flatMap((line) => line.year4 === null ? [] : [line.year4, ...(line.of.us.year4 === null ? [] : [line.of.us.year4]), ...(line.of.across ? [line.of.across[1], line.of.across[2]] : [])])
     return pays.length > 0 ? listScale(pays) : null
   }, [paid])
 
@@ -142,7 +142,7 @@ export function SchoolPage({ base, school, saved, onFavorite, renderMenu, back, 
           </div>
           {scale && (
             <div className="key">
-              <KeyItem mark={<circle className="key-dot" cx="7" cy="7" r="5" />}>This school</KeyItem>
+              <KeyItem mark={<circle className="key-dot" cx="7" cy="7" r="5" />}>This school, 4 years out</KeyItem>
               <KeyItem width={6} mark={<line className="us-tick" x1="3" x2="3" y1="0" y2="14" />}>
                 US median for the major
               </KeyItem>
@@ -151,7 +151,14 @@ export function SchoolPage({ base, school, saved, onFavorite, renderMenu, back, 
               </KeyItem>
             </div>
           )}
-          {lines.length === 0 ? (
+          {lines.length === 0 && matching.length > 0 ? (
+            <div className="card empty-results">
+              <h3>{words ? 'Matching majors have no reported pay.' : 'No major here shows pay.'}</h3>
+              <button type="button" className="btn" onClick={() => setHide(false)}>
+                Show {matching.length} {matching.length === 1 ? 'major' : 'majors'} without pay
+              </button>
+            </div>
+          ) : lines.length === 0 ? (
             <p className="say">{words ? 'No major here has a name like that.' : 'No major here shows pay.'}</p>
           ) : (
             <div className={`rows rows--page${narrow ? ' rows--narrow' : ''}`}>
@@ -204,12 +211,12 @@ function PageRow({ line, scale, width, narrow, onMajor }: { line: Line; scale: S
   const { of, year1, year4, counted } = line
   const us = of.us.year4
   const x = (pay: number): number => (scale ? along(pay, scale, PAD, width - PAD) : 0)
-  const height = narrow ? 40 : 29
+  const height = narrow ? 48 : 29
   const y = height / 2
   const spoken = [
     of.name,
-    year4 === null ? 'earnings not shown' : `${money(year4)} 4 years out`,
-    year4 !== null && year1 !== null && `${money(year1)} 1 year out`,
+    year4 === null ? '4-year pay not shown' : `${money(year4)} 4 years out`,
+    year1 !== null && `${money(year1)} 1 year out`,
     year4 !== null && counted !== null && aboutCount(counted),
     us !== null && `US median ${money(us)}`,
     of.across && `8 of 10 schools between ${money(of.across[1])} and ${money(of.across[2])}`,
@@ -219,6 +226,7 @@ function PageRow({ line, scale, width, narrow, onMajor }: { line: Line; scale: S
       <button type="button" className="row" style={{ height }} aria-label={`${spoken.filter(Boolean).join(', ')}. Show the schools with data for it.`} onClick={() => onMajor(of.id)}>
         <span className="row__name">
           <b title={of.name}>{of.name}</b>
+          {narrow && year1 !== null && <small>1 year out · {money(year1)}</small>}
         </span>
         {scale && year4 !== null ? (
           <svg width={width} height={height}>
@@ -230,9 +238,12 @@ function PageRow({ line, scale, width, narrow, onMajor }: { line: Line; scale: S
         ) : (
           <span />
         )}
-        {!narrow && (year4 === null || year1 === null ? <span className="num dim">–</span> : <span className="num">{money(year1)}</span>)}
+        {!narrow && (year1 === null ? <span className="num dim">–</span> : <span className="num">{money(year1)}</span>)}
         {year4 === null ? (
-          <span className="num dim">Not shown</span>
+          <span className="num dim">
+            {year1 === null ? 'Not shown' : '–'}
+            {narrow && us !== null && <small>US {shortMoney(us)}</small>}
+          </span>
         ) : (
           <span className="num pay">
             {money(year4)}

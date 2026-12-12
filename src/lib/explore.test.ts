@@ -19,6 +19,13 @@ describe('cost limits', () => {
     expect(withinBudget(program, { tuition_in: 15000, tuition_out: 15000 })).toBe(false)
   })
 
+  it('shows the same price users need to include West Virginia University', () => {
+    const school = accounting.find(({ id }) => id === '238032')!
+    expect(metricText(school, 'net')).toBe('$18,020')
+    expect(withinBudget(school, { net: 18000 })).toBe(false)
+    expect(withinBudget(school, { net: 18020 })).toBe(true)
+  })
+
   it('distinguishes missing amounts from zero', () => {
     expect(withinBudget({ ...example, net: null }, {})).toBe(true)
     expect(withinBudget({ ...example, net: null }, { net: 0 })).toBe(false)
@@ -36,8 +43,8 @@ describe('map colors and regional outlines', () => {
   it('uses the displayed value even when the major has no pay figure', () => {
     const program = { ...example, year4: null, net: 19965, tuition_out: 19965, debt_all: null, admits: 0.747 }
     expect(dotKind(program, false)).toBe('none')
-    expect(dotKind(program, false, 'net')).toBe('ramp-2')
-    expect(metricText(program, 'net')).toBe('$20,000')
+    expect(dotKind(program, false, 'net')).toBe('ramp-3')
+    expect(metricText(program, 'net')).toBe('$19,965')
     expect(dotKind(program, true, 'tuition_out')).toBe('ramp-3')
     expect(dotKind(program, false, 'admits')).toBe('ramp-1')
     expect(mapStep(program, false, 'debt_all')).toBeNull()

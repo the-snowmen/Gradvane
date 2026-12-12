@@ -12,9 +12,11 @@ export function SchoolTip({ program, filed, all = false }: { program: Program; f
     <>
       <b>
         {shortName(program.name)}
-        {!all && ` · ${program.year4 === null ? 'earnings not shown' : money(program.year4)}`}
+        {!all && program.year4 !== null && ` · ${money(program.year4)} 4 years out`}
+        {!all && program.year4 === null && program.year1 === null && ' · earnings not shown'}
         {program.admits !== null && ` · ${admitsText(program.admits)}`}
       </b>
+      {!all && program.year1 !== null && <span>{money(program.year1)} 1 year out</span>}
       {all && <span>{aboveLine(program)}</span>}
       {campusLine(program, all) && <span>{campusLine(program, all)}</span>}
       {countedLine(program) && <span>{countedLine(program)}</span>}

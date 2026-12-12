@@ -2,8 +2,8 @@
 
 import type { AdmissionGroup, Aid, Campus, Cost, Major, Program, School, UsWork, WorkPay } from '../data/types'
 import type { Last } from './order'
-import { dollars, hundreds, money } from './pay'
-import { hasFigure, shortName, withPay, type Near } from './programs'
+import { dollars, money } from './pay'
+import { hasFigure, hasPay, shortName, withPay, type Near } from './programs'
 import { lowerFirst } from './words'
 
 const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six']
@@ -31,18 +31,22 @@ const roundCount = (counted: number): number => (counted >= 1000 ? Math.round(co
 
 /** How many graduates a school's pay is for, and which: those who had federal aid. Null when it shows no pay. */
 export const countedLine = ({ counted, year4 }: Pick<Program, 'counted' | 'year4'>): string | null =>
-  counted !== null && year4 !== null ? `Pay is for ${aboutCount(counted)} with federal aid` : null
+  counted !== null && year4 !== null ? `Four-year pay is for ${aboutCount(counted)} with federal aid` : null
 
 /** The counts over the list: "13 · schools teach it", "12 · show pay", "About 550 · graduates with federal aid". No graduates when none show pay. */
 export function countStats(near: readonly Near[]): Stat[] {
   const paid = withPay(near)
-  // The graduates behind the figures that are shown, all schools together.
+  // Graduate counts are published only for the four-year cohort.
   const counted = near.reduce((sum, program) => sum + (program.year4 === null ? 0 : (program.counted ?? 0)), 0)
   const stats: Stat[] = [
     { value: near.length.toLocaleString('en-US'), label: near.length === 1 ? 'school teaches it' : 'schools teach it' },
     { value: paid.toLocaleString('en-US'), label: paid === 1 ? 'shows pay' : 'show pay' },
   ]
-  if (counted > 0) stats.push({ value: `About ${roundCount(counted).toLocaleString('en-US')}`, label: roundCount(counted) === 1 ? 'graduate with federal aid' : 'graduates with federal aid' })
+  if (counted > 0) {
+    const people = roundCount(counted) === 1 ? 'graduate' : 'graduates'
+    const period = near.some((p) => p.year4 === null && p.year1 !== null) ? ' at 4 years' : ''
+    stats.push({ value: `About ${roundCount(counted).toLocaleString('en-US')}`, label: `${people} with federal aid${period}` })
+  }
   return stats
 }
 
@@ -81,7 +85,7 @@ export function coversLine(major: Major, near: readonly Near[]): string | null {
   const names = codes.map(([, name]) => `**${name}**`)
   const list = names.length === 2 ? `${names[0]}, and ${names[1]}` : `${names.slice(0, -1).join('; ')}; and ${names.at(-1)}`
   const start = `Covers ${NUMBERS[codes.length] ?? codes.length} federal names: ${list}.`
-  const paid = near.filter((program) => program.year4 !== null)
+  const paid = near.filter(hasPay)
   if (paid.length === 0) return start
   const counts = codes.map(([code]) => paid.filter((program) => program.code === code).length)
   // The name a person would not expect is worth a count: any but the first.
@@ -262,8 +266,8 @@ export function awayLine(programs: readonly { state: string }[]): string | null 
 
 /** How many of a school's majors pay more than the US median for the major: a figure, or a sentence for none or one. */
 export function schoolLine(above: number, counted: number): Stat | string {
-  if (counted === 0) return 'No major here shows earnings and a US median to compare.'
-  if (counted === 1) return `Its one major with earnings has a ${above ? 'higher' : 'lower'} median than the US median for the major, 4 years out.`
+  if (counted === 0) return 'No major here has both four-year pay and a US median to compare.'
+  if (counted === 1) return `Its one major with both figures has a ${above ? 'higher' : 'lower'} median than the US median for the major, 4 years out.`
   return { value: `${above} of ${counted}`, label: `majors here ${above === 1 ? 'pays' : 'pay'} more than the US median for the major, 4 years out` }
 }
 
@@ -308,16 +312,16 @@ export function costCard(cost: Cost | null): CostCard | null {
   // Both show when they differ. The card never guesses which one a reader pays.
   if (inState !== undefined && outOfState !== undefined && inState !== outOfState) figures.push({ name: 'Tuition, in state', value: dollars(inState) }, { name: 'Tuition, out of state', value: dollars(outOfState) })
   else if (tuition !== undefined) figures.push({ name: 'Tuition', value: dollars(tuition) })
-  if (net !== undefined) figures.push({ name: 'Net price, after grants', value: hundreds(net) })
-  if (debt !== undefined) figures.push({ name: 'Borrowed, whole degree', value: hundreds(debt) })
+  if (net !== undefined) figures.push({ name: 'Net price, after grants', value: dollars(net) })
+  if (debt !== undefined) figures.push({ name: 'Borrowed, whole degree', value: dollars(debt) })
   const counted = cost.public ? 'in-state students' : 'students'
   const longest = Math.max(1, ...(cost.bands ?? []).map((price) => price ?? 0))
   return {
     figures,
     who: [tuition !== undefined && 'Tuition and fees before aid.', net !== undefined && `Net price is after grants, for ${counted} with federal aid.`].filter(Boolean).join(' '),
     // The source adds up the loans a student took, with no interest: what was borrowed, not what is owed now.
-    debt: debt === undefined ? null : `Graduates who took federal loans borrowed a median of **${hundreds(debt)}** over the whole degree.`,
-    bands: (cost.bands ?? []).map((price, i) => ({ income: INCOMES[i], price: price === null ? null : hundreds(price), share: Math.max(0, price ?? 0) / longest })),
+    debt: debt === undefined ? null : `Graduates who took federal loans borrowed a median of **${dollars(debt)}** over the whole degree.`,
+    bands: (cost.bands ?? []).map((price, i) => ({ income: INCOMES[i], price: price === null ? null : dollars(price), share: Math.max(0, price ?? 0) / longest })),
     notes: [
       net !== undefined &&
         `Net price: what a year cost full-time, first-year students with federal aid after grants, with housing, food and books${full === undefined ? '' : ` (${dollars(full)} before grants)`}.${cost.public ? ' At a public college it counts in-state students only.' : ''}`,
@@ -383,7 +387,7 @@ export const FIGURES: readonly string[] = [
 /** What it says in place of that over the list of all majors. */
 const ALL_FIGURES: readonly string[] = [
   'Above US median: how many of a school’s majors have a higher median pay 4 years out than the US median for the same major.',
-  'Only majors that show earnings count.',
+  'Only majors with four-year earnings and a US median count.',
   'This does not show that the school is the reason.',
 ]
 

@@ -94,7 +94,7 @@ export function PayKey({ near, note, choice, over = false, band, onBand }: {
         })}
         {near.some((program) => program.year4 === null) && (
           <KeyItem width={8} mark={<Dot step={null} x={4} y={7} />}>
-            No pay figure
+            No 4-year pay
           </KeyItem>
         )}
       </div>

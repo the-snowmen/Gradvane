@@ -44,6 +44,7 @@ export function SpreadChart({ measure, onMeasure, all, counted, listed, us, titl
   const { width } = useSize(boxRef)
 
   const pay = measure !== 'admits'
+  const markFor = (school: Near) => measure === 'year1' ? 'year1' : school.year4 === null ? null : stepOf(school.year4)
   const scale = useMemo(() => (pay ? payBars(all) : ADMITS_BARS), [pay, all])
   const values = useMemo(() => counted.flatMap((program) => valueOf(program, measure) ?? []), [counted, measure])
   const bars = useMemo(() => (scale ? counts(values, scale) : []), [values, scale])
@@ -113,7 +114,7 @@ export function SpreadChart({ measure, onMeasure, all, counted, listed, us, titl
           </span>
           {listed && (
             <span>
-              <i className="ksw ksw--dot" />
+              <i className={measure === 'year1' ? 'ksw ksw--year1' : 'ksw ksw--dot'} />
               {dotsName}
             </span>
           )}
@@ -169,10 +170,10 @@ export function SpreadChart({ measure, onMeasure, all, counted, listed, us, titl
               ))}
               {dots.map(({ program, x: at, y }) => (
                 <g key={program.id} className="spread__dot" data-dot={program.id} onClick={() => onSelect(program.id)} onPointerEnter={(event) => event.pointerType === 'mouse' && onPoint(program.id)} onPointerLeave={() => onPoint(null)}>
-                  <Dot step={stepOf(program.year4!)} r={DOT} x={at} y={y} on={program.id === shown} />
+                  <Dot step={markFor(program)} r={DOT} x={at} y={y} on={program.id === shown} />
                 </g>
               ))}
-              {alone && aloneValue !== null && <Dot step={stepOf(alone.year4!)} r={DOT} x={x(aloneValue)} y={base} on />}
+              {alone && aloneValue !== null && <Dot step={markFor(alone)} r={DOT} x={x(aloneValue)} y={base} on />}
               {named && (
                 <text className="mark-name spread__name" x={named.x} y={base - 6} style={{ textAnchor: side(named.x) }}>
                   {named.text}

@@ -18,9 +18,9 @@ A Python pipeline run offline turns eight public sources into small JSON files i
 |---|---|
 | `majors.json` | 348 majors: name, federal family, other words to search for, US median pay, the range across schools, typical pay by admission rate |
 | `majors/<id>.json` | One row for each school that teaches the major, with its pay and the debt of the major's graduates there |
-| `schools.json` | 2,142 schools: place, admission rate, how many campuses share its figures, how many majors it teaches, how many of those show pay and have a US median (`compared`), and how many of those are above it (`above`) |
+| `schools.json` | 2,142 schools: place, admission rate, how many campuses share its figures, how many majors it teaches, how many of those show four-year pay and have a US median (`compared`), and how many of those are above it (`above`) |
 | `schools/<id>.json` | One row for each major a school teaches, with how many graduates its pay is for, the campuses that share the school's figures, what a year costs there, and its shares of students with a Pell grant and with a federal loan, for its page |
-| `costs.json` | Tuition in and out of state, the net price and the debt of all graduates of each school. Loaded when the list's last column first shows one of them |
+| `costs.json` | Tuition in and out of state, the net price and the debt of all graduates of each school. Loaded on demand for the list, filters, map and cost chart |
 | `states.json` | The price level of each state |
 | `areas.json` | The price level of each metro area, and the states it reaches into. Loaded with the first state |
 | `us.json` | Pay of young graduates in all states together, by major and by group of majors. Loaded with the first state |
@@ -66,6 +66,8 @@ checksum and columns. The Data page reads `latest.json`, so it cannot fall behin
   leaving the others out raises or lowers pay: that is not measured here.
 - The figures for 1 and 4 years out are different classes, so the gap is not a raise.
 - A school with too few graduates has no figure. 22,820 of 53,264 rows have pay 4 years out.
+  Another 2,785 rows report first-year pay only. In total 25,605 rows have at least
+  one figure and 18,637 have both. The graduate count belongs to the four-year group.
 - Campuses under one federal ID share one figure for each major. 323 of the 2,142 schools
   share theirs, the largest group with 31 campuses.
 - The count of graduates behind a figure is not a sample size, and the source adds noise to it.
@@ -73,14 +75,15 @@ checksum and columns. The Data page reads `latest.json`, so it cannot fall behin
   have it. Net price is what a year cost full-time, first-year students with federal aid after
   grants, with housing, food and books. At a public school it counts in-state students only.
   2,016 schools have one, and 2,017 have it for at least one band of family income. A band
-  the source holds back says "Not shown".
+  the source holds back says "Not shown" on a school page and "Not reported" in comparisons.
 - Debt is for the whole degree, where tuition, net price and pay are for one year. It is the
   median of what graduates who took federal student loans borrowed at that school, as the
   College Scorecard's documentation defines it: the loans added up to the day they left, with
   no interest. It leaves out private loans, loans parents took, Perkins loans and loans from an
   earlier school. Graduates who did not borrow are not counted. The page says "borrowed", not
   "owe", for that reason. 1,910 schools have a figure, and 20,310 of the 53,264 rows have one
-  for the major. Tuition shows to the dollar, net price and debt to the nearest $100.
+  for the major. Tuition, net price and debt show to the dollar. Net prices below
+  zero display as $0 when grants exceed costs.
 - The count of majors above the US median takes only majors that show pay 4 years out and
   have a US median for the major. A major at the median is not above it. 1,755 of the 2,142
   schools have a major to compare, from 1 to 90 of them, so a count says little where few

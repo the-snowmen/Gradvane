@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { costs, payOf, schools } from '../data/files'
 import { COLUMNS, HIGHEST_PAY, LAST, LAST_CHOICES, LAST_UNITS, inOrder, isLast, menuOrders, orderFor, orderFrom, orderKey, pressed, type Column } from './order'
-import { measured, programsOf, shortName, within } from './programs'
+import { hasPay, measured, programsOf, shortName, within } from './programs'
 
 const MADISON = { label: 'Madison, WI', lat: 43.08, lon: -89.39 }
 const near = within(measured(programsOf(payOf('accounting'), schools, costs), MADISON), 100)
@@ -12,13 +12,13 @@ describe('the order of the list', () => {
   it('opens as the map has it, highest pay first', () => expect(inOrder(near, HIGHEST_PAY)).toEqual(near))
 
   it('has every school in every order, with those that show no pay last', () => {
-    expect(near.some((program) => program.year4 === null)).toBe(true)
+    expect(near.some((program) => !hasPay(program))).toBe(true)
     for (const by of columns) {
       for (const up of [true, false]) {
         const list = inOrder(near, { by, up })
         expect(list.map((program) => program.id).toSorted()).toEqual(near.map((program) => program.id).toSorted())
-        const firstWithout = list.findIndex((program) => program.year4 === null)
-        expect(list.slice(firstWithout).every((program) => program.year4 === null), `${by} ${up}`).toBe(true)
+        const firstWithout = list.findIndex((program) => !hasPay(program))
+        expect(list.slice(firstWithout).every((program) => !hasPay(program)), `${by} ${up}`).toBe(true)
         // Of the schools with pay, the ones without a figure in this column come last too.
         const given = list.slice(0, firstWithout).map((program) => (by === 'name' ? shortName(program.name) : program[by]))
         const missing = given.indexOf(null)
@@ -43,8 +43,8 @@ describe('the order of the list', () => {
   })
 
   it('is always one of the choices in the menu', () => {
-    expect(menuOrders(HIGHEST_PAY)).toHaveLength(6)
-    expect(menuOrders({ by: 'year1', up: true })).toHaveLength(7)
+    expect(menuOrders(HIGHEST_PAY).map(orderKey)).toEqual(['year4-down', 'year4-up', 'year1-down', 'year1-up', 'miles-up', 'miles-down', 'name-up', 'in_state-down'])
+    expect(menuOrders({ by: 'year1', up: true })).toHaveLength(8)
   })
 
   it('has a last column that can show six figures, each with a name and an order', () => {

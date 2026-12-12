@@ -1,6 +1,6 @@
 // The order of the list: which column, and which end first.
 
-import { shortName, type Near } from './programs'
+import { hasPay, shortName, type Near } from './programs'
 
 /** What the last column of the list can show. */
 export const LAST = ['in_state', 'net', 'debt', 'debt_all', 'tuition_in', 'tuition_out'] as const
@@ -52,7 +52,7 @@ export const COLUMNS: Record<Column, { name: string; up: string; down: string; f
   miles: { name: 'Miles', up: 'Nearest', down: 'Farthest', first: 'up' },
   state: { name: 'State', up: 'State, A to Z', down: 'State, Z to A', first: 'up' },
   year1: { name: '1 year out', up: 'Lowest pay, 1 year out', down: 'Highest pay, 1 year out', first: 'down' },
-  year4: { name: '4 years out', up: 'Lowest pay', down: 'Highest pay', first: 'down' },
+  year4: { name: '4 years out', up: 'Lowest pay, 4 years out', down: 'Highest pay, 4 years out', first: 'down' },
   above: { name: 'Above US median', up: 'Fewest above the US median', down: 'Most above the US median', first: 'down' },
   majors: { name: 'Majors', up: 'Fewest majors', down: 'Most majors', first: 'down' },
   in_state: { name: 'Work in state', up: 'Fewest work in state', down: 'Most work in state', first: 'down' },
@@ -89,7 +89,7 @@ export const orderFor = (order: Order, whole: boolean, last: Last = 'in_state', 
 
 /** The orders the menu on a phone offers. One that a link brought along is added to them. */
 export function menuOrders(now: Order, whole = false, last: Last = 'in_state', all = false): Order[] {
-  const first = all ? ['above-down', 'above-up'] : ['year4-down', 'year4-up']
+  const first = all ? ['above-down', 'above-up'] : ['year4-down', 'year4-up', 'year1-down', 'year1-up']
   const offered = [...first, ...(whole ? ['state-up'] : ['miles-up', 'miles-down']), 'name-up', `${last}-${COLUMNS[last].first}`].map((key) => orderFrom(key)!)
   return offered.some((order) => orderKey(order) === orderKey(now)) ? offered : [...offered, now]
 }
@@ -99,20 +99,15 @@ export function menuOrders(now: Order, whole = false, last: Last = 'in_state', a
  * them the ones without a figure in that column. Ties go to the nearer school.
  */
 export function inOrder(near: readonly Near[], { by, up }: Order): Near[] {
-  const value = (program: Near): number | string | null =>
-    // What the list shows as 1 year out: nothing for a school that shows no pay 4 years out.
-    by === 'name'
-      ? shortName(program.name)
-      : by === 'year1' && program.year4 === null
-        ? null
-        : // A school with no major to compare has no count, not a count of none.
-          by === 'above' && program.compared === 0
-          ? null
-          : (program[by] ?? null)
+  const value = (program: Near): number | string | null => {
+    if (by === 'name') return shortName(program.name)
+    if (by === 'above' && program.compared === 0) return null
+    return program[by] ?? null
+  }
   return near
     .map((program) => ({ program, at: value(program) }))
     .toSorted((a, b) => {
-      const missing = Number(a.program.year4 === null) - Number(b.program.year4 === null) || Number(a.at === null) - Number(b.at === null)
+      const missing = Number(hasPay(b.program)) - Number(hasPay(a.program)) || Number(a.at === null) - Number(b.at === null)
       if (missing) return missing
       const compared = typeof a.at === 'string' ? a.at.localeCompare(String(b.at), 'en') : Number(a.at) - Number(b.at)
       // The same count of majors above the median says more where more majors were compared.

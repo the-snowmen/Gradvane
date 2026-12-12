@@ -36,7 +36,7 @@ export function findStates(states: Readonly<Record<string, { name: string }>>, t
 /**
  * The schools whose name or town has every typed word. Schools named so come before those
  * in a town of that name; then those with pay for the major, highest first; then those that
- * teach it; then the rest. `payOf` gives a school's pay 4 years out, null for none, or
+ * teach it; then the rest. `payOf` gives a school’s reported pay, null for none, or
  * undefined when the major's list does not have the school.
  */
 export function findSchools(schools: Iterable<School>, typed: string, payOf: (id: string) => number | null | undefined): School[] {

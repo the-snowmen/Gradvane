@@ -4,7 +4,7 @@ import { payOf, schools, states } from '../data/files'
 import { findSchools, findStates } from './schoolSearch'
 import { shortName } from './programs'
 
-const accounting = new Map(payOf('accounting').map((row) => [row.school, row.year4]))
+const accounting = new Map(payOf('accounting').map((row) => [row.school, row.year4 ?? row.year1]))
 const find = (typed: string) => findSchools(schools.values(), typed, (id) => accounting.get(id)).map((school) => shortName(school.name))
 
 describe('the field over the list', () => {

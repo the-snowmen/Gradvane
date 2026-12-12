@@ -39,9 +39,16 @@ describe('a CSV file', () => {
   })
 
   it('leaves a figure the source holds back empty, and never writes 0 for it', () => {
-    const without = near.filter((program) => program.year4 === null)
+    const without = near.filter((program) => program.year4 === null && program.year1 === null)
     expect(without.length).toBeGreaterThan(0)
     for (const row of lines(listCsv(without, accounting, 'in_state')).slice(1)) expect(row.slice(3, 5)).toEqual(['', ''])
+  })
+
+  it('keeps a reported first year on both downloads when year four is missing', () => {
+    const one = near.find((program) => program.id === '240338')!
+    expect(lines(listCsv([one], accounting, 'net'))[1].slice(3, 6)).toEqual(['67040', '', String(one.net)])
+    const taught = taughtAt(one.id).find((row) => row.major === accounting.id)!
+    expect(lines(pageCsv(one, [{ ...taught, of: accounting }]))[1].slice(1, 5)).toEqual(['67040', '', '', '76194'])
   })
 
   it('has the figure the last column shows, and a column of states in place of miles for the whole US', () => {

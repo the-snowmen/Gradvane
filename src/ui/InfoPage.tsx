@@ -29,6 +29,10 @@ function About() {
         Gradvane shows what graduates of each college earn, by major. Pick a major and a place. The list and the map show the colleges nearby and the median pay of their graduates 1 and 4 years
         after a bachelor’s degree.
       </p>
+      <p>
+        Schools can report either year independently. Choose Cost vs earnings to see each school’s price or borrowing alongside pay for the selected year.
+        Select a school to save it or compare it with others. In the comparison, choose a family income range to see average prices after grants.
+      </p>
       <h3>What the figures are</h3>
       <p>Pay by college is from the College Scorecard of the US Department of Education. It counts graduates who had federal aid, wherever they work now.</p>
       <p>

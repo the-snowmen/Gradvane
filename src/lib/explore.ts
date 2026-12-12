@@ -1,6 +1,5 @@
 import type { ListCost, Program } from '../data/types'
-import { dollars, hundreds, stepOf } from './pay'
-import { hasFigure } from './programs'
+import { dollars, stepOf } from './pay'
 
 export const COSTS = ['net', 'tuition_in', 'tuition_out', 'debt_all'] as const satisfies readonly (keyof ListCost)[]
 export type Cost = typeof COSTS[number]
@@ -28,13 +27,13 @@ export function readLimits(params: URLSearchParams): Limits {
   return limits
 }
 
-export function withinBudget(program: Program, limits: Limits): boolean {
-  return COSTS.every((key) => {
-    const max = limits[key]
-    const value = program[key]
-    return max === undefined || (value != null && value <= max)
-  })
+export function meetsLimit(program: Program, key: Cost, limits: Limits): boolean {
+  const max = limits[key]
+  const value = program[key]
+  return max === undefined || (value != null && value <= max)
 }
+
+export const withinBudget = (program: Program, limits: Limits): boolean => COSTS.every((key) => meetsLimit(program, key, limits))
 
 // Compare displayed values to fixed thresholds, so the colors mean the same thing in every search.
 const price = [10000, 20000, 30000]
@@ -49,13 +48,16 @@ export function metricText(program: Program, metric: Exclude<Metric, 'pay'>) {
   const value = program[metric]
   if (value == null) return 'No figure'
   if (metric === 'admits') return Math.round(value * 100) + '%'
-  return metric.startsWith('tuition') ? dollars(value) : hundreds(value)
+  return dollars(value)
 }
 
 export function mapStep(program: Program, all: boolean, metric: Metric) {
-  if (metric === 'pay') return !hasFigure(program, all) ? null : all ? 'plain' : stepOf(program.year4!)
+  if (metric === 'pay') {
+    if (all) return program.compared > 0 ? 'plain' : null
+    return program.year4 === null ? null : stepOf(program.year4)
+  }
   const raw = program[metric]
   if (raw == null) return null
-  const value = metric === 'admits' ? Math.round(raw * 100) : metric.startsWith('tuition') ? raw : Math.round(raw / 100) * 100
+  const value = metric === 'admits' ? Math.round(raw * 100) : raw
   return 4 - thresholds[metric].filter((limit) => value >= limit).length
 }

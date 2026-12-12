@@ -3,9 +3,9 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { loadSchool } from '../data/load'
 import type { Cost, Major, Place, School } from '../data/types'
 import { milesBetween } from '../lib/geo'
-import { dollars, hundreds, money, stepOf, thousands } from '../lib/pay'
+import { dollars, money, stepOf, thousands } from '../lib/pay'
 import { shortName, type Near } from '../lib/programs'
-import { aboutCount, milesText } from '../lib/wording'
+import { INCOMES, aboutCount, milesText } from '../lib/wording'
 import { Dot } from './Dot'
 import { Icon } from './Icon'
 import { useCopyLink } from './useCopyLink'
@@ -15,6 +15,7 @@ interface Props {
   programs: ReadonlyMap<string, Near>
   major: Major | null
   origin: Place | null
+  closeLabel: string
   onRemove: (id: string) => void
   onClose: () => void
 }
@@ -27,9 +28,12 @@ function difference(pay: number, us: number) {
   return delta === 0 ? 'Same' : `${delta > 0 ? '+' : '−'}${dollars(Math.abs(delta) * 1000)}`
 }
 
-export function Comparison({ schools, programs, major, origin, onRemove, onClose }: Props) {
+export function Comparison({ schools, programs, major, origin, closeLabel, onRemove, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const table = useRef<HTMLDivElement>(null)
   const { copy, copied, fallback } = useCopyLink()
+  // Income is private to this dialog, even when the comparison link is copied.
+  const [income, setIncome] = useState<number | null>(null)
   const [costs, setCosts] = useState<Map<string, Cost | null>>(new Map())
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
@@ -39,30 +43,33 @@ export function Comparison({ schools, programs, major, origin, onRemove, onClose
     return () => box.close()
   }, [])
 
-  // Only the individual school files have graduation rates.
+  // Income bands and completion rates live in individual school files. One failed read
+  // should not hide the prices for the other schools.
   useEffect(() => {
     let gone = false
     setFailed(false)
-    Promise.all(schools.map(async ({ id }) => [id, (await loadSchool(id)).cost] as const)).then(
-      (entries) => !gone && setCosts(new Map(entries)),
-      () => !gone && setFailed(true),
-    )
+    Promise.allSettled(schools.map(async ({ id }) => [id, (await loadSchool(id)).cost] as const)).then((entries) => {
+      if (gone) return
+      setCosts(new Map(entries.flatMap((entry) => entry.status === 'fulfilled' ? [entry.value] : [])))
+      setFailed(entries.some((entry) => entry.status === 'rejected'))
+    })
     return () => {
       gone = true
     }
   }, [schools, attempt])
 
-  const row = (label: string, value: (school: School, program?: Near) => ReactNode) => (
-    <tr>
+  const row = (label: ReactNode, value: (school: School, program?: Near) => ReactNode, className?: string) => (
+    <tr className={className}>
       <th scope="row">{label}</th>
       {schools.map((school) => <td key={school.id}>{value(school, programs.get(school.id)) ?? '—'}</td>)}
     </tr>
   )
-  const costRow = (label: string, value: (cost: Cost) => ReactNode) => row(label, ({ id }) => {
+  const costRow = (label: ReactNode, value: (cost: Cost) => ReactNode, byIncome = false) => row(label, ({ id }) => {
     const cost = costs.get(id)
     if (cost === undefined) return failed ? 'Unavailable' : 'Loading…'
-    return cost && value(cost)
-  })
+    return (cost && value(cost)) ?? (byIncome ? 'Not reported' : null)
+  }, byIncome ? 'income-row' : undefined)
+  const average = costRow(income === null ? 'Net price per year' : <>Annual net price<small>All incomes</small></>, (cost) => cost.net !== undefined ? dollars(cost.net) : null)
   const us = major?.us.year4
   return (
     <dialog ref={dialog} className="comparison" aria-labelledby="compare-title" onCancel={onClose}
@@ -75,14 +82,27 @@ export function Comparison({ schools, programs, major, origin, onRemove, onClose
           </div>
           <button type="button" className="btn btn--icon" onClick={onClose} aria-label="Close comparison"><Icon name="x" /></button>
         </header>
-        {schools.length === 1 && <p>Choose another school in the list and press “Add to compare”.</p>}
+        {schools.length === 1 && <p>Choose a second school from Favorites or add one from the list.</p>}
+        <div className="comparison__income">
+          <label>
+            Family income
+            <select value={income ?? ''} onChange={(event) => {
+              setIncome(event.target.value === '' ? null : Number(event.target.value))
+              table.current?.scrollTo({ top: 0 })
+            }}>
+              <option value="">All incomes</option>
+              {INCOMES.map((name, i) => <option key={name} value={i}>{name}</option>)}
+            </select>
+          </label>
+          <p>{income === null ? 'Choose a range to compare annual net prices after grants.' : 'Annual averages after grants. Public schools count in-state students only. Links omit your income range.'}</p>
+        </div>
         {failed && (
           <div className="card offer" role="alert">
             <span>School details did not load.</span>
             <button className="btn" type="button" onClick={() => setAttempt((now) => now + 1)}>Try again</button>
           </div>
         )}
-        <div className="comparison__scroll" tabIndex={0} role="region" aria-label="School figures">
+        <div ref={table} className="comparison__scroll" tabIndex={0} role="region" aria-label="School figures">
           <table>
             <thead>
               <tr>
@@ -97,6 +117,11 @@ export function Comparison({ schools, programs, major, origin, onRemove, onClose
               </tr>
             </thead>
             <tbody>
+              {income !== null && costRow(<>Annual net price<small>{INCOMES[income]}</small></>, (cost) => {
+                const price = cost.bands?.[income]
+                return price == null ? null : <strong>{dollars(price)}</strong>
+              }, true)}
+              {income !== null && average}
               {major ? (
                 <>
                   {row('Median pay, 4 years', (_, program) => program?.year4 != null ? (
@@ -106,9 +131,9 @@ export function Comparison({ schools, programs, major, origin, onRemove, onClose
                     </strong>
                   ) : null)}
                   {us != null && row(`Compared with US (${money(us)})`, (_, program) => program?.year4 != null ? difference(program.year4, us) : null)}
-                  {row('Median pay, 1 year', (_, program) => program?.year4 != null && program.year1 !== null ? money(program.year1) : null)}
-                  {row('Graduates counted', (_, program) => program?.year4 != null && program.counted !== null ? aboutCount(program.counted) : null)}
-                  {row('Debt for this major', (_, program) => program?.debt != null ? hundreds(program.debt) : null)}
+                  {row('Median pay, 1 year', (_, program) => program?.year1 != null ? money(program.year1) : null)}
+                  {row('Graduates counted, 4 years', (_, program) => program?.year4 != null && program.counted !== null ? aboutCount(program.counted) : null)}
+                  {row('Debt for this major', (_, program) => program?.debt != null ? dollars(program.debt) : null)}
                 </>
               ) : (
                 <>
@@ -116,10 +141,10 @@ export function Comparison({ schools, programs, major, origin, onRemove, onClose
                   {row('Majors offered', (school) => school.majors)}
                 </>
               )}
-              {costRow('Net price per year', (cost) => cost.net !== undefined ? hundreds(cost.net) : null)}
+              {income === null && average}
               {costRow('In-state tuition per year', (cost) => cost.tuition_in !== undefined ? dollars(cost.tuition_in) : null)}
               {costRow('Out-of-state tuition per year', (cost) => cost.tuition_out !== undefined ? dollars(cost.tuition_out) : null)}
-              {costRow('Debt, all majors', (cost) => cost.debt !== undefined ? hundreds(cost.debt) : null)}
+              {costRow('Debt, all majors', (cost) => cost.debt !== undefined ? dollars(cost.debt) : null)}
               {row('Applicants admitted', (school) => school.admits !== null ? percent(school.admits) : null)}
               {costRow('Finish in 6 years', (cost) => cost.finish !== undefined ? percent(cost.finish) : null)}
               {origin && row('Distance', (school) => `${milesText(milesBetween(origin, school))} mi`)}
@@ -129,14 +154,14 @@ export function Comparison({ schools, programs, major, origin, onRemove, onClose
         </div>
         <details>
           <summary>About these figures</summary>
-          <p>Pay counts graduates with federal aid. Net price is after grants for students with federal aid, in state at public colleges. Debt is median federal borrowing for the degree among borrowers. Completion counts first-time, full-time students. A dash means no figure is available.</p>
+          <p>Pay counts graduates with federal aid. The one- and four-year figures cover different classes. Net prices are annual averages after grants for first-year, full-time students with federal aid, in state at public colleges. Your aid may differ. Debt is median federal borrowing for the degree among borrowers. Completion counts first-time, full-time students. A dash means no figure is available.</p>
         </details>
         <footer>
           <button type="button" className="btn" onClick={copy}>
             <Icon name={copied ? 'check' : 'link'} />
             <span aria-live="polite">{copied ? 'Link copied' : 'Copy link'}</span>
           </button>
-          <button type="button" className="btn btn--primary" onClick={onClose}>Back to list</button>
+          <button type="button" className="btn btn--primary" onClick={onClose}>{closeLabel}</button>
         </footer>
         {fallback}
       </div>

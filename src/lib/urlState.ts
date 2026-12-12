@@ -1,6 +1,7 @@
 // What is on the screen, kept in the address, so a link opens the same view.
 
 import type { Place } from '../data/types'
+import { readAxis, type CostAxis, type PayYear } from './costPlot'
 import { COSTS, readLimits, readMetric, type Limits, type Metric } from './explore'
 import { HIGHEST_PAY, isLast, orderFrom, orderKey, type Last, type Order } from './order'
 import { DISTANCE, WHOLE_US } from './programs'
@@ -19,7 +20,7 @@ export interface AppState {
   /** WHOLE_US for every school, even with a place. */
   miles: number
   /** The list of schools, colleges by admission rate, the page of one school, or a page about the app itself. */
-  view: 'near' | 'rate' | 'school' | 'about' | 'data' | 'credits'
+  view: 'near' | 'rate' | 'cost' | 'school' | 'about' | 'data' | 'credits'
   school: string | null
   /** State or territory selected in the school finder. */
   focus: string | null
@@ -32,6 +33,8 @@ export interface AppState {
   hide: boolean | null
   /** What the chart over the list measures. */
   spread: Measure
+  costAxis: CostAxis
+  costYear: PayYear
 }
 
 /** What the page opens on: the whole US. */
@@ -51,6 +54,8 @@ export const START: AppState = {
   last: 'in_state',
   hide: null,
   spread: 'year4',
+  costAxis: 'net',
+  costYear: 'year4',
 }
 
 /** Whether every school in the US is listed. */
@@ -81,6 +86,8 @@ export function writeState(state: AppState): string {
   if (state.last !== START.last) out.set('last', state.last)
   if (state.hide !== null) out.set('nopay', state.hide ? 'hide' : 'show')
   if (state.spread !== START.spread) out.set('spread', state.spread)
+  if (state.costAxis !== START.costAxis) out.set('cost', state.costAxis)
+  if (state.costYear !== START.costYear) out.set('earnings', '1')
   return `#${out}`
 }
 
@@ -104,7 +111,9 @@ export function readState(hash: string): AppState {
     major: /^[a-z0-9-]{1,120}$/.test(given.get('major') ?? '') ? given.get('major')! : START.major,
     from: goodPlace ? { label, lat, lon, ...(/^[1-9]\d{4}$/.test(given.get('area') ?? '') && { area: Number(given.get('area')) }) } : START.from,
     miles: miles >= DISTANCE.low && miles <= WHOLE_US && miles % DISTANCE.step === 0 ? miles : START.miles,
-    view: view === 'rate' || view === 'about' || view === 'data' || view === 'credits' ? view : view === 'school' && /^\d{6,8}$/.test(given.get('school') ?? '') ? 'school' : 'near',
+    costAxis: readAxis(given.get('cost')),
+    costYear: given.get('earnings') === '1' ? 'year1' : 'year4',
+    view: view === 'cost' || view === 'rate' || view === 'about' || view === 'data' || view === 'credits' ? view : view === 'school' && /^\d{6,8}$/.test(given.get('school') ?? '') ? 'school' : 'near',
     focus: focus && /^[A-Z]{2}$/.test(focus) ? focus : null,
     band: band && /^[1-4]$/.test(band) ? Number(band) : null,
     school: /^\d{6,8}$/.test(given.get('school') ?? '') ? given.get('school') : null,

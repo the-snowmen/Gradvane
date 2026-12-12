@@ -7,9 +7,10 @@ Live at [gradvane.mikehuang.dev](https://gradvane.mikehuang.dev).
 
 ![A map of the United States with a dot for each college that teaches accounting, colored by what its graduates earn.](public/share.jpg)
 
-The map and the list show the same schools, colored by median pay 4 years after a bachelor's
-degree. A second view compares pay with the share of applicants each college admits. Each
-school has a page with all its majors and what a year there costs. A card shows what
+The list shows median pay 1 and 4 years after a bachelor's degree whenever either figure
+is available. The map colors schools by four-year pay. Two charts compare earnings
+with costs or admission rates. Each school has a page with all its majors and what a
+year there costs. A card shows what
 graduates aged 24 to 28 who work in the place's state earn, beside the same people in the
 whole US.
 
@@ -25,15 +26,30 @@ when those regions have matching schools. Choose one to zoom in and see its scho
 
 The filter bar shows how many schools match. Press a filter to remove it, or
 **Clear all** to see every school for your major and search area, including schools
-without reported earnings.
+without reported earnings. Search for a state to see both the matching count and
+the total. Choose a filtered school to see why it's missing. You can review the
+changes needed to include it or open its page with your filters intact. When a search
+has no matches, suggested changes show how many schools each would bring back.
 
-**Cost limits** filters the map, list and CSV by annual net price, in-state tuition,
+Use **Cost limits** to filter the map, list, cost chart and CSV by annual net price, in-state tuition,
 out-of-state tuition and federal debt at graduation. Shared links include the limits
-and the map metric.
+and the map metric. Prices and borrowing are shown to the dollar.
+
+### Cost vs earnings
+
+Choose a major and open **Cost vs earnings** (**Cost vs pay** on phones). Switch
+between median earnings 1 and 4 years after graduation, then choose annual net price,
+in-state tuition, out-of-state tuition or federal borrowing for the whole degree.
+Each dot is a school with both figures. The dashed line shows the US median for the
+chosen year when available. Tap a dot, or use the arrow keys and Enter to select a
+school. **Download CSV** includes the plotted schools in order of cost.
+
+### Favorites
 
 Press the heart on a selected row or school page to save a favorite in this browser.
 Open the heart in the heading or **Favorites** in the phone menu to revisit a school
-across searches. The favorites list stays out of shared links.
+across searches. Choose two to four schools in Favorites to compare them directly.
+The favorites list stays out of shared links.
 
 ### Compare schools
 
@@ -41,6 +57,10 @@ Select a school in the list or on the map, then choose **Add to compare** under 
 Choose up to four schools and press **Compare** to see earnings, borrowing, costs and
 admission rates side by side. **Copy link** in the comparison opens the same table for
 someone else. The link includes the schools and the place you selected.
+
+Choose **Family income** to see annual net prices after grants for that range alongside
+the overall averages. Public schools report in-state prices. The income range stays
+in the open dialog and is omitted from shared links.
 
 Select a pay range in the map key to narrow the results. On a phone, **Filter** also
 lets you choose the figure under each school, such as net price or tuition. The menu
@@ -138,7 +158,7 @@ npm run typecheck
 npm run lint
 npm test
 npm run build && npm run smoke   # drives the installed Chrome, saves screenshots in scripts/out/
-npm run smoke -- theme phone     # only the passes named: filters, explore, desktop, phone, whole, all, notes, theme, fold, rare, trouble, sizes, navigation, comparison
+npm run smoke -- theme phone     # only the passes named: discovery, saved, cost, filters, explore, desktop, phone, whole, all, notes, theme, fold, rare, trouble, sizes, navigation, comparison
 ```
 
 A shared link shows `public/share.jpg`. `npm run build && npm run share` draws it again from

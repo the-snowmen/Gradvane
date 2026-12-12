@@ -354,7 +354,7 @@ input {
   color: var(--gv-ink-2);
   font-size: var(--text-sm);
 }
-/* The tabs of the two views. */
+/* The list and charts. */
 .tabs {
   display: flex;
   gap: 24px;
@@ -705,6 +705,109 @@ input {
   font-weight: 600;
 }
 
+/* ---------- cost versus earnings ---------- */
+.panel__scroll > .cost-plot {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: 8px;
+}
+.cost-plot__top,
+.cost-plot__key,
+.cost-plot__axis,
+.cost-plot__detail,
+.cost-plot__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.cost-plot__top h2 {
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.cost-plot__key,
+.cost-plot__note,
+.cost-plot__detail p {
+  color: var(--gv-ink-2);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}
+.cost-plot__key {
+  flex-wrap: wrap;
+}
+.cost-plot__key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cost-plot__box {
+  position: relative;
+  flex: 1 0 210px;
+  min-width: 0;
+}
+.cost-plot__box > svg {
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+}
+.cost-plot__box:has(.empty-results) {
+  flex: 0 0 auto;
+}
+.cost-plot__box .tick {
+  font-size: 11px;
+}
+.cost-plot__marks {
+  cursor: pointer;
+}
+.cost-plot__marks .dot,
+.cost-plot__marks .year1 {
+  stroke-width: 1;
+}
+.cost-plot__guide {
+  fill: none;
+  stroke: var(--gv-ink);
+  stroke-width: 1;
+}
+.cost-plot__axis {
+  justify-content: center;
+  color: var(--gv-ink-2);
+  font-size: var(--text-sm);
+}
+.cost-plot__note {
+  text-align: center;
+}
+.cost-plot__detail {
+  min-height: 66px;
+  scroll-margin-bottom: 8px;
+  font-size: var(--text-sm);
+}
+.cost-plot__actions {
+  flex-shrink: 0;
+}
+@media (max-width: 960px) {
+  .cost-plot__box {
+    flex: 0 0 clamp(172px, calc(74dvh - 350px), 360px);
+  }
+  .cost-plot__actions .btn {
+    min-height: 38px;
+  }
+}
+@media (max-width: 640px) {
+  .cost-plot__top .seg button {
+    padding-inline: 7px;
+    flex: 0 0 auto;
+  }
+  .cost-plot__detail {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .cost-plot__actions {
+    flex-wrap: wrap;
+  }
+}
+
 /* ---------- how the schools of a major spread, over the list ---------- */
 .spread {
   display: grid;
@@ -747,6 +850,10 @@ input {
 .ksw--dot {
   border-radius: 50%;
   background: var(--pay-2);
+}
+.ksw--year1 {
+  border-radius: 50%;
+  border: 1.5px solid var(--gv-ink-2);
 }
 .ksw--us {
   width: 14px;
@@ -983,6 +1090,19 @@ input {
 }
 .found__more {
   grid-column: 1 / -1;
+}
+.finder .found {
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  overflow-wrap: anywhere;
+}
+.finder .found__why {
+  color: var(--gv-ink);
+  font-weight: 500;
+}
+@media (max-width: 540px) {
+  .finder .found {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .found mark {
   background: none;
@@ -1842,6 +1962,14 @@ button.row:focus-visible {
     padding-inline: 5px;
     flex: 1 1 0;
   }
+  .sheetbar .seg--tabs button {
+    padding-inline: 3px;
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  .sheetbar:has(.seg--tabs) .sheetbar__space {
+    display: none;
+  }
   .here__line {
     flex-wrap: wrap;
   }
@@ -1852,19 +1980,27 @@ button.row:focus-visible {
     margin-left: 0;
   }
 }
+@media (max-width: 440px) {
+  .sheetbar:has(.seg--tabs) {
+    gap: 4px;
+    padding-inline: 10px;
+  }
+  .sheetbar:has(.seg--tabs) .sheetbar__filter span {
+    display: none;
+  }
+  .sheetbar:has(.seg--tabs) .sheetbar__filter {
+    width: 40px;
+    justify-content: center;
+  }
+}
 
-/* On the narrowest phones the views take a line of their own over the buttons. */
 @media (max-width: 360px) {
-  .sheetbar {
-    flex-wrap: wrap;
-    row-gap: 8px;
+  .sheetbar:has(.seg--tabs) {
+    padding-inline: 6px;
+    gap: 2px;
   }
-  .seg--tabs {
-    flex: 1 1 100%;
-  }
-  .seg--tabs button,
-  .seg--tabs button:last-child {
-    flex: 1 1 0;
+  .sheetbar .seg--tabs button {
+    padding-inline: 2px;
   }
 }
 
@@ -2335,9 +2471,39 @@ button.row:focus-visible {
   max-width: 82ch;
   font-size: var(--text-xs);
 }
+.comparison__income {
+  display: grid;
+  gap: 5px;
+}
+.comparison__income label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.comparison__income select,
+.cost-plot select {
+  max-width: 100%;
+  min-height: 32px;
+  padding: 4px 7px;
+  border: 1px solid var(--gv-line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--gv-ink);
+  background: var(--gv-surface);
+  font: 500 var(--text-sm) var(--gv-sans);
+  cursor: pointer;
+}
+.comparison .income-row > th:first-child,
+.comparison .income-row td {
+  background: var(--gv-select);
+  color: var(--gv-ink);
+}
 .comparison__scroll {
   min-height: 150px;
   overflow: auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--gv-line);
   border-radius: var(--radius);
 }
@@ -2406,6 +2572,14 @@ button.row:focus-visible {
     gap: 10px;
     padding: 12px;
   }
+  .comparison__income select,
+  .cost-plot select {
+    min-height: 40px;
+    font-size: 16px;
+  }
+  .comparison__income select {
+    flex: 1;
+  }
   .comparison th,
   .comparison td {
     width: 110px;
@@ -2420,6 +2594,18 @@ button.row:focus-visible {
   }
   .comparison thead th:first-child {
     top: auto;
+  }
+}
+@media (max-width: 375px) {
+  .comparison th,
+  .comparison td {
+    min-width: 88px;
+    padding-inline: 4px;
+    font-size: var(--text-xs);
+  }
+  .comparison strong {
+    gap: 3px;
+    white-space: nowrap;
   }
 }
 
@@ -2519,12 +2705,99 @@ button.row:focus-visible {
 .explore-dialog h2 {
   font-size: var(--text-lg);
 }
-.saved-school {
-  border-top: 1px solid var(--gv-line);
-  padding-top: 8px;
+.empty-results,
+.outside ul {
+  display: grid;
+  gap: 8px;
+  font-size: var(--text-sm);
 }
-.saved-school > button:first-child {
+.empty-results h3,
+.outside h3 {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.empty-results .btn,
+.outside .btn:not(.btn--icon) {
+  height: auto;
+  min-height: 36px;
+  padding-block: 8px;
+  line-height: 1.4;
+  white-space: normal;
+  justify-content: center;
+}
+.empty-results .btn {
+  text-align: left;
+  justify-content: space-between;
+}
+.empty-results .btn b {
+  white-space: nowrap;
+}
+.outside > div {
+  gap: 8px;
+}
+.outside header + p {
+  margin: -6px 0 6px;
+}
+.outside ul {
+  border-radius: var(--radius);
+  padding: 12px;
+  background: var(--gv-surface-2);
+  margin-bottom: 6px;
+}
+.outside small {
+  display: block;
+  color: var(--gv-ink-2);
+  font-size: var(--text-xs);
+}
+@media (max-width: 960px) {
+  .outside .btn:not(.btn--icon),
+  .empty-results .btn {
+    min-height: var(--tap);
+  }
+}
+.favorites > div {
+  display: flex;
+  flex-direction: column;
+  max-height: 86dvh;
+}
+.favorites__list {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.favorites footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--gv-line);
+}
+.favorites footer .btn:disabled {
+  background: var(--gv-surface-2);
+  border-color: var(--gv-line);
+}
+.favorites .saved-school {
+  gap: 4px;
+  border-top: 1px solid var(--gv-line);
+  padding-block: 6px;
+}
+.saved-school label {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  min-height: var(--tap);
+  cursor: pointer;
+}
+.saved-school input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--gv-ink);
+}
+.saved-school > button:not(.btn) {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
   text-align: left;
   border: 0;
   background: transparent;
@@ -2595,7 +2868,7 @@ button.row:focus-visible {
   .filters__cost .budget {
     margin-top: 10px;
   }
-  .budget input, .favorite, .saved-school .btn {
+  .budget input, .favorite, .saved-school .btn, .favorites footer .btn {
     min-height: var(--tap);
   }
 }

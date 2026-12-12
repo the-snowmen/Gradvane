@@ -1,6 +1,6 @@
 // How the schools of a major spread: bars that count schools, and a dot for each school in the list.
 
-import type { Near } from './programs'
+import { reportedPay, type Near } from './programs'
 
 /** What the chart can measure. */
 export const MEASURES = ['year4', 'year1', 'admits'] as const
@@ -14,13 +14,9 @@ export const MEASURE_NAMES: Readonly<Record<Measure, string>> = {
   admits: 'Admission rate',
 }
 
-/**
- * What a school has for a measure. Null when it has none. As in the list, a school that
- * shows no pay 4 years out shows none 1 year out. Which schools count for the admission
- * rate is the caller's rule: the admission view's.
- */
+/** Admission rates follow the admission chart's four-year cohort. Each pay series stands alone. */
 export const valueOf = (program: Near, measure: Measure): number | null =>
-  program.year4 === null ? null : measure === 'year4' ? program.year4 : measure === 'year1' ? program.year1 : program.admits
+  measure === 'admits' && program.year4 === null ? null : program[measure]
 
 /** A scale with bars of one width, and the values to write on it. */
 export interface Bars {
@@ -39,7 +35,7 @@ const PAY_STEP = 5000
  * moves. Null when no school shows pay.
  */
 export function payBars(programs: readonly Near[]): Bars | null {
-  const pays = programs.flatMap((program) => (program.year4 === null ? [] : [program.year4, program.year1 ?? program.year4]))
+  const pays = programs.flatMap(reportedPay)
   if (pays.length === 0) return null
   const low = Math.floor(Math.min(...pays) / PAY_STEP) * PAY_STEP
   // At least four bars, and the highest pay inside the last one.

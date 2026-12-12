@@ -3,8 +3,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObje
 import { readState, writeState, type AppState } from './urlState'
 
 type View = AppState['view']
-type Origin = 'near' | 'rate' | 'school'
-type Page = Exclude<View, 'near' | 'rate'>
+type Origin = 'near' | 'rate' | 'cost' | 'school'
+type Page = Exclude<View, 'near' | 'rate' | 'cost'>
 
 interface Position {
   body: number
@@ -35,7 +35,7 @@ export function useNavigation(panel: RefObject<HTMLElement | null>) {
     stateRef.current = state
     const hash = writeState(state)
     if (location.hash !== hash) {
-      const inList = state.view === 'near' || state.view === 'rate'
+      const inList = state.view === 'near' || state.view === 'rate' || state.view === 'cost'
       history.replaceState(inList ? null : history.state, '', hash)
       if (inList) setParent(null)
     }
@@ -55,7 +55,7 @@ export function useNavigation(panel: RefObject<HTMLElement | null>) {
   const visit = useCallback((view: Page, school = stateRef.current.school) => {
     const next = { ...stateRef.current, view, school }
     const from = stateRef.current.view
-    if (from === 'near' || from === 'rate' || from === 'school') {
+    if (from === 'near' || from === 'rate' || from === 'cost' || from === 'school') {
       const saved = panel.current && position(panel.current)
       history.replaceState({ ...history.state, position: saved }, '')
       history.pushState({ parentView: from }, '', writeState(next))

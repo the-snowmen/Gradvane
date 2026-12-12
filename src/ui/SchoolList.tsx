@@ -2,8 +2,8 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 
 import { along, apart, countTicks } from '../lib/axis'
 import { COLUMNS, LAST, LAST_CHOICES, LAST_FOR_ALL, LAST_UNITS, orderKey, orderName, pressed, type Column, type Last, type Order } from '../lib/order'
-import { dollars, hundreds, listScale, money, shortMoney, stepOf, type Scale } from '../lib/pay'
-import { hasFigure, shortName, type Near } from '../lib/programs'
+import { dollars, listScale, money, shortMoney, stepOf, type Scale } from '../lib/pay'
+import { hasFigure, reportedPay, shortName, type Near } from '../lib/programs'
 import { MAX_COMPARE } from '../lib/urlState'
 import { ALL_US, aboutCount, aboveLine, campusLine, milesText } from '../lib/wording'
 import { Dot } from './Dot'
@@ -47,7 +47,7 @@ export function SchoolList({ near, favorites, onFavorite, compare, onCompare, al
   const listRef = useRef<HTMLUListElement>(null)
 
   const scale = useMemo((): Scale | null => {
-    const pays = near.flatMap((program) => (program.year4 === null ? [] : [program.year4, program.year1 ?? program.year4]))
+    const pays = near.flatMap(reportedPay)
     if (pays.length === 0) return null
     if (us !== null) pays.push(us)
     return listScale(pays)
@@ -56,24 +56,26 @@ export function SchoolList({ near, favorites, onFavorite, compare, onCompare, al
   // The bars of the list of all majors are as long as the count of majors with earnings: the longest fills the column.
   const most = useMemo(() => (all ? Math.max(0, ...near.map((program) => program.compared)) : 0), [near, all])
 
-  // A school pressed on the map comes into view in the list. A list that has just
-  // opened stays at its top.
-  const seen = useRef(selected)
+  // A finder pick can both restore an empty list and select a row on the same render.
+  // Wait for the row, even if it was not mounted when the selection changed.
+  const seen = useRef<Element | null>(null)
   useEffect(() => {
-    if (seen.current === selected) return
-    seen.current = selected
-    const row = selected ? listRef.current?.querySelector(`[data-row="${selected}"]`) : null
+    const row = selected ? listRef.current?.querySelector(`[data-row="${selected}"]`) ?? null : null
+    if (seen.current === row) return
+    seen.current = row
     const box = boxRef.current
     if (!row || !box) return
     // A row out of sight comes to the middle, where the rows around it show too.
     const [at, view] = [row.parentElement!.getBoundingClientRect(), box.getBoundingClientRect()]
     if (at.top < view.top + 48 || at.bottom > Math.min(innerHeight, view.bottom)) row.parentElement!.scrollIntoView({ block: 'center' })
-  }, [selected])
+  }, [selected, near])
 
   // A new order starts at its first school.
   const sorted = orderKey(order)
+  const previousOrder = useRef(sorted)
   useLayoutEffect(() => {
-    if (boxRef.current) boxRef.current.scrollTop = 0
+    if (previousOrder.current !== sorted && boxRef.current) boxRef.current.scrollTop = 0
+    previousOrder.current = sorted
   }, [sorted])
 
   const head = (by: Column, mark?: number, over?: string, unit?: string | null) => <Head by={by} mark={mark} over={over} unit={unit ?? undefined} order={order} onOrder={onOrder} />
@@ -196,7 +198,7 @@ function Head({ by, mark, over, unit, order, onOrder }: {
 function lastText(program: Near, last: Last): string | null {
   const value = program[last] ?? null
   if (value === null) return null
-  return last === 'in_state' ? `${value}%` : last === 'net' || last === 'debt' || last === 'debt_all' ? hundreds(value) : dollars(value)
+  return last === 'in_state' ? `${value}%` : dollars(value)
 }
 
 /** The figure of the last column in words, for a screen reader and for the second line on a phone. */
@@ -313,14 +315,13 @@ const Row = memo(function Row({ program, saved, onFavorite, pinned, full, onComp
   const where = miles === null ? program.state : `${miles} ${miles === '1' || miles === '<1' ? 'mile' : 'miles'}`
   const covers = campusLine(program, all)
   const height = (narrow ? 48 : 32) + (covers ? (narrow ? 14 : 17) : 0)
-  const first = year4 === null ? null : year1
 
   const spoken = [
     name,
     miles === null ? program.state : `${miles === '<1' ? 'under 1' : miles} ${miles === '1' || miles === '<1' ? 'mile' : 'miles'}`,
     ...(all
       ? [aboveLine(program), `${program.majors} ${program.majors === 1 ? 'major' : 'majors'}`]
-      : [year4 === null ? 'earnings not shown' : `${money(year4)} 4 years out`, first !== null && `${money(first)} 1 year out`]),
+      : [year4 === null ? '4-year pay not shown' : `${money(year4)} 4 years out`, year1 !== null && `${money(year1)} 1 year out`]),
     figure && SPOKEN[last](figure),
     !all && year4 !== null && program.counted !== null && aboutCount(program.counted),
     covers,
@@ -350,8 +351,8 @@ const Row = memo(function Row({ program, saved, onFavorite, pinned, full, onComp
           {covers && <small>{covers}</small>}
         </span>
         {!narrow && <span className="num">{miles ?? program.state}</span>}
-        {all ? most > 0 ? <Bar program={program} most={most} width={width} height={height} /> : <span /> : scale ? <Plot scale={scale} width={width} height={height} us={us} year1={first} year4={year4} step={step} /> : <span />}
-        {!all && !narrow && (first === null ? <span className="num dim">–</span> : <span className="num">{money(first)}</span>)}
+        {all ? most > 0 ? <Bar program={program} most={most} width={width} height={height} /> : <span /> : scale ? <Plot scale={scale} width={width} height={height} us={us} year1={year1} year4={year4} step={step} /> : <span />}
+        {!all && !narrow && (year1 === null ? <span className="num dim">–</span> : <span className="num">{money(year1)}</span>)}
         {all ? (
           <>
             {hasFigure(program, true) ? (
@@ -364,11 +365,14 @@ const Row = memo(function Row({ program, saved, onFavorite, pinned, full, onComp
             {!narrow && <span className="num">{program.majors}</span>}
           </>
         ) : year4 === null ? (
-          <span className="num dim">Not shown</span>
+          <span className="num dim">
+            {year1 === null ? 'Not shown' : '–'}
+            {narrow && year1 !== null && <small>{money(year1)}</small>}
+          </span>
         ) : (
           <span className="num pay">
             {money(year4)}
-            {narrow && first !== null && <small>{money(first)}</small>}
+            {narrow && year1 !== null && <small>{money(year1)}</small>}
           </span>
         )}
         {!narrow && (figure === null ? <span className="num dim">–</span> : <span className="num">{figure}</span>)}
@@ -404,12 +408,8 @@ function Plot({ scale, width, height, us, year1, year4, step }: {
     <svg width={width} height={height}>
       <line className="track" x1="0" x2={width} y1={y} y2={y} />
       {us !== null && <line className="us-mark" x1={x(us)} x2={x(us)} y1="0" y2={height} />}
-      {year1 !== null && year4 !== null && (
-        <>
-          <line className="join" x1={x(year1)} x2={x(year4)} y1={y} y2={y} />
-          <circle className="year1" cx={x(year1)} cy={y} r="3.5" />
-        </>
-      )}
+      {year1 !== null && year4 !== null && <line className="join" x1={x(year1)} x2={x(year4)} y1={y} y2={y} />}
+      {year1 !== null && <Dot step="year1" x={x(year1)} y={y} r={3.5} />}
       {year4 !== null && <Dot step={step} r={7} x={x(year4)} y={y} />}
     </svg>
   )

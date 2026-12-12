@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest'
 import { aidOf, areas, campusesOf, costOf, majorOf, majors, payOf, schools, states, taughtAt, towns, usWork, workIn } from '../data/files'
 import type { Place } from '../data/types'
 import { MOST_MILES, boundsOf, circle, labelSpot, milesBetween, mostShift, spread } from './geo'
-import { RANGES, chartScale, dollars, hundreds, listScale, money, stepOf } from './pay'
-import { longerDistance, measured, programsOf, rated, shortName, withPay, within, type Near } from './programs'
+import { RANGES, chartScale, dollars, listScale, money, stepOf } from './pay'
+import { longerDistance, measured, programsOf, rated, reportedPay, shortName, withPay, within, type Near } from './programs'
 import { areaOf, findTowns, placeAt } from './placeSearch'
 
 import { DEBT_NOTE, FIGURES, LAST_NOTES, NO_AID, SCHOOL_FIGURES, aboutCount, aidLine, acrossLine, against, awayLine, campusLine, campusesLine, costCard, countStats, countedLine, coversLine, figureNotes, milesText, offerLine, noWorkLine, pageNotes, rateNote, rateSummary, schoolLine, schoolNote, pricesLine, stateCard, stateFigures, usFigure } from './wording'
@@ -154,11 +154,19 @@ describe('pay', () => {
     expect(stepOf(69_400)).toBe(3)
   })
 
-  it('has scales that work for every major', () => {
+  it('includes every reported cohort in list counts and scales, and only year four in the admission scale', () => {
     for (const major of majors) {
-      const pays = payOf(major.id).flatMap((row) => row.year4 ?? [])
-      if (pays.length === 0) continue
-      for (const scale of [listScale(pays), chartScale(pays)]) {
+      const rows = payOf(major.id)
+      const programs = measured(programsOf(rows, schools), null)
+      const any = rows.filter(({ year1, year4 }) => year1 !== null || year4 !== null)
+      expect(withPay(programs), major.id).toBe(any.length)
+      const four = rows.flatMap((row) => row.year4 ?? [])
+      expect(four.length, major.id).toBe(major.with_pay)
+      const bothYears = programs.flatMap(reportedPay)
+      expect(bothYears.length, major.id).toBe(four.length + rows.filter((row) => row.year1 !== null).length)
+      for (const [pays, scaleOf] of [[bothYears, listScale], [four, chartScale]] as const) {
+        if (pays.length === 0) continue
+        const scale = scaleOf(pays)
         expect(scale.low, major.id).toBeLessThanOrEqual(Math.min(...pays) / 1000)
         expect(scale.high, major.id).toBeGreaterThanOrEqual(Math.max(...pays) / 1000)
         expect(scale.ticks.length, major.id).toBeGreaterThanOrEqual(1)
@@ -287,7 +295,7 @@ describe('sentences', () => {
     const shared = at('nursing', LA_CROSSE).find((program) => program.campuses > 1 && program.states > 1 && program.year4 !== null)!
     expect(campusLine(shared)).toBe(`Covers ${shared.campuses} campuses, ${shared.states} states`)
     expect(campusLine({ ...shared, states: 1 })).toMatch(/, 1 state$/)
-    expect(campusLine({ ...shared, year4: null })).toBeNull()
+    expect(campusLine({ ...shared, year4: null, year1: null })).toBeNull()
     expect(campusLine({ ...shared, campuses: 1 })).toBeNull()
   })
 
@@ -302,7 +310,7 @@ describe('sentences', () => {
       'about 1,000 graduates',
       'about 9,700 graduates',
     ])
-    expect(countedLine(near[0])).toBe(`Pay is for ${aboutCount(near[0].counted!)} with federal aid`)
+    expect(countedLine(near[0])).toBe(`Four-year pay is for ${aboutCount(near[0].counted!)} with federal aid`)
     expect(countedLine(near.at(-1)!)).toBeNull()
     // Every figure 4 years out has a count behind it, in a major's file and in a school's.
     expect(near.every((program) => (program.year4 === null) === (program.counted === null))).toBe(true)
@@ -345,7 +353,7 @@ describe('sentences', () => {
   it('compare a school with the US', () => {
     expect(schoolLine(51, 70)).toEqual({ value: '51 of 70', label: 'majors here pay more than the US median for the major, 4 years out' })
     expect(schoolLine(1, 3)).toEqual({ value: '1 of 3', label: 'majors here pays more than the US median for the major, 4 years out' })
-    expect(schoolLine(0, 1)).toMatch(/^Its one major with earnings has a lower median/)
+    expect(schoolLine(0, 1)).toMatch(/^Its one major with both figures has a lower median/)
     expect(schoolNote(97, 70)).toMatch(/^97 majors\. 70 show earnings\. This does not show/)
     expect(schoolNote(1, 1)).toMatch(/^1 major\. All show earnings\./)
   })
@@ -356,14 +364,14 @@ describe('sentences', () => {
       { name: 'Tuition, in state', value: '$12,166' },
       { name: 'Tuition, out of state', value: '$44,191' },
       { name: 'Net price, after grants', value: '$16,600' },
-      { name: 'Borrowed, whole degree', value: '$18,400' },
+      { name: 'Borrowed, whole degree', value: '$18,375' },
     ])
     expect(card.who).toBe('Tuition and fees before aid. Net price is after grants, for in-state students with federal aid.')
     // Debt is for the whole degree, in a card of what one year costs, and it is what was borrowed: the source counts no interest.
-    expect(card.debt).toBe('Graduates who took federal loans borrowed a median of **$18,400** over the whole degree.')
+    expect(card.debt).toBe('Graduates who took federal loans borrowed a median of **$18,375** over the whole degree.')
     expect(card.notes[2]).toBe(DEBT_NOTE)
     expect(DEBT_NOTE).toMatch(/^Debt: what a graduate who took federal student loans borrowed at this school, added up over the whole degree\. It leaves out private loans, loans parents took, loans from an earlier school and interest\./)
-    expect(card.bands.map((band) => band.price)).toEqual(['$3,400', '$3,800', '$6,000', '$15,800', '$28,200'])
+    expect(card.bands.map((band) => band.price)).toEqual(['$3,424', '$3,837', '$6,026', '$15,839', '$28,208'])
     expect(card.bands.map((band) => Math.round(band.share * 100))).toEqual([12, 14, 21, 56, 100])
     expect(card.bands[0].income).toBe('$30,000 or less')
     expect(card.notes[0]).toBe(
@@ -393,15 +401,15 @@ describe('sentences', () => {
     // A service academy charges nothing, and that is a figure.
     expect(costCard(costOf('128328'))!.figures).toEqual([{ name: 'Tuition', value: '$0' }])
     const debtOnly = costCard({ debt: 21449, public: true })!
-    expect([debtOnly.figures, debtOnly.who, debtOnly.bands]).toEqual([[{ name: 'Borrowed, whole degree', value: '$21,400' }], '', []])
-    expect(debtOnly.debt).toContain('**$21,400**')
+    expect([debtOnly.figures, debtOnly.who, debtOnly.bands]).toEqual([[{ name: 'Borrowed, whole degree', value: '$21,449' }], '', []])
+    expect(debtOnly.debt).toContain('**$21,449**')
     const held = costCard({ net: 9000, bands: [4000, null, 8000, 12000, 16000], public: false })!
     expect(held.bands[1]).toEqual({ income: '$30,001 to $48,000', price: null, share: 0 })
     expect(held.debt).toBeNull()
   })
 
-  it('round a net price and debt to $100, and never show a price under $0', () => {
-    expect([dollars(12166), hundreds(16649), hundreds(16650), hundreds(-420)]).toEqual(['$12,166', '$16,600', '$16,700', '$0'])
+  it('show net price and debt to the dollar, and never show a price under $0', () => {
+    expect([dollars(12166), dollars(16649), dollars(16650), dollars(-420)]).toEqual(['$12,166', '$16,649', '$16,650', '$0'])
     expect(Object.values(LAST_NOTES).filter(Boolean)).toHaveLength(5)
     expect(LAST_NOTES.debt).not.toBe(LAST_NOTES.debt_all)
   })

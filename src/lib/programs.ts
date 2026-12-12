@@ -29,20 +29,27 @@ export function programsOf(pay: readonly Pay[], schools: ReadonlyMap<string, Sch
 export const everySchool = (schools: ReadonlyMap<string, School>, costs?: ReadonlyMap<string, ListCost> | null): Program[] =>
   [...schools.values()].map((school) => ({ ...school, code: '', year1: null, year4: null, counted: null, in_state: null, debt: null, ...costs?.get(school.id) }))
 
-/** Whether a school has the figure the list is about: pay for the major, or with all majors a major to set beside the US median. */
-export const hasFigure = (program: Program, all: boolean): boolean => (all ? program.compared > 0 : program.year4 !== null)
+/** The two cohorts are reported independently. Counts and comparisons with the US still use year four. */
+export const hasPay = ({ year1, year4 }: Pick<Pay, 'year1' | 'year4'>): boolean => year1 !== null || year4 !== null
+
+export const reportedPay = ({ year1, year4 }: Pick<Pay, 'year1' | 'year4'>): number[] => [year1, year4].filter((pay) => pay !== null)
+
+/** With all majors, a figure means at least one major to set beside the US median. */
+export const hasFigure = (program: Program, all: boolean): boolean => (all ? program.compared > 0 : hasPay(program))
 
 /** Every school with its distance from a place, if there is one. */
 export const measured = (programs: readonly Program[], place: Place | null): Near[] =>
   programs.map((program) => ({ ...program, miles: place ? milesBetween(place, program) : null }))
 
+export const inRadius = (program: Near, miles: number | null): boolean => miles === null || (program.miles !== null && program.miles <= miles)
+
 /** The schools within a distance, or all of them for null: highest pay first, then the ones that show none, nearest first. */
 export const within = (programs: readonly Near[], miles: number | null): Near[] =>
   programs
-    .filter((program) => miles === null || (program.miles !== null && program.miles <= miles))
-    .toSorted((a, b) => Number(a.year4 === null) - Number(b.year4 === null) || (b.year4 ?? 0) - (a.year4 ?? 0) || (a.miles ?? 0) - (b.miles ?? 0))
+    .filter((program) => inRadius(program, miles))
+    .toSorted((a, b) => Number(hasPay(b)) - Number(hasPay(a)) || (b.year4 ?? -1) - (a.year4 ?? -1) || (a.miles ?? 0) - (b.miles ?? 0))
 
-export const withPay = (programs: readonly Near[]): number => programs.filter((program) => program.year4 !== null).length
+export const withPay = (programs: readonly Near[]): number => programs.filter(hasPay).length
 
 /**
  * A longer distance worth going to, when few schools show pay: the shortest one with

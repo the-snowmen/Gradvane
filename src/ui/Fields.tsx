@@ -21,7 +21,7 @@ function MajorChoice({ major, typed }: { major: Major; typed: string }) {
     <>
       <b>{major.name}</b>
       <small>
-        <Marked text={major.family} typed={typed} /> · {pay}
+        <Marked text={major.family} typed={typed} /> · {pay} 4 years out
       </small>
     </>
   )

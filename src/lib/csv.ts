@@ -42,8 +42,7 @@ export function listCsv(listed: readonly Near[], major: Major, last: Last): stri
       program.name,
       program.state,
       ...(near ? [program.miles === null ? null : Math.round(program.miles * 10) / 10] : []),
-      // As the list has it: no pay 1 year out beside a school that shows none 4 years out.
-      program.year4 === null ? null : program.year1,
+      program.year1,
       program.year4,
       program[last],
       program.id,
@@ -83,7 +82,7 @@ export function pageCsv(school: School, lines: readonly (Taught & { of: Major })
     ['major', 'median_1yr', 'median_4yr', 'graduates_counted', 'us_median_4yr', 'school', 'unitid', 'cip4', 'source'],
     lines.map(({ of, year1, year4, counted }) => [
       of.name,
-      year4 === null ? null : year1,
+      year1,
       year4,
       year4 === null ? null : counted,
       of.us.year4,

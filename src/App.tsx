@@ -3,14 +3,16 @@ import { createPortal } from 'react-dom'
 
 import { loadAreas, loadBase, loadCosts, loadPay, loadUsWork, loadWork, type Base } from './data/load'
 import type { Areas, ListCost, Major, Pay, Place, StateWork, UsWork } from './data/types'
+import { pairsOf } from './lib/costPlot'
 import { allCsv, listCsv, listFileName } from './lib/csv'
-import { COSTS, LABELS, withinBudget, type Limits, type Metric } from './lib/explore'
+import { COSTS, LABELS, type Limits, type Metric } from './lib/explore'
+import { inList, onMap, type Filters } from './lib/filters'
 import { US48, circle } from './lib/geo'
 import { inOrder, lastFor, menuOrders, orderFor, type Last } from './lib/order'
-import { RANGES, dollars, shortMoney, stepOf } from './lib/pay'
+import { RANGES, dollars, shortMoney } from './lib/pay'
 import { areaOf, stateOf, townOf } from './lib/placeSearch'
 import { saveText } from './lib/save'
-import { ALL_MAJORS, WHOLE_US, everySchool, hasFigure, longerDistance, measured, programsOf, rated, shortName, within, type Near } from './lib/programs'
+import { ALL_MAJORS, WHOLE_US, everySchool, hasPay, longerDistance, measured, programsOf, rated, shortName, within, type Near } from './lib/programs'
 import { useTheme } from './lib/theme'
 import { MAX_COMPARE, START, hides, isWhole } from './lib/urlState'
 import { CHART_QUERY, NARROW_QUERY, SHEET_QUERY, useMediaQuery } from './lib/useMediaQuery'
@@ -24,7 +26,9 @@ import { ActiveFilters, type ActiveFilter } from './ui/ActiveFilters'
 import { BudgetDialog } from './ui/Budget'
 import { Favorites, useFavorites } from './ui/Favorites'
 import { Comparison } from './ui/Comparison'
+import { CostPlot } from './ui/CostPlot'
 import { ALL_NAME, Fields } from './ui/Fields'
+import { EmptyResults, OutsideList } from './ui/FilterHelp'
 import { FilterSheet } from './ui/FilterSheet'
 import { Finder } from './ui/Finder'
 import { Icon } from './ui/Icon'
@@ -129,17 +133,23 @@ export function App() {
   const favoriteTools = { saved: savedSchools.length, onFavorites: () => setShowSaved(true) }
   const info = isInfo(state.view) ? state.view : null
   const viewed = info ? parent ?? 'near' : state.view
-  const metric = viewed === 'near' ? state.metric : 'pay'
+  const plot = state.view === 'cost' && !allMajors
+  const { setDetent } = sheet
+  useEffect(() => {
+    if (plot && sheetLayout) setDetent('full')
+  }, [plot, sheetLayout, setDetent])
+  const results = viewed === 'near' || viewed === 'cost' || (viewed === 'rate' && allMajors)
+  const metric = results ? state.metric : 'pay'
   const choice = { metric, all: allMajors, onMetric: (next: Metric) => change({ metric: next }) }
   const limits = state.limits
   const activeCosts = COSTS.filter((key) => limits[key] !== undefined)
-  const limited = viewed === 'near' && activeCosts.length > 0
+  const limited = results && activeCosts.length > 0
   // Tuition, net price and school-wide debt are read together on first use.
   const last = lastFor(state.last, allMajors)
   const changeLast = (next: Last) => setState((now) => ({ ...now, last: next, order: orderFor(now.order, whole, next, allMajors) }))
   const [costFailed, setCostFailed] = useState(false)
   const [costAttempt, setCostAttempt] = useState(0)
-  const needsCosts = limited || (metric !== 'pay' && metric !== 'admits') || (last !== 'in_state' && last !== 'debt')
+  const needsCosts = limited || (metric !== 'pay' && metric !== 'admits') || (plot ? state.costAxis !== 'debt' : last !== 'in_state' && last !== 'debt')
   const [costs, setCosts] = useState<Map<string, ListCost> | null>(null)
   useEffect(() => {
     if (!needsCosts || costs) return
@@ -169,11 +179,9 @@ export function App() {
     onLimits: (next: Limits) => change({ limits: next, school: null }),
     status: limited && waitingForCosts ? (costFailed ? 'Costs unavailable. Close to retry.' : 'Loading school costs…') : null,
   }
-  const affordable = useMemo(() => !limited ? area : !costs ? NOTHING : area.filter((school) => withinBudget(school, limits)), [limited, area, costs, limits])
   const band = allMajors || viewed === 'rate' ? null : state.band
   const bandName = RANGES.find((range) => range.step === band)?.name
   const filterPay = (next: number | null) => change({ band: next === band ? null : next, school: null })
-  const eligible = useMemo(() => band ? affordable.filter((program) => program.year4 !== null && stepOf(program.year4) === band) : affordable, [affordable, band])
   const focus = state.focus && base && (state.focus in base.states.states || state.focus in AWAY) ? state.focus : null
   const offer = useMemo(() => {
     if (!all || whole || allMajors || band || limited) return null
@@ -188,12 +196,18 @@ export function App() {
   }, [change, compared, state.comparing])
 
   const [found, setFound] = useState<string | null>(null)
+  const [review, setReview] = useState<string | null>(null)
+  const reviewing = review && byId.get(review)
+  const applied = useMemo((): Filters => ({
+    focus, band, hide, all: allMajors, limits: limited ? limits : {}, miles: whole ? null : miles,
+  }), [focus, band, hide, allMajors, limited, limits, whole, miles])
   const near = useMemo(() => (focus ? area.filter((program) => program.state === focus) : area), [area, focus])
   // The map keeps an order of its own, so its dots stay where they are when the list is sorted.
   const order = useMemo(() => orderFor(state.order, whole, last, allMajors), [state.order, whole, last, allMajors])
-  const mapped = useMemo(() => (hide ? eligible.filter((program) => hasFigure(program, allMajors)) : eligible), [eligible, hide, allMajors])
+  const mapped = useMemo(() => limited && !costs ? NOTHING : area.filter((program) => onMap(program, applied)), [area, applied, limited, costs])
   const shown = useMemo(() => (focus ? mapped.filter((program) => program.state === focus) : mapped), [mapped, focus])
   const listed = useMemo(() => inOrder(shown, order), [shown, order])
+  const pairs = useMemo(() => plot ? pairsOf(shown, state.costAxis, state.costYear) : [], [plot, shown, state.costAxis, state.costYear])
   const colleges = useMemo(() => (all && base ? rated(all, base.states.states) : []), [all, base])
 
   // The chart over the list: the schools its bars count, and the ones in the list as dots.
@@ -209,7 +223,7 @@ export function App() {
   }, [whole, focus, band, limited, counted, shown])
 
   const filedUnder = useCallback(
-    (program: Near): string | null => (major && major.codes.length > 1 && program.year4 !== null ? (major.codes.find(([code]) => code === program.code)?.[1] ?? null) : null),
+    (program: Near): string | null => (major && major.codes.length > 1 && hasPay(program) ? (major.codes.find(([code]) => code === program.code)?.[1] ?? null) : null),
     [major],
   )
 
@@ -313,11 +327,16 @@ export function App() {
       major={major}
       from={from}
       miles={miles}
-      // The admission view stays open for another major. All majors have none, to stay in or to come back to.
-      onMajor={(id) => setState((now) => ({ ...now, major: id, band: null, view: now.view === 'rate' && id !== ALL_MAJORS && now.major !== ALL_MAJORS ? 'rate' : 'near' }))}
+      // Keep the same chart for a different major. All majors only has the list.
+      onMajor={(id) => setState((now) => ({
+        ...now,
+        major: id,
+        band: now.major === id ? now.band : null,
+        view: (now.view === 'rate' || now.view === 'cost') && id !== ALL_MAJORS && now.major !== ALL_MAJORS ? now.view : 'near',
+      }))}
       onFrom={(place) => {
         setPicking(false)
-        setState((now) => ({ ...now, view: now.view === 'rate' ? 'rate' : 'near' }))
+        setState((now) => ({ ...now, view: now.view === 'rate' || now.view === 'cost' ? now.view : 'near' }))
         startFrom(place)
       }}
       onMiles={(next) => change({ miles: next })}
@@ -338,6 +357,9 @@ export function App() {
       <button type="button" className="tab" aria-pressed={state.view === 'near'} onClick={() => change({ view: 'near' })}>
         {whole ? 'Whole US' : `Near ${town}`}
       </button>
+      <button type="button" className="tab" aria-pressed={plot} onClick={() => change({ view: 'cost' })}>
+        Cost vs earnings
+      </button>
       <button type="button" className="tab" aria-pressed={state.view === 'rate'} onClick={() => change({ view: 'rate' })}>
         By admission rate
       </button>
@@ -355,12 +377,14 @@ export function App() {
     )
   // What the button back from a page names: the list it returns to.
   const listName = `${major?.name ?? ALL_NAME}${whole ? ', whole US' : ` near ${town}`}`
-  const download =
-    listed.length > 0 && !waitingForCosts
-      ? () => saveText(listFileName(major ?? { name: ALL_NAME }, [focusName, where, bandName].filter(Boolean).join(' ')), major ? listCsv(listed, major, last) : allCsv(listed, last))
-      : null
+  const download = (plot ? pairs.length : listed.length) > 0 && !waitingForCosts ? () => {
+    const whereListed = [focusName, where, bandName, plot && 'cost vs earnings'].filter(Boolean).join(' ')
+    const csv = !major ? allCsv(listed, last) : plot ? listCsv(pairs.map(({ school }) => school), major, state.costAxis) : listCsv(listed, major, last)
+    saveText(listFileName(major ?? { name: ALL_NAME }, whereListed), csv)
+  } : null
   // The admission view says it on the chart, so a notes' first points are of its own.
-  const notes = rate && major ? [rateNote(major), `Source: ${SCORECARD}. More on the Data page.`] : figureNotes({ all: allMajors, state: work ? stateName : null, last })
+  const notes = rate && major ? [rateNote(major), `Source: ${SCORECARD}. More on the Data page.`] : figureNotes({ all: allMajors, state: work && !plot ? stateName : null, last: plot ? state.costAxis : last })
+  if (plot) notes.unshift('Each dot represents a school with both figures. The CSV includes these schools. Earnings are for this major. Costs are schoolwide unless labeled for this major.')
   const [why, setWhy] = useState(false)
 
   const stateCard = base && major && work && beside && from && (
@@ -384,25 +408,36 @@ export function App() {
     change({ focus: code, school: null })
     setFound(null)
   }
+  const showSchool = (id: string, changes: Partial<typeof state> = {}) => {
+    setReview(null)
+    setSearching(false)
+    setFound(id)
+    if (sheetLayout && sheet.detent === 'peek') sheet.setDetent('half')
+    change({ ...changes, school: id })
+  }
   const finder = base && (
     <Finder
       base={base}
       major={major}
       programs={byId}
+      filters={applied}
+      mapped={mapped}
+      focusName={focusName}
+      costStatus={budget.status}
       autoFocus={sheetLayout && searching}
       value={focusName ?? (found && found === state.school ? shortName(base.schools.get(found)?.name ?? '') : '')}
       onState={focusState}
       onSchool={(id) => {
-        setSearching(false)
-        setFound(id)
         const program = byId.get(id)
-        const inList = program && eligible.includes(program) && (!hide || hasFigure(program, allMajors))
-        if (inList) change({ school: id, focus: null })
-        else openPage(id)
+        if (!program) {
+          setSearching(false)
+          openPage(id)
+        } else if (budget.status || !inList(program, applied)) setReview(id)
+        else showSchool(id)
       }}
       onClear={() => {
         setSearching(false)
-        change({ focus: null })
+        change(focus ? { focus: null } : { school: null })
         setFound(null)
       }}
     />
@@ -481,10 +516,10 @@ export function App() {
 
   // On a phone the sheet starts with the counts and pay in the state, then the views and the buttons over the list.
   const usPay = major && work && beside ? usFigure(major, work, beside.us) : null
-  const findOpen = searching || focus !== null || (found !== null && found === state.school)
+  const findOpen = searching || (!plot && (focus !== null || (found !== null && found === state.school)))
   const sheetTop = (major || allMajors) && (
     <>
-      {!(peek && filtered) && (
+      {!plot && !(peek && filtered) && (
         <div className="sumline">
           <Stats stats={allMajors ? allSheetStats(near) : sheetStats(near)} className="stats--sheet" testId={rate ? undefined : 'count'} />
           {stateCard && work && (
@@ -497,20 +532,25 @@ export function App() {
         </div>
       )}
       {peek && keyOf(mapped)}
-      {chipOpen && stateCard}
+      {!plot && chipOpen && stateCard}
       <div className="sheetbar">
         {!allMajors && (
           <div className="seg seg--tabs" role="group" aria-label="View">
             <button type="button" aria-pressed={state.view === 'near'} onClick={() => change({ view: 'near' })}>
               {whole ? 'Whole US' : 'Nearby'}
             </button>
+            <button type="button" aria-pressed={plot} aria-label="Cost vs earnings" onClick={() => {
+              setSearching(false)
+              change({ view: 'cost' })
+              setDetent('full')
+            }}>Cost vs pay</button>
             <button type="button" aria-pressed={state.view === 'rate'} onClick={() => change({ view: 'rate' })}>
               Admissions
             </button>
           </div>
         )}
         <span className="sheetbar__space" />
-        {!rate && (area.length > 0 || filtered || metric !== 'pay') && (
+        {!rate && (
           <>
             <button type="button" className={findOpen ? 'btn btn--icon is-open' : 'btn btn--icon'} aria-label="Find a school or a state" title="Find a school or a state" aria-expanded={findOpen} onClick={() => {
               if (findOpen && !searching) panelRef.current?.querySelector<HTMLInputElement>('.finder input')?.focus()
@@ -518,9 +558,9 @@ export function App() {
             }}>
               <Icon name="search" />
             </button>
-            <button type="button" className="btn" aria-label="Sort and filter" onClick={() => setFiltering(true)}>
+            <button type="button" className="btn sheetbar__filter" aria-label={plot ? 'Filter schools' : 'Sort and filter'} onClick={() => setFiltering(true)}>
               <Icon name="filter" />
-              Filter
+              <span>Filter</span>
             </button>
           </>
         )}
@@ -530,17 +570,22 @@ export function App() {
 
   const nearView = base && (major || allMajors) && (
     <>
-      {(area.length > 0 || focus) && sheetLayout && findOpen && <div className="tools">{finder}</div>}
-      {!sheetLayout && <Stats stats={allMajors ? allCountStats(near) : countStats(near)} testId="count" />}
-      {(limited || band) && !budget.status && near.length > 0 && shown.length === 0 && (
-        <p className="say">No schools match these filters. Remove a filter or clear all to see more schools.</p>
+      {sheetLayout && findOpen && <div className="tools">{finder}</div>}
+      {!plot && !sheetLayout && <Stats stats={allMajors ? allCountStats(near) : countStats(near)} testId="count" />}
+      {all && !budget.status && shown.length === 0 && (
+        <EmptyResults schools={all} filters={applied} focusName={focusName} onApply={(changes) => {
+          resetResults()
+          setFound(null)
+          setSearching(false)
+          change({ ...changes, school: null })
+        }} />
       )}
-      {major && coversLine(major, near) && (
+      {!plot && major && coversLine(major, near) && (
         <p className="covers">
           <Rich text={coversLine(major, near)!} />
         </p>
       )}
-      {offer && (
+      {!plot && offer && shown.length > 0 && (
         <div className="card offer">
           <span>{offerLine(offer)}</span>
           <button type="button" className="btn" onClick={() => change({ miles: offer.miles })}>
@@ -548,14 +593,14 @@ export function App() {
           </button>
         </div>
       )}
-      {!sheetLayout && stateCard}
-      {major && !work && !whole && from && <p className="covers no-work">{noWorkLine(major, stateName, hasWork)}</p>}
-      {major?.across && whole && !focus && !band && !limited && (
+      {!plot && !sheetLayout && stateCard}
+      {!plot && major && !work && !whole && from && <p className="covers no-work">{noWorkLine(major, stateName, hasWork)}</p>}
+      {!plot && major?.across && whole && !focus && !band && !limited && (
         <p className="say say--across">
           <Rich text={acrossLine(major.across)} />
         </p>
       )}
-      {major?.across && chartRoom && all && (
+      {!plot && shown.length > 0 && major?.across && chartRoom && all && (
         <SpreadChart
           measure={state.spread}
           onMeasure={(next) => change({ spread: next })}
@@ -570,7 +615,7 @@ export function App() {
           onPoint={setPointed}
         />
       )}
-      {(area.length > 0 || focus || limited) && !sheetLayout && (
+      {!sheetLayout && (
         <div className="tools">
           {finder}
           <button type="button" className="btn btn--small" onClick={() => setFiltering(true)}>
@@ -582,22 +627,33 @@ export function App() {
           </label>
         </div>
       )}
-      {!band && !limited && near.length > 0 && shown.length === 0 && (
-        <p className="say">{allMajors ? 'No school here has a major with earnings to compare, so there is nothing left to list.' : 'No school here shows pay, so there is nothing left to list.'}</p>
-      )}
-      {focus && near.length === 0 && (
-        <p className="say">
-          No school in {focusName} {allMajors ? 'is listed' : 'has data for it'}
-          {whole ? '' : ` within ${miles} miles`}.
-        </p>
-      )}
       {waitingForCosts && (costFailed ? (
         <div className="card offer" role="alert">
           <span>Costs did not load. CSV download is paused.</span>
           <button type="button" className="btn" onClick={() => setCostAttempt((now) => now + 1)}>Try again</button>
         </div>
       ) : <p className="loading" role="status">Loading school costs…</p>)}
-      {shown.length > 0 && (
+      {plot && major && !waitingForCosts && shown.length > 0 && (
+        <CostPlot
+          schools={shown}
+          pairs={pairs}
+          axis={state.costAxis}
+          year={state.costYear}
+          us={major.us[state.costYear]}
+          selected={state.school}
+          pointed={pointed}
+          favorites={favorites.ids}
+          compare={state.compare}
+          onAxis={(costAxis) => change({ costAxis })}
+          onYear={(costYear) => change({ costYear })}
+          onSelect={select}
+          onPoint={setPointed}
+          onFavorite={favorites.toggle}
+          onCompare={toggleCompare}
+          onPage={openPage}
+        />
+      )}
+      {!plot && shown.length > 0 && (
         <SchoolList
           near={listed}
           favorites={favorites.ids}
@@ -690,7 +746,7 @@ export function App() {
           setPicking(false)
           setState((now) => ({
             ...now,
-            view: now.view === 'rate' ? 'rate' : 'near',
+            view: now.view === 'rate' || now.view === 'cost' ? now.view : 'near',
           }))
           startFrom(place)
         }}
@@ -763,7 +819,13 @@ export function App() {
               narrow={narrow}
               onBack={back}
               onData={() => openInfo('data')}
-              onMajor={(id) => change({ major: id, view: 'near', focus: null, band: null })}
+              onMajor={(id) => {
+                const sameMajor = id === majorId
+                const program = sameMajor && byId.get(page.id)
+                // On a school page the cost limits are saved but only applied back in the list.
+                if ((focus && focus !== page.state) || (program && !inList(program, { ...applied, limits }))) setReview(page.id)
+                change({ major: id, view: 'near', band: sameMajor ? state.band : null })
+              }}
             />
           ) : (
             <>
@@ -800,9 +862,20 @@ export function App() {
         </div>
       </main>
 
-      {state.comparing && compared.length > 0 && listReady && !page && !info && !rate && (
+      {reviewing && !page && !info && !rate && (
+        <OutsideList school={reviewing} filters={applied} focusName={focusName} costStatus={budget.status}
+          onClose={() => setReview(null)}
+          onPage={() => {
+            setReview(null)
+            setSearching(false)
+            openPage(reviewing.id)
+          }}
+          onApply={(changes) => showSchool(reviewing.id, changes)} />
+      )}
+      {state.comparing && compared.length > 0 && listReady && (
         <Comparison
           schools={compared}
+          closeLabel={page || info || rate ? 'Done' : 'Back to list'}
           programs={byId}
           major={major}
           origin={origin}
@@ -813,7 +886,10 @@ export function App() {
       {!sheetLayout && !folded && <PanelDivider stage={stageRef} width={panelWidth} onWidth={setCustomWidth} />}
       {favorites.temporary && !showSaved && <p role="status" className="temporary">Favorites will be lost when you reload. Browser storage is unavailable.</p>}
       {showSaved && (
-        <Favorites schools={savedSchools} temporary={favorites.temporary} onRemove={favorites.toggle} onClose={() => setShowSaved(false)} onPage={(id) => {
+        <Favorites schools={savedSchools} compared={compared} onCompare={(ids) => {
+          setShowSaved(false)
+          change({ compare: ids, comparing: true })
+        }} temporary={favorites.temporary} onRemove={favorites.toggle} onClose={() => setShowSaved(false)} onPage={(id) => {
           setShowSaved(false)
           if (page || info) change({ view: 'school', school: id })
           else openPage(id)
@@ -823,6 +899,7 @@ export function App() {
       {!sheetLayout && filtering && <BudgetDialog {...budget} shown={shown.length} onClose={() => setFiltering(false)} />}
       {sheetLayout && (
         <FilterSheet
+          plot={plot}
           budget={budget}
           choice={choice}
           open={filtering}

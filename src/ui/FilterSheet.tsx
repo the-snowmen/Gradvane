@@ -8,7 +8,8 @@ import { mapLabel, type MapChoice } from './Key'
 import { METRICS, readMetric } from '../lib/explore'
 import { RANGES } from '../lib/pay'
 
-export function FilterSheet({ budget, choice, open, onClose, last, band, onBand, all, onLast, orders, order, onOrder, hideName, hide, onHide, shown }: {
+export function FilterSheet({ plot, budget, choice, open, onClose, last, band, onBand, all, onLast, orders, order, onOrder, hideName, hide, onHide, shown }: {
+  plot: boolean
   budget: BudgetProps
   choice: MapChoice
   band: number | null
@@ -48,15 +49,15 @@ export function FilterSheet({ budget, choice, open, onClose, last, band, onBand,
       onClick={(event) => event.target === ref.current && onClose()}
     >
       <div className="filters__body">
-        <h2 id={name}>Sort and filter</h2>
-        <label className="filters__metric">
+        <h2 id={name}>{plot ? 'Filter schools' : 'Sort and filter'}</h2>
+        {!plot && <label className="filters__metric">
           Show for each school
           <select value={last} onChange={(event) => {
             if (isLast(event.target.value)) onLast(event.target.value)
           }}>
             {(all ? LAST_FOR_ALL : LAST).map((choice) => <option key={choice} value={choice}>{LAST_CHOICES[choice]}</option>)}
           </select>
-        </label>
+        </label>}
         {!all && (
           <label className="filters__metric">
             Median pay after 4 years
@@ -78,7 +79,7 @@ export function FilterSheet({ budget, choice, open, onClose, last, band, onBand,
           <summary>Cost limits{Object.keys(budget.limits).length ? ` (${Object.keys(budget.limits).length})` : ''}</summary>
           <Budget {...budget} />
         </details>
-        <fieldset>
+        {!plot && <fieldset>
           <legend>Sort by</legend>
           {orders.map((choice) => (
             <label key={orderKey(choice)} className="filters__opt">
@@ -86,7 +87,7 @@ export function FilterSheet({ budget, choice, open, onClose, last, band, onBand,
               <input type="radio" name="order" checked={orderKey(choice) === orderKey(order)} onChange={() => onOrder(choice)} />
             </label>
           ))}
-        </fieldset>
+        </fieldset>}
         <label className="filters__opt filters__switch">
           <span>{hideName}</span>
           <input type="checkbox" role="switch" checked={hide} onChange={(event) => onHide(event.target.checked)} />

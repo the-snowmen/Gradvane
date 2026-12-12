@@ -28,13 +28,14 @@ describe('the chart of how schools spread', () => {
     expect(four.indexOf(Math.max(...four))).toBe((70000 - bars.low) / bars.step)
     // Pay 1 year out is on the same scale, and lower.
     const one = counts(having(all, 'year1'), bars)
-    expect(one.reduce((sum, n) => sum + n, 0)).toBe(494)
+    expect(one.reduce((sum, n) => sum + n, 0)).toBe(515)
     expect(one.indexOf(Math.max(...one))).toBeLessThan(four.indexOf(Math.max(...four)))
   })
 
-  it('shows no pay 1 year out for a school that shows none 4 years out, as the list does', () => {
+  it('shows first-year earnings independently and keeps the admission chart on year four', () => {
     const hidden = all.find((program) => program.year4 === null)!
-    expect(valueOf({ ...hidden, year1: 50000 }, 'year1')).toBeNull()
+    expect(valueOf({ ...hidden, year1: 50000 }, 'year1')).toBe(50000)
+    expect(payBars([{ ...hidden, year1: 50000 }])).toMatchObject({ low: 50000, high: 70000 })
     expect(valueOf({ ...hidden, admits: 0.5 }, 'admits')).toBeNull()
   })
 

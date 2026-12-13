@@ -1,20 +1,24 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 
+import type { Major } from '../data/types'
 import { along, apart, countTicks } from '../lib/axis'
 import { COLUMNS, LAST, LAST_CHOICES, LAST_FOR_ALL, LAST_UNITS, orderKey, orderName, pressed, type Column, type Last, type Order } from '../lib/order'
 import { dollars, listScale, money, shortMoney, stepOf, type Scale } from '../lib/pay'
-import { hasFigure, reportedPay, shortName, type Near } from '../lib/programs'
+import { hasFigure, missingNote, reportedPay, shortName, type Near } from '../lib/programs'
 import { MAX_COMPARE } from '../lib/urlState'
 import { ALL_US, aboutCount, aboveLine, campusLine, milesText } from '../lib/wording'
 import { Dot } from './Dot'
 import { FavoriteButton } from './Favorites'
 import { Icon } from './Icon'
 import { Menu } from './Menu'
+import { MissingPay } from './MissingPay'
 
 const PAD = 10
 
 interface Props {
   near: readonly Near[]
+  major: Major | null
+  incomePrice: boolean
   favorites: readonly string[]
   compare: readonly string[]
   onFavorite: (id: string) => void
@@ -41,7 +45,7 @@ interface Props {
 }
 
 /** The schools near a place with their pay, and a chart that runs down the list. */
-export function SchoolList({ near, favorites, onFavorite, compare, onCompare, all = false, order, onOrder, last, onLast, us, whole, narrow, selected, pointed, onSelect, onPoint, onPage }: Props) {
+export function SchoolList({ near, major, incomePrice, favorites, onFavorite, compare, onCompare, all = false, order, onOrder, last, onLast, us, whole, narrow, selected, pointed, onSelect, onPoint, onPage }: Props) {
   const width = narrow ? 116 : 150
   const boxRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
@@ -117,6 +121,8 @@ export function SchoolList({ near, favorites, onFavorite, compare, onCompare, al
           <Row
             key={program.id}
             program={program}
+            major={major}
+            incomePrice={incomePrice}
             all={all}
             most={most}
             step={program.year4 === null ? null : stepOf(program.year4)}
@@ -285,6 +291,8 @@ function Bar({ program, most, width, height }: { program: Near; most: number; wi
 }
 
 interface RowProps {
+  major: Major | null
+  incomePrice: boolean
   saved: boolean
   pinned: boolean
   full: boolean
@@ -307,22 +315,25 @@ interface RowProps {
   onPage: (id: string) => void
 }
 
-const Row = memo(function Row({ program, saved, onFavorite, pinned, full, onCompare, all, most, step, last, scale, width, us, narrow, on, pointed, onSelect, onPoint, onPage }: RowProps) {
+const Row = memo(function Row({ program, major, incomePrice, saved, onFavorite, pinned, full, onCompare, all, most, step, last, scale, width, us, narrow, on, pointed, onSelect, onPoint, onPage }: RowProps) {
   const { id, year1, year4 } = program
   const figure = lastText(program, last)
   const name = shortName(program.name)
   const miles = program.miles === null ? null : milesText(program.miles)
   const where = miles === null ? program.state : `${miles} ${miles === '1' || miles === '<1' ? 'mile' : 'miles'}`
   const covers = campusLine(program, all)
-  const height = (narrow ? 48 : 32) + (covers ? (narrow ? 14 : 17) : 0)
+  const missing = all ? '' : missingNote(major, program)
+  const price = incomePrice && program.net !== undefined ? (program.net === null ? 'Net price unavailable' : `Net price ${dollars(program.net)}/yr`) : null
+  const height = (narrow ? 48 : 32) + (Number(!!covers) + Number(!!price)) * (narrow ? 14 : 17)
 
   const spoken = [
     name,
     miles === null ? program.state : `${miles === '<1' ? 'under 1' : miles} ${miles === '1' || miles === '<1' ? 'mile' : 'miles'}`,
     ...(all
       ? [aboveLine(program), `${program.majors} ${program.majors === 1 ? 'major' : 'majors'}`]
-      : [year4 === null ? '4-year pay not shown' : `${money(year4)} 4 years out`, year1 !== null && `${money(year1)} 1 year out`]),
+      : [year4 !== null && `${money(year4)} 4 years out`, year1 !== null && `${money(year1)} 1 year out`, missing]),
     figure && SPOKEN[last](figure),
+    price,
     !all && year4 !== null && program.counted !== null && aboutCount(program.counted),
     covers,
   ]
@@ -332,7 +343,7 @@ const Row = memo(function Row({ program, saved, onFavorite, pinned, full, onComp
       <button
         type="button"
         className={`row${on ? ' is-on' : ''}${pointed ? ' is-pointed' : ''}`}
-        style={narrow ? { minHeight: height } : { height }}
+        style={narrow || price ? { minHeight: height } : { height }}
         data-row={id}
         aria-pressed={on}
         aria-label={spoken.filter(Boolean).join(', ')}
@@ -348,11 +359,12 @@ const Row = memo(function Row({ program, saved, onFavorite, pinned, full, onComp
               {figure && ` · ${SPOKEN[last](figure)}`}
             </small>
           )}
+          {price && <small>{price}</small>}
           {covers && <small>{covers}</small>}
         </span>
         {!narrow && <span className="num">{miles ?? program.state}</span>}
         {all ? most > 0 ? <Bar program={program} most={most} width={width} height={height} /> : <span /> : scale ? <Plot scale={scale} width={width} height={height} us={us} year1={year1} year4={year4} step={step} /> : <span />}
-        {!all && !narrow && (year1 === null ? <span className="num dim">–</span> : <span className="num">{money(year1)}</span>)}
+        {!all && !narrow && <span className="num">{year1 === null ? <MissingPay major={major} id={id} year="year1" /> : money(year1)}</span>}
         {all ? (
           <>
             {hasFigure(program, true) ? (
@@ -366,19 +378,21 @@ const Row = memo(function Row({ program, saved, onFavorite, pinned, full, onComp
           </>
         ) : year4 === null ? (
           <span className="num dim">
-            {year1 === null ? 'Not shown' : '–'}
-            {narrow && year1 !== null && <small>{money(year1)}</small>}
+            <MissingPay major={major} id={id} year="year4" />
+            {narrow && <small>{year1 === null ? <MissingPay major={major} id={id} year="year1" /> : money(year1)}</small>}
           </span>
         ) : (
           <span className="num pay">
             {money(year4)}
-            {narrow && year1 !== null && <small>{money(year1)}</small>}
+            {narrow && <small>{year1 === null ? <MissingPay major={major} id={id} year="year1" /> : money(year1)}</small>}
           </span>
         )}
         {!narrow && (figure === null ? <span className="num dim">–</span> : <span className="num">{figure}</span>)}
       </button>
       {on && (
         <div className="row__actions">
+          <p>{program.public ? 'Public' : 'Private'} · {program.admits == null ? 'Admission rate unavailable' : `${Math.round(program.admits * 100)}% admitted`} · {program.finish == null ? 'Graduation rate unavailable' : `${Math.round(program.finish * 100)}% graduate in 6 years`}</p>
+          {missing && <p>{missing}</p>}
           <FavoriteButton saved={saved} onToggle={() => onFavorite(id)} />
           <button type="button" className="btn btn--small row__more" onClick={() => onPage(id)}>
             All {program.majors} majors here

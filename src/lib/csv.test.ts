@@ -7,7 +7,7 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { DOWNLOADS, costs, downloads, majorOf, payOf, schools, taughtAt } from '../data/files'
-import { PAY_SOURCE, listCsv, listFileName, pageCsv, pageFileName, releaseDay, sizeText, toCsv } from './csv'
+import { PAY_SOURCE, allCsv, listCsv, listFileName, pageCsv, pageFileName, releaseDay, sizeText, toCsv } from './csv'
 import { inOrder } from './order'
 import { measured, programsOf, within } from './programs'
 
@@ -23,6 +23,18 @@ const lines = (csv: string): string[][] =>
     .map((line) => [...line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)].map(([, quoted, plain]) => (quoted === undefined ? plain : quoted.replaceAll('""', '"'))))
 
 describe('a CSV file', () => {
+  it('labels income-adjusted prices exactly once and preserves other chosen columns', () => {
+    const row = { ...near.find((item) => item.id === '240444')!, net: 3424 }
+    for (const text of [listCsv([row], accounting, 'in_state', 0), allCsv([row], 'debt_all', 0), listCsv([row], accounting, 'net', 0)]) {
+      const [columns, school] = lines(text)
+      expect(columns).toHaveLength(school.length)
+      expect(columns.filter((label) => label.startsWith('net_price'))).toEqual(['net_price_selected_income'])
+      expect(school[columns.indexOf('net_price_selected_income')]).toBe('3424')
+      expect(text).not.toContain('30,000')
+    }
+    expect(listCsv([row], accounting, 'in_state', 0)).toContain('share_working_in_state,net_price_selected_income')
+  })
+
   it('sets a value with a comma, a quote or a line break in quotes, and writes nothing for a missing one', () => {
     expect(toCsv(['a', 'b'], [['x, y', 'say "hi"'], [null, undefined], [0, 'two\nlines']])).toBe('a,b\n"x, y","say ""hi"""\n,\n0,"two\nlines"\n')
   })

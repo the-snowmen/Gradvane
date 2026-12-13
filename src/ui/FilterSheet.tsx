@@ -3,9 +3,9 @@
 import { useEffect, useId, useRef } from 'react'
 
 import { LAST, LAST_CHOICES, LAST_FOR_ALL, isLast, orderKey, orderName, type Last, type Order } from '../lib/order'
-import { Budget, type BudgetProps } from './Budget'
+import { Budget, SchoolFilters, type BudgetProps } from './Budget'
 import { mapLabel, type MapChoice } from './Key'
-import { METRICS, readMetric } from '../lib/explore'
+import { COSTS, METRICS, readMetric } from '../lib/explore'
 import { RANGES } from '../lib/pay'
 
 export function FilterSheet({ plot, budget, choice, open, onClose, last, band, onBand, all, onLast, orders, order, onOrder, hideName, hide, onHide, shown }: {
@@ -32,6 +32,8 @@ export function FilterSheet({ plot, budget, choice, open, onClose, last, band, o
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const name = useId()
+  const costCount = COSTS.filter((key) => budget.limits[key] !== undefined).length
+  const schoolCount = Object.keys(budget.limits).length - costCount
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
@@ -76,8 +78,14 @@ export function FilterSheet({ plot, budget, choice, open, onClose, last, band, o
         <details className="filters__cost" onToggle={(event) => {
           if (event.currentTarget.open) event.currentTarget.scrollIntoView({ block: 'start' })
         }}>
-          <summary>Cost limits{Object.keys(budget.limits).length ? ` (${Object.keys(budget.limits).length})` : ''}</summary>
+          <summary>Cost limits and income{costCount ? ` (${costCount})` : ''}</summary>
           <Budget {...budget} />
+        </details>
+        <details className="filters__school" onToggle={(event) => {
+          if (event.currentTarget.open) event.currentTarget.scrollIntoView({ block: 'start' })
+        }}>
+          <summary>School type and rates{schoolCount ? ` (${schoolCount})` : ''}</summary>
+          <SchoolFilters {...budget} />
         </details>
         {!plot && <fieldset>
           <legend>Sort by</legend>

@@ -13,11 +13,11 @@ from .validate import check, check_downloads
 
 # `compared` and `above` are for the list of all majors: how many of a school's majors show pay and have a US median,
 # and how many of those are above it.
-SCHOOL_COLUMNS = ["id", "name", "city", "state", "lat", "lon", "admits", "campuses", "states", "majors", "compared", "above"]
+SCHOOL_COLUMNS = ["id", "name", "city", "state", "lat", "lon", "admits", "campuses", "states", "majors", "compared", "above", "public", "finish", "alias"]
 ROW_COLUMNS = ["school", "code", "year1", "year4", "counted", "in_state", "debt"]
 # What the list can show in its last column for every school, read only when it is asked for.
 # `debt_all` is the debt of all the school's graduates, beside the debt of one major in a major's rows.
-COST_COLUMNS = ["id", "tuition_in", "tuition_out", "net", "debt_all"]
+COST_COLUMNS = ["id", "tuition_in", "tuition_out", "net", "debt_all", "bands"]
 COST_FROM = {"debt_all": "debt"}
 SCHOOL_ROW_COLUMNS = ["major", "year1", "year4", "counted"]
 
@@ -69,6 +69,10 @@ def build(out: Path = OUT, tables: Path = DOWNLOADS) -> None:
             # A list, because a browser sorts an object's number-like keys.
             "codes": [[c, by_code[c][0]["title"].rstrip(".")] for c in major.codes if c in by_code],
             "schools": len(rows), "with_pay": sum(r["year4"] is not None for r in rows),
+            "with_pay1": sum(r["year1"] is not None for r in rows),
+            # A missing median is withheld for privacy only when the source says PS.
+            # The short exception lists serve both school pages and major lists.
+            "unavailable": {f"year{k}": [r["school"] for r in rows if r[f"year{k}"] is None and r[f"held{k}"] != "PS"] for k in (1, 4)},
             "us": {k: next((p[f"us{k[-1]}"] for p in named if p[f"us{k[-1]}"]), None) for k in ("year1", "year4")},
             "across": colleges.across(rows), "admission": colleges.by_admission(rows, by_id),
         })

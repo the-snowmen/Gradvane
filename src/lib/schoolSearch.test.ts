@@ -8,6 +8,24 @@ const accounting = new Map(payOf('accounting').map((row) => [row.school, row.yea
 const find = (typed: string) => findSchools(schools.values(), typed, (id) => accounting.get(id)).map((school) => shortName(school.name))
 
 describe('the field over the list', () => {
+  it('returns every unique official name first even in an unrelated major', () => {
+    const names = new Map<string, number>()
+    for (const { name } of schools.values()) names.set(name, (names.get(name) ?? 0) + 1)
+    const misses = [...schools.values()].filter(({ id, name }) =>
+      names.get(name) === 1 && findSchools(schools.values(), name, (key) => accounting.get(key))[0]?.id !== id,
+    )
+    expect(misses.map(({ name }) => name)).toEqual([])
+  })
+
+  it('puts official names and familiar abbreviations ahead of higher-paying word matches', () => {
+    for (const [typed, expected] of [
+      ['New York University', 'New York University'], ['The University of the South', 'The University of the South'],
+      ['NYU', 'New York University'], ['UCLA', 'University of California-Los Angeles'],
+      ['M.I.T.', 'Massachusetts Institute of Technology'], ['uc berkeley', 'University of California-Berkeley'],
+      ['UIUC', 'University of Illinois Urbana-Champaign'], ['Virginia Tech', 'Virginia Polytechnic Institute and State University'],
+    ]) expect(find(typed)[0], typed).toBe(expected)
+  })
+
   it('finds schools named so before schools in a town of that name', () => {
     const found = find('madison')
     expect(found.slice(0, 3)).toEqual(['UW-Madison', 'James Madison University', 'Herzing University-Madison'])

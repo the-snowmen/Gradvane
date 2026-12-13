@@ -3,7 +3,7 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 
-import type { Place } from '../data/types'
+import type { Major, Place } from '../data/types'
 import { boundsOf, labelSpot, milesBetween, mostShift, spread } from '../lib/geo'
 import { LABELS, mapStep, metricText, type Metric } from '../lib/explore'
 import { townOf } from '../lib/placeSearch'
@@ -14,6 +14,7 @@ import { useSize } from '../lib/useSize'
 import { Icon } from '../ui/Icon'
 import { SCORECARD } from '../lib/wording'
 import { Dot } from '../ui/Dot'
+import { SchoolMark, useSchoolMarks } from '../ui/SchoolMarks'
 import { SchoolTip } from '../ui/SchoolTip'
 import { MapTip, PickBar, markSpotPicked, markTipClosed, tipWanted } from './MapTip'
 import { Regions } from './Regions'
@@ -35,6 +36,7 @@ export interface Inset {
 }
 
 interface Props {
+  major: Major | null
   theme: Theme
   /** Where a search starts. Null for the whole US. */
   place: Place | null
@@ -195,7 +197,7 @@ export function MapView(props: Props) {
         {map && !moved && !props.picking && props.onRegion && (
           <Regions schools={props.near} all={!!props.all} metric={props.metric} onFocus={props.onRegion} />
         )}
-        {map && props.tip && tipOn && !props.picking && <MapTip touch={touch} onHide={closeTip} />}
+        {map && props.tip && tipOn && !props.picking && !props.selected && !props.pointed && <MapTip touch={touch} onHide={closeTip} />}
       </div>
       {map && moved && !props.picking && (
         <button type="button" className="btn btn--icon map-reset" title="Reset map view" aria-label="Reset map view" onClick={() => {
@@ -218,11 +220,14 @@ export function MapView(props: Props) {
  * the pointer, with its ring and its label. The circle and the other schools are layers of the
  * map (dots.ts), so the map moves them and no code runs for each school while it pans or zooms.
  */
-function Schools({ map, theme, ring, place, near, all = false, metric, focus, selected, pointed, filedUnder, inset, picking, onSelect, onPoint, overlayRef }: Props & { map: MapLibreMap; overlayRef: RefObject<Overlay> }) {
+function Schools({ map, theme, ring, place, near, major, all = false, metric, focus, selected, pointed, filedUnder, inset, picking, onSelect, onPoint, overlayRef }: Props & { map: MapLibreMap; overlayRef: RefObject<Overlay> }) {
   const startRef = useRef<SVGGElement>(null)
   const nameRef = useRef<SVGTextElement>(null)
   const shownRef = useRef<SVGGElement>(null)
   const tipRef = useRef<HTMLDivElement>(null)
+  const marksRef = useRef<SVGGElement>(null)
+  const marks = useSchoolMarks()
+  const marked = useMemo(() => near.filter((row) => marks.has(row.id) && (!focus || focus === row.state)), [near, marks, focus])
 
   const r = dotRadius(near.length)
   const drawn = drawnRadius(r, all)
@@ -285,12 +290,17 @@ function Schools({ map, theme, ring, place, near, all = false, metric, focus, se
     }
   }, [map, ring, overlayRef])
 
-  // Only a few things to move for each frame: the start and the school that is shown.
+  // Only project the start, the selection and saved or compared schools during a pan.
   const draw = useCallback(() => {
     if (place) {
       const at = map.project([place.lon, place.lat])
       startRef.current?.setAttribute('transform', `translate(${at.x.toFixed(1)} ${at.y.toFixed(1)})`)
     }
+    marked.forEach((row, i) => {
+      const at = map.project([row.lon, row.lat])
+      const [dx, dy] = shifts.current.get(row.id) ?? [0, 0]
+      marksRef.current?.children[i]?.setAttribute('transform', `translate(${(at.x + dx).toFixed(1)} ${(at.y + dy).toFixed(1)})`)
+    })
     if (!shown) return
     const at = map.project([shown.lon, shown.lat])
     const [dx, dy] = shifts.current.get(shown.id) ?? [0, 0]
@@ -309,7 +319,7 @@ function Schools({ map, theme, ring, place, near, all = false, metric, focus, se
       top = y + 18 + h > height - inset.bottom ? y - 18 - h : y + 18
     }
     tip.style.transform = `translate(${Math.round(left)}px, ${Math.round(Math.max(inset.top + 4, top))}px)`
-  }, [map, place, shown, inset])
+  }, [map, place, shown, inset, marked])
 
   useLayoutEffect(() => {
     draw()
@@ -377,6 +387,14 @@ function Schools({ map, theme, ring, place, near, all = false, metric, focus, se
   return (
     <>
       <svg className="schools" aria-hidden="true">
+        <g ref={marksRef}>
+          {marked.map((row) => (
+            <g key={row.id}>
+              <Dot step={mapStep(row, all, metric)} ramp={metric !== 'pay'} r={drawn} />
+              <SchoolMark id={row.id} status={marks.get(row.id)!} r={drawn} />
+            </g>
+          ))}
+        </g>
         {shown && (
           <g ref={shownRef} className="school-on" data-school={shown.id}>
             <Dot step={mapStep(shown, all, metric)} ramp={metric !== 'pay'} r={drawn} on />
@@ -394,7 +412,7 @@ function Schools({ map, theme, ring, place, near, all = false, metric, focus, se
       </svg>
       {shown && (
         <div className="tip" ref={tipRef}>
-          <SchoolTip program={shown} filed={filedUnder(shown)} all={all} />
+          <SchoolTip program={shown} major={major} filed={filedUnder(shown)} all={all} />
           {metric !== 'pay' && (metric !== 'admits' || shown.admits === null) && <span>{LABELS[metric]} · {metricText(shown, metric)}</span>}
         </div>
       )}

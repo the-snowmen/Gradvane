@@ -29,15 +29,19 @@ const LAST_NAMES: Readonly<Record<Last, string>> = {
   tuition_out: 'tuition_out_of_state',
 }
 
+// User-initiated exports reflect the displayed price, without writing the income range into the file.
+const lastNames = (last: Last, income: number | null) => income === null
+  ? [LAST_NAMES[last]] : [...(last === 'net' ? [] : [LAST_NAMES[last]]), 'net_price_selected_income']
+
 /**
  * The schools listed, in the order shown, with the columns on screen and then the school's
  * federal ID, the major with the federal code its figures are reported under, and the
  * release of the data. Figures are as the source gives them, not rounded as on screen.
  */
-export function listCsv(listed: readonly Near[], major: Major, last: Last): string {
+export function listCsv(listed: readonly Near[], major: Major, last: Last, income: number | null = null): string {
   const near = listed.some((program) => program.miles !== null)
   return toCsv(
-    ['school', 'state', ...(near ? ['miles'] : []), 'median_1yr', 'median_4yr', LAST_NAMES[last], 'unitid', 'major', 'cip4', 'source'],
+    ['school', 'state', ...(near ? ['miles'] : []), 'median_1yr', 'median_4yr', ...lastNames(last, income), 'unitid', 'major', 'cip4', 'source'],
     listed.map((program) => [
       program.name,
       program.state,
@@ -45,6 +49,7 @@ export function listCsv(listed: readonly Near[], major: Major, last: Last): stri
       program.year1,
       program.year4,
       program[last],
+      ...(last !== 'net' && income !== null ? [program.net] : []),
       program.id,
       major.name,
       program.code,
@@ -57,10 +62,10 @@ export function listCsv(listed: readonly Near[], major: Major, last: Last): stri
  * The list of all majors, in the order shown: each school's count of majors above the US
  * median for the same major, how many were compared, and how many it teaches.
  */
-export function allCsv(listed: readonly Near[], last: Last): string {
+export function allCsv(listed: readonly Near[], last: Last, income: number | null = null): string {
   const near = listed.some((program) => program.miles !== null)
   return toCsv(
-    ['school', 'state', ...(near ? ['miles'] : []), 'majors_above_us_median', 'majors_compared', 'majors', LAST_NAMES[last], 'unitid', 'source'],
+    ['school', 'state', ...(near ? ['miles'] : []), 'majors_above_us_median', 'majors_compared', 'majors', ...lastNames(last, income), 'unitid', 'source'],
     listed.map((program) => [
       program.name,
       program.state,
@@ -70,6 +75,7 @@ export function allCsv(listed: readonly Near[], last: Last): string {
       program.compared,
       program.majors,
       program[last],
+      ...(last !== 'net' && income !== null ? [program.net] : []),
       program.id,
       PAY_SOURCE,
     ]),

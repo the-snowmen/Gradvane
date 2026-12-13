@@ -202,7 +202,11 @@ def test_what_a_year_costs_and_what_graduates_owe():
 def test_the_costs_the_list_reads_match_each_school():
     costs = {c["id"]: c for c in load(OUT / "costs.json")}
     madison = SCHOOLS["University of Wisconsin-Madison"]["id"]
-    assert costs[madison] == {"id": madison, "tuition_in": 12166, "tuition_out": 44191, "net": 16600, "debt_all": 18375}
+    assert costs[madison] == {"id": madison, "tuition_in": 12166, "tuition_out": 44191, "net": 16600, "debt_all": 18375, "bands": [3424, 3837, 6026, 15839, 28208]}
+    assert SCHOOLS["University of Wisconsin-Madison"]["public"] is True
+    assert SCHOOLS["University of Wisconsin-Madison"]["finish"] == 0.897
+    assert SCHOOLS["Marquette University"]["public"] is False
+    assert SCHOOLS["Massachusetts Institute of Technology"]["alias"] == "mit"
     counts = json.loads((OUT / "manifest.json").read_text())["counts"]
     assert (counts["schools_with_tuition"], counts["schools_with_net_price"], counts["schools_with_debt"], counts["rows_with_debt"]) == (2048, 2016, 1910, 20310)
 

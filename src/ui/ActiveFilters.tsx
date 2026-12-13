@@ -13,13 +13,16 @@ interface Props {
   filters: ActiveFilter[]
   shown: number | string
   total: number
+  reporting: number
+  scope: string | null
+  all: boolean
   onClear: () => void
   onRemove: () => void
   onRaise?: () => void
 }
 
 /** The count stays visible even when the phone sheet only has room for the map key. */
-export function ActiveFilters({ filters, shown, total, onClear, onRemove, onRaise }: Props) {
+export function ActiveFilters({ filters, shown, total, reporting, scope, all, onClear, onRemove, onRaise }: Props) {
   const [collapsed, setCollapsed] = useState(false)
   const id = useId()
   const expanded = !onRaise && !collapsed
@@ -38,6 +41,7 @@ export function ActiveFilters({ filters, shown, total, onClear, onRemove, onRais
         {typeof shown === 'string' ? shown : <>
           <strong>{shown.toLocaleString('en-US')}</strong> of {total.toLocaleString('en-US')} {total === 1 ? 'school' : 'schools'}
         </>}
+        {scope && !onRaise && <small>{scope} · {reporting.toLocaleString('en-US')} {all ? 'with comparisons' : 'with pay'}</small>}
       </span>
       <div className="active-filters__chips" id={id} hidden={!expanded}>
         {filters.map(({ key, label, action, clear }) => (

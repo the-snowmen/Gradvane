@@ -1,6 +1,6 @@
 import { memo, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 
-import type { AdmissionGroup } from '../data/types'
+import type { AdmissionGroup, Major } from '../data/types'
 import { arrowStep } from '../lib/arrows'
 import { along } from '../lib/axis'
 import { chartScale, money, shortMoney, stepOf } from '../lib/pay'
@@ -9,12 +9,14 @@ import { useSize } from '../lib/useSize'
 import { Dot } from './Dot'
 import { KeyItem } from './Key'
 import { SchoolTip } from './SchoolTip'
+import { MarkKey, SchoolMark, useSchoolMarks } from './SchoolMarks'
 
 const EDGE = { left: 38, right: 8, top: 26, bottom: 38 }
 /** How close to a dot the pointer must be, in pixels. */
 const REACH = 14
 
 interface Props {
+  major: Major
   colleges: readonly Rated[]
   groups: readonly AdmissionGroup[]
   /** Null in the whole US: every college is drawn as near. */
@@ -31,7 +33,8 @@ interface Props {
 /** Whether a college is within the distance, or there is none. */
 const within = (college: Near, miles: number | null): boolean => miles === null || (college.miles !== null && college.miles <= miles)
 
-export function RateChart({ colleges, groups, miles, narrow, selected, pointed, filedUnder, onSelect, onPoint }: Props) {
+export function RateChart({ major, colleges, groups, miles, narrow, selected, pointed, filedUnder, onSelect, onPoint }: Props) {
+  const marks = useSchoolMarks()
   const boxRef = useRef<HTMLDivElement>(null)
   const { width, height } = useSize(boxRef)
 
@@ -85,6 +88,7 @@ export function RateChart({ colleges, groups, miles, narrow, selected, pointed, 
   return (
     <>
       {!narrow && <RateKey miles={miles} groups={groups.length > 0} />}
+      {marks.size > 0 && <div className="key mark-key-row"><MarkKey schools={colleges} /></div>}
       <p className="axis-title" aria-hidden="true">
         Median pay 4 years out
       </p>
@@ -169,6 +173,10 @@ export function RateChart({ colleges, groups, miles, narrow, selected, pointed, 
                 </g>
               )
             })}
+            {spots.map(({ college, x, y }) => {
+              const status = marks.get(college.id)
+              return status && <SchoolMark key={college.id} id={college.id} status={status} r={within(college, miles) && miles !== null ? dot + 3 : dot} x={x} y={y} />
+            })}
           </svg>
         )}
         {/* A college nearby has its label on the map, unless the pointer is on the chart. */}
@@ -177,7 +185,7 @@ export function RateChart({ colleges, groups, miles, narrow, selected, pointed, 
             className={`tip tip--chart${shown.x > width / 2 ? ' tip--left' : ''}`}
             style={{ [shown.x > width / 2 ? 'right' : 'left']: (shown.x > width / 2 ? width - shown.x : shown.x) + 14, top: Math.max(0, shown.y - 14) }}
           >
-            <SchoolTip program={shown.college} filed={filedUnder(shown.college)} />
+            <SchoolTip program={shown.college} major={major} filed={filedUnder(shown.college)} />
           </div>
         )}
         {keyed && pointed === null && (

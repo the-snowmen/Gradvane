@@ -7,6 +7,7 @@ import { useMediaQuery } from '../lib/useMediaQuery'
 import { useSize } from '../lib/useSize'
 import { ALL_US, halfAdmitLine } from '../lib/wording'
 import { Dot } from './Dot'
+import { SchoolMark, useSchoolMarks } from './SchoolMarks'
 import { Icon } from './Icon'
 
 /** Room over the bars for the name of the mark, the height of the tallest bar, and where each row of dots sits under them. */
@@ -40,6 +41,7 @@ interface Props {
 
 /** How the schools of a major spread: a bar for each range of pay or of admission rate, and a dot for each school in the list. */
 export function SpreadChart({ measure, onMeasure, all, counted, listed, us, title, dotsName, shown, onSelect, onPoint }: Props) {
+  const marks = useSchoolMarks()
   const boxRef = useRef<HTMLDivElement>(null)
   const { width } = useSize(boxRef)
 
@@ -173,6 +175,10 @@ export function SpreadChart({ measure, onMeasure, all, counted, listed, us, titl
                   <Dot step={markFor(program)} r={DOT} x={at} y={y} on={program.id === shown} />
                 </g>
               ))}
+              {dots.map(({ program, x, y }) => {
+                const status = marks.get(program.id)
+                return status && <SchoolMark key={program.id} id={program.id} status={status} r={DOT} x={x} y={y} />
+              })}
               {alone && aloneValue !== null && <Dot step={markFor(alone)} r={DOT} x={x(aloneValue)} y={base} on />}
               {named && (
                 <text className="mark-name spread__name" x={named.x} y={base - 6} style={{ textAnchor: side(named.x) }}>

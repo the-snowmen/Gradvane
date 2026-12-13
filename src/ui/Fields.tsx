@@ -16,12 +16,13 @@ const MOST = 60
 
 /** A major in the menu, in two lines: its name, then its family and how many schools show pay. */
 function MajorChoice({ major, typed }: { major: Major; typed: string }) {
-  const pay = major.with_pay === 0 ? 'No school shows pay' : major.with_pay === 1 ? '1 school shows pay' : `${major.with_pay} schools show pay`
+  const count = major.with_pay || major.with_pay1 || 0
+  const pay = count === 0 ? 'No school shows pay' : `${count === 1 ? '1 school shows' : `${count} schools show`} pay ${major.with_pay ? '4 years' : '1 year'} out`
   return (
     <>
       <b>{major.name}</b>
       <small>
-        <Marked text={major.family} typed={typed} /> · {pay} 4 years out
+        <Marked text={major.family} typed={typed} /> · {pay}
       </small>
     </>
   )

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { costs, payOf, schools } from '../data/files'
+import { costsForIncome } from './explore'
 import { blockers, explain, inList, onMap, suggestions, type Filters } from './filters'
 import { WHOLE_US, hasPay, measured, programsOf, withPay } from './programs'
 import { START, hides, isWhole, readState, writeState } from './urlState'
@@ -11,6 +12,35 @@ const wvu = all.find(({ id }) => id === '238032')!
 const lutheran = all.find(({ id }) => id === '240338')!
 
 describe('filter explanations and recovery', () => {
+  it('offers the smallest useful dollar increase while preserving other limits and the state', () => {
+    const filters = { ...start, focus: 'WI', limits: { net: 10000, sector: 'public' as const } }
+    const options = suggestions(all, filters, 'Wisconsin')
+    expect(options[0]).toMatchObject({ school: 'UW-Parkside', count: 1, changes: { limits: { net: 11233, sector: 'public' } } })
+    expect(all.filter((row) => inList(row, { ...filters, ...options[0].changes }))).toHaveLength(1)
+    const sample = [null, 10500, 10500, 11000].map((net) => ({ ...wvu, net }))
+    expect(suggestions(sample, { ...start, limits: { net: 10000 } }, null)[0]).toMatchObject({ count: 2, changes: { limits: { net: 10500 } } })
+  })
+
+  it('compares the same Wisconsin programs with different income ranges without changing the source', () => {
+    const filters = { ...start, focus: 'WI', limits: { net: 10000 } }
+    const counts = [null, 0, 1, 2, null].map((income) => {
+      const rows = measured(programsOf(payOf('accounting'), schools, costsForIncome(costs, income)), null)
+      return rows.filter((school) => inList(school, filters)).length
+    })
+    expect(counts).toEqual([0, 8, 10, 4, 0])
+  })
+
+  it('explains admission, graduation and school type filters and excludes unknown rates only when needed', () => {
+    const filters = { ...start, limits: { sector: 'private' as const, admit_min: 20, admit_max: 80, grad_min: 60 } }
+    const row = { ...wvu, public: true, admits: 0.815, finish: null }
+    expect(blockers(row, filters)).toEqual(['sector', 'admit_max', 'grad_min'])
+    expect(explain(row, filters, null).changes).toEqual({ limits: { admit_min: 20 } })
+    expect(inList({ ...row, public: false, admits: 0.804, finish: 0.60 }, filters)).toBe(true)
+    expect(blockers({ ...row, admits: null }, start)).toEqual([])
+    expect(readState(writeState({ ...START, limits: filters.limits })).limits).toEqual(filters.limits)
+    expect(readState('#sector=other&grad_min=101&admit_min=-1&admit_max=3.5&income=0')).toEqual(START)
+  })
+
   it('counts either year for reported pay and only year four for a pay range', () => {
     expect(withPay(all)).toBe(687)
     expect(lutheran).toMatchObject({ year4: null, year1: 67040 })

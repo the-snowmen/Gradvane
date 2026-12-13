@@ -1,3 +1,4 @@
+import type { Major } from '../data/types'
 import { COSTS } from './explore'
 import { type Scale } from './pay'
 import type { Near } from './programs'
@@ -5,6 +6,10 @@ import type { Near } from './programs'
 export const AXES = [...COSTS, 'debt'] as const
 export type CostAxis = (typeof AXES)[number]
 export type PayYear = 'year4' | 'year1'
+
+/** Use one year when a major has no four-year cohort. Never change the year per dot or per filter. */
+export const earningsYear = (major: Major | null, choice: PayYear | 'auto' = 'auto'): PayYear =>
+  choice !== 'auto' ? choice : major?.with_pay === 0 && major.with_pay1 > 0 ? 'year1' : 'year4'
 
 export const PRICE_LABEL: Record<CostAxis, string> = {
   net: 'Annual net price',
@@ -56,20 +61,27 @@ export interface PlotPoint extends Pair {
   y: number
 }
 
-/** When dots coincide, successive presses cycle through those schools, then clear the selection. */
-export function closest(points: readonly PlotPoint[], x: number, y: number, selected?: string | null): string | null {
-  let best: PlotPoint | undefined
-  let distance = 16
+/** Screen-space distance keeps the target usable on any viewport and at any zoom. */
+export function nearbyPoints(points: readonly PlotPoint[], x: number, y: number, radius = 12): PlotPoint[] {
+  const nearby: { point: PlotPoint; distance: number }[] = []
   for (const point of points) {
-    const offset = Math.hypot(point.x - x, point.y - y)
-    if (offset < distance) {
-      distance = offset
-      best = point
-    }
+    const distance = (point.x - x) ** 2 + (point.y - y) ** 2
+    if (distance <= radius ** 2) nearby.push({ point, distance })
   }
-  if (!best) return null
-  if (!selected) return best.school.id
-  const overlap = points.filter((point) => point.x === best.x && point.y === best.y)
-  const at = overlap.findIndex(({ school }) => school.id === selected)
-  return overlap[at + 1]?.school.id ?? selected
+  return nearby.sort((a, b) => a.distance - b.distance).map(({ point }) => point)
+}
+
+export const MAX_ZOOM = 16
+
+/** Keep a zoomed axis inside the full chart. Center is in dollars, axis labels in thousands. */
+export function zoomScale(full: Scale, factor: number, center: number, steps: number): Scale {
+  if (factor <= 1) return full
+  const span = (full.high - full.low) / Math.min(factor, MAX_ZOOM)
+  const low = Math.max(full.low, Math.min(full.high - span, center / 1000 - span / 2))
+  const high = low + span
+  const unit = 10 ** Math.floor(Math.log10(span / steps))
+  const step = [1, 2, 2.5, 5, 10].find((n) => n * unit * steps >= span)! * unit
+  const ticks: number[] = []
+  for (let i = Math.ceil(low / step); i <= Math.floor(high / step); i++) ticks.push(Number((i * step).toFixed(3)))
+  return { low, high, ticks }
 }

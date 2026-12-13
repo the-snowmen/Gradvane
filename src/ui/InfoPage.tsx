@@ -31,7 +31,11 @@ function About() {
       </p>
       <p>
         Schools can report either year independently. Choose Cost vs earnings to see each school’s price or borrowing alongside pay for the selected year.
-        Select a school to save it or compare it with others. In the comparison, choose a family income range to see average prices after grants.
+        Select a school to save it or compare it with others. Open its page to compare up to four majors at that school.
+      </p>
+      <p>
+        Choose a family income range in the filters, cost chart or comparison to see average net prices after grants.
+        Your choice applies across this tab and clears when you reload. Shared links use all incomes.
       </p>
       <h3>What the figures are</h3>
       <p>Pay by college is from the College Scorecard of the US Department of Education. It counts graduates who had federal aid, wherever they work now.</p>

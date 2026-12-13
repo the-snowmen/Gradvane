@@ -1,6 +1,7 @@
 """Schools and what their graduates earn, from the two College Scorecard files."""
 from pathlib import Path
 from statistics import median
+from urllib.parse import urlsplit
 
 import duckdb
 
@@ -21,6 +22,7 @@ PROGRAMS = """
            try_cast(f.EARN_MDN_4YR_NAT AS DOUBLE)::INT AS us4,
            try_cast(f.DEBT_ALL_STGP_EVAL_MDN AS DOUBLE)::INT AS debt,
            -- What the source wrote in place of a figure it does not give, for the download tables.
+           CASE WHEN try_cast(f.EARN_MDN_1YR AS DOUBLE) IS NULL THEN f.EARN_MDN_1YR END AS held1,
            CASE WHEN try_cast(f.EARN_MDN_4YR AS DOUBLE) IS NULL THEN f.EARN_MDN_4YR END AS held4,
            CASE WHEN try_cast(f.DEBT_ALL_STGP_EVAL_MDN AS DOUBLE) IS NULL THEN f.DEBT_ALL_STGP_EVAL_MDN END AS held_debt
     FROM read_csv('{programs}', all_varchar = true) f
@@ -35,7 +37,9 @@ PROGRAMS = """
 # An admission rate of 0 means a school took no new students that year, so it is no rate.
 SCHOOLS = """
     SELECT s.UNITID, s.OPEID6, s.INSTNM, s.CITY, s.STABBR, s.LATITUDE::DOUBLE, s.LONGITUDE::DOUBLE,
-           nullif(try_cast(s.ADM_RATE AS DOUBLE), 0), g.campuses, g.states
+           nullif(try_cast(s.ADM_RATE AS DOUBLE), 0), g.campuses, g.states,
+           CASE WHEN s.CONTROL IN ('1', '2', '3') THEN s.CONTROL = '1' END,
+           try_cast(s.C150_4 AS DOUBLE), s.INSTURL
     FROM all_schools s
     JOIN (SELECT OPEID6, count(*) AS campuses, count(DISTINCT STABBR) AS states
           FROM all_schools GROUP BY 1) g USING (OPEID6)
@@ -80,6 +84,17 @@ CAMPUSES = """
 """
 
 
+def school_alias(url: str | None) -> str | None:
+    """The school's own .edu domain often gives its familiar short name, e.g. web.mit.edu."""
+    if not url:
+        return None
+    parts = (urlsplit(url if "://" in url else "//" + url).hostname or "").split(".")
+    if len(parts) < 2 or parts[-1] != "edu":
+        return None
+    key = parts[-2].replace("-", "")
+    return key if key.isalnum() and 2 <= len(key) <= 18 else None
+
+
 def read(programs: Path, schools: Path) -> tuple[list[dict], list[dict]]:
     db = duckdb.connect()
     db.execute(f"CREATE TABLE all_schools AS FROM read_csv('{schools}', all_varchar = true)")
@@ -94,8 +109,10 @@ def read(programs: Path, schools: Path) -> tuple[list[dict], list[dict]]:
     aid = {school: {"pell": round(pell, 4), "loan": round(loan, 4)} for school, pell, loan in db.execute(AID).fetchall() if pell is not None and loan is not None}
     debt_held = dict(db.execute("SELECT UNITID, GRAD_DEBT_MDN FROM all_schools WHERE try_cast(GRAD_DEBT_MDN AS DOUBLE) IS NULL").fetchall())
     return (
-        [{**s, "shared": shared.get(s["id"]), "cost": costs[s["id"]], "aid": aid.get(s["id"]), "debt_held": debt_held.get(s["id"])} for s in rows(SCHOOLS, "id opeid6 name city state lat lon admits campuses states")],
-        rows("SELECT * FROM programs ORDER BY code, school::INT", "school code title year1 year4 counted in_state us1 us4 debt held4 held_debt"),
+        [{**s, "alias": school_alias(s["url"]), "finish": round(s["finish"], 3) if s["finish"] is not None else None,
+          "shared": shared.get(s["id"]), "cost": costs[s["id"]], "aid": aid.get(s["id"]), "debt_held": debt_held.get(s["id"])}
+         for s in rows(SCHOOLS, "id opeid6 name city state lat lon admits campuses states public finish url")],
+        rows("SELECT * FROM programs ORDER BY code, school::INT", "school code title year1 year4 counted in_state us1 us4 debt held1 held4 held_debt"),
     )
 
 

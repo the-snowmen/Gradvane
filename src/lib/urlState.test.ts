@@ -44,6 +44,15 @@ describe('the address', () => {
     expect(readState('#compare=no&table=open')).toEqual(START)
   })
 
+  it('shares major choices only for a particular school without opening two dialogs', () => {
+    const state = readState('#view=school&school=240444&majors=accounting,nursing,nursing,../x,computer-science,english,art&compare=240444&table=open')
+    expect(state.majorTable).toEqual(['accounting', 'nursing', 'computer-science', 'english'])
+    expect(state.comparing).toBe(false)
+    expect(readState(writeState(state))).toEqual(state)
+    expect(readState('#majors=accounting,nursing').majorTable).toBeNull()
+    expect(writeState({ ...state, view: 'near' })).not.toContain('majors=')
+  })
+
   it('keeps the state filter separate from the starting place', () => {
     const local = readState('#major=accounting&from=La+Crosse%2C+WI&at=43.825,-91.225&miles=100&state=MN')
     expect(local.focus).toBe('MN')

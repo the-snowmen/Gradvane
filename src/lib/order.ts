@@ -95,8 +95,8 @@ export function menuOrders(now: Order, whole = false, last: Last = 'in_state', a
 }
 
 /**
- * The schools in an order. Whichever it is, schools that show no pay come last, and before
- * them the ones without a figure in that column. Ties go to the nearer school.
+ * Missing values in the selected column come last, in either direction. When the
+ * selected year is missing, put schools reporting the other year first.
  */
 export function inOrder(near: readonly Near[], { by, up }: Order): Near[] {
   const value = (program: Near): number | string | null => {
@@ -107,8 +107,9 @@ export function inOrder(near: readonly Near[], { by, up }: Order): Near[] {
   return near
     .map((program) => ({ program, at: value(program) }))
     .toSorted((a, b) => {
-      const missing = Number(hasPay(b.program)) - Number(hasPay(a.program)) || Number(a.at === null) - Number(b.at === null)
+      const missing = Number(a.at === null) - Number(b.at === null)
       if (missing) return missing
+      if (a.at === null && (by === 'year1' || by === 'year4') && hasPay(a.program) !== hasPay(b.program)) return hasPay(a.program) ? -1 : 1
       const compared = typeof a.at === 'string' ? a.at.localeCompare(String(b.at), 'en') : Number(a.at) - Number(b.at)
       // The same count of majors above the median says more where more majors were compared.
       const more = by === 'above' ? b.program.compared - a.program.compared : 0

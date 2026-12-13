@@ -37,6 +37,9 @@ export interface Major {
   codes: [code: string, name: string][]
   schools: number
   with_pay: number
+  with_pay1: number
+  /** Among programs with no figure, schools where the source marks it unavailable instead of suppressed. */
+  unavailable: { year1: string[]; year4: string[] }
   us: { year1: number | null; year4: number | null }
   /** Schools' medians 4 years out: lowest, the two that 8 of 10 schools are between, and highest. Null with fewer than 10 schools. */
   across: [number, number, number, number] | null
@@ -52,6 +55,11 @@ export interface School {
   lon: number
   /** Share of applicants admitted, 0 to 1. */
   admits: number | null
+  public: boolean
+  /** Share of first-time, full-time students who graduate within six years. */
+  finish: number | null
+  /** The short name in the school's own .edu address. */
+  alias: string | null
   /** How many campuses share the school's figures, and in how many states. */
   campuses: number
   states: number
@@ -113,6 +121,7 @@ export interface SchoolFile {
 /** What the list can show in its last column for a school. From costs.json, read when it is asked for. */
 export interface ListCost {
   id: string
+  bands: (number | null)[] | null
   tuition_in: number | null
   tuition_out: number | null
   net: number | null

@@ -1,7 +1,8 @@
 import { useId, useState } from 'react'
 
-import type { CostCard as Card } from '../lib/wording'
+import { INCOMES, type CostCard as Card } from '../lib/wording'
 import { Icon } from './Icon'
+import { IncomeSelect, type IncomeChoice } from './IncomeSelect'
 import { Rich } from './Rich'
 import { Stats } from './Stats'
 
@@ -9,7 +10,7 @@ import { Stats } from './Stats'
  * What a year costs at a school, and what graduates borrowed: up to four figures. Who they are
  * for, the net price by family income and the notes are behind "Details".
  */
-export function CostCard({ card }: { card: Card }) {
+export function CostCard({ card, income, onIncome }: { card: Card } & IncomeChoice) {
   const [open, setOpen] = useState(false)
   const details = useId()
   if (card.figures.length === 0) return null
@@ -23,6 +24,10 @@ export function CostCard({ card }: { card: Card }) {
         </button>
       </div>
       <Stats stats={card.figures.map(({ name, value }) => ({ value, label: name }))} className="stats--cost" />
+      {income !== null && <p className="costs__selected" role="status">
+        <span>Net price for {INCOMES[income]}</span>
+        <strong>{card.bands[income]?.price ?? 'Not reported'}</strong>
+      </p>}
       <div className="here__details" id={details} hidden={!open}>
         {card.who && <small>{card.who}</small>}
         {card.debt && (
@@ -30,6 +35,10 @@ export function CostCard({ card }: { card: Card }) {
             <Rich text={card.debt} />
           </small>
         )}
+        {(card.bands.length > 0 || income !== null) && <>
+          <IncomeSelect income={income} onIncome={onIncome} />
+          <small>Applies to net prices throughout this tab. Shared links use all incomes.</small>
+        </>}
         {card.bands.length > 0 && (
           <div className="bands">
             <em>Net price by family income</em>

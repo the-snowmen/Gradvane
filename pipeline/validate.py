@@ -29,6 +29,8 @@ def check(out: Path) -> dict:
     for s in schools.values():
         need(-15 < s["lat"] < 72 and (s["lon"] < -64 or s["lon"] > 130), f"{s['name']} is off the map")
         need(s["admits"] is None or 0 < s["admits"] <= 1, f"{s['name']} has an odd admission rate")
+        need(isinstance(s["public"], bool), f"{s['name']} has no school type")
+        need(s["finish"] is None or 0 <= s["finish"] <= 1, f"{s['name']} has an odd graduation rate")
     rows = pay = owed = 0
     by_school = {p.stem: {r["major"]: r for r in load(p)} for p in (out / "schools").glob("*.json")}
     need(by_school.keys() == schools.keys(), "a school has no file, or a file has no school")
@@ -39,6 +41,10 @@ def check(out: Path) -> dict:
         need(len(set(ids)) == len(ids), f"a school is in {m['name']} twice")
         need(set(ids) <= schools.keys(), f"{m['name']} has a school that is not in the list")
         need(len(ids) == m["schools"], f"the count of {m['name']} is wrong")
+        for year, key in (("year1", "with_pay1"), ("year4", "with_pay")):
+            missing = {r["school"] for r in table if r[year] is None}
+            need(m[key] == len(table) - len(missing), f"{m['name']} has the wrong pay count for {year}")
+            need(set(m["unavailable"][year]) <= missing, f"{m['name']} has a reason for a reported figure")
         if m["across"]:
             need(m["across"] == sorted(m["across"]), f"the range of {m['name']} is not in order")
         for r in table:
@@ -76,6 +82,8 @@ def check(out: Path) -> dict:
     for s in schools.values():
         cost = json.loads((out / "schools" / f"{s['id']}.json").read_text(encoding="utf-8")).get("cost") or {}
         need(all(cost.get(k) == costs[s["id"]][listed] for k, listed in (("tuition_in", "tuition_in"), ("tuition_out", "tuition_out"), ("net", "net"), ("debt", "debt_all"))), f"the costs of {s['name']} differ in its own file")
+        need(cost.get("bands") == costs[s["id"]]["bands"], f"{s['name']} has different net prices by income")
+        need(not cost or (s["public"], s["finish"]) == (cost["public"], cost.get("finish")), f"{s['name']} has different school details")
         need(all(0 <= cost.get(k, 0) < 100_000 for k in ("tuition_in", "tuition_out", "full")), f"{s['name']} has an odd tuition or cost: {cost}")
         need(all(-30_000 < price < 100_000 for price in [cost.get("net", 0), *cost.get("bands", [])] if price is not None) and len(cost.get("bands", [0] * 5)) == 5, f"{s['name']} has an odd net price: {cost}")
         need(1_000 <= cost.get("debt", 1_000) < 150_000 and 0 <= cost.get("finish", 0) <= 1, f"{s['name']} has an odd debt or share who finish: {cost}")
@@ -145,7 +153,9 @@ def check_downloads(out: Path, tables: Path) -> dict[str, int]:
     same("program_earnings", [[r["unitid"], r["major_id"], r["cip4"], number(r["median_1yr"]), number(r["median_4yr"]), number(r["graduates_counted"]),
                                number(r["share_working_in_state"]), number(r["median_debt"])] for r in found["program_earnings"]],
          [[r["school"], major, r["code"], r["year1"], r["year4"], r["counted"], r["in_state"], r["debt"]] for major, r in pay], "a college and major")
+    unavailable = {m["id"]: set(m["unavailable"]["year4"]) for m in majors}
     for r in found["program_earnings"]:
+        need((r["unitid"] in unavailable[r["major_id"]]) == (r["earnings_note"] == "not available"), "wrong reason for missing four-year earnings")
         need((r["median_4yr"] == "") == bool(r["earnings_note"]) and (r["median_debt"] == "") == bool(r["debt_note"]),
              f"program_earnings has an empty figure without its reason, or a reason beside a figure: {r}")
 

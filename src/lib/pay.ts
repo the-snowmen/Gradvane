@@ -8,6 +8,12 @@ export const shortMoney = (pay: number): string => `$${thousands(pay)}k`
 /** Show costs to the dollar, as used by the filters. When grants exceed costs the price is $0. */
 export const dollars = (price: number): string => `$${Math.max(0, Math.round(price)).toLocaleString('en-US')}`
 
+/** Compare the displayed medians at the same precision as the list. */
+export function difference(pay: number, us: number) {
+  const delta = thousands(pay) - thousands(us)
+  return delta === 0 ? 'Same' : `${delta > 0 ? '+' : '−'}${dollars(Math.abs(delta) * 1000)}`
+}
+
 /**
  * The color of a figure, by fixed pay ranges that are the same for every major and place, so a
  * color always means the same pay. Limits are in thousands, highest first.

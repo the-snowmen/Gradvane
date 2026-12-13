@@ -25,14 +25,16 @@ What each part of the page does, and why. The README has the short version.
   states, and the CSV omits miles.
 - Distances are in a straight line. With fewer than 5 schools showing pay, the list offers
   the shortest longer distance that has 5. The offer counts only schools in the selected
-  state. A pay range or cost limit suppresses this offer. An empty list has its own
+  state. A pay range, school filter or cost limit suppresses this offer. An empty list has its own
   suggestions instead.
 - The field over the list finds a school by its name or town, or a state. A state narrows
   the list and its schools stand out on the map. In the whole US the map zooms to the
   state's matching schools. With a place, the search circle stays in view. A school in
   the list is marked without clearing the state. The state preview counts schools that
   match the radius, price and pay filters out of all schools with data in that state.
-  It previews replacing any previously selected state.
+  It previews replacing any previously selected state. The school search ranks an
+  exact official name first, then familiar names and school domain abbreviations,
+  followed by prefix matches and towns. A typographical match is a fallback.
 - A school outside the results shows why it was excluded. Review the changes needed to
   include it, cancel or open the school page and keep the search intact. Only confirmed
   changes remove filters. Selecting the same major on that page keeps its pay range,
@@ -41,6 +43,8 @@ What each part of the page does, and why. The README has the short version.
 - An empty search offers up to three ways to bring back schools with the fewest filter
   changes. Counts reflect the results after each change. Expanding distance uses the
   nearest useful slider stop and preserves the current setting for missing earnings.
+  When only one budget limit blocks a school with a known price, the first button
+  offers the smallest increase that admits a match, with the school and exact amount.
 - Every pay figure is a median: half earn more and half earn less. A school's page shows,
   for each major, the US median and where 8 of 10 schools are. The source has no range of
   pay inside a school, so a range is always across schools.
@@ -58,8 +62,8 @@ What each part of the page does, and why. The README has the short version.
   The summary keeps the counts for the search area and a separate line counts matches
   in the range. The admission view keeps its national comparison.
 - A filter bar stays above the results, including when the list is empty. It counts
-  matching schools against all schools for the selected major and search area before
-  the state, pay range, cost limits and missing-figure setting apply. Each limit has
+  matching schools against all schools for the selected major within the radius and
+  chosen state. It shows reporting coverage separately. Each limit has
   its own remove button. The nationwide default of hiding schools without figures
   appears as an active filter. "Clear all" includes those schools and keeps the
   major, location, radius, sort order, comparison and map metric.
@@ -73,6 +77,15 @@ What each part of the page does, and why. The README has the short version.
   amounts displayed to the dollar. A school must report every figure with an active limit.
   The area counts stay visible, with a separate count for the filtered list. A failed
   cost request offers a retry and withholds results that require the missing data.
+- School filters apply across the list, finder, map, cost chart and CSV. A shared
+  link can set `sector` to public or private. The inclusive percentages in `admit_min`,
+  `admit_max` and `grad_min` use the rounded rates shown on screen. Missing rates
+  exclude a school only when the corresponding filter is active.
+- Family income is a private tab setting. The chosen net price applies across search,
+  filters, sorting, the net-price map, chart and comparisons. The list displays it
+  under the school name if another figure occupies the last column. A missing price
+  stays missing. The browser CSV uses `net_price_selected_income` without naming the range.
+  Reloading the page or clearing all filters returns to all incomes.
 - Alaska, Hawaii and Puerto Rico appear as clickable insets on the national map
   when there are matches, on phones when the sheet is lowered. Choosing an inset
   applies the same state filter as the finder. Each inset uses a local projection
@@ -80,8 +93,8 @@ What each part of the page does, and why. The README has the short version.
   [Census 2024 state boundaries](https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_state_20m.zip),
   run `.venv/bin/python scripts/insets.py path/to/cb_2024_us_state_20m.zip`.
 - Pressing a column's name sorts the list by it, and pressing it again turns the order
-  around. Schools that show no pay come last in every order, and a check box hides them from
-  the list and the map.
+  around. Schools missing a value in that column come last in either direction.
+  The check box can hide schools without pay from the list and map.
 - On a phone the list is a sheet over the map. Halfway open it starts with the count and the
   pay in the state as a chip that opens the whole line, then the three views, a search button
   and Filter, then the schools. Filter holds the order, the figure below each name, a pay
@@ -140,11 +153,16 @@ What each part of the page does, and why. The README has the short version.
   so it keeps its height when the last column changes.
 - Cost vs earnings (`view=cost`) plots the schools in the current search with both
   figures. Choose net price, either tuition or degree debt for the major or school
-  with `cost`. Four-year pay is the default. `earnings=1` switches to one year.
+  with `cost`. The default is four years, except when a major reports only first-year
+  earnings. `earnings=1` or `earnings=4` requests a specific year.
   The dashed line shows the US median for the selected major and year. The chart and
   map share the selected school and filters. The arrow keys move by cost, Enter
-  selects, and Escape clears the selection. Repeated presses cycle through identical
-  points. The chart CSV includes only the plotted schools, sorted by cost.
+  selects, and Escape clears the selection. A tap near several dots opens a chooser
+  with the schools and their figures. Large groups have a search box. Zoom with
+  plus and minus, pan by dragging or using Shift and the arrow keys, and reset with
+  0. The chart CSV includes all pairs in the current search, sorted by cost.
+- Hearts show favorites and diamonds show schools in the comparison. A school can
+  have both marks. The marks follow map movement, zoom and filters.
 - The admission view opens on three figures: typical pay where under 30% get in, where 75%
   or more get in, and how many colleges are counted. Every other group of colleges is
   shaded, the typical pay of a group is a heavy line across it, and both axes are named. The
@@ -184,12 +202,17 @@ What each part of the page does, and why. The README has the short version.
   a tuition. The address keeps it as `major=all`.
 - Select a school and press "Add to compare" in its row. The comparison keeps up to four
   schools in selection order, even as the search changes. It uses the current major,
-  distinguishes missing data with a dash and shows the difference between the displayed
+  distinguishes suppressed pay from unavailable pay and shows the difference between the displayed
   school and US medians. Under All majors it shows counts instead of pay. The address holds
   the selected IDs in `compare` and opens the table with `table=open`. Choosing a family
   income range adds a highlighted row for annual net price alongside the schoolwide
-  average. A missing income band says "Not reported". The selection lasts only until
-  the comparison closes and stays out of the address and browser storage.
+  average. A missing income band says "Not reported". The selection stays out of
+  the address and browser storage.
+- On a school page, "Compare majors" opens a table of up to four majors in selection
+  order. `majors` in the link holds their IDs. Only programs listed by that school
+  can be selected. The school's file supplies independent pay figures and four-year
+  counts. Each major's file adds degree debt and the share working in state. A failed
+  file can be retried without clearing the other figures.
 - Shared links include the state filter (`state`), pay range (`pay`), map metric
   (`map`) and cost limits (`net`, `tuition_in`, `tuition_out`, `debt_all`). Opening a school
   or the information pages adds a browser history entry. Returning to the list restores

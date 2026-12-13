@@ -6,6 +6,8 @@ import { Menu } from './Menu'
 import { RANGES } from '../lib/pay'
 import type { Near } from '../lib/programs'
 import { Dot } from './Dot'
+import { MarkKey } from './SchoolMarks'
+import { INCOMES } from '../lib/wording'
 
 export const KeyItem = ({ mark, width = 14, children }: { mark: ReactNode; width?: number; children: ReactNode }) => (
   <span>
@@ -36,15 +38,16 @@ function Title({ choice, title }: { choice?: MapChoice; title: string }) {
   )
 }
 
-export function MetricKey({ choice, near, note, over }: { choice: MapChoice; near: readonly Near[]; note: string | null; over: boolean }) {
+export function MetricKey({ choice, near, note, over, income }: { choice: MapChoice; near: readonly Near[]; note: string | null; over: boolean; income: number | null }) {
   const { metric } = choice
   if (metric === 'pay') return null
   return (
     <div className={`paykey${over ? ' paykey--map' : ''}`}>
-      <Title choice={choice} title={LABELS[metric]} />
+      <Title choice={choice} title={metric === 'net' && income !== null ? `Annual net price · Income ${INCOMES[income]}` : LABELS[metric]} />
       <div className="key">
         {ranges(metric).map((name, i) => <KeyItem key={name} mark={<Dot ramp step={4 - i} r={6} x={7} y={7} />}>{name}</KeyItem>)}
         {near.some((one) => one[metric] == null) && <KeyItem mark={<Dot step={null} x={7} y={7} />}>No figure</KeyItem>}
+        <MarkKey schools={near} />
       </div>
       {note && <small className="paykey__note">{note}</small>}
     </div>
@@ -64,6 +67,7 @@ export function CountKey({ near, title, note, choice, over = false }: { choice?:
             None to compare
           </KeyItem>
         )}
+        <MarkKey schools={near} />
       </div>
       {note && <small className="paykey__note">{note}</small>}
     </div>
@@ -97,6 +101,7 @@ export function PayKey({ near, note, choice, over = false, band, onBand }: {
             No 4-year pay
           </KeyItem>
         )}
+        <MarkKey schools={near} />
       </div>
       {note && <small className="paykey__note">{note}</small>}
     </div>

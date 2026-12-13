@@ -5,7 +5,7 @@ import type { Major, School, SchoolFile, Taught } from '../data/types'
 import { along } from '../lib/axis'
 import { pageCsv, pageFileName } from '../lib/csv'
 import { listScale, money, shortMoney, stepOf, type Scale } from '../lib/pay'
-import { hasPay, shortName } from '../lib/programs'
+import { hasPay, missingNote, shortName } from '../lib/programs'
 import { saveText } from '../lib/save'
 import { AWAY, aboutCount, admitsText, aidLine, campusesLine, costCard, pageNotes, schoolLine } from '../lib/wording'
 import { plain } from '../lib/words'
@@ -13,20 +13,26 @@ import { BackButton } from './BackButton'
 import { CostCard } from './CostCard'
 import { Dot } from './Dot'
 import { FavoriteButton } from './Favorites'
+import type { IncomeChoice } from './IncomeSelect'
 import { KeyItem } from './Key'
+import { MajorComparison } from './MajorComparison'
+import { MissingPay } from './MissingPay'
 import { PanelFoot } from './PanelFoot'
 import { Rich } from './Rich'
 import { Stats } from './Stats'
 
 const PAD = 10
 
-interface Line extends Taught {
+export interface Line extends Taught {
   of: Major
 }
 
-interface Props {
+interface Props extends IncomeChoice {
   base: Base
   school: School
+  activeMajor: string | undefined
+  majorTable: string[] | null
+  onMajorTable: (ids: string[] | null) => void
   saved: boolean
   onFavorite: () => void
   renderMenu?: (save: (() => void) | null) => ReactNode
@@ -41,12 +47,13 @@ interface Props {
 }
 
 /** One school with all its majors: its pay, the US median, and where 8 of 10 schools are. */
-export function SchoolPage({ base, school, saved, onFavorite, renderMenu, back, narrow, onBack, onData, onMajor }: Props) {
+export function SchoolPage({ base, school, activeMajor, majorTable, onMajorTable, income, onIncome, saved, onFavorite, renderMenu, back, narrow, onBack, onData, onMajor }: Props) {
   const [taught, setTaught] = useState<({ id: string } & SchoolFile) | null>(null)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [typed, setTyped] = useState('')
   const [hide, setHide] = useState(true)
+  const [lastComparison, setLastComparison] = useState<string[] | null>(null)
 
   useEffect(() => {
     let gone = false
@@ -88,7 +95,7 @@ export function SchoolPage({ base, school, saved, onFavorite, renderMenu, back, 
 
   const width = narrow ? 116 : 150
   const ready = taught?.id === school.id
-  const cost = ready ? costCard(taught.cost) : null
+  const cost = ready ? costCard(taught.cost, income !== null) : null
   const aid = ready ? aidLine(taught.aid) : null
   const campuses = ready ? campusesLine(school, taught.campuses, (code) => base.states.states[code]?.name ?? AWAY[code] ?? code) : null
   const download = ready && lines.length > 0 ? () => saveText(pageFileName(shortName(school.name)), pageCsv(school, lines)) : null
@@ -102,7 +109,7 @@ export function SchoolPage({ base, school, saved, onFavorite, renderMenu, back, 
         <FavoriteButton saved={saved} onToggle={onFavorite} />
         <h2>{shortName(school.name)}</h2>
         <span>
-          {school.city}, {school.state}
+          {school.city}, {school.state} · {school.public ? 'Public' : 'Private'}
           {school.admits !== null && ` · ${admitsText(school.admits)} of applicants`}
         </span>
       </div>
@@ -125,7 +132,7 @@ export function SchoolPage({ base, school, saved, onFavorite, renderMenu, back, 
               <Rich text={campuses} />
             </p>
           )}
-          {cost && <CostCard card={cost} />}
+          {cost && <CostCard card={cost} income={income} onIncome={onIncome} />}
           {typeof said === 'string' ? <p className="say">{said}</p> : <Stats stats={[said]} testId="above" />}
           {/* Beside the pay it is about: how much of the school the pay can speak for. */}
           {aid && (
@@ -135,11 +142,19 @@ export function SchoolPage({ base, school, saved, onFavorite, renderMenu, back, 
           )}
           <div className="tools">
             <input className="input find" type="search" placeholder="Find a major" aria-label="Find a major" value={typed} onChange={(event) => setTyped(event.target.value)} />
+            {all.length > 1 && <button type="button" className="btn btn--small" onClick={() => {
+              const first = words && lines.length ? lines[0].major : activeMajor
+              onMajorTable(lastComparison ?? (first && all.some((row) => row.major === first) ? [first] : []))
+            }}>Compare majors</button>}
             <label>
               <input type="checkbox" checked={hide} onChange={(event) => setHide(event.target.checked)} />
               Hide majors without pay
             </label>
           </div>
+          {majorTable && <MajorComparison school={school} lines={all} ids={majorTable} onChange={onMajorTable} onClose={() => {
+            setLastComparison(majorTable.length ? majorTable : null)
+            onMajorTable(null)
+          }} />}
           {scale && (
             <div className="key">
               <KeyItem mark={<circle className="key-dot" cx="7" cy="7" r="5" />}>This school, 4 years out</KeyItem>
@@ -182,7 +197,7 @@ export function SchoolPage({ base, school, saved, onFavorite, renderMenu, back, 
               </div>
               <ul>
                 {lines.map((line) => (
-                  <PageRow key={line.major} line={line} scale={scale} width={width} narrow={narrow} onMajor={onMajor} />
+                  <PageRow key={line.major} id={school.id} line={line} scale={scale} width={width} narrow={narrow} onMajor={onMajor} />
                 ))}
               </ul>
             </div>
@@ -207,7 +222,7 @@ function Ticks({ scale, width }: { scale: Scale; width: number }) {
   )
 }
 
-function PageRow({ line, scale, width, narrow, onMajor }: { line: Line; scale: Scale | null; width: number; narrow: boolean; onMajor: (id: string) => void }) {
+function PageRow({ id, line, scale, width, narrow, onMajor }: { id: string; line: Line; scale: Scale | null; width: number; narrow: boolean; onMajor: (id: string) => void }) {
   const { of, year1, year4, counted } = line
   const us = of.us.year4
   const x = (pay: number): number => (scale ? along(pay, scale, PAD, width - PAD) : 0)
@@ -215,7 +230,8 @@ function PageRow({ line, scale, width, narrow, onMajor }: { line: Line; scale: S
   const y = height / 2
   const spoken = [
     of.name,
-    year4 === null ? '4-year pay not shown' : `${money(year4)} 4 years out`,
+    year4 !== null && `${money(year4)} 4 years out`,
+    missingNote(of, { id, year1, year4 }),
     year1 !== null && `${money(year1)} 1 year out`,
     year4 !== null && counted !== null && aboutCount(counted),
     us !== null && `US median ${money(us)}`,
@@ -226,7 +242,7 @@ function PageRow({ line, scale, width, narrow, onMajor }: { line: Line; scale: S
       <button type="button" className="row" style={{ height }} aria-label={`${spoken.filter(Boolean).join(', ')}. Show the schools with data for it.`} onClick={() => onMajor(of.id)}>
         <span className="row__name">
           <b title={of.name}>{of.name}</b>
-          {narrow && year1 !== null && <small>1 year out · {money(year1)}</small>}
+          {narrow && <small>1 year out · {year1 === null ? <MissingPay major={of} id={id} year="year1" /> : money(year1)}</small>}
         </span>
         {scale && year4 !== null ? (
           <svg width={width} height={height}>
@@ -238,10 +254,10 @@ function PageRow({ line, scale, width, narrow, onMajor }: { line: Line; scale: S
         ) : (
           <span />
         )}
-        {!narrow && (year1 === null ? <span className="num dim">–</span> : <span className="num">{money(year1)}</span>)}
+        {!narrow && <span className="num">{year1 === null ? <MissingPay major={of} id={id} year="year1" /> : money(year1)}</span>}
         {year4 === null ? (
           <span className="num dim">
-            {year1 === null ? 'Not shown' : '–'}
+            <MissingPay major={of} id={id} year="year4" />
             {narrow && us !== null && <small>US {shortMoney(us)}</small>}
           </span>
         ) : (

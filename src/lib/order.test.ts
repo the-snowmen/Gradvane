@@ -11,16 +11,13 @@ const columns = Object.keys(COLUMNS) as Column[]
 describe('the order of the list', () => {
   it('opens as the map has it, highest pay first', () => expect(inOrder(near, HIGHEST_PAY)).toEqual(near))
 
-  it('has every school in every order, with those that show no pay last', () => {
+  it('orders all schools by the selected column and leaves missing values last', () => {
     expect(near.some((program) => !hasPay(program))).toBe(true)
     for (const by of columns) {
       for (const up of [true, false]) {
         const list = inOrder(near, { by, up })
         expect(list.map((program) => program.id).toSorted()).toEqual(near.map((program) => program.id).toSorted())
-        const firstWithout = list.findIndex((program) => !hasPay(program))
-        expect(list.slice(firstWithout).every((program) => !hasPay(program)), `${by} ${up}`).toBe(true)
-        // Of the schools with pay, the ones without a figure in this column come last too.
-        const given = list.slice(0, firstWithout).map((program) => (by === 'name' ? shortName(program.name) : program[by]))
+        const given = list.map((program) => (by === 'name' ? shortName(program.name) : by === 'above' && program.compared === 0 ? null : program[by]))
         const missing = given.indexOf(null)
         const values = missing === -1 ? given : given.slice(0, missing)
         expect(given.slice(values.length).every((value) => value === null), `${by} ${up}`).toBe(true)
@@ -28,6 +25,13 @@ describe('the order of the list', () => {
         expect(values, `${by} ${up}`).toEqual(values.toSorted((a, b) => (up ? compare(a, b) : compare(b, a))))
       }
     }
+  })
+
+  it('keeps nearby schools without earnings near the top when sorting by distance', () => {
+    const here = measured(near, { ...MADISON, lat: 43.088, lon: -89.43 })
+    const second = inOrder(here, { by: 'miles', up: true })[1]
+    expect(second.name).toContain('Edgewood')
+    expect(hasPay(second)).toBe(false)
   })
 
   it('turns around when a column is pressed again, and starts at the useful end', () => {

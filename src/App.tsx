@@ -3,16 +3,16 @@ import { createPortal } from 'react-dom'
 
 import { loadAreas, loadBase, loadCosts, loadPay, loadUsWork, loadWork, type Base } from './data/load'
 import type { Areas, ListCost, Major, Pay, Place, StateWork, UsWork } from './data/types'
-import { pairsOf } from './lib/costPlot'
+import { earningsYear, pairsOf } from './lib/costPlot'
 import { allCsv, listCsv, listFileName } from './lib/csv'
-import { COSTS, LABELS, type Limits, type Metric } from './lib/explore'
+import { COSTS, LABELS, RATES, costsForIncome, type Limits, type Metric } from './lib/explore'
 import { inList, onMap, type Filters } from './lib/filters'
 import { US48, circle } from './lib/geo'
 import { inOrder, lastFor, menuOrders, orderFor, type Last } from './lib/order'
 import { RANGES, dollars, shortMoney } from './lib/pay'
 import { areaOf, stateOf, townOf } from './lib/placeSearch'
 import { saveText } from './lib/save'
-import { ALL_MAJORS, WHOLE_US, everySchool, hasPay, longerDistance, measured, programsOf, rated, shortName, within, type Near } from './lib/programs'
+import { ALL_MAJORS, WHOLE_US, everySchool, hasFigure, hasPay, longerDistance, measured, programsOf, rated, shortName, within, type Near } from './lib/programs'
 import { useTheme } from './lib/theme'
 import { MAX_COMPARE, START, hides, isWhole } from './lib/urlState'
 import { CHART_QUERY, NARROW_QUERY, SHEET_QUERY, useMediaQuery } from './lib/useMediaQuery'
@@ -20,7 +20,7 @@ import { useNavigation, usePanelPosition } from './lib/useNavigation'
 import { sheetVisible, useSheetDrag } from './lib/useSheetDrag'
 import { useSize } from './lib/useSize'
 import { valueOf } from './lib/spread'
-import { AWAY, CAUSE, CAUSE_WHY, SCORECARD, acrossLine, allCountStats, allSheetStats, awayLine, countStats, sheetStats, coversLine, figureNotes, noWorkLine, offerLine, rateNote, rateSummary, spreadTitle, usFigure } from './lib/wording'
+import { AWAY, CAUSE, CAUSE_WHY, INCOMES, SCORECARD, acrossLine, allCountStats, allSheetStats, awayLine, countStats, sheetStats, coversLine, figureNotes, noWorkLine, offerLine, rateNote, rateSummary, spreadTitle, usFigure } from './lib/wording'
 import { MapView, type Inset } from './map/MapView'
 import { ActiveFilters, type ActiveFilter } from './ui/ActiveFilters'
 import { BudgetDialog } from './ui/Budget'
@@ -41,6 +41,7 @@ import { RateChart } from './ui/RateChart'
 import { SpreadChart } from './ui/SpreadChart'
 import { Rich } from './ui/Rich'
 import { SchoolList } from './ui/SchoolList'
+import { SchoolMarks } from './ui/SchoolMarks'
 import { SchoolPage } from './ui/SchoolPage'
 import { StateCard } from './ui/StateCard'
 import { Stats } from './ui/Stats'
@@ -143,14 +144,19 @@ export function App() {
   const choice = { metric, all: allMajors, onMetric: (next: Metric) => change({ metric: next }) }
   const limits = state.limits
   const activeCosts = COSTS.filter((key) => limits[key] !== undefined)
+  const limitCount = Object.keys(limits).length
+  const constrained = results && limitCount > 0
   const limited = results && activeCosts.length > 0
+  // Keep family income out of AppState, browser history, shared links and favorites.
+  const [income, setIncome] = useState<number | null>(null)
   // Tuition, net price and school-wide debt are read together on first use.
   const last = lastFor(state.last, allMajors)
   const changeLast = (next: Last) => setState((now) => ({ ...now, last: next, order: orderFor(now.order, whole, next, allMajors) }))
   const [costFailed, setCostFailed] = useState(false)
   const [costAttempt, setCostAttempt] = useState(0)
-  const needsCosts = limited || (metric !== 'pay' && metric !== 'admits') || (plot ? state.costAxis !== 'debt' : last !== 'in_state' && last !== 'debt')
-  const [costs, setCosts] = useState<Map<string, ListCost> | null>(null)
+  const needsCosts = limited || income !== null || (metric !== 'pay' && metric !== 'admits') || (plot ? state.costAxis !== 'debt' : last !== 'in_state' && last !== 'debt')
+  const [sourceCosts, setCosts] = useState<Map<string, ListCost> | null>(null)
+  const costs = useMemo(() => costsForIncome(sourceCosts, income), [sourceCosts, income])
   useEffect(() => {
     if (!needsCosts || costs) return
     let gone = false
@@ -176,6 +182,11 @@ export function App() {
   const area = useMemo(() => (all ? within(all, whole ? null : miles) : NOTHING), [all, whole, miles])
   const budget = {
     limits,
+    income,
+    onIncome: (value: number | null) => {
+      setIncome(value)
+      if (value !== null && !plot && last !== 'net') changeLast('net')
+    },
     onLimits: (next: Limits) => change({ limits: next, school: null }),
     status: limited && waitingForCosts ? (costFailed ? 'Costs unavailable. Close to retry.' : 'Loading school costs…') : null,
   }
@@ -184,9 +195,9 @@ export function App() {
   const filterPay = (next: number | null) => change({ band: next === band ? null : next, school: null })
   const focus = state.focus && base && (state.focus in base.states.states || state.focus in AWAY) ? state.focus : null
   const offer = useMemo(() => {
-    if (!all || whole || allMajors || band || limited) return null
+    if (!all || whole || allMajors || band || constrained) return null
     return longerDistance(focus ? all.filter((program) => program.state === focus) : all, miles)
-  }, [all, whole, allMajors, focus, miles, band, limited])
+  }, [all, whole, allMajors, focus, miles, band, constrained])
 
   const compared = useMemo(() => state.compare.flatMap((id) => base?.schools.get(id) ?? []), [state.compare, base])
   const toggleCompare = useCallback((id: string) => {
@@ -199,15 +210,16 @@ export function App() {
   const [review, setReview] = useState<string | null>(null)
   const reviewing = review && byId.get(review)
   const applied = useMemo((): Filters => ({
-    focus, band, hide, all: allMajors, limits: limited ? limits : {}, miles: whole ? null : miles,
-  }), [focus, band, hide, allMajors, limited, limits, whole, miles])
+    focus, band, hide, all: allMajors, limits: constrained ? limits : {}, miles: whole ? null : miles,
+  }), [focus, band, hide, allMajors, constrained, limits, whole, miles])
   const near = useMemo(() => (focus ? area.filter((program) => program.state === focus) : area), [area, focus])
   // The map keeps an order of its own, so its dots stay where they are when the list is sorted.
   const order = useMemo(() => orderFor(state.order, whole, last, allMajors), [state.order, whole, last, allMajors])
   const mapped = useMemo(() => limited && !costs ? NOTHING : area.filter((program) => onMap(program, applied)), [area, applied, limited, costs])
   const shown = useMemo(() => (focus ? mapped.filter((program) => program.state === focus) : mapped), [mapped, focus])
   const listed = useMemo(() => inOrder(shown, order), [shown, order])
-  const pairs = useMemo(() => plot ? pairsOf(shown, state.costAxis, state.costYear) : [], [plot, shown, state.costAxis, state.costYear])
+  const year = earningsYear(major, state.costYear)
+  const pairs = useMemo(() => plot ? pairsOf(shown, state.costAxis, year) : [], [plot, shown, state.costAxis, year])
   const colleges = useMemo(() => (all && base ? rated(all, base.states.states) : []), [all, base])
 
   // The chart over the list: the schools its bars count, and the ones in the list as dots.
@@ -217,10 +229,10 @@ export function App() {
     [state.spread, colleges, all],
   )
   const dotted = useMemo(() => {
-    if (whole && !focus && !band && !limited) return null
+    if (whole && !focus && !band && !constrained) return null
     const ids = new Set(counted.map((program) => program.id))
     return shown.filter((program) => ids.has(program.id))
-  }, [whole, focus, band, limited, counted, shown])
+  }, [whole, focus, band, constrained, counted, shown])
 
   const filedUnder = useCallback(
     (program: Near): string | null => (major && major.codes.length > 1 && hasPay(program) ? (major.codes.find(([code]) => code === program.code)?.[1] ?? null) : null),
@@ -331,6 +343,7 @@ export function App() {
       onMajor={(id) => setState((now) => ({
         ...now,
         major: id,
+        costYear: now.major === id ? now.costYear : 'auto',
         band: now.major === id ? now.band : null,
         view: (now.view === 'rate' || now.view === 'cost') && id !== ALL_MAJORS && now.major !== ALL_MAJORS ? now.view : 'near',
       }))}
@@ -369,7 +382,7 @@ export function App() {
   // What the dots mean: over the map, or in the sheet on a phone.
   const keyOf = (schools: readonly Near[], over = false) =>
     metric !== 'pay' ? (
-      <MetricKey choice={choice} near={schools} note={away} over={over} />
+      <MetricKey choice={choice} near={schools} note={away} over={over} income={income} />
     ) : !allMajors ? (
       <PayKey choice={page || rate || info ? undefined : choice} near={schools} note={page ? null : away} over={over} band={page ? null : band} onBand={page || rate || info ? undefined : filterPay} />
     ) : page ? null : (
@@ -379,7 +392,9 @@ export function App() {
   const listName = `${major?.name ?? ALL_NAME}${whole ? ', whole US' : ` near ${town}`}`
   const download = (plot ? pairs.length : listed.length) > 0 && !waitingForCosts ? () => {
     const whereListed = [focusName, where, bandName, plot && 'cost vs earnings'].filter(Boolean).join(' ')
-    const csv = !major ? allCsv(listed, last) : plot ? listCsv(pairs.map(({ school }) => school), major, state.costAxis) : listCsv(listed, major, last)
+    const csv = !major ? allCsv(listed, last, income) : plot
+      ? listCsv(pairs.map(({ school }) => school), major, state.costAxis, state.costAxis === 'net' ? income : null)
+      : listCsv(listed, major, last, income)
     saveText(listFileName(major ?? { name: ALL_NAME }, whereListed), csv)
   } : null
   // The admission view says it on the chart, so a notes' first points are of its own.
@@ -420,6 +435,7 @@ export function App() {
       base={base}
       major={major}
       programs={byId}
+      income={income}
       filters={applied}
       mapped={mapped}
       focusName={focusName}
@@ -456,6 +472,29 @@ export function App() {
       change({ focus: null })
     },
   })
+  if (income !== null) filters.push({
+    key: 'income', label: `Income · ${INCOMES[income]}`, action: 'Use all incomes', clear: () => setIncome(null),
+  })
+  if (limits.sector) filters.push({
+    key: 'sector', label: limits.sector === 'public' ? 'Public schools' : 'Private schools', action: 'Clear school type',
+    clear: () => {
+      const next = { ...limits }
+      delete next.sector
+      budget.onLimits(next)
+    },
+  })
+  for (const key of RATES) {
+    if (limits[key] === undefined) continue
+    filters.push({
+      key, label: `${key === 'grad_min' ? 'Graduation' : 'Admission'} ${key === 'admit_max' ? '≤' : '≥'} ${limits[key]}%`,
+      action: `Clear ${LABELS[key].toLowerCase()}`,
+      clear: () => {
+        const next = { ...limits }
+        delete next[key]
+        budget.onLimits(next)
+      },
+    })
+  }
   for (const key of activeCosts) {
     filters.push({
       key, label: `${LABELS[key]} ≤ ${dollars(limits[key]!)}`,
@@ -495,13 +534,17 @@ export function App() {
   const filterBar = filtered && (
     <ActiveFilters
       filters={filters}
-      total={area.length}
+      total={near.length}
+      scope={focusName}
+      reporting={near.filter((row) => hasFigure(row, allMajors)).length}
+      all={allMajors}
       shown={limited && waitingForCosts ? (costFailed ? 'Costs unavailable' : 'Loading costs…') : shown.length}
       onRaise={peek ? () => sheet.setDetent('half') : undefined}
       onRemove={resetResults}
       onClear={() => {
         resetResults()
         setSearching(false)
+        setIncome(null)
         change({ band: null, focus: null, limits: {}, hide: hide ? false : state.hide })
       }}
     />
@@ -516,12 +559,13 @@ export function App() {
 
   // On a phone the sheet starts with the counts and pay in the state, then the views and the buttons over the list.
   const usPay = major && work && beside ? usFigure(major, work, beside.us) : null
-  const findOpen = searching || (!plot && (focus !== null || (found !== null && found === state.school)))
+  const findOpen = searching || (!plot && (found !== null && found === state.school))
+  const scopeInBar = !rate && focus !== null
   const sheetTop = (major || allMajors) && (
     <>
-      {!plot && !(peek && filtered) && (
+      {!plot && !(peek && filtered) && (!scopeInBar || stateCard) && (
         <div className="sumline">
-          <Stats stats={allMajors ? allSheetStats(near) : sheetStats(near)} className="stats--sheet" testId={rate ? undefined : 'count'} />
+          {!scopeInBar && <Stats stats={allMajors ? allSheetStats(near) : sheetStats(near)} className="stats--sheet" testId={rate ? undefined : 'count'} />}
           {stateCard && work && (
             <button type="button" className="chip chip--button" aria-expanded={chipOpen} onClick={() => setChipOpen(!chipOpen)}>
               {stateCode} {shortMoney(work.median)}
@@ -531,7 +575,7 @@ export function App() {
           )}
         </div>
       )}
-      {peek && keyOf(mapped)}
+      {peek && keyOf(shown)}
       {!plot && chipOpen && stateCard}
       <div className="sheetbar">
         {!allMajors && (
@@ -595,7 +639,7 @@ export function App() {
       )}
       {!plot && !sheetLayout && stateCard}
       {!plot && major && !work && !whole && from && <p className="covers no-work">{noWorkLine(major, stateName, hasWork)}</p>}
-      {!plot && major?.across && whole && !focus && !band && !limited && (
+      {!plot && major?.across && whole && !focus && !band && !constrained && (
         <p className="say say--across">
           <Rich text={acrossLine(major.across)} />
         </p>
@@ -609,7 +653,7 @@ export function App() {
           listed={dotted}
           us={state.spread === 'admits' ? null : major.us[state.spread]}
           title={spreadTitle(counted.length)}
-          dotsName={focus || band || limited ? 'In the list' : `Near ${town}`}
+          dotsName={focus || band || constrained ? 'In the list' : `Near ${town}`}
           shown={pointed ?? state.school}
           onSelect={select}
           onPoint={setPointed}
@@ -619,7 +663,7 @@ export function App() {
         <div className="tools">
           {finder}
           <button type="button" className="btn btn--small" onClick={() => setFiltering(true)}>
-            <Icon name="filter" />Cost limits{limited ? ` (${activeCosts.length})` : ''}
+            <Icon name="filter" />Edit filters
           </button>
           <label>
             <input type="checkbox" checked={hide} onChange={(event) => change({ hide: event.target.checked })} />
@@ -638,8 +682,11 @@ export function App() {
           schools={shown}
           pairs={pairs}
           axis={state.costAxis}
-          year={state.costYear}
-          us={major.us[state.costYear]}
+          major={major}
+          income={income}
+          onIncome={setIncome}
+          year={year}
+          us={major.us[year]}
           selected={state.school}
           pointed={pointed}
           favorites={favorites.ids}
@@ -656,6 +703,8 @@ export function App() {
       {!plot && shown.length > 0 && (
         <SchoolList
           near={listed}
+          major={major}
+          incomePrice={income !== null && last !== 'net'}
           favorites={favorites.ids}
           onFavorite={favorites.toggle}
           compare={state.compare}
@@ -690,6 +739,7 @@ export function App() {
       )}
       {colleges.length > 0 && (
         <RateChart
+          major={major}
           colleges={colleges}
           groups={major.admission.groups}
           miles={whole ? null : miles}
@@ -719,6 +769,7 @@ export function App() {
 
   const stageStyle = sheetLayout ? { '--sheet-shown': `${sheet.creditsInset}px` } : customWidth ? { '--panel-width': `${customWidth}px` } : undefined
   return (
+    <SchoolMarks favorites={favorites.ids} compare={state.compare}>
     <div
       ref={stageRef}
       className={folded && !sheetLayout ? 'stage is-folded' : 'stage'}
@@ -727,6 +778,7 @@ export function App() {
       data-dragging={sheetLayout && sheet.dragging ? '' : undefined}
     >
       <MapView
+        major={major}
         theme={theme}
         place={page ? null : origin}
         ring={ring}
@@ -754,7 +806,7 @@ export function App() {
         picking={picking}
         onCancelPick={() => setPicking(false)}
       />
-      {!sheetLayout && keyOf(page ? pageSchool : mapped, true)}
+      {!sheetLayout && keyOf(page ? pageSchool : shown, true)}
 
       {sheetLayout && (
         <header className="summary">
@@ -811,6 +863,11 @@ export function App() {
             <SchoolPage
               base={base}
               school={page}
+              activeMajor={majorId}
+              majorTable={state.majorTable}
+              onMajorTable={(majorTable) => change({ majorTable })}
+              income={income}
+              onIncome={setIncome}
               key={page.id}
               saved={favorites.ids.includes(page.id)}
               onFavorite={() => favorites.toggle(page.id)}
@@ -824,7 +881,7 @@ export function App() {
                 const program = sameMajor && byId.get(page.id)
                 // On a school page the cost limits are saved but only applied back in the list.
                 if ((focus && focus !== page.state) || (program && !inList(program, { ...applied, limits }))) setReview(page.id)
-                change({ major: id, view: 'near', band: sameMajor ? state.band : null })
+                change({ major: id, view: 'near', band: sameMajor ? state.band : null, costYear: sameMajor ? state.costYear : 'auto' })
               }}
             />
           ) : (
@@ -875,6 +932,8 @@ export function App() {
       {state.comparing && compared.length > 0 && listReady && (
         <Comparison
           schools={compared}
+          income={income}
+          onIncome={setIncome}
           closeLabel={page || info || rate ? 'Done' : 'Back to list'}
           programs={byId}
           major={major}
@@ -930,5 +989,6 @@ export function App() {
         </dialog>
       )}
     </div>
+    </SchoolMarks>
   )
 }

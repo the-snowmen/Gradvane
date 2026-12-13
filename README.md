@@ -31,25 +31,41 @@ the total. Choose a filtered school to see why it's missing. You can review the
 changes needed to include it or open its page with your filters intact. When a search
 has no matches, suggested changes show how many schools each would bring back.
 
-Use **Cost limits** to filter the map, list, cost chart and CSV by annual net price, in-state tuition,
-out-of-state tuition and federal debt at graduation. Shared links include the limits
-and the map metric. Prices and borrowing are shown to the dollar.
+Search by full name, city or a familiar abbreviation such as UCLA, MIT or NYU.
+Use **Edit filters** to set a maximum annual net price, tuition or federal debt.
+Choose public or private schools, an admission rate range and a minimum six-year
+graduation rate. A school must report each figure you limit. If no schools match,
+Gradvane can suggest the smallest price increase that would bring one into reach.
+
+**Family income** changes the net price used in results, sorting, limits, the map,
+the cost chart and school comparisons. When the last column shows another figure,
+the selected price appears under each school's name. These are annual averages after grants for
+first-year, full-time students with federal aid. Public schools count in-state
+students only. Your aid may differ. The income range stays in this tab until you
+reload. Shared links open with all incomes. A CSV of income-specific prices uses
+the column `net_price_selected_income` and omits the range.
 
 ### Cost vs earnings
 
 Choose a major and open **Cost vs earnings** (**Cost vs pay** on phones). Switch
 between median earnings 1 and 4 years after graduation, then choose annual net price,
 in-state tuition, out-of-state tuition or federal borrowing for the whole degree.
+The chart opens on the first year for majors that only report that year.
 Each dot is a school with both figures. The dashed line shows the US median for the
 chosen year when available. Tap a dot, or use the arrow keys and Enter to select a
-school. **Download CSV** includes the plotted schools in order of cost.
+school. If dots overlap, choose a school from the list or zoom in on the group.
+Use **+** and **−** to zoom, drag to pan and press **Reset** to start over.
+With the chart focused, Shift and the arrow keys pan and 0 resets the zoom.
+**Download CSV** includes every school with both figures in order of cost,
+including schools outside the zoomed view.
 
 ### Favorites
 
 Press the heart on a selected row or school page to save a favorite in this browser.
 Open the heart in the heading or **Favorites** in the phone menu to revisit a school
 across searches. Choose two to four schools in Favorites to compare them directly.
-The favorites list stays out of shared links.
+The favorites list stays out of shared links. A heart marks favorites on the map
+and charts. A diamond marks schools in the comparison.
 
 ### Compare schools
 
@@ -58,13 +74,19 @@ Choose up to four schools and press **Compare** to see earnings, borrowing, cost
 admission rates side by side. **Copy link** in the comparison opens the same table for
 someone else. The link includes the schools and the place you selected.
 
-Choose **Family income** to see annual net prices after grants for that range alongside
-the overall averages. Public schools report in-state prices. The income range stays
-in the open dialog and is omitted from shared links.
+Choose **Family income** to see annual net prices for that range alongside the
+overall averages. The same choice applies when you return to the list.
 
 Select a pay range in the map key to narrow the results. On a phone, **Filter** also
 lets you choose the figure under each school, such as net price or tuition. The menu
 above the map has **Download CSV** and **Copy link**.
+
+### Compare majors at one school
+
+Open a school and choose **Compare majors**. Add up to four majors to see their
+one-year and four-year earnings, US medians, borrowing, graduate counts and shares
+working in the school's state. **Copy link** keeps the school and chosen majors.
+The two earnings years represent different graduating classes.
 
 ## Run it on your computer
 
@@ -158,7 +180,7 @@ npm run typecheck
 npm run lint
 npm test
 npm run build && npm run smoke   # drives the installed Chrome, saves screenshots in scripts/out/
-npm run smoke -- theme phone     # only the passes named: discovery, saved, cost, filters, explore, desktop, phone, whole, all, notes, theme, fold, rare, trouble, sizes, navigation, comparison
+npm run smoke -- theme phone     # only the passes named: affordability, programs, zoom, discovery, saved, cost, filters, explore, desktop, phone, whole, all, notes, theme, fold, rare, trouble, sizes, navigation, comparison
 ```
 
 A shared link shows `public/share.jpg`. `npm run build && npm run share` draws it again from

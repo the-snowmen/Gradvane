@@ -1,6 +1,6 @@
 // The schools that teach a major: which are near, in what order, and which are in the admission view.
 
-import type { ListCost, Pay, Place, Program, School } from '../data/types'
+import type { ListCost, Major, Pay, Place, Program, School } from '../data/types'
 import { milesBetween } from './geo'
 
 export const DISTANCE = { low: 25, high: 300, step: 25 } as const
@@ -33,6 +33,20 @@ export const everySchool = (schools: ReadonlyMap<string, School>, costs?: Readon
 export const hasPay = ({ year1, year4 }: Pick<Pay, 'year1' | 'year4'>): boolean => year1 !== null || year4 !== null
 
 export const reportedPay = ({ year1, year4 }: Pick<Pay, 'year1' | 'year4'>): number[] => [year1, year4].filter((pay) => pay !== null)
+
+/** Only for an existing program with a missing median. A missing program has no suppression status. */
+export function missingPay(major: Major | null, id: string, year: 'year1' | 'year4') {
+  const unavailable = major?.unavailable?.[year]
+  if (!unavailable) return 'Not reported'
+  return unavailable.includes(id) ? 'Unavailable' : 'Withheld for privacy'
+}
+
+export function missingNote(major: Major | null, program: Pick<Program, 'id' | 'year1' | 'year4'>) {
+  const first = program.year1 === null && missingPay(major, program.id, 'year1')
+  const fourth = program.year4 === null && missingPay(major, program.id, 'year4')
+  if (first && first === fourth) return `Earnings ${first.toLowerCase()} for both years.`
+  return [first && `One-year earnings ${first.toLowerCase()}.`, fourth && `Four-year earnings ${fourth.toLowerCase()}.`].filter(Boolean).join(' ')
+}
 
 /** With all majors, a figure means at least one major to set beside the US median. */
 export const hasFigure = (program: Program, all: boolean): boolean => (all ? program.compared > 0 : hasPay(program))

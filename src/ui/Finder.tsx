@@ -3,8 +3,8 @@ import { useMemo, useState } from 'react'
 import type { Base } from '../data/load'
 import type { Major } from '../data/types'
 import { explain, type Filters } from '../lib/filters'
-import { money } from '../lib/pay'
-import { shortName, type Near } from '../lib/programs'
+import { dollars, money } from '../lib/pay'
+import { hasFigure, missingNote, shortName, type Near } from '../lib/programs'
 import { findSchools, findStates } from '../lib/schoolSearch'
 import { aboveLine } from '../lib/wording'
 import { lowerFirst } from '../lib/words'
@@ -13,6 +13,7 @@ import { Picker } from './Picker'
 
 interface Props {
   autoFocus?: boolean
+  income: number | null
   filters: Filters
   focusName: string | null
   costStatus: string | null
@@ -30,7 +31,7 @@ interface Props {
 }
 
 /** The field over the list: find a school by its name or town, or show the schools of one state. */
-export function Finder({ autoFocus, base, major, programs, filters, focusName, costStatus, mapped, value, onState, onSchool, onClear }: Props) {
+export function Finder({ autoFocus, income, base, major, programs, filters, focusName, costStatus, mapped, value, onState, onSchool, onClear }: Props) {
   const [typed, setTyped] = useState('')
   const states = useMemo(() => findStates(base.states.states, typed), [base, typed])
   const schools = useMemo(() => findSchools(base.schools.values(), typed, (id) => {
@@ -38,20 +39,22 @@ export function Finder({ autoFocus, base, major, programs, filters, focusName, c
     return program && (program.year4 ?? program.year1)
   }), [base, programs, typed])
   const counts = useMemo(() => {
-    const byState = new Map<string, { total: number; matches: number }>()
-    for (const { state } of programs.values()) {
-      const count = byState.get(state) ?? { total: 0, matches: 0 }
+    const byState = new Map<string, { total: number; reporting: number; matches: number }>()
+    for (const program of programs.values()) {
+      const { state } = program
+      const count = byState.get(state) ?? { total: 0, reporting: 0, matches: 0 }
       count.total++
+      if (hasFigure(program, filters.all)) count.reporting++
       byState.set(state, count)
     }
     for (const { state } of mapped) byState.get(state)!.matches++
     return byState
-  }, [programs, mapped])
+  }, [programs, mapped, filters.all])
   const what = major && lowerFirst(major.name)
 
   const choices = [
     ...states.map((state) => {
-      const { total, matches } = counts.get(state.code) ?? { total: 0, matches: 0 }
+      const { total, reporting, matches } = counts.get(state.code) ?? { total: 0, reporting: 0, matches: 0 }
       const number = `${total} ${total === 1 ? 'school' : 'schools'}`
       return {
         id: `state:${state.code}`,
@@ -63,7 +66,7 @@ export function Finder({ autoFocus, base, major, programs, filters, focusName, c
             <small>{!total ? what === null ? 'No schools listed' : 'No data for this major'
               : costStatus ? `${number} · ${costStatus}`
                 : `${matches} of ${number} ${matches === 1 ? 'matches' : 'match'}`}</small>
-            {total > 0 && <small className="found__more">{major?.name ?? 'All majors'} · With current filters{filters.focus && filters.focus !== state.code && `, replacing ${focusName}`}</small>}
+            {total > 0 && <small className="found__more">{major?.name ?? 'All majors'} · {reporting} with {major ? 'pay' : 'comparisons'} · With current filters{filters.focus && filters.focus !== state.code && `, replacing ${focusName}`}</small>}
           </>
         ),
       }
@@ -72,7 +75,7 @@ export function Finder({ autoFocus, base, major, programs, filters, focusName, c
       const program = programs.get(school.id)
       const reasons = program && !costStatus ? explain(program, filters, focusName).reasons : []
       const pay = !program ? 'No data for this major' : program.year4 !== null ? `${money(program.year4)} 4 years out`
-        : program.year1 !== null ? `${money(program.year1)} 1 year out` : `No pay figure for ${what}`
+        : program.year1 !== null ? `${money(program.year1)} 1 year out` : missingNote(major, program)
       return {
         id: `school:${school.id}`,
         content: (
@@ -85,6 +88,9 @@ export function Finder({ autoFocus, base, major, programs, filters, focusName, c
             <small className="found__more">
               <Marked text={school.city} typed={typed} />, {school.state}
             </small>
+            {program && income !== null && !costStatus && <small className="found__more">
+              {program.net == null ? 'Net price unavailable for this income' : `${dollars(program.net)} a year for this income`}
+            </small>}
             {program && costStatus && <small className="found__more">{costStatus}</small>}
             {reasons.length > 0 && <small className="found__more found__why">
               {reasons[0].why}{reasons.length > 1 && ` · ${reasons.length - 1} more ${reasons.length === 2 ? 'filter' : 'filters'}`}

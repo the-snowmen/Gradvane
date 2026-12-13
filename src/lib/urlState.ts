@@ -2,7 +2,7 @@
 
 import type { Place } from '../data/types'
 import { readAxis, type CostAxis, type PayYear } from './costPlot'
-import { COSTS, readLimits, readMetric, type Limits, type Metric } from './explore'
+import { CONDITIONS, readLimits, readMetric, type Limits, type Metric } from './explore'
 import { HIGHEST_PAY, isLast, orderFrom, orderKey, type Last, type Order } from './order'
 import { DISTANCE, WHOLE_US } from './programs'
 import { isMeasure, type Measure } from './spread'
@@ -14,6 +14,8 @@ export interface AppState {
   metric: Metric
   compare: string[]
   comparing: boolean
+  /** An open comparison of a single school's majors. Null when closed. */
+  majorTable: string[] | null
   major: string
   /** Null for the whole US. */
   from: Place | null
@@ -34,7 +36,7 @@ export interface AppState {
   /** What the chart over the list measures. */
   spread: Measure
   costAxis: CostAxis
-  costYear: PayYear
+  costYear: PayYear | 'auto'
 }
 
 /** What the page opens on: the whole US. */
@@ -43,6 +45,7 @@ export const START: AppState = {
   metric: 'pay',
   compare: [],
   comparing: false,
+  majorTable: null,
   major: 'accounting',
   from: null,
   miles: 100,
@@ -55,7 +58,7 @@ export const START: AppState = {
   hide: null,
   spread: 'year4',
   costAxis: 'net',
-  costYear: 'year4',
+  costYear: 'auto',
 }
 
 /** Whether every school in the US is listed. */
@@ -67,7 +70,7 @@ export const hides = (state: AppState): boolean => state.hide ?? isWhole(state)
 export function writeState(state: AppState): string {
   const out = new URLSearchParams({ major: state.major })
   if (state.metric !== START.metric) out.set('map', state.metric)
-  for (const key of COSTS) if (state.limits[key] !== undefined) out.set(key, String(state.limits[key]))
+  for (const key of CONDITIONS) if (state.limits[key] !== undefined) out.set(key, String(state.limits[key]))
   if (state.compare.length) {
     out.set('compare', state.compare.join(','))
     if (state.comparing) out.set('table', 'open')
@@ -82,12 +85,13 @@ export function writeState(state: AppState): string {
   if (state.focus) out.set('state', state.focus)
   if (state.band) out.set('pay', String(state.band))
   if (state.school) out.set('school', state.school)
+  if (state.school && state.view === 'school' && state.majorTable?.length) out.set('majors', state.majorTable.join(','))
   if (orderKey(state.order) !== orderKey(HIGHEST_PAY)) out.set('sort', orderKey(state.order))
   if (state.last !== START.last) out.set('last', state.last)
   if (state.hide !== null) out.set('nopay', state.hide ? 'hide' : 'show')
   if (state.spread !== START.spread) out.set('spread', state.spread)
   if (state.costAxis !== START.costAxis) out.set('cost', state.costAxis)
-  if (state.costYear !== START.costYear) out.set('earnings', '1')
+  if (state.costYear !== 'auto') out.set('earnings', state.costYear === 'year1' ? '1' : '4')
   return `#${out}`
 }
 
@@ -97,6 +101,9 @@ export function readState(hash: string): AppState {
   const compare = [...new Set((given.get('compare') ?? '').split(',').filter((id) => /^\d{6,8}$/.test(id)))].slice(0, MAX_COMPARE)
   const miles = Number(given.get('miles'))
   const view = given.get('view')
+  const school = /^\d{6,8}$/.test(given.get('school') ?? '') ? given.get('school') : null
+  const majors = [...new Set((given.get('majors') ?? '').split(',').filter((id) => /^[a-z0-9-]{1,120}$/.test(id)))].slice(0, MAX_COMPARE)
+  const majorTable = view === 'school' && school && majors.length ? majors : null
   const focus = given.get('state')
   const band = given.get('pay')
   const at = /^(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)$/.exec(given.get('at') ?? '')
@@ -107,16 +114,17 @@ export function readState(hash: string): AppState {
     limits: readLimits(given),
     metric: readMetric(given.get('map')),
     compare,
-    comparing: compare.length > 0 && given.get('table') === 'open',
+    comparing: !majorTable && compare.length > 0 && given.get('table') === 'open',
+    majorTable,
     major: /^[a-z0-9-]{1,120}$/.test(given.get('major') ?? '') ? given.get('major')! : START.major,
     from: goodPlace ? { label, lat, lon, ...(/^[1-9]\d{4}$/.test(given.get('area') ?? '') && { area: Number(given.get('area')) }) } : START.from,
     miles: miles >= DISTANCE.low && miles <= WHOLE_US && miles % DISTANCE.step === 0 ? miles : START.miles,
     costAxis: readAxis(given.get('cost')),
-    costYear: given.get('earnings') === '1' ? 'year1' : 'year4',
-    view: view === 'cost' || view === 'rate' || view === 'about' || view === 'data' || view === 'credits' ? view : view === 'school' && /^\d{6,8}$/.test(given.get('school') ?? '') ? 'school' : 'near',
+    costYear: given.get('earnings') === '1' ? 'year1' : given.get('earnings') === '4' ? 'year4' : 'auto',
+    view: view === 'cost' || view === 'rate' || view === 'about' || view === 'data' || view === 'credits' ? view : view === 'school' && school ? 'school' : 'near',
     focus: focus && /^[A-Z]{2}$/.test(focus) ? focus : null,
     band: band && /^[1-4]$/.test(band) ? Number(band) : null,
-    school: /^\d{6,8}$/.test(given.get('school') ?? '') ? given.get('school') : null,
+    school,
     order: orderFrom(given.get('sort')) ?? HIGHEST_PAY,
     last: isLast(given.get('last')) ? (given.get('last') as Last) : START.last,
     hide: given.get('nopay') === 'hide' ? true : given.get('nopay') === 'show' ? false : null,

@@ -3,14 +3,15 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { loadSchool } from '../data/load'
 import type { Cost, Major, Place, School } from '../data/types'
 import { milesBetween } from '../lib/geo'
-import { dollars, money, stepOf, thousands } from '../lib/pay'
-import { shortName, type Near } from '../lib/programs'
+import { difference, dollars, money, stepOf } from '../lib/pay'
+import { missingPay, shortName, type Near } from '../lib/programs'
 import { INCOMES, aboutCount, milesText } from '../lib/wording'
 import { Dot } from './Dot'
 import { Icon } from './Icon'
+import { IncomeSelect, type IncomeChoice } from './IncomeSelect'
 import { useCopyLink } from './useCopyLink'
 
-interface Props {
+interface Props extends IncomeChoice {
   schools: readonly School[]
   programs: ReadonlyMap<string, Near>
   major: Major | null
@@ -22,18 +23,10 @@ interface Props {
 
 const percent = (value: number) => `${Math.round(value * 100)}%`
 
-/** Compare the displayed medians at the same precision as the list. */
-function difference(pay: number, us: number) {
-  const delta = thousands(pay) - thousands(us)
-  return delta === 0 ? 'Same' : `${delta > 0 ? '+' : '−'}${dollars(Math.abs(delta) * 1000)}`
-}
-
-export function Comparison({ schools, programs, major, origin, closeLabel, onRemove, onClose }: Props) {
+export function Comparison({ schools, programs, major, origin, closeLabel, income, onIncome, onRemove, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const table = useRef<HTMLDivElement>(null)
   const { copy, copied, fallback } = useCopyLink()
-  // Income is private to this dialog, even when the comparison link is copied.
-  const [income, setIncome] = useState<number | null>(null)
   const [costs, setCosts] = useState<Map<string, Cost | null>>(new Map())
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
@@ -43,7 +36,7 @@ export function Comparison({ schools, programs, major, origin, closeLabel, onRem
     return () => box.close()
   }, [])
 
-  // Income bands and completion rates live in individual school files. One failed read
+  // The full cost breakdown lives in individual school files. One failed read
   // should not hide the prices for the other schools.
   useEffect(() => {
     let gone = false
@@ -84,17 +77,11 @@ export function Comparison({ schools, programs, major, origin, closeLabel, onRem
         </header>
         {schools.length === 1 && <p>Choose a second school from Favorites or add one from the list.</p>}
         <div className="comparison__income">
-          <label>
-            Family income
-            <select value={income ?? ''} onChange={(event) => {
-              setIncome(event.target.value === '' ? null : Number(event.target.value))
-              table.current?.scrollTo({ top: 0 })
-            }}>
-              <option value="">All incomes</option>
-              {INCOMES.map((name, i) => <option key={name} value={i}>{name}</option>)}
-            </select>
-          </label>
-          <p>{income === null ? 'Choose a range to compare annual net prices after grants.' : 'Annual averages after grants. Public schools count in-state students only. Links omit your income range.'}</p>
+          <IncomeSelect income={income} onIncome={(value) => {
+            onIncome(value)
+            table.current?.scrollTo({ top: 0 })
+          }} />
+          <p>{income === null ? 'Choose a range to compare annual net prices after grants.' : 'Annual averages after grants. Public schools count in-state students only. This range applies across the tab. Links omit your income range.'}</p>
         </div>
         {failed && (
           <div className="card offer" role="alert">
@@ -129,9 +116,9 @@ export function Comparison({ schools, programs, major, origin, closeLabel, onRem
                       <svg width="14" height="14" aria-hidden="true"><Dot step={stepOf(program.year4)} x={7} y={7} r={6} /></svg>
                       {money(program.year4)}
                     </strong>
-                  ) : null)}
+                  ) : program ? missingPay(major, program.id, 'year4') : 'No program data')}
                   {us != null && row(`Compared with US (${money(us)})`, (_, program) => program?.year4 != null ? difference(program.year4, us) : null)}
-                  {row('Median pay, 1 year', (_, program) => program?.year1 != null ? money(program.year1) : null)}
+                  {row('Median pay, 1 year', (_, program) => program?.year1 != null ? money(program.year1) : program ? missingPay(major, program.id, 'year1') : 'No program data')}
                   {row('Graduates counted, 4 years', (_, program) => program?.year4 != null && program.counted !== null ? aboutCount(program.counted) : null)}
                   {row('Debt for this major', (_, program) => program?.debt != null ? dollars(program.debt) : null)}
                 </>
@@ -145,8 +132,9 @@ export function Comparison({ schools, programs, major, origin, closeLabel, onRem
               {costRow('In-state tuition per year', (cost) => cost.tuition_in !== undefined ? dollars(cost.tuition_in) : null)}
               {costRow('Out-of-state tuition per year', (cost) => cost.tuition_out !== undefined ? dollars(cost.tuition_out) : null)}
               {costRow('Debt, all majors', (cost) => cost.debt !== undefined ? dollars(cost.debt) : null)}
+              {row('School type', (school) => school.public ? 'Public' : 'Private')}
               {row('Applicants admitted', (school) => school.admits !== null ? percent(school.admits) : null)}
-              {costRow('Finish in 6 years', (cost) => cost.finish !== undefined ? percent(cost.finish) : null)}
+              {row('Finish in 6 years', (school) => school.finish != null ? percent(school.finish) : null)}
               {origin && row('Distance', (school) => `${milesText(milesBetween(origin, school))} mi`)}
               {schools.some((school) => school.campuses > 1) && row('Campuses sharing figures', (school) => school.campuses)}
             </tbody>

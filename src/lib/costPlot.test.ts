@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { costs, majors, payOf, schools } from '../data/files'
 import { along } from './axis'
-import { AXES, closest, pairsOf, plotScale } from './costPlot'
+import { AXES, MAX_ZOOM, earningsYear, nearbyPoints, pairsOf, plotScale, zoomScale } from './costPlot'
 import { measured, programsOf } from './programs'
 import { START, readState, writeState } from './urlState'
 
@@ -11,6 +11,14 @@ const wvu = accounting.find(({ id }) => id === '238032')!
 const lutheran = accounting.find(({ id }) => id === '240338')!
 
 describe('cost versus earnings', () => {
+  it('starts with one-year earnings for the 14 majors lacking four-year figures and respects explicit links', () => {
+    expect(majors.filter((major) => earningsYear(major) === 'year1')).toHaveLength(14)
+    const data = majors.find((m) => m.id === 'data-science-and-analytics')!
+    const list = measured(programsOf(payOf(data.id), schools, costs), null)
+    expect(pairsOf(list, 'net', earningsYear(data))).toHaveLength(8)
+    expect(earningsYear(data, readState(writeState({ ...START, costYear: 'year4' })).costYear)).toBe('year4')
+  })
+
   it('uses the selected year independently and keeps only complete pairs in price order', () => {
     const four = pairsOf(accounting, 'net', 'year4')
     const one = pairsOf(accounting, 'net', 'year1')
@@ -65,11 +73,28 @@ describe('cost versus earnings', () => {
 
   it('uses the nearest dot, handles overlapping schools and ignores empty space', () => {
     const points = [wvu, lutheran].map((school) => ({ school, cost: 20000, pay: 60000, x: 20, y: 30 }))
-    expect(closest(points, 23, 27)).toBe(wvu.id)
-    expect(closest(points, 21, 30, wvu.id)).toBe(lutheran.id)
-    expect(closest(points, 20, 30, lutheran.id)).toBe(lutheran.id)
-    expect(closest(points, 50, 35)).toBeNull()
-    expect(closest([points[0], { ...points[1], x: 23 }], 23, 31)).toBe(lutheran.id)
+    expect(nearbyPoints(points, 23, 27)).toEqual(points)
+    expect(nearbyPoints(points, 50, 35)).toEqual([])
+    expect(nearbyPoints([points[0], { ...points[1], x: 23 }], 23, 31).map((p) => p.school.id)).toEqual([lutheran.id, wvu.id])
+    expect(nearbyPoints(points, 34, 30, 16)).toHaveLength(2)
+  })
+
+  it('keeps zoomed axes, ticks and the zoom target within the original limits', () => {
+    for (const values of [[0], [14700, 15000], [1000, 240000]]) {
+      const full = plotScale(values, 4)
+      expect(zoomScale(full, 1, 10000, 4)).toBe(full)
+      for (const factor of [2, 4, 8, MAX_ZOOM]) {
+        for (const center of [...values, -1e6, 1e6]) {
+          const { low, high, ticks } = zoomScale(full, factor, center, 4)
+          expect(low).toBeGreaterThanOrEqual(full.low)
+          expect(high).toBeLessThanOrEqual(full.high)
+          expect(high - low).toBeCloseTo((full.high - full.low) / factor)
+          expect(ticks.length).toBeGreaterThanOrEqual(2)
+          expect(ticks.every((value) => value >= low && value <= high)).toBe(true)
+          if (values.includes(center)) expect(center / 1000 >= low && center / 1000 <= high).toBe(true)
+        }
+      }
+    }
   })
 
   it('shares chart choices without changing the list or the distribution measure', () => {

@@ -16,11 +16,11 @@ A Python pipeline run offline turns eight public sources into small JSON files i
 
 | File | What is in it |
 |---|---|
-| `majors.json` | 348 majors: name, federal family, other words to search for, US median pay, the range across schools, typical pay by admission rate |
+| `majors.json` | 348 majors with names, federal families, search terms, US median pay, ranges, typical pay by admission rate, one-year and four-year reporting counts and lists of unavailable figures |
 | `majors/<id>.json` | One row for each school that teaches the major, with its pay and the debt of the major's graduates there |
-| `schools.json` | 2,142 schools: place, admission rate, how many campuses share its figures, how many majors it teaches, how many of those show four-year pay and have a US median (`compared`), and how many of those are above it (`above`) |
+| `schools.json` | 2,142 schools with place, admission rate, public or private control, six-year graduation rate, search alias, campus count, major count, majors with four-year pay and a US median (`compared`), and how many exceed it (`above`) |
 | `schools/<id>.json` | One row for each major a school teaches, with how many graduates its pay is for, the campuses that share the school's figures, what a year costs there, and its shares of students with a Pell grant and with a federal loan, for its page |
-| `costs.json` | Tuition in and out of state, the net price and the debt of all graduates of each school. Loaded on demand for the list, filters, map and cost chart |
+| `costs.json` | Tuition in and out of state, net price overall and for five income ranges, and debt for all majors at each school. Loaded on demand for the list, filters, map and cost chart |
 | `states.json` | The price level of each state |
 | `areas.json` | The price level of each metro area, and the states it reaches into. Loaded with the first state |
 | `us.json` | Pay of young graduates in all states together, by major and by group of majors. Loaded with the first state |
@@ -65,7 +65,11 @@ checksum and columns. The Data page reads `latest.json`, so it cannot fall behin
   the pay is for. 2,136 of the 2,142 schools have both shares. The page does not say whether
   leaving the others out raises or lowers pay: that is not measured here.
 - The figures for 1 and 4 years out are different classes, so the gap is not a raise.
-- A school with too few graduates has no figure. 22,820 of 53,264 rows have pay 4 years out.
+- For each missing earnings figure, the pipeline checks the source for that year.
+  `PS` means withheld for privacy. The `unavailable.year1` and `unavailable.year4`
+  lists contain IDs of programs whose missing median has another source code.
+  A school absent from the major's file has no program record.
+  22,820 of 53,264 rows have pay 4 years out.
   Another 2,785 rows report first-year pay only. In total 25,605 rows have at least
   one figure and 18,637 have both. The graduate count belongs to the four-year group.
 - Campuses under one federal ID share one figure for each major. 323 of the 2,142 schools
@@ -76,6 +80,10 @@ checksum and columns. The Data page reads `latest.json`, so it cannot fall behin
   grants, with housing, food and books. At a public school it counts in-state students only.
   2,016 schools have one, and 2,017 have it for at least one band of family income. A band
   the source holds back says "Not shown" on a school page and "Not reported" in comparisons.
+  An income-specific search leaves this price empty. The overall average remains separate.
+- School type uses `CONTROL`. Private includes both nonprofit and for-profit schools.
+  `C150_4` gives the share of first-time, full-time students finishing within six years.
+  A school's `.edu` domain from `INSTURL` supplies a search alias when available.
 - Debt is for the whole degree, where tuition, net price and pay are for one year. It is the
   median of what graduates who took federal student loans borrowed at that school, as the
   College Scorecard's documentation defines it: the loans added up to the day they left, with

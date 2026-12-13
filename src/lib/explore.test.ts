@@ -4,7 +4,7 @@ import { costs, payOf, schools } from '../data/files'
 import { dotKind } from '../map/dots'
 import outlines from '../map/insets.json'
 import { favoriteIds } from '../ui/Favorites'
-import { mapStep, metricText, withinBudget } from './explore'
+import { costsForIncome, mapStep, metricText, withinBudget } from './explore'
 import { measured, programsOf } from './programs'
 import { START, readState, writeState } from './urlState'
 
@@ -12,6 +12,15 @@ const accounting = measured(programsOf(payOf('accounting'), schools, costs), nul
 const example = accounting[0]
 
 describe('cost limits', () => {
+  it('keeps known zero net prices and never substitutes the average for a missing band', () => {
+    const row = { ...costs.get('240444')!, bands: [0, null, 15000, 20000, 25000] }
+    const source = new Map([[row.id, row]])
+    expect(costsForIncome(source, 0)?.get(row.id)?.net).toBe(0)
+    expect(costsForIncome(source, 1)?.get(row.id)?.net).toBeNull()
+    expect(costsForIncome(source, null)).toBe(source)
+    expect(row.net).toBe(16600)
+  })
+
   it('checks every active limit against the original dollar value', () => {
     const program = { ...example, net: 15001, debt_all: 23000, tuition_in: 9500, tuition_out: 34000 }
     expect(withinBudget(program, { net: 15001, debt_all: 23000, tuition_in: 9500 })).toBe(true)

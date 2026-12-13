@@ -303,7 +303,7 @@ export interface CostCard {
 }
 
 /** A school's cost as the card says it. Null when it has no tuition, no net price and no debt figure. */
-export function costCard(cost: Cost | null): CostCard | null {
+export function costCard(cost: Cost | null, incomeSelected = false): CostCard | null {
   if (!cost) return null
   const { tuition_in: inState, tuition_out: outOfState, net, full, debt, finish } = cost
   const tuition = inState ?? outOfState
@@ -312,7 +312,7 @@ export function costCard(cost: Cost | null): CostCard | null {
   // Both show when they differ. The card never guesses which one a reader pays.
   if (inState !== undefined && outOfState !== undefined && inState !== outOfState) figures.push({ name: 'Tuition, in state', value: dollars(inState) }, { name: 'Tuition, out of state', value: dollars(outOfState) })
   else if (tuition !== undefined) figures.push({ name: 'Tuition', value: dollars(tuition) })
-  if (net !== undefined) figures.push({ name: 'Net price, after grants', value: dollars(net) })
+  if (net !== undefined) figures.push({ name: incomeSelected ? 'Net price, all incomes' : 'Net price, after grants', value: dollars(net) })
   if (debt !== undefined) figures.push({ name: 'Borrowed, whole degree', value: dollars(debt) })
   const counted = cost.public ? 'in-state students' : 'students'
   const longest = Math.max(1, ...(cost.bands ?? []).map((price) => price ?? 0))
@@ -382,6 +382,7 @@ export const stateFigures = (state: string): string[] => [
 export const FIGURES: readonly string[] = [
   'Pay is for one year, in 2024 dollars. A median: half earn more, half earn less.',
   '1 and 4 years out are different classes, so the gap is not a raise.',
+  '“Withheld” means College Scorecard suppressed earnings for privacy. “No data” means the source has no figure for that year.',
 ]
 
 /** What it says in place of that over the list of all majors. */

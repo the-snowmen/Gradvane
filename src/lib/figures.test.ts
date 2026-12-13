@@ -6,12 +6,26 @@ import { aidOf, areas, campusesOf, costOf, majorOf, majors, payOf, schools, stat
 import type { Place } from '../data/types'
 import { MOST_MILES, boundsOf, circle, labelSpot, milesBetween, mostShift, spread } from './geo'
 import { RANGES, chartScale, dollars, listScale, money, stepOf } from './pay'
-import { longerDistance, measured, programsOf, rated, reportedPay, shortName, withPay, within, type Near } from './programs'
+import { longerDistance, measured, missingNote, missingPay, programsOf, rated, reportedPay, shortName, withPay, within, type Near } from './programs'
 import { areaOf, findTowns, placeAt } from './placeSearch'
 
 import { DEBT_NOTE, FIGURES, LAST_NOTES, NO_AID, SCHOOL_FIGURES, aboutCount, aidLine, acrossLine, against, awayLine, campusLine, campusesLine, costCard, countStats, countedLine, coversLine, figureNotes, milesText, offerLine, noWorkLine, pageNotes, rateNote, rateSummary, schoolLine, schoolNote, pricesLine, stateCard, stateFigures, usFigure } from './wording'
 
 const at = (id: string, place: Place): Near[] => measured(programsOf(payOf(id), schools), place)
+
+describe('source reasons for missing pay', () => {
+  it('uses each year separately and avoids inferring privacy from a missing program', () => {
+    const accounting = majorOf('accounting')
+    expect(missingPay(accounting, '131496', 'year1')).toBe('Withheld for privacy')
+    expect(missingNote(accounting, { id: '130493', year1: null, year4: null })).toBe('Earnings unavailable for both years.')
+    expect(missingNote(accounting, { id: '240338', year1: 67040, year4: null })).toBe('Four-year earnings withheld for privacy.')
+    expect(missingNote(accounting, { id: '240444', year1: 69000, year4: 101000 })).toBe('')
+    expect(missingPay(null, '240444', 'year1')).toBe('Not reported')
+    const different = { ...accounting, unavailable: { year1: ['130493'], year4: [] } }
+    expect(missingNote(different, { id: '130493', year1: null, year4: null })).toBe('One-year earnings unavailable. Four-year earnings withheld for privacy.')
+  })
+})
+
 const LA_CROSSE: Place = { label: 'La Crosse, WI', lat: 43.825, lon: -91.225 }
 const RHINELANDER: Place = { label: 'Rhinelander, WI', lat: 45.64, lon: -89.41 }
 
@@ -435,7 +449,7 @@ describe('sentences', () => {
 
   it('say that graduates without federal aid are not counted, in the list and on a school’s page', () => {
     expect(figureNotes({ all: false, state: null, last: 'in_state' })[1]).toBe(NO_AID)
-    expect(pageNotes(30, 20).slice(0, 3)).toEqual([...FIGURES, NO_AID])
+    expect(pageNotes(30, 20).slice(0, FIGURES.length + 1)).toEqual([...FIGURES, NO_AID])
   })
 
   it('show short distances', () => expect([0.2, 0.6, 69.7].map(milesText)).toEqual(['<1', '1', '70']))

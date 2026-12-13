@@ -59,9 +59,10 @@ export function EmptyResults({ schools, filters, focusName, onApply }: Props & {
   return (
     <div className="card empty-results">
       <h3 role="status">{choices.length ? 'No schools match these filters.' : 'No schools have data for this major.'}</h3>
-      {choices.map(({ actions, count, changes }) => (
+      {choices.map(({ actions, count, changes, school }) => (
         <button className="btn" type="button" key={actions.join()} onClick={() => onApply(changes)}>
-          <span>{actions.join(' · ')} to see <b>{count.toLocaleString('en-US')} {count === 1 ? 'school' : 'schools'}</b></span>
+          <span>{actions.join(' · ')} {school ? <>to include <b>{school}</b>{count > 1 && ` and ${count - 1} more`}</> :
+            <>to see <b>{count.toLocaleString('en-US')} {count === 1 ? 'school' : 'schools'}</b></>}</span>
           <Icon name="right" size={14} />
         </button>
       ))}

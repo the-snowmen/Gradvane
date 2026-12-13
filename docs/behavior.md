@@ -61,9 +61,14 @@ What each part of the page does, and why. The README has the short version.
   Press a range in the key to filter the list, map and CSV. Press it again to clear it.
   The summary keeps the counts for the search area and a separate line counts matches
   in the range. The admission view keeps its national comparison.
-- A filter bar stays above the results, including when the list is empty. It counts
-  matching schools against all schools for the selected major within the radius and
-  chosen state. It shows reporting coverage separately. Each limit has
+- On desktop, **Filters** opens the editor from the same row as school search and
+  the checkbox for hiding schools without figures. That row stays above the results,
+  including when the list is empty. Active choices sit directly below it. With three
+  or more choices, the button shows their count. Scroll within the choices to see
+  any beyond the first two lines. When filters narrow the list, the count compares
+  matches with all schools for the selected major
+  within the radius and chosen state. Income alone changes prices and leaves the
+  school count unchanged. A chosen state shows reporting coverage separately. Each limit has
   its own remove button. The nationwide default of hiding schools without figures
   appears as an active filter. "Clear all" includes those schools and keeps the
   major, location, radius, sort order, comparison and map metric.
@@ -73,6 +78,11 @@ What each part of the page does, and why. The README has the short version.
   federal debt and admission rate use a blue scale, with a small gray dot for unknown
   values. The displayed figure determines the color. The map selection leaves the
   list columns, sort order, pay range and "Hide schools without pay" setting alone.
+- The filter dialog groups **Income & costs** and **School type & rates** side by
+  side. On phones, tap either heading to expand its controls. Each heading counts
+  the active settings in that group, including a selected income range. Clearing
+  cost limits keeps the income range and school filters. Clearing school type and
+  rates keeps the income range and cost limits.
 - Cost limits apply together and include the upper bound. They use the original dollar
   amounts displayed to the dollar. A school must report every figure with an active limit.
   The area counts stay visible, with a separate count for the filtered list. A failed

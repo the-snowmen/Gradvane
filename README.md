@@ -24,7 +24,9 @@ tuition, debt and admission rate. On a phone, use **Filter** or lower the list t
 see the key. The national map has separate maps for Alaska, Hawaii and Puerto Rico
 when those regions have matching schools. Choose one to zoom in and see its schools.
 
-The filter bar shows how many schools match. Press a filter to remove it, or
+On desktop, **Filters**, school search and the checkbox for schools without pay
+share a row above the results. Your choices appear directly below. When they
+narrow the list, you can see how many schools match. Press a choice to remove it, or
 **Clear all** to see every school for your major and search area, including schools
 without reported earnings. Search for a state to see both the matching count and
 the total. Choose a filtered school to see why it's missing. You can review the
@@ -32,10 +34,12 @@ changes needed to include it or open its page with your filters intact. When a s
 has no matches, suggested changes show how many schools each would bring back.
 
 Search by full name, city or a familiar abbreviation such as UCLA, MIT or NYU.
-Use **Edit filters** to set a maximum annual net price, tuition or federal debt.
-Choose public or private schools, an admission rate range and a minimum six-year
-graduation rate. A school must report each figure you limit. If no schools match,
-Gradvane can suggest the smallest price increase that would bring one into reach.
+Open **Filters** (**Filter** on phones). Under **Income & costs**, choose a family income range or
+set a maximum annual net price, tuition or federal debt. Under **School type & rates**,
+choose public or private schools, an admission rate range and a minimum six-year
+graduation rate. On phones, tap either heading to expand it. A school must report
+each figure you limit. If no schools match, Gradvane can suggest the smallest price
+increase that would bring one into reach.
 
 **Family income** changes the net price used in results, sorting, limits, the map,
 the cost chart and school comparisons. When the last column shows another figure,

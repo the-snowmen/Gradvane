@@ -1872,7 +1872,6 @@ button.row:focus-visible {
   .filters__metric select {
     width: 100%;
     min-width: 0;
-    min-height: var(--tap);
     padding: 0 8px;
     border: 1px solid var(--gv-line-strong);
     border-radius: var(--radius);
@@ -2804,8 +2803,7 @@ button.row:focus-visible {
 .explore-dialog::backdrop {
   background: var(--scrim);
 }
-.explore-dialog > div,
-.budget {
+.explore-dialog > div {
   display: grid;
   gap: 12px;
   padding: 18px;
@@ -2973,14 +2971,8 @@ button.row:focus-visible {
   color: var(--gv-ink-2);
   font-size: var(--text-sm);
 }
-.budget {
-  padding: 0;
-  min-width: 0;
-  gap: 10px;
-  align-content: start;
-}
 .school-filters {
-  width: min(820px, 94vw);
+  width: min(876px, 94vw);
 }
 .school-filters > div {
   max-height: 87dvh;
@@ -2989,27 +2981,67 @@ button.row:focus-visible {
 .school-filters__body {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
+  gap: var(--space-3);
   overflow: auto;
-  padding: 5px;
 }
-.school-filters__body .budget + .budget {
-  border-left: 1px solid var(--gv-line);
-  padding-left: 20px;
+/* Both the desktop sections and phone disclosures use the same two tints. */
+.filters__cost {
+  color: color-mix(in oklab, var(--ok) 75%, var(--ramp-3));
 }
-.budget h3 {
-  margin-top: 4px;
+.filters__school {
+  color: var(--ramp-3);
+}
+.filter-group {
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--gv-line);
+  border-color: color-mix(in srgb, currentColor 23%, var(--gv-surface));
+  border-radius: var(--radius);
+  background: color-mix(in srgb, currentColor 10%, var(--gv-surface));
+}
+.filter-group > :is(h3, summary) {
+  margin: 0;
+  font: 600 var(--text-md) / 1.4 var(--gv-sans);
+  color: var(--gv-ink);
+}
+.filters__cost > :is(h3, summary) {
+  color: color-mix(in srgb, color-mix(in srgb, var(--ok) 62%, var(--info)) 80%, var(--gv-ink));
+}
+.filters__school > :is(h3, summary) {
+  color: color-mix(in srgb, var(--ramp-2) 80%, var(--gv-ink));
+}
+.school-filters__body .filter-group,
+.budget {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.budget {
+  flex: 1;
+  gap: var(--space-2);
+  color: var(--gv-ink);
+}
+.budget :is(h3, h4) {
+  margin: 6px 0 0;
   font: 600 var(--text-sm) / 1.4 var(--gv-sans);
 }
 .budget p {
   font-size: var(--text-xs);
   line-height: 1.4;
 }
+.school-filters .budget p:first-of-type {
+  padding-top: var(--space-1);
+}
+.budget label:first-of-type {
+  font-weight: 500;
+}
 .budget .income-select {
   gap: 6px;
 }
 .budget select {
   min-width: 110px;
+  /* WebKit's native dropdown can ignore min-height. */
+  height: max(var(--space-6), 2em);
 }
 .cost-plot__choices {
   display: flex;
@@ -3037,25 +3069,33 @@ button.row:focus-visible {
   }
 }
 .budget label {
+  min-width: 0;
   font-size: var(--text-sm);
 }
 .budget input {
   padding: 6px 8px;
-  width: 110px;
+  width: 106px;
   font-size: 16px;
   text-align: right;
   border: 1px solid var(--gv-line-strong);
   background: var(--gv-surface);
   border-radius: var(--radius);
 }
+.budget input::placeholder {
+  color: var(--gv-ink-3);
+}
 .budget button {
-  justify-self: start;
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 0 var(--space-1);
 }
-.budget .budget__percent {
-  width: 88px;
+.budget button:enabled {
+  color: var(--gv-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-.filters .income-select select {
-  flex: 1 1 auto;
+.budget button:disabled {
+  color: var(--gv-ink-2);
 }
 .temporary {
   position: absolute;
@@ -3067,8 +3107,20 @@ button.row:focus-visible {
   font-size: var(--text-sm);
 }
 @media (min-width: 961px) {
+  /* Keep the gap above the results when there are no active choices. */
+  .result-actions .tools:only-child {
+    padding-top: 2px;
+  }
+  .result-actions .tools > .btn {
+    height: 36px;
+    padding-inline: 11px;
+  }
+  /* The search menu opens below the fields, view tabs and toolbar. */
+  .result-actions .drop {
+    max-height: min(460px, calc(100dvh - 232px));
+  }
   .tools .finder {
-    flex: 1 1 195px;
+    flex: 1 1 200px;
   }
 }
 @media (max-width: 960px) {
@@ -3084,24 +3136,32 @@ button.row:focus-visible {
   .regions button {
     white-space: nowrap;
   }
-  .filters__cost,
-  .filters__school {
-    border-block: 1px solid var(--gv-line);
-    padding: 10px 0;
+  .filters .filter-group {
+    padding: 0;
+    scroll-margin-top: var(--space-2);
   }
-  .filters__school {
-    border-top: 0;
+  .filter-group + .filter-group {
+    margin-top: var(--space-1);
   }
-  .filters__cost summary,
-  .filters__school summary {
-    font-weight: 600;
+  .filter-group > summary {
+    padding: var(--space-4);
+    border-radius: var(--radius);
+    outline-offset: -3px;
     cursor: pointer;
   }
-  .filters__cost .budget,
-  .filters__school .budget {
-    margin-top: 10px;
+  .filters .budget {
+    padding: 0 var(--space-4) var(--space-4);
   }
-  .budget input, .favorite, .saved-school .btn, .favorites footer .btn {
+  .filters .filters__cost input {
+    width: 110px;
+  }
+  .filters .filters__school input {
+    width: 88px;
+  }
+  .filters select {
+    height: max(var(--tap), 2em);
+  }
+  .filters .budget :is(input, button), .favorite, .saved-school .btn, .favorites footer .btn {
     min-height: var(--tap);
   }
 }
@@ -3162,10 +3222,6 @@ button.row:focus-visible {
   flex-wrap: wrap;
   gap: 5px;
 }
-.active-filters__chips:has(:nth-child(3)) {
-  order: 1;
-  width: 100%;
-}
 .active-filters__chips button {
   background: var(--gv-select);
   box-shadow: inset 0 0 0 1px var(--gv-line-strong);
@@ -3189,15 +3245,26 @@ button.row:focus-visible {
   width: 100%;
 }
 @media (min-width: 961px) {
+  .active-filters {
+    column-gap: 10px;
+    font-size: var(--text-xs);
+  }
   .active-filters .active-filters__clear {
     padding-inline: 0;
   }
-  .active-filters__chips button {
-    padding-inline: 6px;
-  }
-  .active-filters__chips:not(:has(:nth-child(3))) {
+  /* Keep the count and reset in reach even with several lines of filters. */
+  .active-filters__chips:not([hidden]) {
     flex: 1 1 0;
     min-width: 0;
+    gap: 7px;
+    max-height: 67px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .active-filters__chips button {
+    min-height: 30px;
+    padding-inline: 6px;
+    outline-offset: -2px;
   }
 }
 @media (max-width: 960px) {

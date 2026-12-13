@@ -127,6 +127,7 @@ export function App() {
   const [chipOpen, setChipOpen] = useState(false)
   const [searching, setSearching] = useState(false)
   const [filtering, setFiltering] = useState(false)
+  const filtersRef = useRef<HTMLButtonElement>(null)
   const hide = hides(state)
   const favorites = useFavorites()
   const [showSaved, setShowSaved] = useState(false)
@@ -527,6 +528,8 @@ export function App() {
   // Start at the newly expanded results, even when clearing a filter far down the list.
   const resetResults = () => {
     const panel = panelRef.current
+    // The chip or reset button that had focus can disappear.
+    filtersRef.current?.focus({ preventScroll: true })
     panel?.querySelector('.rows')?.scrollTo(0, 0)
     panel?.querySelector('.panel__scroll')?.scrollTo(0, 0)
     if (sheetLayout) panel?.querySelector('.panel__body')?.scrollTo(0, 0)
@@ -534,6 +537,7 @@ export function App() {
   const filterBar = filtered && (
     <ActiveFilters
       filters={filters}
+      sheet={sheetLayout}
       total={near.length}
       scope={focusName}
       reporting={near.filter((row) => hasFigure(row, allMajors)).length}
@@ -550,8 +554,30 @@ export function App() {
     />
   )
 
-  const resultActions = (filterBar || (!peek && shortlist)) && (
+  const searchTools = !sheetLayout && !rate && (
+    <div className="tools">
+      <button
+        type="button"
+        ref={filtersRef}
+        className={filtered ? 'btn btn--primary' : 'btn'}
+        aria-haspopup="dialog"
+        aria-description={filtered ? `${filters.length} active ${filters.length === 1 ? 'filter' : 'filters'}` : undefined}
+        onClick={() => setFiltering(true)}
+      >
+        <Icon name="filter" size={14} />Filters
+        {/* A longer set of choices can extend past the two visible lines. */}
+        {filters.length > 2 && <span aria-hidden="true">({filters.length})</span>}
+      </button>
+      {finder}
+      <label>
+        <input type="checkbox" checked={hide} onChange={(event) => change({ hide: event.target.checked })} />
+        {hideName}
+      </label>
+    </div>
+  )
+  const resultActions = (searchTools || filterBar || (!peek && shortlist)) && (
     <div className="result-actions">
+      {searchTools}
       {filterBar}
       {!peek && shortlist}
     </div>
@@ -658,18 +684,6 @@ export function App() {
           onSelect={select}
           onPoint={setPointed}
         />
-      )}
-      {!sheetLayout && (
-        <div className="tools">
-          {finder}
-          <button type="button" className="btn btn--small" onClick={() => setFiltering(true)}>
-            <Icon name="filter" />Edit filters
-          </button>
-          <label>
-            <input type="checkbox" checked={hide} onChange={(event) => change({ hide: event.target.checked })} />
-            {hideName}
-          </label>
-        </div>
       )}
       {waitingForCosts && (costFailed ? (
         <div className="card offer" role="alert">

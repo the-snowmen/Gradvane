@@ -14,6 +14,7 @@ const THEMES = [
 ] as const satisfies readonly (readonly [ThemeChoice, string, 'monitor' | 'sun' | 'moon'])[]
 
 const PAGES: readonly Info[] = ['about', 'data', 'credits']
+const REPOSITORY = 'https://github.com/the-snowmen/Gradvane'
 
 interface Tools {
   saved: number
@@ -39,6 +40,7 @@ export function PageMenu({ saved, onFavorites, theme, onTheme, onInfo, onDownloa
         choices={[
           ...actions,
           { key: 'favorites', label: `Favorites (${saved})`, icon: 'heart', onPick: onFavorites },
+          { key: 'github', label: 'View on GitHub', icon: 'github', href: REPOSITORY },
           ...THEMES.map(([key, label, icon], i) => ({ key, label, icon, section: i === 0 ? 'Theme' : undefined, checked: key === theme, onPick: () => onTheme(key) })),
           ...PAGES.map((page, i) => ({ key: page, label: INFO[page], section: i === 0 ? '' : undefined, onPick: () => onInfo(page) })),
         ]}
@@ -65,6 +67,9 @@ function PageTools({ saved, onFavorites, theme, onTheme, onInfo }: Tools) {
       >
         <Icon name="theme" />
       </Menu>
+      <a className="btn btn--icon btn--quiet" href={REPOSITORY} target="_blank" rel="noreferrer" aria-label="View source on GitHub" title="View source on GitHub">
+        <Icon name="github" />
+      </a>
       <Menu buttonClass="btn btn--icon btn--quiet" name="About, data and credits" menuName="About, data and credits" choices={PAGES.map((page) => ({ key: page, label: INFO[page], onPick: () => onInfo(page) }))}>
         <Icon name="more" />
       </Menu>

@@ -129,6 +129,8 @@ What each part of the page does, and why. The README has the short version.
   returns to the search area.
 - The theme button in the panel's heading offers Match this device, Light and Dark. Light or
   dark wins over the device's setting.
+- The GitHub icon beside the theme button opens Gradvane's source code in a new tab.
+  On a phone, choose "View on GitHub" below Favorites in the menu above the map.
 - Local and session storage hold three preferences. They record whether a spot was picked
   (`gradvane.map-tip`), that the tip was closed in this tab (the same key, kept for the tab
   only), and a theme of light or dark (`gradvane.theme`). Match this device forgets the theme.

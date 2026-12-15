@@ -1164,6 +1164,15 @@ async function trouble(browser) {
   await other.close()
 }
 
+/** Follow the link without sending a request to GitHub during the test. */
+async function checkRepository(page, activate) {
+  const before = page.url()
+  await page.context().route('https://github.com/**', (route) => route.fulfill({ body: 'GitHub' }), { times: 1 })
+  const [tab] = await Promise.all([page.waitForEvent('popup'), activate()])
+  check(tab.url() === 'https://github.com/the-snowmen/Gradvane' && page.url() === before, 'GitHub opens the repository in a new tab and keeps the search')
+  await tab.close()
+}
+
 /** The campuses a school's figures cover, the family of a major, and the pages about the app. */
 async function notes(browser, colorScheme) {
   console.log(`notes and credits, ${colorScheme}`)
@@ -1238,6 +1247,9 @@ async function notes(browser, colorScheme) {
   // ---- from the list and back, and a link straight to a page
   await page.goto(`${ORIGIN}/?list${LA_CROSSE}`)
   await page.locator('button.row').first().waitFor()
+  const github = page.locator('.name__tools').getByRole('link', { name: 'View source on GitHub' })
+  check(await github.getAttribute('title') === 'View source on GitHub', 'the GitHub icon has a tooltip')
+  await checkRepository(page, () => github.click())
   await page.getByRole('button', { name: 'About, data and credits' }).click()
   const pages = await page.getByRole('menuitem').allInnerTexts()
   await page.keyboard.press('Escape')
@@ -1311,6 +1323,15 @@ async function notes(browser, colorScheme) {
   }
   await phone.goto(`${ORIGIN}/?campuses#major=accounting&view=school&school=240392`)
   await phone.locator('.campuses').waitFor()
+  await settled(phone)
+  const menuButton = phone.getByRole('button', { name: 'Share, theme and information' })
+  await menuButton.tap()
+  const source = phone.getByRole('menuitem', { name: 'View on GitHub' })
+  await phone.keyboard.press('ArrowUp')
+  check(await source.evaluate((link) => document.activeElement === link), 'the phone menu arrow keys reach the GitHub link')
+  await shot(phone, `phone-github-${colorScheme}`)
+  await checkRepository(phone, () => source.tap())
+  check(await menuButton.getAttribute('aria-expanded') === 'false', 'following the link closes the phone menu')
   await phone.getByRole('button', { name: 'Raise the list' }).tap()
   await phone.waitForTimeout(500)
   check(!(await overflows(phone)) && !(await phone.locator('.rows--page .row--head').innerText()).includes('Graduates'), 'phone, a school with campuses: nothing sticks out, and the narrow list has no count column')

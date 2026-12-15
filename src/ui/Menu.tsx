@@ -7,15 +7,42 @@ import { createPortal } from 'react-dom'
 
 import { Icon, type IconName } from './Icon'
 
-export interface MenuChoice {
+export type MenuChoice = {
   key: string
   label: string
   icon?: IconName
-  /** Set for one of several where one is in use: it is marked, and the menu opens on it. */
-  checked?: boolean
   /** Starts a part of the list: a line over it, and this heading when it has words. */
   section?: string
-  onPick: () => void
+} & ({ onPick: () => void; checked?: boolean } | { href: string })
+
+function MenuItem({ choice, close }: { choice: MenuChoice; close: () => void }) {
+  const label = (
+    <>
+      {choice.icon && <Icon name={choice.icon} />}
+      <span>{choice.label}</span>
+    </>
+  )
+  if ('href' in choice) {
+    return (
+      <a role="menuitem" href={choice.href} target="_blank" rel="noreferrer" onClick={close}>
+        {label}
+      </a>
+    )
+  }
+  return (
+    <button
+      type="button"
+      role={choice.checked === undefined ? 'menuitem' : 'menuitemradio'}
+      aria-checked={choice.checked}
+      onClick={() => {
+        choice.onPick()
+        close()
+      }}
+    >
+      {label}
+      {choice.checked && <Icon name="check" size={14} />}
+    </button>
+  )
 }
 
 /** The gap between the button and the list, and the least room left at the window's edge. */
@@ -74,7 +101,7 @@ export function Menu({ name, menuName, heading, choices, buttonClass, children, 
   useEffect(() => {
     if (!open) return
     const menu = menuRef.current
-    ;(menu?.querySelector<HTMLElement>('[aria-checked="true"]') ?? menu?.querySelector<HTMLElement>('button'))?.focus()
+    ;(menu?.querySelector<HTMLElement>('[aria-checked="true"]') ?? menu?.querySelector<HTMLElement>('button, a'))?.focus()
   }, [open])
 
   const close = () => {
@@ -84,7 +111,12 @@ export function Menu({ name, menuName, heading, choices, buttonClass, children, 
   const onKeyDown = (event: KeyboardEvent) => {
     if (!open) return
     if (event.key === 'Escape' || event.key === 'Tab') return close()
-    const offered = [...(menuRef.current?.querySelectorAll<HTMLElement>('button') ?? [])]
+    if (event.key === ' ' && event.target instanceof HTMLAnchorElement) {
+      event.preventDefault()
+      event.target.click()
+      return
+    }
+    const offered = [...(menuRef.current?.querySelectorAll<HTMLElement>('button, a') ?? [])]
     const at = offered.indexOf(document.activeElement as HTMLElement)
     const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: -1 }[event.key]
     if (to === undefined) return
@@ -112,20 +144,7 @@ export function Menu({ name, menuName, heading, choices, buttonClass, children, 
                   {choice.section}
                 </p>
               ),
-              <button
-                key={choice.key}
-                type="button"
-                role={choice.checked === undefined ? 'menuitem' : 'menuitemradio'}
-                aria-checked={choice.checked}
-                onClick={() => {
-                  choice.onPick()
-                  close()
-                }}
-              >
-                {choice.icon && <Icon name={choice.icon} />}
-                <span>{choice.label}</span>
-                {choice.checked && <Icon name="check" size={14} />}
-              </button>,
+              <MenuItem key={choice.key} choice={choice} close={close} />,
             ])}
           </div>,
           document.body,

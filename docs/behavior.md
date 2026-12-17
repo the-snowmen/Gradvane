@@ -1,6 +1,8 @@
 # How the app behaves
 
-What each part of the page does, and why. The README has the short version.
+Start with the [Madison example](../README.md#try-it-near-madison-wisconsin) or jump to
+[filters](#filters-and-costs), [charts](#charts), [comparisons](#favorites-and-comparisons)
+or [downloads](#downloads-and-credits).
 
 | Where | What |
 |---|---|
@@ -8,6 +10,11 @@ What each part of the page does, and why. The README has the short version.
 | `src/lib/` | Search, distances, the order of the list, color ranges, scales, sentences and the address, with their tests |
 | `src/map/` | The base map, the circle and schools drawn over it, and the menu to move the place to a spot |
 | `src/ui/` | The search fields, the list with its chart, the line of pay in the state, the admission chart, a school's page, the panel's heading and last line |
+
+## Explore schools
+
+Choose a major and enter a town or ZIP code. To find a school in the results,
+try its full name, city or an abbreviation such as UCLA, MIT or NYU.
 
 - A search matches the starts of words in a major's everyday name, other common words and
   the federal names. When nothing matches, a typing mistake is allowed.
@@ -17,6 +24,14 @@ What each part of the page does, and why. The README has the short version.
   services"), in `pipeline/majors.py`. Typing a family's name finds its majors, after the majors that have the words in a name of
   their own. A major that joins codes of two families takes the family of the code it is
   named for.
+- "All majors" is the first choice in the Bachelor's major field, shown when the field is cleared or
+  "all" is typed. It lists every school near the place, or in the whole US, whatever it
+  teaches. In place of pay each school shows how many of its majors have a higher median 4
+  years out than the US median for the same major ("52 of 70"), the same count its own
+  page opens with, and a bar as long as its count of majors with earnings. The dots on the
+  map start out plain. Both charts and the card of pay in the state are hidden. The last
+  column shows a figure of the whole school: the net price, the debt of all graduates, or
+  a tuition. The address keeps it as `major=all`.
 - The page opens on every school in the US, with schools that show no pay hidden. A place
   narrows it to 100 miles around it, and the distance slider goes from 25 to 300 miles. The
   slider's last stop, or clearing the place, goes back to the whole US. Pay in one state says
@@ -45,6 +60,12 @@ What each part of the page does, and why. The README has the short version.
   nearest useful slider stop and preserves the current setting for missing earnings.
   When only one budget limit blocks a school with a known price, the first button
   offers the smallest increase that admits a match, with the school and exact amount.
+
+## Reading the map
+
+Select the title of the map key to switch between earnings, net price, tuition,
+debt and admission rate. On a phone, use **Filter** or lower the list to see the key.
+
 - Every pay figure is a median: half earn more and half earn less. A school's page shows,
   for each major, the US median and where 8 of 10 schools are. The source has no range of
   pay inside a school, so a range is always across schools.
@@ -61,6 +82,25 @@ What each part of the page does, and why. The README has the short version.
   Press a range in the key to filter the list, map and CSV. Press it again to clear it.
   The summary keeps the counts for the search area and a separate line counts matches
   in the range. The admission view keeps its national comparison.
+- Net price, tuition, school-wide federal debt and admission rate use a blue scale,
+  with a small gray dot for unknown values. The displayed figure determines the color.
+  Changing the metric leaves the list columns, sort order, pay range and
+  "Hide schools without pay" setting alone.
+- Map credits link to OpenFreeMap, OpenMapTiles and OpenStreetMap. On small screens
+  the credits start open. Panning can fold them. The information button reopens them.
+- Alaska, Hawaii and Puerto Rico appear as clickable insets on the national map
+  when there are matches, on phones when the sheet is lowered. Choosing an inset
+  applies the same state filter as the finder. Each inset uses a local projection
+  and its own scale. To rebuild the bundled paths from the
+  [Census 2024 state boundaries at 1:5 million](https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_state_5m.zip),
+  run `.venv/bin/python scripts/insets.py path/to/cb_2024_us_state_5m.zip`.
+
+## Filters and costs
+
+Open **Filters** (**Filter** on phones). Use **Income & costs** to set a price or
+debt limit and **School type & rates** to choose public or private schools,
+an admission range or a minimum six-year graduation rate.
+
 - On desktop, **Filters** opens the editor from the same row as school search and
   the checkbox for hiding schools without figures. That row stays above the results,
   including when the list is empty. Active choices sit directly below it. With three
@@ -74,10 +114,6 @@ What each part of the page does, and why. The README has the short version.
   major, location, radius, sort order, comparison and map metric.
   On phones, swipe the filters sideways to see more. When the sheet is lowered,
   tap the filter count to raise it and see the filters.
-- The title of the map key changes the map metric. Net price, tuition, school-wide
-  federal debt and admission rate use a blue scale, with a small gray dot for unknown
-  values. The displayed figure determines the color. The map selection leaves the
-  list columns, sort order, pay range and "Hide schools without pay" setting alone.
 - The filter dialog groups **Income & costs** and **School type & rates** side by
   side. On phones, tap either heading to expand its controls. Each heading counts
   the active settings in that group, including a selected income range. Clearing
@@ -96,14 +132,13 @@ What each part of the page does, and why. The README has the short version.
   under the school name if another figure occupies the last column. A missing price
   stays missing. The browser CSV uses `net_price_selected_income` without naming the range.
   Reloading the page or clearing all filters returns to all incomes.
-- Map credits link to OpenFreeMap, OpenMapTiles and OpenStreetMap. On small screens
-  the credits start open. Panning can fold them. The information button reopens them.
-- Alaska, Hawaii and Puerto Rico appear as clickable insets on the national map
-  when there are matches, on phones when the sheet is lowered. Choosing an inset
-  applies the same state filter as the finder. Each inset uses a local projection
-  and its own scale. To rebuild the bundled paths from the
-  [Census 2024 state boundaries at 1:5 million](https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_state_5m.zip),
-  run `.venv/bin/python scripts/insets.py path/to/cb_2024_us_state_5m.zip`.
+
+Net price is an annual average after grants for first-year, full-time students
+with federal aid. For public schools it covers in-state students. See
+[the data notes](data.md#what-to-know-about-the-figures) for limits on comparisons.
+
+## Map and list controls
+
 - Pressing a column's name sorts the list by it, and pressing it again turns the order
   around. Schools missing a value in that column come last in either direction.
   The check box can hide schools without pay from the list and map.
@@ -136,12 +171,9 @@ What each part of the page does, and why. The README has the short version.
 - Local and session storage hold three preferences. They record whether a spot was picked
   (`gradvane.map-tip`), that the tip was closed in this tab (the same key, kept for the tab
   only), and a theme of light or dark (`gradvane.theme`). Match this device forgets the theme.
-- The heart on a selected row or school page saves or removes a school. The Favorites
-  dialog lists schools across searches. Local storage keeps the IDs under
-  `gradvane.favorites` and changes sync between tabs. If storage is unavailable,
-  favorites last until reload and the page shows a warning. Favorites also lets a reader
-  choose two to four schools, including existing comparison schools from other searches.
-  Only pressing Compare puts the chosen IDs into the address.
+
+## Reading the results
+
 - Over the list, three figures: how many schools teach the major, how many show pay, and about
   how many graduates the four-year figures cover. Under them, one line of pay in the state: the state's
   figure for graduates from any school who work there, the figure for the same people in all
@@ -165,6 +197,13 @@ What each part of the page does, and why. The README has the short version.
   no line in the rows: it counts other people, by where they work. The heads of the two pay
   columns carry the same dots, as the key. The row of heads is three lines of a heading tall,
   so it keeps its height when the last column changes.
+
+## Charts
+
+Open **Cost vs earnings** (**Cost vs pay** on phones) to compare earnings one
+or four years after graduation with annual net price, in-state tuition,
+out-of-state tuition or borrowing over the whole degree.
+
 - Cost vs earnings (`view=cost`) plots the schools in the current search with both
   figures. Choose net price, either tuition or degree debt for the major or school
   with `cost`. The default is four years, except when a major reports only first-year
@@ -174,14 +213,16 @@ What each part of the page does, and why. The README has the short version.
   selects, and Escape clears the selection. A tap near several dots opens a chooser
   with the schools and their figures. Large groups have a search box. Zoom with
   plus and minus, pan by dragging or using Shift and the arrow keys, and reset with
-  0. The chart CSV includes all pairs in the current search, sorted by cost.
-- Hearts show favorites and diamonds show schools in the comparison. A school can
-  have both marks. The marks follow map movement, zoom and filters.
+  0 or **Reset**. **Download CSV** includes all pairs in the current search,
+  sorted by cost, even those outside the zoomed view.
 - The admission view opens on three figures: typical pay where under 30% get in, where 75%
   or more get in, and how many colleges are counted. Every other group of colleges is
   shaded, the typical pay of a group is a heavy line across it, and both axes are named. The
   chart takes the keyboard: the arrow keys go through the colleges within the distance, left
   to right, Enter opens one and Escape lets go.
+
+## School details
+
 - A school's page says what a year costs in four figures: tuition for a student from the
   state and for one from outside it, the net price after grants, and what graduates borrowed
   over the whole degree. Both tuitions show, and the page never guesses which one a reader
@@ -195,6 +236,40 @@ What each part of the page does, and why. The README has the short version.
   the choices. The menu and a line over the heading say whether a figure is for a year or
   the whole degree. The phone shows this figure below the school name. A pending cost
   file pauses the CSV download. If it fails, the schools stay visible with a retry button.
+
+## Favorites and comparisons
+
+Select the heart in the heading or **Favorites** in the phone menu. To compare
+schools directly from the results, choose **Add to compare** under each school,
+then press **Compare**. Use **Copy link** to share the comparison. Favorites stay
+in your browser.
+
+- The heart on a selected row or school page saves or removes a school. The Favorites
+  dialog lists schools across searches. Local storage keeps the IDs under
+  `gradvane.favorites` and changes sync between tabs. If storage is unavailable,
+  favorites last until reload and the page shows a warning. Favorites also lets a reader
+  choose two to four schools, including existing comparison schools from other searches.
+  Only pressing Compare puts the chosen IDs into the address.
+- Hearts show favorites and diamonds show schools in the comparison. A school can
+  have both marks. The marks follow map movement, zoom and filters.
+- The comparison keeps up to four schools in selection order as the search changes.
+  It uses the current major, distinguishes withheld pay from unavailable pay and
+  shows the difference between the displayed school and US medians.
+  Under All majors it shows counts instead of pay. The address holds
+  the selected IDs in `compare` and opens the table with `table=open`. Choosing a family
+  income range adds a highlighted row for annual net price alongside the schoolwide
+  average. A missing income band says "Not reported". The income range stays out of
+  the address and browser storage.
+- On a school page, "Compare majors" opens a table of up to four majors in selection
+  order. `majors` in the link holds their IDs. Only programs listed by that school
+  can be selected. The school's file supplies independent pay figures and four-year
+  counts. Each major's file adds degree debt and the share working in state. A failed
+  file can be retried without clearing the other figures.
+
+## Downloads and credits
+
+On a phone, open the menu above the map for **Download CSV** and **Copy link**.
+
 - The last line of the panel has three buttons. "About these figures" opens short notes. They
   start with whom each kind of figure counts, in bold: each school and All US graduates
   (College Scorecard), then, with a line of pay in a state, that state and all states (the
@@ -211,32 +286,14 @@ What each part of the page does, and why. The README has the short version.
   open the source notes and SHA-256 checksums for that release.
 - Credits lists the map providers and the terms for the map design and data. Under
   "Built with", expand any of the three entries for software and font notices.
-- "All majors" is the first choice in the Bachelor's major field, shown when the field is cleared or
-  "all" is typed. It lists every school near the place, or in the whole US, whatever it
-  teaches. In place of pay each school shows how many of its majors have a higher median 4
-  years out than the US median for the same major ("52 of 70"), the same count its own
-  page opens with, and a bar as long as its count of majors with earnings. The dots on the
-  map start out plain. Both charts and the card of pay in the state are hidden. The last
-  column shows a figure of the whole school: the net price, the debt of all graduates, or
-  a tuition. The address keeps it as `major=all`.
-- Select a school and press "Add to compare" in its row. The comparison keeps up to four
-  schools in selection order, even as the search changes. It uses the current major,
-  distinguishes suppressed pay from unavailable pay and shows the difference between the displayed
-  school and US medians. Under All majors it shows counts instead of pay. The address holds
-  the selected IDs in `compare` and opens the table with `table=open`. Choosing a family
-  income range adds a highlighted row for annual net price alongside the schoolwide
-  average. A missing income band says "Not reported". The selection stays out of
-  the address and browser storage.
-- On a school page, "Compare majors" opens a table of up to four majors in selection
-  order. `majors` in the link holds their IDs. Only programs listed by that school
-  can be selected. The school's file supplies independent pay figures and four-year
-  counts. Each major's file adds degree debt and the share working in state. A failed
-  file can be retried without clearing the other figures.
+- About, Data and Credits open in the panel from the button with three dots in its heading, or over the map
+  on a phone. Data lists each source with its release and terms. Tests compare these with
+  `manifest.json`.
+
+## Shared links
+
 - Shared links include the state filter (`state`), pay range (`pay`), map metric
   (`map`) and cost limits (`net`, `tuition_in`, `tuition_out`, `debt_all`). Opening a school
   or the information pages adds a browser history entry. Returning to the list restores
   its scroll position and selected row. Editing filters updates the current entry. If the
   clipboard is unavailable, "Copy link" opens a field for manual copying.
-- About, Data and Credits open in the panel from the button with three dots in its heading, or over the map
-  on a phone. Data lists each source with its release and terms. Tests compare these with
-  `manifest.json`.

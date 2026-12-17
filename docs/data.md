@@ -2,6 +2,7 @@
 
 The Python pipeline builds `public/data/` from nine inputs. The Gazetteer contributes
 two files. The three small inset maps use a separate Census file for drawing.
+See [Rebuild the data](#rebuild-the-data) for the setup steps and checks.
 
 | Source | What it gives |
 |---|---|
@@ -154,3 +155,58 @@ majors read more than one code. `pipeline/majors.py` holds the table, the rule f
 codes together, and the ones that were looked at and kept apart. Each school is listed
 once, under the code the major is named for when that has pay, and the row keeps the code
 its figure came from. The US median is the one of the code the major is named for.
+
+## Rebuild the data
+
+The repository includes the JSON and CSV files you need to
+[run the app](../README.md#getting-started). Rebuild in a clean checkout because
+the pipeline replaces `public/data/` and writes to `public/downloads/`.
+
+### Prepare the Census sample
+
+The pipeline has been tested with Python 3.12. From the repository root,
+create a virtual environment (macOS or Linux).
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r pipeline/requirements.txt
+```
+
+Download the 51 person-level ZIP files for the 50 states and DC from the
+[Census Bureau’s 2020–2024 ACS five-year sample](https://www2.census.gov/programs-surveys/acs/data/pums/2024/5-Year/).
+Put the `csv_p??.zip` files (such as `csv_pwi.zip`) in one folder outside the
+repository. Leave them zipped. Skip `csv_pus.zip` (national) and `csv_ppr.zip`
+(Puerto Rico). The 51 files total about 2.3 GB. The extractor also accepts one
+Parquet file per state and DC with the same column names.
+
+Replace the example path below with your folder. Run this once **before**
+`pipeline.build`.
+
+```sh
+.venv/bin/python -m pipeline.people /path/to/acs-folder
+```
+
+The [extractor](../pipeline/people.py) writes 195,239 records to
+`pipeline/.cache/people_2024.csv.gz` (about 16 MB). Keep the sample and
+working files out of Git. If you already have this extract, skip the download
+and extraction. The build checks the uncompressed rows against the checksum
+in [the source configuration](../pipeline/config.py).
+
+### Build and test
+
+```sh
+.venv/bin/python -m pipeline.build
+.venv/bin/python -m pytest
+```
+
+The first build downloads about 100 MB of other inputs into `pipeline/.cache/`.
+DuckDB uses its spatial extension to match towns and ZIP code areas to metros.
+The build stops on a checksum mismatch or a failed output check. See
+[the manifest](../public/data/manifest.json) for the input versions, counts
+and DuckDB version used for this release.
+
+The December 17, 2026 release uses the archived February BEA price files.
+The new Census TIGER/Line boundaries match 18 more places and 23 more ZIP
+code areas to a metro. The six CSV tables are unchanged. Compare the
+[December 9 notes](../public/downloads/2026-12-09/SOURCES.txt) and
+[December 17 notes](../public/downloads/2026-12-17/SOURCES.txt).

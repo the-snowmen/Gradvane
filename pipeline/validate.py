@@ -121,6 +121,10 @@ def check_downloads(out: Path, tables: Path) -> dict[str, int]:
     """The download tables against the files the page reads, cell by cell. A table that
     says something the page does not, or leaves a figure out, stops the build."""
     latest = json.loads((tables / "latest.json").read_text(encoding="utf-8"))
+    notes = latest["notes"]
+    need(notes["file"] == f"{latest['release']}/SOURCES.txt", "source notes belong to another release")
+    data = (tables / notes["file"]).read_bytes()
+    need(len(data) == notes["bytes"] and hashlib.sha256(data).hexdigest() == notes["sha256"], "SOURCES.txt differs from latest.json")
     found: dict[str, list[dict]] = {}
     for t in latest["tables"]:
         path = tables / t["file"]

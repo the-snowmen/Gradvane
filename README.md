@@ -7,6 +7,8 @@ Live at [gradvane.mikehuang.dev](https://gradvane.mikehuang.dev).
 
 ![A map of the United States with a dot for each college that teaches accounting, colored by what its graduates earn.](public/share.jpg)
 
+Tiles by [OpenFreeMap](https://openfreemap.org/) · Schema [© OpenMapTiles](https://openmaptiles.org/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) · Data from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) ([ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/))
+
 The list shows median pay 1 and 4 years after a bachelor's degree whenever either figure
 is available. The map colors schools by four-year pay. Two charts compare earnings
 with costs or admission rates. Each school has a page with all its majors and what a
@@ -14,8 +16,14 @@ year there costs. A card shows what
 graduates aged 24 to 28 who work in the place's state earn, beside the same people in the
 whole US.
 
-It is a static page: no server, no account, no key. What a person types stays in the page.
-The only other site it calls is OpenFreeMap, for the base map.
+Gradvane is a static site. You can use it without an account or API key.
+
+Gradvane searches towns and ZIP codes in your browser. It loads map tiles and lettering
+from [OpenFreeMap](https://openfreemap.org/). Tile requests reveal the part of the map
+you’re viewing. See OpenFreeMap’s [terms](https://openfreemap.org/tos/) and
+[privacy policy](https://openfreemap.org/privacy/).
+
+The hosted site also loads [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/get-started/).
 
 ### Explore schools
 
@@ -121,6 +129,8 @@ In a copy of your own:
 - `index.html` names the live address in its `og:` tags, which sites read to draw a shared
   link. Put your own address there and in `src/share.test.ts`, or remove the tags and that
   test.
+- The `source` column in app exports links to permanent notes for that release. If you
+  change the data, update `NOTES_URL` in `src/lib/sources.ts` to point to your own notes.
 - `wrangler.jsonc` is the owner's Cloudflare setup. Change its name and route, or delete it
   if you host elsewhere.
 
@@ -128,9 +138,9 @@ In a copy of your own:
 
 | Where | What |
 |---|---|
-| `pipeline/` | Python and DuckDB. Turns eight public sources into small JSON files, run offline |
-| `public/data/` | Those files: 8.1 MB, of which the first screen loads about 100 KB |
-| `public/downloads/` | The same data as CSV tables, offered on the app's Data page |
+| `pipeline/` | Python and DuckDB. Builds small JSON files from nine public inputs |
+| `public/data/` | 8.3 MB of JSON, with about 100 KB loaded on the first screen |
+| `public/downloads/` | Six CSV tables and dated source notes for each release |
 | `src/` | React and TypeScript. MapLibre GL draws the map |
 
 The figures come from the US Department of Education (College Scorecard), the US Census
@@ -173,6 +183,12 @@ in `pipeline/config.py`.
 .venv/bin/python -m pipeline.people FOLDER
 ```
 
+For the release dated December 17, 2026, the pipeline uses the archived February BEA
+price files to reproduce the published figures. The new Census TIGER/Line boundaries
+match 18 more places and 23 more ZIP code areas to a metro. The six CSV tables are
+unchanged. Compare the [December 9 notes](public/downloads/2026-12-09/SOURCES.txt)
+and the [December 17 notes](public/downloads/2026-12-17/SOURCES.txt).
+
 The build stops if a downloaded file is not the one the tests were written for, or if a
 check on its own output fails. The same sources give the same bytes. The tests compare the
 files with figures worked out separately before the pipeline was written.
@@ -187,25 +203,37 @@ npm run build && npm run smoke   # drives the installed Chrome, saves screenshot
 npm run smoke -- theme phone     # only the passes named: affordability, programs, zoom, discovery, saved, cost, filters, explore, desktop, phone, whole, all, notes, theme, fold, rare, trouble, sizes, navigation, comparison
 ```
 
-A shared link shows `public/share.jpg`. `npm run build && npm run share` draws it again from
-the app; do that when the look of the map or the page's description changes, and build once
-more after it.
+A shared link shows `public/share.jpg`. When the map or description changes, run
+`npm run build && npm run share` to redraw the image with its printed credits.
+If the tile provider changes the attribution, the script stops for review.
+Run `npm run build` again to include the new image in `dist/`.
 
 How the owner releases the live site is in [docs/releasing.md](docs/releasing.md).
 
 ## Colors and fonts
 
 `src/styles/tokens.css` is a copy of the design tokens shared with the owner's other apps,
-which live in a private repo. Leave the copy as it is; `npm run tokens` refreshes it only on
-the owner's computer. The page uses the Gradvane-only grays (`--gv-*`), one font
+which live in a private repo. The owner refreshes the copy with `npm run tokens`.
+The page uses the Gradvane-only grays (`--gv-*`), one font
 (`--gv-sans`, IBM Plex Sans) and four steps of one violet for pay (`--pay-1` to `--pay-4`).
 Alternative map metrics use four blue steps from the shared map palette. `tokens.test.ts` checks
 that text reads at 4.5:1 and pay dots at 3:1 in both themes.
 
 ## Licenses
 
-Code: MIT, see `LICENSE`. The source data is published by US federal agencies. Fonts: the page
-is set in IBM Plex Sans; Inter and Fraunces come with the shared tokens and are not used. All
-three are under the SIL Open Font License 1.1, whose text is next to each file in
-`src/styles/fonts/`. The MIT license does not cover the name Gradvane or its icon: see
-`TRADEMARK.md`.
+Gradvane’s code is under the [MIT License](LICENSE). The [trademark terms](TRADEMARK.md)
+cover the Gradvane name and icon. Each data provider and software project retains its own terms.
+
+The app’s Credits page includes the [shared MIT license](src/ui/react-license.txt) for
+React, React DOM and Scheduler, the [MapLibre GL JS and bundled software notices](public/maplibre-notices.txt)
+and the [IBM Plex Sans notices and SIL Open Font License 1.1](public/ibm-plex-sans-OFL.txt).
+The shared [font sources and licenses](src/styles/fonts/) also include Inter and Fraunces.
+The production build ships only IBM Plex Sans for the interface.
+
+### Map
+
+The [OpenMapTiles schema](https://openmaptiles.org/docs/schema/) defines the map layers. Gradvane selects and styles the layers and adds the school markers and search circle. The schema design is [© 2024 MapTiler.com & OpenMapTiles contributors](https://github.com/openmaptiles/openmaptiles/blob/master/LICENSE.md) and licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+The basemap includes data from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Gradvane plots campus locations from College Scorecard. It calculates straight-line distances from the selected point to those campuses.
+
+OpenFreeMap serves the basemap separately from Gradvane’s downloadable tables. See the Data page for the sources and terms of each table.

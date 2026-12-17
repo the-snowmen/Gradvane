@@ -202,7 +202,7 @@ export interface DownloadTable {
 
 /** downloads/latest.json: the newest release of the tables. */
 export interface Downloads {
-  /** The day the release is named after: 2026-12-09. */
+  /** The day the release is named after, in YYYY-MM-DD form. */
   release: string
   tables: DownloadTable[]
 }

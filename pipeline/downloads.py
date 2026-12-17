@@ -10,7 +10,7 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-from .config import DOLLARS, RELEASE
+from .config import DOLLARS, DOWNLOADS, RELEASE
 from .sources import checksum
 
 # What the two College Scorecard files write in place of a figure, and what a table says
@@ -75,7 +75,7 @@ TABLES = (
         ("earnings_note", f"Why the 4-year figure is empty: {WHY}"),
         ("debt_note", f"Why the debt is empty: {WHY}"),
     )),
-    Table("state_field_earnings", "Pay by state and field", "One row per state and major", (
+    Table("state_field_earnings", "Pay by state and field", "State and national estimates by major or broader field", (
         ("state", "The state people work in, as two letters. US is all states together"),
         ("major_id", "The major, as in the table of majors. Empty in a row for a whole group of majors"),
         ("field_group", "The group of majors the figure is for, when a major has too few people of its own"),
@@ -146,16 +146,26 @@ def cost_row(cost: dict) -> list:
 def write(rows: dict[str, list[list]], out: Path) -> dict:
     """Write each table under the release's own folder, and latest.json, which names the
     release and each file with its size and checksum. An older release keeps its address."""
+    # Source notes are reviewed with the release. Include them in a rebuild to another folder.
+    notes = out / RELEASE / "SOURCES.txt"
+    notes.parent.mkdir(parents=True, exist_ok=True)
+    original = DOWNLOADS / RELEASE / notes.name
+    if original.resolve() != notes.resolve():
+        notes.write_bytes(original.read_bytes())
     listed = []
     for table in TABLES:
         path = out / RELEASE / f"{table.id}.csv"
-        path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("w", encoding="utf-8", newline="") as f:
             writer = csv.writer(f, lineterminator="\n")
             writer.writerow(name for name, _ in table.columns)
             writer.writerows(["" if cell is None else cell for cell in row] for row in rows[table.id])
         listed.append({"id": table.id, "name": table.name, "per": table.per, "file": f"{RELEASE}/{path.name}", "rows": len(rows[table.id]),
                        "bytes": path.stat().st_size, "sha256": checksum(path), "columns": [list(column) for column in table.columns]})
-    latest = {"release": RELEASE, "dollars": DOLLARS, "tables": listed}
+    latest = {
+        "release": RELEASE,
+        "dollars": DOLLARS,
+        "notes": {"file": f"{RELEASE}/{notes.name}", "bytes": notes.stat().st_size, "sha256": checksum(notes)},
+        "tables": listed,
+    }
     (out / "latest.json").write_text(json.dumps(latest, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return latest

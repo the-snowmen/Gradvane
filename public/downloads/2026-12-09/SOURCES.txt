@@ -1,0 +1,158 @@
+Gradvane data sources
+December 9, 2026 release
+
+College Scorecard
+-----------------
+US Department of Education
+https://collegescorecard.ed.gov/data/
+
+Gradvane uses two releases of College Scorecard.
+  October 2026 — field of study
+  November 2026 — institution
+
+The following tables use Scorecard data.
+  colleges.csv
+  majors.csv
+  program_earnings.csv
+  college_costs.csv
+
+Gradvane matches bachelor’s programs to colleges by federal ID. It groups
+some related majors, excludes programs taught only online and calculates
+college counts and comparisons. Earnings are medians for graduates who
+received federal aid, were working and were no longer enrolled. Gradvane
+leaves withheld values blank.
+
+Data.gov lists College Scorecard under Creative Commons Attribution (CC BY).
+https://catalog.data.gov/dataset/college-scorecard
+https://opendefinition.org/licenses/cc-by/
+
+Gradvane prepared these tables independently. The US Department of Education
+does not endorse Gradvane.
+
+Source files
+https://ed-public-download.scorecard.network/downloads/Most-Recent-Cohorts-Field-of-Study_10152026.zip
+https://ed-public-download.scorecard.network/downloads/Most-Recent-Cohorts-Institution_11022026.zip
+
+
+American Community Survey (ACS)
+-------------------------------
+US Census Bureau
+2020–2024 ACS 5-Year Public Use Microdata Sample (PUMS)
+Person files for the 50 states and the District of Columbia
+https://www.census.gov/programs-surveys/acs/microdata/access.2024.html
+https://www2.census.gov/programs-surveys/acs/data/pums/2024/5-Year/
+Source documentation accessed December 17, 2026.
+
+Gradvane calculated the state and national estimates in
+state_field_earnings.csv. The Census Bureau supplied the underlying data.
+
+The estimates cover workers ages 24 to 28 whose highest degree was a
+bachelor’s. They reported positive earnings and no school attendance in
+the previous three months. Gradvane groups workers by the state where
+they worked and their first reported field of degree.
+
+Gradvane uses survey weights to estimate median annual earnings in 2024
+dollars and 80 replicate weights to calculate 90% margins of error. The
+people column counts survey respondents in each estimate.
+
+Gradvane requires at least 30 respondents and a margin of error above
+zero and no greater than 15% of the median. If a major falls short,
+Gradvane uses a broader field that meets those rules, or leaves out the
+estimate. The field_group column identifies broader fields. These are
+Gradvane’s reporting rules.
+
+Data.gov lists the Census Bureau’s sample under CC0 1.0.
+https://catalog.data.gov/dataset/2024-american-community-survey-5-year-estimates-public-use-microdata-sample
+https://creativecommons.org/publicdomain/zero/1.0/
+
+
+Regional Price Parities
+-----------------------
+U.S. Bureau of Economic Analysis (BEA)
+2024 all-items indexes, released February 19, 2026
+https://www.bea.gov/news/2026/real-personal-consumption-expenditures-state-and-real-personal-income-state-2024
+
+Gradvane used the following tables for state_prices.csv.
+  SARPP — Regional price parities by state
+  MARPP — Regional price parities by metropolitan statistical area
+
+The file contains the 50 states, the District of Columbia and 387 metro
+areas. Gradvane shortens metro names and keeps the area codes. The
+indexes are the values BEA published in February. BEA revised the 2024
+figures on December 10, 2026, after this Gradvane release.
+
+BEA sets the national price level at 100. Gradvane estimates what a
+state’s median earnings would buy at average US prices by multiplying
+the median from its ACS analysis by 100 and dividing by the state index.
+The metro index is shown separately. Gradvane made the buying-power
+comparison independently.
+
+BEA generally allows reuse of its published information without
+permission unless it states otherwise.
+https://www.bea.gov/help/faq/145
+
+BEA provides its historical archive for research. To reproduce this
+release, the archived files below match the original downloads exactly.
+Verified December 17, 2026.
+https://apps.bea.gov/regional/histdata/releases/0226rpi/SARPP.zip
+https://apps.bea.gov/regional/histdata/releases/0226rpi/MARPP.zip
+
+Current BEA data
+https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area
+
+
+Places, ZIP code areas and metro boundaries
+-------------------------------------------
+U.S. Census Bureau
+
+2025 U.S. Gazetteer Files
+https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.2025.html
+  Places
+  https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2025_Gazetteer/2025_Gaz_place_national.zip
+  ZIP Code Tabulation Areas (ZCTAs)
+  https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2025_Gazetteer/2025_Gaz_zcta_national.zip
+
+2020 ZCTA to County Relationship File
+https://www.census.gov/geographies/reference-files/time-series/geo/relationship-files.2020.html
+https://www2.census.gov/geo/docs/maps-data/data/rel2020/zcta520/tab20_zcta520_county20_natl.txt
+
+2024 Cartographic Boundary Files
+https://www.census.gov/geographies/mapping-files/2024/geo/carto-boundary-file.html
+  Core Based Statistical Areas (1:500,000)
+  https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_cbsa_500k.zip
+  States and equivalent areas (1:20,000,000)
+  https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_state_20m.zip
+
+How Gradvane uses these files
+
+A search starts from one point for each place or ZIP code area. Gradvane
+shortens some names and keeps the larger place by land area when two
+names in one state match. It moves the San Francisco point onshore.
+
+ZIP searches use Census ZIP Code Tabulation Areas. These approximate
+where people receive mail. Some ZIP codes have no corresponding area.
+If an area crosses state lines, Gradvane uses the state with the largest
+share of its land.
+https://www.census.gov/programs-surveys/geography/guidance/geo-areas/zctas.html
+
+For this release Gradvane checked each point against simplified metro
+boundaries before rounding its coordinates. A match lets Gradvane show
+that metro area's BEA price level. This lookup is approximate. Simplified
+outlines can omit coastal waters and miss a match. The Census Bureau
+recommends detailed boundaries for geographic analysis.
+https://www.census.gov/programs-surveys/geography/technical-documentation/naming-convention/cartographic-boundary-file.html
+
+Gradvane simplified the state outlines to draw Alaska, Hawaii and
+Puerto Rico. The three inset maps have different scales.
+
+Credit and reuse
+
+The U.S. Census Bureau produced the original geographic files. Gradvane
+made the search index, metro matches and inset drawings. Data.gov lists
+the two 2024 boundary files under CC0 1.0. The metadata in both archives
+asks users to credit the U.S. Census Bureau and limits the intended use
+of these generalized outlines to small-scale maps.
+https://catalog.data.gov/dataset/2024-cartographic-boundary-file-shp-core-based-statistical-areas-cbsa-for-united-states-1-
+https://catalog.data.gov/dataset/2024-cartographic-boundary-file-shp-state-and-equivalent-entities-for-united-states-1-2000
+https://creativecommons.org/publicdomain/zero/1.0/
+https://www.census.gov/about/policies/citation.html

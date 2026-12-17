@@ -1,12 +1,13 @@
-import { Fragment, useEffect, useId, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useId, useState } from 'react'
 
 import { BackButton } from './BackButton'
 import { Icon } from './Icon'
+import { DataSources, MapCredits, Out } from './Sources'
+import { SoftwareCredits } from './SoftwareCredits'
 
 import { DOWNLOADS, loadDownloads } from '../data/load'
 import type { DownloadTable, Downloads } from '../data/types'
 import { releaseDay, sizeText } from '../lib/csv'
-import { SOURCES } from '../lib/sources'
 
 /** The pages about the app itself. Each opens in the panel, as a school's page does. */
 export type Info = 'about' | 'data' | 'credits'
@@ -15,12 +16,6 @@ export const INFO: Readonly<Record<Info, string>> = { about: 'About', data: 'Dat
 const TITLES: Readonly<Record<Info, string>> = { about: 'About Gradvane', data: 'Data', credits: 'Credits' }
 
 export const isInfo = (view: string): view is Info => view in INFO
-
-const Out = ({ href, children }: { href: string; children: ReactNode }) => (
-  <a href={href} target="_blank" rel="noreferrer">
-    {children}
-  </a>
-)
 
 function About() {
   return (
@@ -57,21 +52,10 @@ function About() {
 function Data() {
   return (
     <>
-      <p>Every figure comes from a public source. Gradvane works them into the files this page reads. The sources do not endorse it.</p>
+      <p>Gradvane combines federal data on college costs, earnings after graduation and local prices. The agencies that publish the data do not endorse Gradvane.</p>
       <Download />
       <h3>Sources</h3>
-      {SOURCES.map((source) => (
-        <div className="source" key={source.name}>
-          <b>
-            <Out href={source.href}>{source.name}</Out>
-          </b>
-          <span>
-            {source.by} · {source.release}
-          </span>
-          <p>{source.gives}</p>
-          <small>Terms: {source.terms}</small>
-        </div>
-      ))}
+      <DataSources />
       <p>Gradvane’s own code is under the MIT License.</p>
     </>
   )
@@ -93,7 +77,7 @@ function Download() {
   return (
     <>
       <h3>Download</h3>
-      <p>Every college and major, not only the ones listed.</p>
+      <p>The CSV files include every college and major in Gradvane, regardless of your search filters. Choose <strong>Columns</strong> to see what each field means.</p>
       {found === null ? (
         <p className="dlnote" role="status">
           Loading the list of files.
@@ -108,11 +92,12 @@ function Download() {
             <DownloadRow key={table.id} table={table} />
           ))}
           <p className="dlnote">
-            Release of {releaseDay(found.release)}. Free to use with credit to the sources below. A figure a source holds back is an empty cell with its reason. To check that a file
-            you saved is complete and unchanged, compare its fingerprint.{' '}
-            <a href={`${DOWNLOADS}latest.json`} target="_blank" rel="noreferrer">
-              File fingerprints (SHA-256)
-            </a>
+            {releaseDay(found.release)} release. Missing figures appear as blank cells. If pay four years after graduation is missing, check <code>earnings_note</code>.
+            For missing median debt, check <code>debt_note</code>. See the source notes for credit and reuse terms.
+            <span className="dlnote__links">
+              <Out href={`${DOWNLOADS}${found.release}/SOURCES.txt`}>Source notes (TXT)</Out>
+              <Out href={`${DOWNLOADS}latest.json`}>File checksums (SHA-256)</Out>
+            </span>
           </p>
         </>
       )}
@@ -160,29 +145,37 @@ function Credits({ onGo }: { onGo: (page: Info) => void }) {
     <>
       <h3>Data</h3>
       <p>
-        The sources, their releases and their terms are on the Data page.{' '}
+        Gradvane uses data from the US Department of Education, the Census Bureau and the Bureau of Economic Analysis. See each source’s release details and terms of use.{' '}
         <button type="button" className="btn btn--small" onClick={() => onGo('data')}>
           Data page
           <Icon name="right" size={14} />
         </button>
       </p>
-      <h3>Map</h3>
-      <p>MapLibre GL draws the map. The tiles are from OpenFreeMap, in the OpenMapTiles format, with data from OpenStreetMap.</p>
-      <p>The Alaska, Hawaii and Puerto Rico insets use the US Census Bureau’s <Out href="https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_state_20m.zip">2024 cartographic boundaries</Out>. Each inset has its own scale.</p>
+      <MapCredits />
       <h3>Inspired by</h3>
-      <p>
-        <Out href="https://www.nytimes.com/video/business/100000011168809/can-your-college-affect-your-income.html">“Can Your College Affect Your Income?”</Out>, a New York Times video by
-        Arfa Momin, Nour Idriss, Rafaela Balster and Edward Vega (October 8, 2026). Gradvane is an independent project. It is not affiliated with or endorsed by The New York Times.
-      </p>
+      <div className="source">
+        <b><Out href="https://www.nytimes.com/video/business/100000011168809/can-your-college-affect-your-income.html">“Can Your College Affect Your Income?”</Out></b>
+        <span>The New York Times · October 8, 2026</span>
+        <p>Video by Arfa Momin, Nour Idriss, Rafaela Balster and Edward Vega.</p>
+        <small>Gradvane is not affiliated with or endorsed by The&nbsp;New&nbsp;York&nbsp;Times.</small>
+      </div>
       <h3>Built with</h3>
-      <p>Python and DuckDB make the data files. React, TypeScript and Vite make the page. The type is IBM Plex Sans.</p>
-      <h3>Built on</h3>
       <dl className="specs">
-        <dt>Writing and testing</dt>
-        <dd>MacBook Pro, Apple M1 Pro, 16 GB of memory, 512 GB drive</dd>
-        <dt>Data and test builds</dt>
-        <dd>Dell Precision 3460, Intel Core i7-12700 (12 cores), 32 GB of memory, 1 TB NVMe drive, Ubuntu 26.04</dd>
+        <dt>Data preparation</dt>
+        <dd>Python and DuckDB</dd>
+        <dt>Web app</dt>
+        <dd>React and TypeScript</dd>
+        <dt>Interactive map</dt>
+        <dd>MapLibre GL JS</dd>
+        <dt>Interface font</dt>
+        <dd>IBM Plex Sans</dd>
+        <dt>Build tool</dt>
+        <dd>Vite</dd>
       </dl>
+      <SoftwareCredits />
+      <p>
+        <Out href="https://mikehuang.dev/projects/gradvane/#engineering">How I built Gradvane <span aria-hidden="true">↗</span></Out>
+      </p>
     </>
   )
 }

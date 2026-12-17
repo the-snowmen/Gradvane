@@ -1,17 +1,18 @@
 """Generate the local inset paths using the pipeline's DuckDB spatial extension.
 
 Pass the downloaded Census cartographic boundary ZIP as the only argument.
-https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_state_20m.zip
+https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_state_5m.zip
 """
 
+import hashlib
 import json
 import math
 import sys
 from pathlib import Path
-from tempfile import TemporaryDirectory
-from zipfile import ZipFile
 
 import duckdb
+
+SHA256 = "c9db0e395c11a1f94a8017fde4f4c7cbee1dca6eb37ba8f1ccaab927df70885f"
 
 
 def inset(polygons):
@@ -33,15 +34,16 @@ def inset(polygons):
 
 
 def main(archive):
+    source = Path(archive).resolve()
+    if hashlib.sha256(source.read_bytes()).hexdigest() != SHA256:
+        raise ValueError("Expected the 2024 Census 1:5 million state boundary ZIP")
     duckdb.sql("LOAD spatial")
-    with TemporaryDirectory() as folder, ZipFile(archive) as source:
-        source.extractall(folder)
-        states = str(Path(folder) / "cb_2024_us_state_20m.shp")
-        rows = duckdb.execute("""
-            SELECT STUSPS, ST_AsGeoJSON(ST_Simplify(geom, CASE STUSPS
-                WHEN 'AK' THEN 0.12 WHEN 'HI' THEN 0.02 ELSE 0.008 END))
-            FROM ST_Read(?) WHERE STUSPS IN ('AK', 'HI', 'PR') ORDER BY STUSPS
-        """, [states]).fetchall()
+    states = f"/vsizip/{source}/cb_2024_us_state_5m.shp"
+    rows = duckdb.execute("""
+        SELECT STUSPS, ST_AsGeoJSON(ST_Simplify(geom, CASE STUSPS
+            WHEN 'AK' THEN 0.12 WHEN 'HI' THEN 0.02 ELSE 0.008 END))
+        FROM ST_Read(?) WHERE STUSPS IN ('AK', 'HI', 'PR') ORDER BY STUSPS
+    """, [states]).fetchall()
     paths = {code: inset(json.loads(geo)["coordinates"]) for code, geo in rows}
     dest = Path(__file__).resolve().parents[1] / "src/map/insets.json"
     dest.write_text(json.dumps(paths, indent=2) + "\n")

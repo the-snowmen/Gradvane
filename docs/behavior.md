@@ -96,12 +96,14 @@ What each part of the page does, and why. The README has the short version.
   under the school name if another figure occupies the last column. A missing price
   stays missing. The browser CSV uses `net_price_selected_income` without naming the range.
   Reloading the page or clearing all filters returns to all incomes.
+- Map credits link to OpenFreeMap, OpenMapTiles and OpenStreetMap. On small screens
+  the credits start open. Panning can fold them. The information button reopens them.
 - Alaska, Hawaii and Puerto Rico appear as clickable insets on the national map
   when there are matches, on phones when the sheet is lowered. Choosing an inset
   applies the same state filter as the finder. Each inset uses a local projection
   and its own scale. To rebuild the bundled paths from the
-  [Census 2024 state boundaries](https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_state_20m.zip),
-  run `.venv/bin/python scripts/insets.py path/to/cb_2024_us_state_20m.zip`.
+  [Census 2024 state boundaries at 1:5 million](https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_state_5m.zip),
+  run `.venv/bin/python scripts/insets.py path/to/cb_2024_us_state_5m.zip`.
 - Pressing a column's name sorts the list by it, and pressing it again turns the order
   around. Schools missing a value in that column come last in either direction.
   The check box can hide schools without pay from the list and map.
@@ -199,11 +201,16 @@ What each part of the page does, and why. The README has the short version.
   Census survey), and that the two count different people. Then how to read pay, what the
   last column shows, and the sources. "Download CSV"
   saves the schools listed, in the order shown, as a file made in the browser. It has the
-  columns on screen, then the school's federal ID, the major's federal code and the release of
-  the data. A school's page has the same button for its majors. Figures in a file are as the
+  columns on screen, the school’s federal ID and the major’s federal code. The `source`
+  field credits the US Department of Education, names the College Scorecard releases,
+  identifies Gradvane’s adaptation and links to the dated source notes.
+  A school’s page has the same button for its majors. Figures in a file are as the
   source gives them, not rounded. "Copy link" copies the address, which holds what is shown.
 - The Data page offers the whole tables as CSV files: every college and major, not only the
-  ones a search lists. "Columns" opens what each column means.
+  ones a search lists. "Columns" opens what each column means. The links below the files
+  open the source notes and SHA-256 checksums for that release.
+- Credits lists the map providers and the terms for the map design and data. Under
+  "Built with", expand any of the three entries for software and font notices.
 - "All majors" is the first choice in the Bachelor's major field, shown when the field is cleared or
   "all" is typed. It lists every school near the place, or in the whole US, whatever it
   teaches. In place of pay each school shows how many of its majors have a higher median 4
@@ -231,5 +238,5 @@ What each part of the page does, and why. The README has the short version.
   its scroll position and selected row. Editing filters updates the current entry. If the
   clipboard is unavailable, "Copy link" opens a field for manual copying.
 - About, Data and Credits open in the panel from the button with three dots in its heading, or over the map
-  on a phone. Data lists each source with its release and its terms; a test compares it with
+  on a phone. Data lists each source with its release and terms. Tests compare these with
   `manifest.json`.

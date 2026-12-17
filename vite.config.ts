@@ -5,7 +5,21 @@ import { defineConfig } from 'vitest/config'
 // State lives in the URL hash, so no rewrites are needed.
 export default defineConfig({
   base: './',
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: 'gradvane-fonts',
+      apply: 'build',
+      enforce: 'pre',
+      transform(css, id) {
+        // Keep the shared portfolio tokens intact. Drop unused faces before Vite copies their files.
+        if (!id.endsWith('/src/styles/tokens.css')) return
+        return css.replace(/@font-face\s*\{[^{}]*\}/g, (face) =>
+          /font-family:\s*['"](?:Inter|Fraunces)['"]\s*;/.test(face) ? '' : face,
+        )
+      },
+    },
+  ],
   build: {
     chunkSizeWarningLimit: 1200,
     rollupOptions: {

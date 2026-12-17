@@ -7,7 +7,7 @@
 
 import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { mkdir, readFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -532,6 +532,14 @@ async function phone(browser, colorScheme) {
     page.evaluate(() => Math.round(document.querySelector('.panel').getBoundingClientRect().top - document.querySelector('.maplibregl-ctrl-bottom-right').getBoundingClientRect().bottom))
   await settled(page)
   check((await creditsGap()) === 0, 'the credits rest on the sheet at its middle height')
+  const mapLinks = await page.locator('.maplibregl-ctrl-attrib-inner a:visible').evaluateAll((links) =>
+    links.filter((link) => {
+      const r = link.getBoundingClientRect()
+      return link.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))
+    }).map((link) => link.href),
+  )
+  check(mapLinks.includes('https://openfreemap.org/') && mapLinks.includes('https://www.openmaptiles.org/') &&
+    mapLinks.includes('https://www.openstreetmap.org/copyright'), 'all three map credits are visible and tappable before the first interaction')
   await page.getByRole('button', { name: 'Raise the list' }).press('ArrowDown')
   await page.waitForTimeout(600)
   check((await page.locator('.panel').getAttribute('data-detent')) === 'peek' && (await creditsGap()) === 0, 'lowered, the sheet takes the credits down with it')
@@ -551,7 +559,13 @@ async function phone(browser, colorScheme) {
   const sheet = await page.locator('.panel').boundingBox()
   check(ring.y > 76 && ring.y + ring.height < sheet.y && ring.x >= 0 && ring.x + ring.width <= 390, 'the circle is between the header and the sheet')
   check(!(await overflows(page)), 'nothing sticks out')
-  check((await page.locator('.maplibregl-compact-show').count()) === 0, 'the credit is closed')
+  const creditButton = page.locator('.maplibregl-ctrl-attrib-button')
+  const creditPanel = page.locator('.maplibregl-ctrl-attrib-inner')
+  check(await creditPanel.isVisible(), 'the credits stay open until dismissed')
+  await creditButton.tap()
+  check(await creditPanel.isHidden(), 'the information button folds the credits')
+  await creditButton.tap()
+  check(await creditPanel.isVisible(), 'the information button restores the credits')
   await pressDot(page, '240268', { tap: true })
   check((await page.locator('.tip').innerText()).includes('admits 82%'), 'pressing a dot says what it is')
   const tip = await page.locator('.tip').boundingBox()
@@ -1173,12 +1187,31 @@ async function checkRepository(page, activate) {
   await tab.close()
 }
 
+async function checkTools(page) {
+  const article = page.getByRole('link', { name: 'How I built Gradvane', exact: true })
+  check((await article.getAttribute('href')) === 'https://mikehuang.dev/projects/gradvane/#engineering', 'Built with links directly to the case study’s map explanation')
+  check(!(await page.getByRole('heading', { name: 'Built on', exact: true }).count()), 'Credits leaves the hardware details in the case study')
+  const tools = page.locator('.words .specs')
+  const cells = await tools.locator('dt, dd').allInnerTexts()
+  check(cells.join('|') === 'Data preparation|Python and DuckDB|Web app|React and TypeScript|Interactive map|MapLibre GL JS|Interface font|IBM Plex Sans|Build tool|Vite',
+    'Built with pairs each tool with its role')
+  const aligned = await tools.locator('dt').evaluateAll((labels) => labels.every((label) => {
+    const name = label.getBoundingClientRect()
+    const value = label.nextElementSibling.getBoundingClientRect()
+    return value.left > name.right && Math.abs(value.top - name.top) < 1
+  }))
+  check(aligned, 'Built with keeps the label and value side by side')
+}
+
 /** The campuses a school's figures cover, the family of a major, and the pages about the app. */
 async function notes(browser, colorScheme) {
   console.log(`notes and credits, ${colorScheme}`)
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, colorScheme })
   const problems = []
   watch(page, problems)
+
+  const fonts = (await readdir(path.join(ROOT, 'dist', 'assets'))).filter((file) => file.endsWith('.woff2'))
+  check(fonts.length === 1 && fonts[0].startsWith('ibm-plex-sans-'), 'the production build includes only the IBM Plex Sans webfont')
 
   // ---- a school that shares its figures
   await page.goto(`${ORIGIN}/#major=accounting&view=school&school=240392`)
@@ -1204,7 +1237,9 @@ async function notes(browser, colorScheme) {
   await openPage(page, 'Data')
   const sources = await page.locator('.source b').allInnerTexts()
   check(sources.length === 5 && sources[0] === 'College Scorecard' && sources.at(-1) === 'The map', `Data lists the ${sources.length} sources`)
-  check((await page.locator('.source small').allInnerTexts()).every((terms) => terms.startsWith('Terms: ')) && (await page.locator('.words').innerText()).includes('MIT License'), 'each with its terms, and the license of the code')
+  const terms = await page.locator('.source').evaluateAll((groups) => groups.map((group) => [...group.querySelectorAll('small a')].map((a) => a.textContent)))
+  check(['Creative Commons Attribution (CC BY)', 'CC0 1.0', 'BEA’s reuse policy', 'CC0 1.0', 'Open Database License 1.0'].every((label, i) => terms[i].includes(label)) &&
+    terms[4].includes('CC BY 4.0') && (await page.locator('.words').innerText()).includes('MIT License'), 'the terms of each source, map schema, database and application are distinct')
   check(!(await overflows(page)), 'nothing sticks out of Data')
   await shot(page, `data-${colorScheme}`)
 
@@ -1214,7 +1249,8 @@ async function notes(browser, colorScheme) {
   check(tables.join('|') === 'Colleges|Majors|Pay by college and major|Pay by state and field|Price levels|Cost and debt by college', `Data offers the ${tables.length} whole tables`)
   const words = (await page.locator('.words').innerText()).replace(/\s+/g, ' ')
   const parts = (await page.locator('.words h3').allTextContents()).join('|')
-  check(words.includes('Every college and major, not only the ones listed.') && parts === 'Download|Sources', `over the sources, and says they hold every college and major: ${parts}`)
+  check(words.includes('every college and major in Gradvane, regardless of your search filters') && parts === 'Download|Sources', 'downloads cover the full dataset regardless of the search')
+  check(words.includes('State and national estimates by major or broader field'), 'the state earnings file also identifies the national estimates')
   check((await page.locator('.dl').first().innerText()).replace(/\s+/g, ' ') === 'Colleges CSV 0.2 MB One row per college · 2,142 rows Columns', 'each says what a row is, how many rows it has and how large the file is')
   const csvLinks = await page.locator('.dl__get a').evaluateAll((all) => all.map((link) => [link.getAttribute('href'), link.hasAttribute('download'), link.textContent]))
   check(csvLinks.length === 6 && csvLinks.every(([href, saves, text]) => /^\.?\/?downloads\/\d{4}-\d{2}-\d{2}\/[a-z_]+\.csv$/.test(href) && saves && text === 'CSV'), `each has one link, to a CSV file of its release: ${csvLinks[0][0]}`)
@@ -1228,16 +1264,46 @@ async function notes(browser, colorScheme) {
   const meanings = (await page.locator('.cols:visible').innerText()).replace(/\s+/g, ' ')
   check((await page.locator('.cols:visible').count()) === 1 && meanings.includes('earnings_note Why the 4-year figure is empty') && meanings.startsWith('unitid The college'), 'Columns opens what each column means, in place')
   const note = (await page.locator('p.dlnote').innerText()).replace(/\s+/g, ' ')
-  check(note === 'Release of December 9, 2026. Free to use with credit to the sources below. A figure a source holds back is an empty cell with its reason. To check that a file you saved is complete and unchanged, compare its fingerprint. File fingerprints (SHA-256)', `the note names the release and says what a fingerprint is for: ${note.slice(0, 28)}`)
+  const notesLink = page.getByRole('link', { name: 'Source notes (TXT)' })
+  const notesUrl = await notesLink.evaluate((a) => a.href)
+  const response = await page.request.get(notesUrl)
+  const sourceNotes = await response.text()
+  const date = sourceNotes.split('\n')[1]
+  check(note.startsWith(`${date}. Missing figures appear as blank cells.`) && note.includes('File checksums (SHA-256)'), 'the release date agrees with the source notes')
+  check(note.includes('If pay four years after graduation is missing, check earnings_note. For missing median debt, check debt_note.'), 'the two note columns identify only the figures they explain')
+  check(response.ok() && notesUrl === new URL('SOURCES.txt', new URL(csvLinks[0][0], page.url())).href &&
+    csvLinks.every(([file]) => sourceNotes.includes(file.split('/').at(-1))), 'the dated notes are beside all six tables and name each one')
   check(!(await overflows(page)), 'nothing sticks out of Data with the columns open')
   await page.locator('.dl').first().scrollIntoViewIfNeeded()
   await shot(page, `download-${colorScheme}`)
   await openPage(page, 'Credits')
   const credits = (await page.locator('.words').innerText()).replace(/\s+/g, ' ')
-  check(credits.includes('“Can Your College Affect Your Income?”, a New York Times video by Arfa Momin, Nour Idriss, Rafaela Balster and Edward Vega (October 8, 2026).'), 'Credits names what the app was inspired by')
-  check(credits.includes('It is not affiliated with or endorsed by The New York Times.') && credits.includes('Dell Precision 3460') && credits.includes('MacBook Pro'), 'says it is independent, and names the two computers')
-  check((await page.locator('.words a').evaluateAll((links) => links.every((link) => link.target === '_blank' && link.rel === 'noreferrer' && link.href.startsWith('https://')))) && (await fits()), 'its links open in a new tab, and it fits the panel')
+  const inspiration = page.locator('.words .source').filter({ hasText: '“Can Your College Affect Your Income?”' })
+  check((await inspiration.getByRole('link', { name: '“Can Your College Affect Your Income?”' }).getAttribute('href')) ===
+    'https://www.nytimes.com/video/business/100000011168809/can-your-college-affect-your-income.html', 'Credits links the video title to the original New York Times page')
+  check((await inspiration.locator('span').innerText()) === 'The New York Times · October 8, 2026' &&
+    (await inspiration.locator('p').innerText()) === 'Video by Arfa Momin, Nour Idriss, Rafaela Balster and Edward Vega.', 'Credits names the publisher, date and four creators')
+  check((await inspiration.locator('small').innerText()).replace(/\s+/g, ' ') === 'Gradvane is not affiliated with or endorsed by The New York Times.', 'Credits states that Gradvane is independent')
+  check(await page.locator('.words a').evaluateAll((links) => links.every((link) => link.target === '_blank' && link.rel === 'noreferrer' &&
+    (link.href.startsWith('https://') || link.origin === location.origin))), 'credits open in new tabs and use secure external or local links')
+  check(credits.includes('OpenStreetMap contributors') && credits.includes('CC BY 4.0') && credits.includes('Open Database License 1.0'), 'Credits names the map providers and both licenses')
   await shot(page, `credits-${colorScheme}`)
+  await checkTools(page)
+  const notices = page.locator('.notices details')
+  check(await notices.count() === 3 && await page.locator('.notices details[open]').count() === 0, 'software notices start folded')
+  for (const [index, label] of ['Meta Platforms', 'MapLibre contributors', 'Copyright 2019 IBM'].entries()) {
+    const item = notices.nth(index)
+    const summary = item.locator('summary')
+    await summary.press('Enter')
+    check((await item.innerText()).includes(label) && !(await overflows(page)), `the keyboard opens the notice for ${label} without horizontal overflow`)
+    if (index) {
+      const file = await page.request.get(await item.locator('a').evaluate((a) => a.href))
+      const body = await file.text()
+      check(file.ok() && body.includes(label) && body.includes(index === 1 ? 'glfx.js' : 'Reserved Font Name "Plex"'), `the full notice for ${label} is served`)
+    }
+    await summary.press('Space')
+    check(!(await item.evaluate((el) => el.open)), 'Space folds the notice again')
+  }
   await page.locator('.words').getByRole('button', { name: 'Data page' }).click()
   check((await page.locator('.page__name h2').innerText()) === 'Data', 'Credits links to Data')
   await page.locator('.back button').click()
@@ -1319,6 +1385,7 @@ async function notes(browser, colorScheme) {
     await phone.getByRole('button', { name: 'Raise the list' }).tap()
     await phone.waitForTimeout(500)
     check(!(await overflows(phone)), `phone, ${view}: nothing sticks out`)
+    if (view === 'credits') await checkTools(phone)
     await shot(phone, `phone-${view}-${colorScheme}`)
   }
   await phone.goto(`${ORIGIN}/?campuses#major=accounting&view=school&school=240392`)

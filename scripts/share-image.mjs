@@ -1,6 +1,6 @@
 // Draws the picture a link to Gradvane shows when it is shared: the map of every school that
 // teaches accounting, in its pay colors, with the name, the line under it and the page's
-// description on the left, and the map's credits in the corner. Picked in the Drafting Table
+// description on the left, and two lines of credits below. Picked in the Drafting Table
 // layout gradvane-share-and-degree-2026-12-10.
 //
 //   npm run build && npm run share
@@ -52,7 +52,7 @@ try {
     content: `.stage > :not(.map), .map > :not(.maplibregl-canvas-container), .maplibregl-canvas-container > :not(canvas),
       .maplibregl-control-container { visibility: hidden !important; }`,
   })
-  await page.evaluate((bounds) => document.querySelector('.map').__map.fitBounds(bounds, { padding: { top: 40, bottom: 40, left: 470, right: 40 }, animate: false }), STATES_48)
+  await page.evaluate((bounds) => document.querySelector('.map').__map.fitBounds(bounds, { padding: { top: 24, bottom: 96, left: 470, right: 40 }, animate: false }), STATES_48)
   await settled()
   // The words come from the page itself, so they stay as the page says them.
   await page.evaluate(() => {
@@ -65,7 +65,7 @@ try {
       part.textContent = content
       return part
     }
-    const column = text('div', 'position: absolute; left: 64px; top: 0; bottom: 0; width: 420px; display: flex; flex-direction: column; justify-content: center; gap: 18px', '')
+    const column = text('div', 'position: absolute; left: 64px; top: 0; bottom: 64px; width: 420px; display: flex; flex-direction: column; justify-content: center; gap: 18px', '')
     const icon = document.createElement('img')
     icon.src = './favicon.svg'
     icon.setAttribute('style', 'width: 64px; height: 64px')
@@ -75,15 +75,31 @@ try {
       text('div', 'color: var(--gv-ink-2); font: 400 30px / 1.25 var(--gv-sans)', document.querySelector('.name span').textContent),
       text('div', 'color: var(--gv-ink-3); font: 400 22px / 1.4 var(--gv-sans)', meta('description')),
     )
-    // The map's own credits, as the page shows them, since the picture is a map too.
-    const credits = document.querySelector('.maplibregl-ctrl-attrib-inner')?.textContent.trim() ?? ''
-    words.append(
-      column,
-      text('div', 'position: absolute; left: 64px; bottom: 44px; color: var(--gv-ink-3); font: 500 20px / 1 var(--gv-sans)', new URL(meta('og:url')).host),
-      text('div', 'position: absolute; right: 10px; bottom: 8px; padding: 2px 6px; border-radius: 3px; background: var(--gv-surface); color: var(--gv-ink-3); font-size: 11px', credits),
-    )
+    // Links are lost in a JPEG. Print the project domain, design license and full data credit.
+    // Stop if the provider changes the credits so no new attribution is silently dropped.
+    const source = document.querySelector('.maplibregl-ctrl-attrib-inner')
+    if (!source) throw new Error('Missing map attribution')
+    const expected = ['https://openfreemap.org/', 'https://openmaptiles.org/', 'https://www.openstreetmap.org/copyright']
+    const links = [...source.querySelectorAll('a')].map((a) => a.href.replace('https://www.openmaptiles.org/', 'https://openmaptiles.org/'))
+    const parts = source.textContent.trim().split(/\s*\|\s*/)
+    if (links.length !== expected.length || !expected.every((url) => links.includes(url)) || parts.length !== 2 ||
+        !parts[0].includes('College Scorecard') || parts[1].replace(/\s+/g, ' ') !== 'OpenFreeMap © OpenMapTiles Data from OpenStreetMap') {
+      throw new Error('Review the current tile-provider credits before export')
+    }
+    const data = parts[0].replace(/^Data:\s*/, '').replaceAll('; ', ' · ')
+    const mapCredit = `OpenFreeMap · © OpenMapTiles.org (CC BY 4.0) · © OpenStreetMap contributors · ${expected[2]}`
+    const footer = text('div', `position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; height: 64px;
+      border-top: 1px solid var(--gv-line); display: flex; gap: 20px; justify-content: space-between; align-items: center;
+      background: var(--gv-surface); color: var(--gv-ink-2); padding: 0 36px 0 64px; white-space: nowrap`, '')
+    const site = text('div', 'font: 500 20px / 1 var(--gv-sans)', new URL(meta('og:url')).host)
+    const credit = text('div', 'font: 400 14px / 1.55 var(--gv-sans); text-align: right', '')
+    credit.append(text('div', '', data), text('div', '', mapCredit))
+    footer.append(site, credit)
+    words.append(column, footer)
     document.body.append(words)
-    return Promise.all([document.fonts.ready, icon.decode()])
+    return Promise.all([document.fonts.ready, icon.decode()]).then(() => {
+      if (footer.scrollWidth > footer.clientWidth || footer.scrollHeight > footer.clientHeight) throw new Error('Share credits do not fit')
+    })
   })
   await page.screenshot({ path: FILE, type: 'jpeg', quality: 88 })
   console.log(`Saved ${path.relative(ROOT, FILE)}`)

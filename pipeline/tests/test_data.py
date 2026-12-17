@@ -4,6 +4,7 @@ import csv
 import hashlib
 import json
 import shutil
+from pathlib import Path
 
 import pytest
 
@@ -122,10 +123,13 @@ def test_metro_areas_and_the_towns_in_them():
     assert [towns[t] for t in (("Rhinelander", "WI"), ("Juneau", "AK"), ("San Juan", "PR"))] == [0, 0, 0]
     zips = {z: v for p in (OUT / "zips").glob("*.json") for z, v in json.loads(p.read_text()).items()}
     assert [zips[z][3] for z in ("54601", "10001", "54501")] == [29100, 35620, 0]
+    # The simplified cartographic outlines lost these points along the coast and Lake Michigan.
+    assert [towns[t] for t in (("Portland", "ME"), ("Santa Monica", "CA"))] == [38860, 31080]
+    assert [zips[z][3] for z in ("03905", "60208")] == [38860, 16980]
     # Every town and ZIP code in an area is in a state that the area's name has.
     assert all(state in areas["areas"][str(area)]["states"] for (_, state), area in towns.items() if area)
     assert all(state in areas["areas"][str(area)]["states"] for _, _, state, area in zips.values() if area)
-    assert (sum(map(bool, towns.values())), sum(1 for v in zips.values() if v[3])) == (16791, 18558)
+    assert (sum(map(bool, towns.values())), sum(1 for v in zips.values() if v[3])) == (16809, 18581)
 
 
 def test_the_range_across_schools():
@@ -222,6 +226,22 @@ def test_the_download_tables_say_what_the_page_says():
     assert json.loads((OUT / "manifest.json").read_text())["downloads"] == {"release": RELEASE, "rows": rows}
     latest = json.loads((DOWNLOADS / "latest.json").read_text(encoding="utf-8"))
     assert latest["release"] == RELEASE and all(t["file"].startswith(f"{RELEASE}/") for t in latest["tables"])
+
+
+def test_release_notes_cover_the_downloads_and_their_sources(tmp_path):
+    latest = json.loads((DOWNLOADS / "latest.json").read_text(encoding="utf-8"))
+    notes = (DOWNLOADS / latest["notes"]["file"]).read_text(encoding="utf-8")
+    sources = json.loads((OUT / "manifest.json").read_text(encoding="utf-8"))["sources"]
+    assert all(Path(t["file"]).name in notes for t in latest["tables"])
+    assert all(source["url"] in notes for source in sources.values())
+    assert "cb_2024_us_state_5m.zip" in notes
+    assert "cb_2024_us_cbsa_500k.zip" in (DOWNLOADS / "2026-12-09/SOURCES.txt").read_text(encoding="utf-8")
+    # A stale copy must not pass as this release’s source notes.
+    (tmp_path / RELEASE).mkdir()
+    shutil.copy(DOWNLOADS / "latest.json", tmp_path)
+    shutil.copy(DOWNLOADS / "2026-12-09/SOURCES.txt", tmp_path / RELEASE)
+    with pytest.raises(SystemExit, match="SOURCES.txt differs"):
+        check_downloads(OUT, tmp_path)
 
 
 def test_the_download_tables_say_what_each_figure_is_for():

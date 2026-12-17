@@ -129,16 +129,6 @@ export function MapView(props: Props) {
     made.touchZoomRotate.disableRotation()
     made.addControl(new NavigationControl({ showCompass: false }), 'top-right')
     made.addControl(new AttributionControl({ customAttribution: CREDIT }), 'bottom-right')
-    // On a small map the credit is behind a button, and it starts open. Close it, or it covers the schools.
-    const credit = container.querySelector('.maplibregl-ctrl-attrib')
-    const closeCredit = () => {
-      if (!credit?.classList.contains('maplibregl-compact-show')) return
-      credit.classList.remove('maplibregl-compact-show')
-      credit.removeAttribute('open')
-      made.off('render', closeCredit)
-    }
-    made.on('render', closeCredit)
-    made.once('idle', () => made.off('render', closeCredit))
     made.on('error', (event) => console.warn('Map error', event.error))
     // The dots' pictures are drawn when the map first needs them, in the colors of the theme in their name.
     made.setMissingStyleImageResolver((id) => {

@@ -9,7 +9,7 @@ DOWNLOADS = ROOT / "public" / "downloads"
 SCHEMA_VERSION = 8
 # The name of this release of the download tables: the day its figures were built. Change
 # it when a source or a rule changes, so each release keeps its own address.
-RELEASE = "2026-12-09"
+RELEASE = "2026-12-17"
 
 # The checksum is of the file the numbers in the tests were worked out from. When a
 # source publishes a new release, change the address and the checksum together.
@@ -41,11 +41,12 @@ SOURCES = {
         "file": "people_2024.csv.gz",
         "sha256": "f20ecf19a403093d076c249810b41d3ceeff8ffb22eb854ac74a035f5cb6a88d",
     },
+    # BEA's rolling files now include revisions. Keep the February release used for these figures.
     "prices": {
         "title": "Regional price parities by state",
         "publisher": "US Bureau of Economic Analysis",
         "release": "2024",
-        "url": "https://apps.bea.gov/regional/zip/SARPP.zip",
+        "url": "https://apps.bea.gov/regional/histdata/releases/0226rpi/SARPP.zip",
         "member": "SARPP_STATE_2008_2024.csv",
         "sha256": "38713c6224c4c26ae020ffecd4549b82dca84f43d34f93dfdb43f4070cf011da",
     },
@@ -54,17 +55,17 @@ SOURCES = {
         "title": "Regional price parities by metropolitan area",
         "publisher": "US Bureau of Economic Analysis",
         "release": "2024",
-        "url": "https://apps.bea.gov/regional/zip/MARPP.zip",
+        "url": "https://apps.bea.gov/regional/histdata/releases/0226rpi/MARPP.zip",
         "member": "MARPP_MSA_2008_2024.csv",
         "sha256": "5dbf2e6ac2af222cc9abc205586c9b480344d89392752eb689c3ec823a34c83e",
     },
     "area_outlines": {
-        "title": "Outlines of metropolitan areas, 1:500,000",
+        "title": "TIGER/Line, core based statistical areas",
         "publisher": "US Census Bureau",
         "release": "2024",
-        "url": "https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_cbsa_500k.zip",
+        "url": "https://www2.census.gov/geo/tiger/TIGER2024/CBSA/tl_2024_us_cbsa.zip",
         "member": None,  # read as it is
-        "sha256": "6b49c0d8caaab77aed9c7c786c4b2af19d1acd9333c76cd702fc117ff2165117",
+        "sha256": "ea2f40fcd9ecf46663da798e2e524766d37d6a802d760cd50c6629cfb861e54e",
     },
     "towns": {
         "title": "Gazetteer, places",

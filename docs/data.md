@@ -1,7 +1,7 @@
 # The data
 
-A Python pipeline run offline turns eight public sources into small JSON files in
-`public/data/`.
+The Python pipeline builds `public/data/` from nine inputs. The Gazetteer contributes
+two files. The three small inset maps use a separate Census file for drawing.
 
 | Source | What it gives |
 |---|---|
@@ -10,7 +10,7 @@ A Python pipeline run offline turns eight public sources into small JSON files i
 | American Community Survey public use sample, 2020 to 2024, US Census Bureau: the files of the 50 states and DC | Pay of graduates aged 24 to 28 who work in each state |
 | Regional price parities by state (2024), US Bureau of Economic Analysis | Each state's price level, with the US at 100 |
 | Regional price parities by metropolitan area (2024), US Bureau of Economic Analysis | The price level of each of the 387 metro areas |
-| Outlines of metropolitan areas, 1:500,000 (2024), US Census Bureau | Which metro area a town or a ZIP code is in |
+| [2024 TIGER/Line Core Based Statistical Areas](https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.2024.html), US Census Bureau | Which metro boundary contains each place or ZIP code area’s representative point |
 | Gazetteer (2025), US Census Bureau: places, and ZIP code areas | Where towns and ZIP codes are |
 | ZIP code areas and their counties (2020), US Census Bureau | The state of each ZIP code |
 
@@ -29,29 +29,34 @@ A Python pipeline run offline turns eight public sources into small JSON files i
 | `zips/<digit>.json` | 33,791 ZIP codes, by first digit |
 | `manifest.json` | Sources with their checksums, the rules used, and counts |
 
-The folder is 8.1 MB. The first screen loads about 100 KB of it, packed. Every pay figure is in 2024 dollars.
+The folder is 8.3 MB. The first screen loads about 100 KB of it, packed. Every pay figure is in 2024 dollars.
 
 ## The download tables
 
 The same run writes six CSV files to `public/downloads/<release>/`, and
 `public/downloads/latest.json`, which names the release and gives each file's rows, size,
-checksum and columns. The Data page reads `latest.json`, so it cannot fall behind the files.
+checksum and columns. The same index lists the size and checksum of the [source notes](../public/downloads/2026-12-17/SOURCES.txt).
+Gradvane retains the 2024 state and metro prices published on February 19, 2026. BEA
+revised its current series on December 10. The pinned archive matches the original files.
 
 | Table | Rows |
 |---|---|
 | `colleges.csv` | 2,142, one per college |
 | `majors.csv` | 348, one per major, with its federal codes |
 | `program_earnings.csv` | 53,264, one per college and major: pay, the count of graduates, the share who work in state and debt |
-| `state_field_earnings.csv` | 2,786, one per state and major, and for all states together |
+| `state_field_earnings.csv` | 2,786 state and national estimates by major or broader field |
 | `state_prices.csv` | 438, one per state or metro area |
 | `college_costs.csv` | 2,142, one per college: tuition, net price, debt and the share who finish |
 
-- A figure a source holds back is an empty cell, never 0. Beside pay and debt a column says
-  why: `privacy` when the source holds it back, `not available` when it has none.
+- Missing figures are blank. For earnings four years after graduation, `earnings_note`
+  explains the gap. For median debt, `debt_note` does the same. The value `privacy` means
+  the source withheld the figure, and `not available` means the source had no figure.
 - The build compares every cell of every table with the files the page reads, and stops when
   one differs.
 - `RELEASE` in `pipeline/config.py` names the release. Change it when a source or a rule
-  changes, so an older release keeps its address.
+  changes, so an older release keeps its address. Write `public/downloads/<release>/SOURCES.txt`
+  for the new inputs before building. The pipeline checks the notes and copies them into
+  alternate output folders. Update the dated credit in `src/lib/sources.ts` for CSV exports.
 - The records of people from the Census sample are not offered. The Census Bureau offers them.
 
 ## What to know about the figures
@@ -123,8 +128,11 @@ checksum and columns. The Data page reads `latest.json`, so it cannot fall behin
   so it is not the middle school: for accounting it is $76,194, while the middle of the 828
   programs' own medians is about $72,500. It is named "All US graduates", and the card's figure
   "all states", so neither is read as the other.
-- A town or a ZIP code is in the metro area whose outline holds its point: 16,791 towns and
-  18,558 ZIP codes are in one. The card then adds the area's price level after the state's:
+- Gradvane checks each Gazetteer point against the detailed 2024 TIGER/Line boundaries
+  before rounding coordinates. It matches 16,809 places and 18,581 ZIP Code Tabulation
+  Areas to a metro. A place or ZIP code area can cross a boundary, so a single point gives
+  an approximate match. For areas spanning states, the largest land share determines the state.
+  The card shows metro prices alongside the state’s figures. For example, it might say
   "In the La Crosse area prices are about 8% below." The area is called by the first city of
   its name. Pay is of the whole state, so only the state's prices turn it into what it buys.
   A place outside every metro area gets the state's sentence alone.

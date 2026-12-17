@@ -2303,7 +2303,13 @@ button.row:focus-visible {
   color: var(--gv-ink-2);
   font-size: var(--text-xs);
 }
-/* The link's name stays in one piece: "SHA-256" does not break at its hyphen. */
+.dlnote__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 6px;
+}
+.license-name,
 .dlnote a {
   white-space: nowrap;
 }
@@ -2433,10 +2439,11 @@ button.row:focus-visible {
 }
 .words a {
   color: var(--gv-ink);
+  text-underline-offset: 3px;
 }
 .specs {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
   gap: 4px 14px;
 }
 .specs dt {
@@ -2453,17 +2460,84 @@ button.row:focus-visible {
   border-top: 1px solid var(--gv-line);
 }
 .source > span,
-.source > small {
+.source > small,
+.rights {
   color: var(--gv-ink-2);
   font-size: var(--text-xs);
 }
-@media (max-width: 640px) {
-  .specs {
-    grid-template-columns: 1fr;
-  }
-  .specs dd {
-    margin-bottom: 4px;
-  }
+.source p,
+.source small {
+  margin-top: 4px;
+}
+.notices {
+  margin: 4px 0;
+  border-bottom: 1px solid var(--gv-line-strong);
+}
+.notices details {
+  border-top: 1px solid var(--gv-line-strong);
+}
+.notices summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap);
+  padding: 9px 1px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.notices summary::-webkit-details-marker {
+  display: none;
+}
+.notices summary::before {
+  content: '';
+  height: 7px;
+  width: 7px;
+  margin: 0 3px;
+  flex: none;
+  transform: rotate(-45deg);
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+}
+.notices details[open] summary::before {
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+.notices summary span {
+  margin-left: auto;
+  white-space: nowrap;
+  font-weight: 400;
+  color: var(--gv-ink-2);
+}
+.notices summary:hover,
+.notices summary:focus-visible {
+  background: var(--gv-surface-2);
+}
+.versions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 15px;
+  padding: 1px 0 10px;
+  color: var(--gv-ink-2);
+}
+.license {
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  margin-bottom: 16px;
+}
+.license p + p {
+  margin-top: 1em;
+}
+.license p:first-child {
+  font-weight: 600;
+}
+.notice {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2) 0 var(--space-4);
+}
+.notice p:first-child {
+  color: var(--gv-ink-2);
 }
 
 /* ---------- the list of all majors: a count of majors in place of pay ---------- */

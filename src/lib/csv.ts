@@ -4,7 +4,7 @@
 import type { Major, School, Taught } from '../data/types'
 import type { Last } from './order'
 import type { Near } from './programs'
-import { SOURCES } from './sources'
+import { NOTES_URL, SOURCES } from './sources'
 
 type Cell = string | number | null | undefined
 
@@ -17,7 +17,7 @@ const cell = (value: Cell): string => {
 export const toCsv = (columns: readonly string[], rows: readonly (readonly Cell[])[]): string => [columns, ...rows].map((row) => row.map(cell).join(',')).join('\n') + '\n'
 
 /** Which release of the College Scorecard the pay is from, for the last column of a file. */
-export const PAY_SOURCE = `${SOURCES[0].name}, ${SOURCES[0].release}`
+export const PAY_SOURCE = `${SOURCES.scorecard.by}, ${SOURCES.scorecard.name} (October and November 2026). Adapted by Gradvane. ${NOTES_URL}`
 
 /** What the last column of the list is called in a file. */
 const LAST_NAMES: Readonly<Record<Last, string>> = {

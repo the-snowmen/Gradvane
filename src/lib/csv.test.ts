@@ -28,6 +28,7 @@ describe('a CSV file', () => {
     for (const text of [listCsv([row], accounting, 'in_state', 0), allCsv([row], 'debt_all', 0), listCsv([row], accounting, 'net', 0)]) {
       const [columns, school] = lines(text)
       expect(columns).toHaveLength(school.length)
+      expect(school.at(-1)).toBe(PAY_SOURCE)
       expect(columns.filter((label) => label.startsWith('net_price'))).toEqual(['net_price_selected_income'])
       expect(school[columns.indexOf('net_price_selected_income')]).toBe('3424')
       expect(text).not.toContain('30,000')
@@ -47,7 +48,7 @@ describe('a CSV file', () => {
     expect(first.slice(0, 9)).toEqual(['University of Wisconsin-Madison', 'WI', String(Math.round(listed[0].miles! * 10) / 10), '69389', '101390', '42', '240444', 'Accounting', '5203'])
     expect(rest).toHaveLength(listed.length - 1)
     expect(rest.map((row) => row[6])).toEqual(listed.slice(1).map((program) => program.id))
-    expect(PAY_SOURCE).toBe('College Scorecard, October and November 2026')
+    expect(PAY_SOURCE).toBe('US Department of Education, College Scorecard (October and November 2026). Adapted by Gradvane. https://gradvane.mikehuang.dev/downloads/2026-12-17/SOURCES.txt')
   })
 
   it('leaves a figure the source holds back empty, and never writes 0 for it', () => {
@@ -78,6 +79,7 @@ describe('a CSV file', () => {
     const taught = taughtAt('240444').map((row) => ({ ...row, of: majorOf(row.major) }))
     const [head, ...rows] = lines(pageCsv(madison, taught.filter((line) => line.major === 'accounting' || line.year4 === null).slice(0, 2)))
     expect(head).toEqual(['major', 'median_1yr', 'median_4yr', 'graduates_counted', 'us_median_4yr', 'school', 'unitid', 'cip4', 'source'])
+    expect(rows.every((row) => row.at(-1) === PAY_SOURCE)).toBe(true)
     const paid = rows.find((row) => row[0] === 'Accounting')!
     expect(paid.slice(1, 8)).toEqual(['69389', '101390', '90', '76194', 'University of Wisconsin-Madison', '240444', '5203'])
     expect(rows.find((row) => row[0] !== 'Accounting')!.slice(1, 4)).toEqual(['', '', ''])

@@ -48,6 +48,8 @@ export interface Major {
 
 export interface School {
   id: string
+  /** Federal reporting group. Branch campuses can share one program count. */
+  opeid6: string
   name: string
   city: string
   state: string
@@ -136,7 +138,7 @@ export interface Pay {
   year1: number | null
   year4: number | null
   counted: number | null
-  /** Percent of graduates who work in the school's state. */
+  /** Percent working in state four years out, measured in 2019 and 2020. */
   in_state: number | null
   /** Median federal debt of the major's graduates there who borrowed. */
   debt: number | null

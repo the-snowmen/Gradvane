@@ -1,20 +1,20 @@
 {
- "release": "2026-12-17",
+ "release": "2026-12-20",
  "dollars": 2024,
  "notes": {
-  "file": "2026-12-17/SOURCES.txt",
-  "bytes": 7337,
-  "sha256": "b77df07b0c4c7d7693cc0757ed6e3c5642b14045d4e469b41d573837d7306631"
+  "file": "2026-12-20/SOURCES.txt",
+  "bytes": 8264,
+  "sha256": "71b453e2e1bec956851c511a733dbb7279f1566f92cfcb18d34927d3c524cde4"
  },
  "tables": [
   {
    "id": "colleges",
    "name": "Colleges",
    "per": "One row per college",
-   "file": "2026-12-17/colleges.csv",
+   "file": "2026-12-20/colleges.csv",
    "rows": 2142,
-   "bytes": 168129,
-   "sha256": "07cd3cca2fa3f057cc9f20f937a6839dbf7d985bbc57c8c0dde7bf935d67ac10",
+   "bytes": 183130,
+   "sha256": "210d9fe4bae38f5b4cbe52c69ebdfaa05f74365e9fe10b8d1d47633732e4fd2d",
    "columns": [
     [
      "unitid",
@@ -55,6 +55,10 @@
     [
      "majors",
      "How many majors it teaches"
+    ],
+    [
+     "opeid6",
+     "Federal reporting group shared by campuses. Keep leading zeros"
     ]
    ]
   },
@@ -62,7 +66,7 @@
    "id": "majors",
    "name": "Majors",
    "per": "One row per major, with its federal codes",
-   "file": "2026-12-17/majors.csv",
+   "file": "2026-12-20/majors.csv",
    "rows": 348,
    "bytes": 40423,
    "sha256": "2e5a8a9aa008d6c97dd7e389c311795442979e12ddcf4576c0d8a44abbe19630",
@@ -113,10 +117,10 @@
    "id": "program_earnings",
    "name": "Pay by college and major",
    "per": "One row per college and major",
-   "file": "2026-12-17/program_earnings.csv",
+   "file": "2026-12-20/program_earnings.csv",
    "rows": 53264,
-   "bytes": 3009394,
-   "sha256": "500c9b1b785f7ce27c1bf99b5c617eb4864af305c2642f6b92ac96ebccfca079",
+   "bytes": 3008903,
+   "sha256": "cb3976607bc089c2dbd1efc6ecfcaa5ec3b4fb72216f719f00564870f8ba8b92",
    "columns": [
     [
      "unitid",
@@ -140,11 +144,11 @@
     ],
     [
      "graduates_counted",
-     "About how many graduates the 4-year figure is for. The source adds noise to it"
+     "Approximate count for four-year earnings. Count each opeid6 and cip4 pair once across campuses"
     ],
     [
      "share_working_in_state",
-     "Percent who work in the college's state"
+     "Percent working in the college's state four years out, measured in 2019 and 2020 for earlier classes"
     ],
     [
      "median_debt",
@@ -164,7 +168,7 @@
    "id": "state_field_earnings",
    "name": "Pay by state and field",
    "per": "State and national estimates by major or broader field",
-   "file": "2026-12-17/state_field_earnings.csv",
+   "file": "2026-12-20/state_field_earnings.csv",
    "rows": 2786,
    "bytes": 150977,
    "sha256": "78fbcbbb74ae62f091a0701f27a4d59313fa6327c597222f143a6d89e51114cc",
@@ -207,7 +211,7 @@
    "id": "state_prices",
    "name": "Price levels",
    "per": "One row per state or metro area",
-   "file": "2026-12-17/state_prices.csv",
+   "file": "2026-12-20/state_prices.csv",
    "rows": 438,
    "bytes": 16080,
    "sha256": "b7e5621641b8d291a048894b80f40d9fef835767ac39e48dec75339b733e9d80",
@@ -242,7 +246,7 @@
    "id": "college_costs",
    "name": "Cost and debt by college",
    "per": "One row per college",
-   "file": "2026-12-17/college_costs.csv",
+   "file": "2026-12-20/college_costs.csv",
    "rows": 2142,
    "bytes": 176938,
    "sha256": "9130f3abca615598f51eda28e3b9943ee794248665bc34ee911f240da5a00fd6",

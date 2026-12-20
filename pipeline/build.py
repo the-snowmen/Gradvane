@@ -13,7 +13,7 @@ from .validate import check, check_downloads
 
 # `compared` and `above` are for the list of all majors: how many of a school's majors show pay and have a US median,
 # and how many of those are above it.
-SCHOOL_COLUMNS = ["id", "name", "city", "state", "lat", "lon", "admits", "campuses", "states", "majors", "compared", "above", "public", "finish", "alias"]
+SCHOOL_COLUMNS = ["id", "name", "city", "state", "lat", "lon", "admits", "campuses", "states", "majors", "compared", "above", "public", "finish", "alias", "opeid6"]
 ROW_COLUMNS = ["school", "code", "year1", "year4", "counted", "in_state", "debt"]
 # What the list can show in its last column for every school, read only when it is asked for.
 # `debt_all` is the debt of all the school's graduates, beside the debt of one major in a major's rows.
@@ -32,7 +32,7 @@ def table(columns: list[str], rows: list[dict]) -> dict:
 
 
 def build(out: Path = OUT, tables: Path = DOWNLOADS) -> None:
-    schools, programs = colleges.read(fetch("programs"), fetch("schools"))
+    schools, programs = colleges.read(fetch("programs"), fetch("schools"), fetch("work_location"))
     by_id = {s["id"]: s for s in schools}
     by_code: dict[str, list[dict]] = {}
     for p in programs:

@@ -6,10 +6,10 @@ CACHE = ROOT / "pipeline" / ".cache"
 OUT = ROOT / "public" / "data"
 DOWNLOADS = ROOT / "public" / "downloads"
 
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 # The name of this release of the download tables: the day its figures were built. Change
 # it when a source or a rule changes, so each release keeps its own address.
-RELEASE = "2026-12-17"
+RELEASE = "2026-12-20"
 
 # The checksum is of the file the numbers in the tests were worked out from. When a
 # source publishes a new release, change the address and the checksum together.
@@ -21,6 +21,14 @@ SOURCES = {
         "url": "https://ed-public-download.scorecard.network/downloads/Most-Recent-Cohorts-Field-of-Study_10152026.zip",
         "member": "Most-Recent-Cohorts-Field-of-Study.csv",
         "sha256": "d42cd9ec5ffb4868e0f87f988fdbe10dc6c78adf427f9f6e5026a706d715be06",
+    },
+    "work_location": {
+        "title": "College Scorecard, four-year employment by state and field of study",
+        "publisher": "US Department of Education",
+        "release": "November 2026",
+        "url": "https://ed-public-download.scorecard.network/downloads/College_Scorecard_Raw_Data_11022026.zip",
+        "member": "FieldOfStudyData1819_1920_PP.csv",
+        "sha256": "ec66842e4c788a77818b81f23f2262020127d0524cc7132cf96e3207da463ec7",
     },
     "schools": {
         "title": "College Scorecard, schools",

@@ -38,6 +38,7 @@ function About() {
         Tuition, net price and debt are from the College Scorecard too. Tuition and net price are for one year. Debt is for the whole degree: what a graduate who took federal student loans
         borrowed at that school. It leaves out private loans, loans parents took, loans from an earlier school and interest. Graduates who did not borrow are not counted.
       </p>
+      <p>Work in state shows the share working in the school’s state four years after graduation, measured in 2019 and 2020. The earnings figures cover later classes. Campuses can share a program’s figures. The graduate total counts each shared program once.</p>
       <p>Pay in a state is from a Census Bureau sample of people aged 24 to 28 who work there. Price levels are from the Bureau of Economic Analysis.</p>
       <h3>What it does not say</h3>
       <p>It does not rank colleges. It does not say a college causes the pay. Who gets in and where graduates live matter too.</p>

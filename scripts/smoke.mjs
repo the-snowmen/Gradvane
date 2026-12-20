@@ -261,7 +261,7 @@ async function desktop(browser, colorScheme) {
   check((await spots()) === spotsBefore, 'the dots stay where they are')
   await page.getByRole('button', { name: /^Miles/ }).click()
   check((await miles())[0] === String(Math.max(...numbers)), 'pressing it again turns the order around')
-  for (const by of ['School', 'Median 1 year out', 'Work in state', 'Median 4 years out', 'Miles']) {
+  for (const by of ['School', 'Median 1 year out', 'Work in state, 2019–20', 'Median 4 years out', 'Miles']) {
     const before = await page.locator('.row--head').evaluate((head) => head.offsetHeight)
     await page.getByRole('button', { name: by, exact: true }).click()
     const after = await page.locator('.row--head').evaluate((head) => head.offsetHeight)
@@ -827,7 +827,7 @@ async function wholeUS(browser, colorScheme) {
   watch(page, problems)
   await page.goto(ORIGIN)
   await page.locator('button.row').first().waitFor()
-  check((await count(page)) === '948 schools teach it 687 show pay About 54,500 graduates with federal aid at 4 years', 'the page opens on every school in the US')
+  check((await count(page)) === '948 schools teach it 687 show pay About 48,200 graduates with federal aid at 4 years', 'the page opens on every school in the US')
   check((await rows(page)) === 687 && (await mapDots(page)).length === 687, 'the list and the map leave out the schools without pay')
   check((await mapDots(page)).every((dot) => dot.dx === 0 && dot.dy === 0), 'zoomed out to the whole US, every dot is on its school, none out at sea')
   check((await page.locator('.say--across').innerText()).startsWith('8 of 10 schools have a median between $58,000 and $96,000.'), 'it says where 8 of 10 schools are')
@@ -2017,7 +2017,7 @@ async function majorComparison(browser) {
   await table.getByText('$15,000', { exact: true }).waitFor()
   check((await cells('Median pay, 4 years')).join('|') === '$101,000|$86,000|$120,000', 'the current major starts the comparison and the others follow in selection order')
   check((await cells('Median pay, 1 year')).join('|') === '$69,000|$81,000|$87,000' && (await cells('US median, 1 year')).join('|') === '$61,000|$84,000|$80,000', 'one-year medians use the right national figure for each program')
-  check((await cells('Debt for this major')).join('|') === '$19,500|$19,500|$15,000' && (await cells('Work in state')).join('|') === '42%|49%|35%', 'borrowing and work location come from each major')
+  check((await cells('Debt for this major')).join('|') === '$19,500|$19,500|$15,000' && (await cells('Work in state')).join('|') === '43%|66%|48%', 'borrowing and work location come from each major')
   const link = page.url()
   check(decodeURIComponent(link).includes('majors=accounting,nursing,computer-science') && link.includes('compare=240329'), 'major and school comparisons keep independent addresses')
   await shot(page, 'major-comparison')

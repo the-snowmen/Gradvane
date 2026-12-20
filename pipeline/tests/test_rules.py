@@ -73,10 +73,12 @@ def test_a_school_is_listed_once_under_the_code_the_major_is_named_for():
     assert [(r["school"], r["code"]) for r in rows] == [("1", "1107"), ("2", "1101"), ("3", "1101"), ("4", "1101")]
 
 
-def test_share_in_state_stops_at_100():
-    assert share_in_state({"in_state": 21, "counted": 20}) == 100
-    assert share_in_state({"in_state": 11, "counted": 20}) == 55
-    assert share_in_state({"in_state": None, "counted": 20}) is None
+@pytest.mark.parametrize("local,total,expected", [
+    (25, 48, 52), (43, 96, 45), (20, 20, 100), (0, 20, 0),
+    (21, 20, None), (-1, 20, None), (None, 20, None), (5, None, None), (0, 0, None),
+])
+def test_share_uses_only_matching_location_counts(local, total, expected):
+    assert share_in_state({"in_state": local, "location_total": total, "counted": 20}) == expected
 
 
 def admission(rates, state="WI", campuses=1):

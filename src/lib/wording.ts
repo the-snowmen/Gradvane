@@ -36,8 +36,16 @@ export const countedLine = ({ counted, year4 }: Pick<Program, 'counted' | 'year4
 /** The counts over the list: "13 · schools teach it", "12 · show pay", "About 550 · graduates with federal aid". No graduates when none show pay. */
 export function countStats(near: readonly Near[]): Stat[] {
   const paid = withPay(near)
-  // Graduate counts are published only for the four-year cohort.
-  const counted = near.reduce((sum, program) => sum + (program.year4 === null ? 0 : (program.counted ?? 0)), 0)
+  // A reporting group can have several campuses and more than one field in a combined major.
+  const seen = new Set<string>()
+  let counted = 0
+  for (const program of near) {
+    if (program.year4 === null || program.counted === null) continue
+    const key = `${program.opeid6 ?? program.id}:${program.code}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    counted += program.counted
+  }
   const stats: Stat[] = [
     { value: near.length.toLocaleString('en-US'), label: near.length === 1 ? 'school teaches it' : 'schools teach it' },
     { value: paid.toLocaleString('en-US'), label: paid === 1 ? 'shows pay' : 'show pay' },
@@ -335,9 +343,9 @@ export function costCard(cost: Cost | null, incomeSelected = false): CostCard | 
 export const DEBT_NOTE =
   'Debt: what a graduate who took federal student loans borrowed at this school, added up over the whole degree. It leaves out private loans, loans parents took, loans from an earlier school and interest. Graduates who did not borrow are not counted.'
 
-/** What the list's note adds when its last column shows a cost. */
+/** What the list’s note adds for the last column. */
 export const LAST_NOTES: Readonly<Record<Last, string | null>> = {
-  in_state: null,
+  in_state: 'Work in state shows where earlier classes worked four years after graduation, in 2019 and 2020. Campuses can share a figure.',
   net: 'Net price: a year after grants, for students with federal aid, in state at public colleges.',
   debt: 'Debt, for the whole degree: median federal loans of this major’s graduates at the school who borrowed.',
   debt_all: 'Debt, for the whole degree: median federal loans of all the school’s graduates who borrowed, whatever their major.',
@@ -382,6 +390,7 @@ export const stateFigures = (state: string): string[] => [
 export const FIGURES: readonly string[] = [
   'Pay is for one year, in 2024 dollars. A median: half earn more, half earn less.',
   '1 and 4 years out are different classes, so the gap is not a raise.',
+  'The graduate total counts each shared program once, even if several campuses appear.',
   '“Withheld” means College Scorecard suppressed earnings for privacy. “No data” means the source has no figure for that year.',
 ]
 

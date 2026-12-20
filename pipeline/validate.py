@@ -27,10 +27,12 @@ def check(out: Path) -> dict:
     codes = [c for m in majors for c, _ in m["codes"]]
     need(len(set(codes)) == len(codes), "a code is in two majors")
     for s in schools.values():
+        need(len(s["opeid6"]) == 6 and s["opeid6"].isdigit(), f"{s['name']} has an invalid reporting ID")
         need(-15 < s["lat"] < 72 and (s["lon"] < -64 or s["lon"] > 130), f"{s['name']} is off the map")
         need(s["admits"] is None or 0 < s["admits"] <= 1, f"{s['name']} has an odd admission rate")
         need(isinstance(s["public"], bool), f"{s['name']} has no school type")
         need(s["finish"] is None or 0 <= s["finish"] <= 1, f"{s['name']} has an odd graduation rate")
+    group_counts = {}
     rows = pay = owed = 0
     by_school = {p.stem: {r["major"]: r for r in load(p)} for p in (out / "schools").glob("*.json")}
     need(by_school.keys() == schools.keys(), "a school has no file, or a file has no school")
@@ -54,6 +56,9 @@ def check(out: Path) -> dict:
             need(r["code"] in dict(m["codes"]), f"{m['name']} has a row of another major")
             for k in ("year1", "year4"):
                 need(r[k] is None or 5_000 < r[k] < 400_000, f"{m['name']} has pay of {r[k]}")
+            if r["year4"] is not None and r["counted"] is not None:
+                key = (schools[r["school"]]["opeid6"], r["code"])
+                need(group_counts.setdefault(key, r["counted"]) == r["counted"], f"conflicting graduate counts for {key}")
             need(r["in_state"] is None or 0 <= r["in_state"] <= 100, f"{m['name']} has an odd share")
             need(r["debt"] is None or 1_000 <= r["debt"] < 150_000, f"{m['name']} has debt of {r['debt']}")
         rows += len(table)
@@ -144,8 +149,8 @@ def check_downloads(out: Path, tables: Path) -> dict[str, int]:
 
     schools = load(out / "schools.json")
     same("colleges", [[r["unitid"], r["name"], r["city"], r["state"], number(r["latitude"]), number(r["longitude"]), number(r["admission_rate"]),
-                       number(r["campuses"]), number(r["campus_states"]), number(r["majors"])] for r in found["colleges"]],
-         [[s["id"], s["name"], s["city"], s["state"], s["lat"], s["lon"], s["admits"], s["campuses"], s["states"], s["majors"]] for s in schools], "a college")
+                       number(r["campuses"]), number(r["campus_states"]), number(r["majors"]), r["opeid6"]] for r in found["colleges"]],
+         [[s["id"], s["name"], s["city"], s["state"], s["lat"], s["lon"], s["admits"], s["campuses"], s["states"], s["majors"], s["opeid6"]] for s in schools], "a college")
 
     majors = json.loads((out / "majors.json").read_text(encoding="utf-8"))
     same("majors", [[r["major_id"], r["name"], r["family"], r["cip4"].split(";"), number(r["colleges"]), number(r["colleges_with_pay"]), number(r["us_median_1yr"]),

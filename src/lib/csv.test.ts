@@ -45,10 +45,10 @@ describe('a CSV file', () => {
     const [head, first, ...rest] = lines(listCsv(listed, accounting, 'in_state'))
     expect(head).toEqual(['school', 'state', 'miles', 'median_1yr', 'median_4yr', 'share_working_in_state', 'unitid', 'major', 'cip4', 'source'])
     expect(first.at(-1)).toBe(PAY_SOURCE)
-    expect(first.slice(0, 9)).toEqual(['University of Wisconsin-Madison', 'WI', String(Math.round(listed[0].miles! * 10) / 10), '69389', '101390', '42', '240444', 'Accounting', '5203'])
+    expect(first.slice(0, 9)).toEqual(['University of Wisconsin-Madison', 'WI', String(Math.round(listed[0].miles! * 10) / 10), '69389', '101390', '43', '240444', 'Accounting', '5203'])
     expect(rest).toHaveLength(listed.length - 1)
     expect(rest.map((row) => row[6])).toEqual(listed.slice(1).map((program) => program.id))
-    expect(PAY_SOURCE).toBe('US Department of Education, College Scorecard (October and November 2026). Adapted by Gradvane. https://gradvane.mikehuang.dev/downloads/2026-12-17/SOURCES.txt')
+    expect(PAY_SOURCE).toBe('US Department of Education, College Scorecard (October and November 2026). Adapted by Gradvane. https://gradvane.mikehuang.dev/downloads/2026-12-20/SOURCES.txt')
   })
 
   it('leaves a figure the source holds back empty, and never writes 0 for it', () => {

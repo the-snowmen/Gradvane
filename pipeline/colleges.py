@@ -17,7 +17,8 @@ PROGRAMS = """
            try_cast(f.EARN_MDN_1YR AS DOUBLE)::INT AS year1,
            try_cast(f.EARN_MDN_4YR AS DOUBLE)::INT AS year4,
            try_cast(f.EARN_COUNT_WNE_4YR AS DOUBLE)::INT AS counted,
-           try_cast(f.EARN_IN_STATE_4YR AS DOUBLE)::INT AS in_state,
+           try_cast(h.EARN_IN_STATE_4YR AS INT) AS in_state,
+           try_cast(h.EARN_COUNT_WNE_4YR AS INT) AS location_total,
            try_cast(f.EARN_MDN_1YR_NAT AS DOUBLE)::INT AS us1,
            try_cast(f.EARN_MDN_4YR_NAT AS DOUBLE)::INT AS us4,
            try_cast(f.DEBT_ALL_STGP_EVAL_MDN AS DOUBLE)::INT AS debt,
@@ -27,6 +28,11 @@ PROGRAMS = """
            CASE WHEN try_cast(f.DEBT_ALL_STGP_EVAL_MDN AS DOUBLE) IS NULL THEN f.DEBT_ALL_STGP_EVAL_MDN END AS held_debt
     FROM read_csv('{programs}', all_varchar = true) f
     JOIN all_schools s ON s.UNITID = f.UNITID
+    -- Both employment counts must come from the same historical table.
+    -- The most recent file pairs the older numerator with a newer denominator.
+    LEFT JOIN read_csv('{location}', all_varchar = true) h
+      ON h.UNITID = f.UNITID AND h.OPEID6 = f.OPEID6
+     AND h.CIPCODE = f.CIPCODE AND h.CREDLEV = f.CREDLEV
     WHERE f.CREDLEV = '3' AND f.DISTANCE <> '3'
       AND coalesce(try_cast(f.IPEDSCOUNT1 AS DOUBLE), 0) + coalesce(try_cast(f.IPEDSCOUNT2 AS DOUBLE), 0) > 0
       AND s.CURROPER = '1' AND s.DISTANCEONLY <> '1'
@@ -95,10 +101,10 @@ def school_alias(url: str | None) -> str | None:
     return key if key.isalnum() and 2 <= len(key) <= 18 else None
 
 
-def read(programs: Path, schools: Path) -> tuple[list[dict], list[dict]]:
+def read(programs: Path, schools: Path, location: Path) -> tuple[list[dict], list[dict]]:
     db = duckdb.connect()
     db.execute(f"CREATE TABLE all_schools AS FROM read_csv('{schools}', all_varchar = true)")
-    db.execute(PROGRAMS.format(programs=programs))
+    db.execute(PROGRAMS.format(programs=programs, location=location))
 
     def rows(sql: str, names: str) -> list[dict]:
         return [dict(zip(names.split(), r)) for r in db.execute(sql).fetchall()]
@@ -112,7 +118,7 @@ def read(programs: Path, schools: Path) -> tuple[list[dict], list[dict]]:
         [{**s, "alias": school_alias(s["url"]), "finish": round(s["finish"], 3) if s["finish"] is not None else None,
           "shared": shared.get(s["id"]), "cost": costs[s["id"]], "aid": aid.get(s["id"]), "debt_held": debt_held.get(s["id"])}
          for s in rows(SCHOOLS, "id opeid6 name city state lat lon admits campuses states public finish url")],
-        rows("SELECT * FROM programs ORDER BY code, school::INT", "school code title year1 year4 counted in_state us1 us4 debt held1 held4 held_debt"),
+        rows("SELECT * FROM programs ORDER BY code, school::INT", "school code title year1 year4 counted in_state location_total us1 us4 debt held1 held4 held_debt"),
     )
 
 
@@ -132,11 +138,11 @@ def cost_of(found: dict) -> dict | None:
 
 
 def share_in_state(program: dict) -> int | None:
-    """The percent who work in the school's state. The source adds noise to both counts
-    for privacy, which can push it over 100."""
-    if program["in_state"] is None or not program["counted"]:
+    """Use only comparable four-year counts. Privacy noise can make a pair inconsistent."""
+    local, total = program["in_state"], program["location_total"]
+    if local is None or not total or not 0 <= local <= total:
         return None
-    return min(100, round(100 * program["in_state"] / program["counted"]))
+    return round(100 * local / total)
 
 
 def rows_of(major: Major, programs: dict[str, list[dict]]) -> list[dict]:

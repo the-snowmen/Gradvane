@@ -69,7 +69,7 @@ debt and admission rate. On a phone, use **Filter** or lower the list to see the
 - Every pay figure is a median: half earn more and half earn less. A school's page shows,
   for each major, the US median and where 8 of 10 schools are. The source has no range of
   pay inside a school, so a range is always across schools.
-- The graduate counts apply to four-year pay. They appear for all schools together over the list, one
+- The graduate counts apply to four-year pay. The list counts each federal reporting group once per field, even when multiple campuses match. They appear for all schools together over the list, one
   school in its tip, and each major on a school's page. Over the list and in the tip the count
   is rounded and called "about", because the source adds noise to it.
 - A school that shares its figures with other campuses names them on its page. A closed
@@ -230,7 +230,7 @@ out-of-state tuition or borrowing over the whole degree.
   income. Debt has no ratio and no verdict. In each row of majors a gray band is where 8 of
   10 schools are, a black tick the US median and a dot this school; the key sits over the
   heading of the list.
-- The last column of the list can show the share who work in state, the net price, the debt
+- The last column of the list can show the share who worked in state in 2019 and 2020, the net price, the debt
   of the major's graduates at the school, the debt of all the school's graduates, or either
   tuition. The button beside its name opens
   the choices. The menu and a line over the heading say whether a figure is for a year or

@@ -194,6 +194,16 @@ describe('sentences', () => {
   const near = within(at('accounting', LA_CROSSE), 100)
   const cs = within(at('computer-science', LA_CROSSE), 100)
 
+  it('counts shared programs once, even when only one branch is in the search', () => {
+    const rows = at('accounting', LA_CROSSE)
+    const madison = rows.find((row) => row.id === '240392')!
+    const kenosha = rows.find((row) => row.id === '459842')!
+    expect(countStats([madison, kenosha]).map((stat) => stat.value)).toEqual(['2', '2', 'About 20'])
+    expect(countStats([kenosha])[2].value).toBe('About 20')
+    expect(countStats([madison, { ...kenosha, code: 'another' }])[2].value).toBe('About 40')
+    expect(countStats([madison, { ...kenosha, opeid6: '000001' }])[2].value).toBe('About 40')
+  })
+
   it('count the schools', () => {
     const said = (schools: readonly Near[]) => countStats(schools).map((stat) => `${stat.value} ${stat.label}`)
     expect(said(near)).toEqual(['13 schools teach it', '12 show pay', 'About 550 graduates with federal aid'])
@@ -398,7 +408,7 @@ describe('sentences', () => {
     expect(FIGURES[0]).toBe('Pay is for one year, in 2024 dollars. A median: half earn more, half earn less.')
     expect([LAST_NOTES.net, LAST_NOTES.tuition_in, LAST_NOTES.tuition_out].every((note) => note!.includes('a year'))).toBe(true)
     expect([LAST_NOTES.debt, LAST_NOTES.debt_all].every((note) => note!.startsWith('Debt, for the whole degree: '))).toBe(true)
-    expect(LAST_NOTES.in_state).toBeNull()
+    expect(LAST_NOTES.in_state).toContain('2019 and 2020')
   })
 
   it('say one tuition where a school charges everyone the same, and never that a net price is in state at a private one', () => {
@@ -424,13 +434,13 @@ describe('sentences', () => {
 
   it('show net price and debt to the dollar, and never show a price under $0', () => {
     expect([dollars(12166), dollars(16649), dollars(16650), dollars(-420)]).toEqual(['$12,166', '$16,649', '$16,650', '$0'])
-    expect(Object.values(LAST_NOTES).filter(Boolean)).toHaveLength(5)
+    expect(Object.values(LAST_NOTES).filter(Boolean)).toHaveLength(6)
     expect(LAST_NOTES.debt).not.toBe(LAST_NOTES.debt_all)
   })
 
   it('list the notes on the figures, with the state and the last column only when they apply', () => {
     const notes = figureNotes({ all: false, state: 'Wisconsin', last: 'in_state' })
-    expect(notes).toEqual([SCHOOL_FIGURES, NO_AID, ...stateFigures('Wisconsin'), ...FIGURES, 'Sources: College Scorecard, October 2026; Census Bureau. More on the Data page.'])
+    expect(notes).toEqual([SCHOOL_FIGURES, NO_AID, ...stateFigures('Wisconsin'), ...FIGURES, LAST_NOTES.in_state, 'Sources: College Scorecard, October 2026; Census Bureau. More on the Data page.'])
     expect(notes[2]).toMatch(/^\*\*Working in Wisconsin, and all states:\*\* everyone aged 24 to 28 .* from any school, by where their job is\./)
     expect(notes[3]).toBe('They count different people. Compare a school with All US graduates, and Wisconsin with all states.')
     // Without a line of pay in a state, nothing names the Census figures.

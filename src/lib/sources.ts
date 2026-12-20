@@ -13,9 +13,9 @@ export const SOURCES = {
   scorecard: {
     name: 'College Scorecard',
     by: 'US Department of Education',
-    release: 'October 2026 (fields of study) · November 2026 (colleges)',
+    release: 'October 2026 (fields of study) · November 2026 (colleges and work location)',
     href: 'https://collegescorecard.ed.gov/data/',
-    keys: ['programs', 'schools'],
+    keys: ['programs', 'schools', 'work_location'],
   },
   survey: {
     name: 'American Community Survey (ACS)',
@@ -41,4 +41,4 @@ export const SOURCES = {
 } satisfies Record<string, Source>
 
 // The credit in a saved CSV must continue to point at this build’s notes after the next release.
-export const NOTES_URL = 'https://gradvane.mikehuang.dev/downloads/2026-12-17/SOURCES.txt'
+export const NOTES_URL = 'https://gradvane.mikehuang.dev/downloads/2026-12-20/SOURCES.txt'

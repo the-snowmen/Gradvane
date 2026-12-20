@@ -1,12 +1,13 @@
 # The data
 
-The Python pipeline builds `public/data/` from nine inputs. The Gazetteer contributes
+The Python pipeline builds `public/data/` from ten inputs. The Gazetteer contributes
 two files. The three small inset maps use a separate Census file for drawing.
 See [Rebuild the data](#rebuild-the-data) for the setup steps and checks.
 
 | Source | What it gives |
 |---|---|
 | College Scorecard, by field of study (October 2026), US Department of Education | Median pay 1 and 4 years after a bachelor's degree, and median federal debt, for each school and major |
+| College Scorecard, historical fields of study (November 2026 archive) | Counts of working graduates and those working in state, four years after graduation |
 | College Scorecard, schools (November 2026), US Department of Education | Where a school is, the share of applicants it admits, its tuition, its net price, what its graduates owe and how many finish |
 | American Community Survey public use sample, 2020 to 2024, US Census Bureau: the files of the 50 states and DC | Pay of graduates aged 24 to 28 who work in each state |
 | Regional price parities by state (2024), US Bureau of Economic Analysis | Each state's price level, with the US at 100 |
@@ -19,7 +20,7 @@ See [Rebuild the data](#rebuild-the-data) for the setup steps and checks.
 |---|---|
 | `majors.json` | 348 majors with names, federal families, search terms, US median pay, ranges, typical pay by admission rate, one-year and four-year reporting counts and lists of unavailable figures |
 | `majors/<id>.json` | One row for each school that teaches the major, with its pay and the debt of the major's graduates there |
-| `schools.json` | 2,142 schools with place, admission rate, public or private control, six-year graduation rate, search alias, campus count, major count, majors with four-year pay and a US median (`compared`), and how many exceed it (`above`) |
+| `schools.json` | 2,142 schools with federal reporting group (OPEID6), place, admission rate, public or private control, six-year graduation rate, search alias, campus count, major count, majors with four-year pay and a US median (`compared`), and how many exceed it (`above`) |
 | `schools/<id>.json` | One row for each major a school teaches, with how many graduates its pay is for, the campuses that share the school's figures, what a year costs there, and its shares of students with a Pell grant and with a federal loan, for its page |
 | `costs.json` | Tuition in and out of state, net price overall and for five income ranges, and debt for all majors at each school. Loaded on demand for the list, filters, map and cost chart |
 | `states.json` | The price level of each state |
@@ -30,13 +31,13 @@ See [Rebuild the data](#rebuild-the-data) for the setup steps and checks.
 | `zips/<digit>.json` | 33,791 ZIP codes, by first digit |
 | `manifest.json` | Sources with their checksums, the rules used, and counts |
 
-The folder is 8.3 MB. The first screen loads about 100 KB of it, packed. Every pay figure is in 2024 dollars.
+The folder is 8.4 MB. The first screen loads about 100 KB of it, packed. Every pay figure is in 2024 dollars.
 
 ## The download tables
 
 The same run writes six CSV files to `public/downloads/<release>/`, and
 `public/downloads/latest.json`, which names the release and gives each file's rows, size,
-checksum and columns. The same index lists the size and checksum of the [source notes](../public/downloads/2026-12-17/SOURCES.txt).
+checksum and columns. The same index lists the size and checksum of the [source notes](../public/downloads/2026-12-20/SOURCES.txt).
 Gradvane retains the 2024 state and metro prices published on February 19, 2026. BEA
 revised its current series on December 10. The pinned archive matches the original files.
 
@@ -103,7 +104,20 @@ revised its current series on December 10. The pinned archive matches the origin
   schools have a major to compare, from 1 to 90 of them, so a count says little where few
   were compared. It does not show that the school is the reason.
 - Online-only schools and programs are left out.
-- The share who work in the school's state is capped at 100%. The noise can push it over.
+- The share working in state uses the 2014–15 and 2015–16 graduating classes,
+  measured in 2019 and 2020. Four-year earnings use the 2017–18 and 2018–19
+  classes, measured in 2022 and 2023. See the [Scorecard cohort map](https://collegescorecard.ed.gov/files/CollegeScorecardDataDictionary.xlsx),
+  sheet `FieldOfStudy_Cohort_Map`, cells K130, K131 and K142.
+  In `FieldOfStudyData1819_1920_PP.csv` both employment counts cover the same
+  classes. Match UNITID, OPEID6, CIPCODE and CREDLEV. Divide EARN_IN_STATE_4YR
+  by EARN_COUNT_WNE_4YR from that file and round to a whole percent. Leave
+  missing matches, missing counts, zero denominators and impossible ratios blank.
+  A shared percentage describes the reporting group and may span several states.
+- For a search total, count each published four-year graduate count once per
+  OPEID6 and CIP code among the campuses in view. Join `colleges.csv` to
+  `program_earnings.csv` by UNITID to reproduce it. The resulting count can
+  include graduates from branches outside the radius. It counts programs and
+  cannot identify individuals across different fields.
 - Pay of young graduates who work in a state counts people whose job is in the state,
   wherever they live, so it includes people who drive in from the next state. They have a
   bachelor's degree and no more, are not in school, and are 24 to 28 years old.
@@ -199,11 +213,15 @@ in [the source configuration](../pipeline/config.py).
 .venv/bin/python -m pytest
 ```
 
-The first build downloads about 100 MB of other inputs into `pipeline/.cache/`.
+The first build downloads about 660 MB of other inputs into `pipeline/.cache/`.
 DuckDB uses its spatial extension to match towns and ZIP code areas to metros.
 The build stops on a checksum mismatch or a failed output check. See
 [the manifest](../public/data/manifest.json) for the input versions, counts
 and DuckDB version used for this release.
+
+The [December 20, 2026 release](../public/downloads/2026-12-20/SOURCES.txt)
+corrects the earlier releases’ work-location percentages and adds OPEID6 to
+the college table. Earnings and the campus rows are unchanged.
 
 The December 17, 2026 release uses the archived February BEA price files.
 The new Census TIGER/Line boundaries match 18 more places and 23 more ZIP

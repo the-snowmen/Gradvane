@@ -16,7 +16,7 @@ Tiles by [OpenFreeMap](https://openfreemap.org/) · Schema [© OpenMapTiles](htt
 3. Select **Marquette University** in the list. At 76 miles from the search center, it sits just outside the original circle. Its accounting graduates earned a median of **$99,000** four years after graduation.
 
 The list shows straight-line distance and rounds earnings to the nearest $1,000.
-This example uses the [December 17, 2026 release](public/downloads/2026-12-17/SOURCES.txt).
+This example uses the [December 20, 2026 release](public/downloads/2026-12-20/SOURCES.txt).
 
 ## How it works
 
@@ -24,8 +24,8 @@ Even at 75 miles, Marquette’s record is already in your browser. The
 [accounting file](public/data/majors/accounting.json) includes all 948 schools
 in the dataset that offer the major.
 
-I used [Python and DuckDB](pipeline/build.py) to split 53,264 College Scorecard
-records into 348 JSON files, one per major. When you choose a major, the app
+I used [Python and DuckDB](pipeline/build.py) to filter College Scorecard records,
+group related fields and write 53,264 college-major pairs to 348 JSON files. When you choose a major, the app
 [loads its file](src/data/load.ts) and matches each row to a college by federal ID.
 
 [TypeScript](src/lib/programs.ts) calculates the distance to each campus. Moving
@@ -60,7 +60,13 @@ online-only programs.
 At 100 miles, the Madison results say **16 show pay**, but only **15 schools**
 have a four-year median. Wisconsin Lutheran College has a first-year figure.
 The Scorecard withholds its four-year figure for privacy, so its dot is gray
-on the earnings map.
+on the earnings map. Herzing’s Madison and Kenosha campuses share one
+accounting record. Both appear on the map, and the graduate total counts
+their shared group once.
+
+**Work in state** uses earlier classes. It measures where graduates worked
+four years after finishing, in 2019 and 2020. The earnings columns use
+2022 and 2023 data. Shared figures can cover campuses in several states.
 
 The state comparison uses the Census Bureau’s **American Community Survey**.
 It groups graduates ages 24 to 28 by the state where they work, regardless of

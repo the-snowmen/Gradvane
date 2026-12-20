@@ -17,9 +17,9 @@ export const LAST_CHOICES: Readonly<Record<Last, string>> = {
   tuition_out: 'Tuition, out of state, a year',
 }
 
-/** What the heading of the last column says over its name: what the figure is for. Null for a share, which is for neither. */
+/** What the heading of the last column says over its name: what the figure is for. The share shows the years measured. */
 export const LAST_UNITS: Readonly<Record<Last, string | null>> = {
-  in_state: null,
+  in_state: '2019–20',
   net: 'A year',
   debt: 'Whole degree',
   debt_all: 'Whole degree',

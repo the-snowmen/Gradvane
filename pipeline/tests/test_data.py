@@ -29,9 +29,20 @@ def test_the_files_pass_their_own_checks():
     assert counts["schools"] == 2142
 
 
+def test_accounting_uses_earlier_location_counts_and_current_earnings_counts():
+    for school, share, counted in [
+        ("Herzing University-Madison", 52, 20), ("Herzing University-Kenosha", 52, 20),
+        ("University of Wisconsin-Madison", 43, 90), ("Marquette University", 45, 76),
+        ("Carroll University", 83, 27),
+    ]:
+        row = at("Accounting", school)
+        assert (row["in_state"], row["counted"]) == (share, counted)
+    assert SCHOOLS["Herzing University-Madison"]["opeid6"] == SCHOOLS["Herzing University-Kenosha"]["opeid6"] == "009621"
+
+
 def test_accounting_near_la_crosse():
     eau_claire = at("Accounting", "University of Wisconsin-Eau Claire")
-    assert (eau_claire["year4"], eau_claire["in_state"]) == (83018, 55)
+    assert (eau_claire["year4"], eau_claire["in_state"]) == (83018, 66)
     assert SCHOOLS["University of Wisconsin-Eau Claire"]["admits"] == pytest.approx(0.82, abs=0.005)
     assert at("Accounting", "Viterbo University")["year4"] == 60949
     assert at("Accounting", "Clarke University")["year4"] is None
@@ -260,7 +271,7 @@ def test_the_download_tables_hold_every_college_and_give_a_reason_for_an_empty_f
     madison = SCHOOLS["University of Wisconsin-Madison"]["id"]
     pay = {(r["unitid"], r["major_id"]): r for r in download("program_earnings")}
     assert pay[(madison, "accounting")] == {"unitid": madison, "major_id": "accounting", "cip4": "5203", "median_1yr": "69389", "median_4yr": "101390", "graduates_counted": "90",
-                                            "share_working_in_state": "42", "median_debt": "19500", "earnings_note": "", "debt_note": ""}
+                                            "share_working_in_state": "43", "median_debt": "19500", "earnings_note": "", "debt_note": ""}
     clarke = pay[(SCHOOLS["Clarke University"]["id"], "accounting")]
     assert (clarke["median_4yr"], clarke["earnings_note"]) == ("", "privacy")
     # Never a 0 in place of a figure the source does not give.

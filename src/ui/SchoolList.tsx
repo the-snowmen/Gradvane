@@ -209,7 +209,7 @@ function lastText(program: Near, last: Last): string | null {
 
 /** The figure of the last column in words, for a screen reader and for the second line on a phone. */
 const SPOKEN: Readonly<Record<Last, (figure: string) => string>> = {
-  in_state: (figure) => `${figure} work in state`,
+  in_state: (figure) => `${figure} worked in state in 2019 and 2020`,
   net: (figure) => `net price ${figure}`,
   debt: (figure) => `debt for this major ${figure}`,
   debt_all: (figure) => `debt for all majors ${figure}`,

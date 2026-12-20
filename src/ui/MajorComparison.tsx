@@ -120,14 +120,14 @@ export function MajorComparison({ school, lines, ids, onChange, onClose }: Props
                 {payRows('year1', '1 year')}
                 {row('Debt for this major', ({ major }) => extra(major, ({ debt }) => debt === null ? null : dollars(debt)))}
                 {row('Graduates counted, 4 years', ({ counted, year4 }) => counted !== null && year4 !== null ? aboutCount(counted) : null)}
-                {row('Work in state, 4 years', ({ major }) => extra(major, ({ in_state }) => in_state == null ? null : `${in_state}%`))}
+                {row('Work in state, 4 years (2019–20)', ({ major }) => extra(major, ({ in_state }) => in_state == null ? null : `${in_state}%`))}
               </tbody>
             </table>
           </div>
         )}
         <details>
           <summary>About these figures</summary>
-          <p>Pay counts graduates who received federal aid. The two years cover different graduating classes. Each US median is for that major and year. Debt is median federal borrowing for the whole degree among borrowers. A dash means no figure is available.{school.campuses > 1 && ` These figures cover ${school.campuses} campuses.`}</p>
+          <p>Pay counts graduates who received federal aid. The two years cover different graduating classes. Work in state covers earlier classes. Each US median is for that major and year. Debt is median federal borrowing for the whole degree among borrowers. A dash means no figure is available.{school.campuses > 1 && ` These figures cover ${school.campuses} campuses.`}</p>
         </details>
         <footer>
           <button type="button" className="btn" onClick={copy} disabled={!selected.length}>

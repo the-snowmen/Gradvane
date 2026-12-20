@@ -50,6 +50,7 @@ TABLES = (
         ("campuses", "How many campuses share its figures. 1 when its figures are its own"),
         ("campus_states", "How many states those campuses are in"),
         ("majors", "How many majors it teaches"),
+        ("opeid6", "Federal reporting group shared by campuses. Keep leading zeros"),
     )),
     Table("majors", "Majors", "One row per major, with its federal codes", (
         ("major_id", "The major's ID in these tables"),
@@ -69,8 +70,8 @@ TABLES = (
         ("cip4", "The federal code the figures are reported under"),
         ("median_1yr", f"Median pay for a year, 1 year after graduating, {PAY}"),
         ("median_4yr", f"Median pay for a year, 4 years after graduating, {PAY}"),
-        ("graduates_counted", "About how many graduates the 4-year figure is for. The source adds noise to it"),
-        ("share_working_in_state", "Percent who work in the college's state"),
+        ("graduates_counted", "Approximate count for four-year earnings. Count each opeid6 and cip4 pair once across campuses"),
+        ("share_working_in_state", "Percent working in the college's state four years out, measured in 2019 and 2020 for earlier classes"),
         ("median_debt", f"Median federal loans of the major's graduates there who borrowed, {DEBT}"),
         ("earnings_note", f"Why the 4-year figure is empty: {WHY}"),
         ("debt_note", f"Why the debt is empty: {WHY}"),
@@ -119,7 +120,7 @@ def rows_of(schools: list[dict], majors: list[dict], taught: dict[str, list[dict
         return [state, major, f.get("group", ""), f["people"], f["median"], f["margin"], *f.get("half", [None, None])]
 
     return {
-        "colleges": [[s["id"], s["name"], s["city"], s["state"], round(s["lat"], 5), round(s["lon"], 5), s["admits"], s["campuses"], s["states"], s["majors"]] for s in schools],
+        "colleges": [[s["id"], s["name"], s["city"], s["state"], round(s["lat"], 5), round(s["lon"], 5), s["admits"], s["campuses"], s["states"], s["majors"], s["opeid6"]] for s in schools],
         "majors": [[m["id"], m["name"], m["family"], ";".join(code for code, _ in m["codes"]), m["schools"], m["with_pay"], m["us"]["year1"], m["us"]["year4"],
                     *((m["across"][1], m["across"][2]) if m["across"] else (None, None))] for m in majors],
         "program_earnings": [[r["school"], m["id"], r["code"], r["year1"], r["year4"], r["counted"], r["in_state"], r["debt"],

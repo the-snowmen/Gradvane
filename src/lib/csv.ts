@@ -118,8 +118,8 @@ export const sizeText = (bytes: number): string => (bytes < 95_000 ? `${Math.max
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 
 /** The day a release is named after, in words: "2026-12-09" is December 9, 2026. */
-export function releaseDay(release: string): string {
-  const found = /^(\d{4})-(\d{2})-(\d{2})$/.exec(release)
+export function releaseDay(release: string, suffix = ''): string {
+  const found = /^(\d{4})-(\d{2})-(\d{2})(?:-r(\d+))?$/.exec(release)
   const month = found && MONTHS[Number(found[2]) - 1]
-  return found && month ? `${month} ${Number(found[3])}, ${found[1]}` : release
+  return found && month ? `${month} ${Number(found[3])}, ${found[1]}${suffix}${found[4] ? `, revision ${found[4]}` : ''}` : release
 }

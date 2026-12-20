@@ -102,7 +102,10 @@ def test_pay_by_admission_rate(major, teach, colleges, typical):
 def test_computer_science_finds_uw_madison():
     madison = at("Computer science", "University of Wisconsin-Madison")
     assert (madison["code"], madison["year4"]) == ("1101", 119655)
-    assert MAJORS["Computer science"]["us"]["year4"] == 107009
+    major = MAJORS["Computer science"]
+    assert major["us"]["year4"] is None
+    assert major["byCode"]["1107"]["year4"] == 107009
+    assert major["byCode"][major["schoolCodes"]["240444"]]["year4"] == 92374
 
 
 def test_campuses_that_share_a_figure_are_marked():
@@ -157,8 +160,8 @@ def test_each_school_has_a_file_of_its_majors():
     assert madison["majors"] == len(own) == 97
     assert sum(r["year4"] is not None for r in own.values()) == 70
     assert own["computer-science"]["year4"] == 119655
-    # What the list of all majors shows: 70 majors with pay and a US median for the major, 52 of them above it.
-    assert (madison["compared"], madison["above"]) == (70, 52)
+    # What the list of all majors shows: 70 majors with pay and a US median for the major, 53 of them above it.
+    assert (madison["compared"], madison["above"]) == (70, 53)
 
 
 def test_a_school_file_says_how_many_students_had_federal_aid():
@@ -271,7 +274,7 @@ def test_the_download_tables_hold_every_college_and_give_a_reason_for_an_empty_f
     madison = SCHOOLS["University of Wisconsin-Madison"]["id"]
     pay = {(r["unitid"], r["major_id"]): r for r in download("program_earnings")}
     assert pay[(madison, "accounting")] == {"unitid": madison, "major_id": "accounting", "cip4": "5203", "median_1yr": "69389", "median_4yr": "101390", "graduates_counted": "90",
-                                            "share_working_in_state": "43", "median_debt": "19500", "earnings_note": "", "debt_note": ""}
+                                            "share_working_in_state": "43", "median_debt": "19500", "us_median_1yr": "60798", "us_median_4yr": "76194", "earnings_note": "", "debt_note": ""}
     clarke = pay[(SCHOOLS["Clarke University"]["id"], "accounting")]
     assert (clarke["median_4yr"], clarke["earnings_note"]) == ("", "privacy")
     # Never a 0 in place of a figure the source does not give.
@@ -299,3 +302,16 @@ def test_a_download_table_that_differs_from_the_page_stops_the_build(tmp_path):
     latest.write_text(json.dumps(described), encoding="utf-8")
     with pytest.raises(SystemExit, match="college_costs differs from the page for a college"):
         check_downloads(OUT, tmp_path / "downloads")
+
+
+def test_completion_is_exported_even_without_costs():
+    west = next(r for r in download("college_costs") if r["unitid"] == "449870")
+    assert west["share_finishing"] == "0.429" and not west["net_price"]
+
+
+def test_paired_comparison_and_census_label():
+    rows = {(r["state"], r["major_id"]): r for r in download("state_field_earnings")}
+    wi = rows["WI", "business-administration"]
+    assert round(float(wi["difference_margin"])) == 3325
+    for field in ["philosophy", "religious-studies"]:
+        assert rows["CA", field]["census_field"] == "Philosophy and religious studies"

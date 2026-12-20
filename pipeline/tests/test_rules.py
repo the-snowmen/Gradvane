@@ -41,7 +41,9 @@ def test_no_figure_for_too_few_people():
     # The first replicate puts the middle at 60,000 instead of 50,000.
     people = [person(40_000)] * 15 + [person(60_000)] * 14 + [uneven(60_000, 3)]
     assert figure(people[1:]) is None
-    assert figure(people) == {"people": 30, "median": 50_000, "margin": 3_678}
+    result = figure(people)
+    assert len(result.pop("_errors")) == 80
+    assert result == {"people": 30, "median": 50_000, "margin": 3_678}
 
 
 def test_no_figure_when_the_margin_is_zero():
@@ -141,7 +143,7 @@ COST = {"tuition_in": 9000, "tuition_out": 19000, "net": 14000, "bands": [8000, 
 
 
 def test_majors_above_the_us_median_count_only_those_with_both_figures():
-    rows = [{"major": "a", "year4": 60_000}, {"major": "b", "year4": 50_000}, {"major": "c", "year4": None}, {"major": "d", "year4": 70_000}, {"major": "e", "year4": 40_000}]
+    rows = [{"code": "a", "year4": 60_000}, {"code": "b", "year4": 50_000}, {"code": "c", "year4": None}, {"code": "d", "year4": 70_000}, {"code": "e", "year4": 40_000}]
     # b is at the median, which is not above it. c shows no pay, and d has no US median.
     assert above_us(rows, {"a": 55_000, "b": 50_000, "c": 45_000, "d": None, "e": 45_000}) == (3, 1)
     assert above_us([], {}) == (0, 0)
@@ -172,3 +174,14 @@ def test_a_download_says_why_a_figure_is_empty():
     assert cost_row(cost_of({**COST, "net": None, "bands": [None] * 5}))[8] == ""
     assert cost_row({}) == [None] * 8 + [""] + [None] * 3
     assert all(len(row := cost_row(cost_of(COST))) + 2 == len(t.columns) for t in TABLES if t.id == "college_costs") and row[3:8] == COST["bands"]
+
+
+def test_matching_replicates_cancel_shared_error():
+    from pipeline.pay import difference_margin
+    assert difference_margin([500] * 80, [500] * 80) == 0
+    assert difference_margin([500] * 80, [450] * 80) == pytest.approx(164.5)
+
+
+def test_signed_replicate_weights_are_retained():
+    people = [uneven(10, -1), uneven(20, 2), uneven(30, 2)]
+    assert estimate(people, 0.5) == (20, pytest.approx(1.645 * (4 / 80 * 100) ** 0.5))

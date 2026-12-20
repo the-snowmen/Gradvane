@@ -5,7 +5,7 @@ import type { Major, School, SchoolFile, Taught } from '../data/types'
 import { along } from '../lib/axis'
 import { pageCsv, pageFileName } from '../lib/csv'
 import { listScale, money, shortMoney, stepOf, type Scale } from '../lib/pay'
-import { hasPay, missingNote, shortName } from '../lib/programs'
+import { atSchool, hasPay, missingNote, shortName } from '../lib/programs'
 import { saveText } from '../lib/save'
 import { AWAY, aboutCount, admitsText, aidLine, campusesLine, costCard, pageNotes, schoolLine } from '../lib/wording'
 import { plain } from '../lib/words'
@@ -46,7 +46,7 @@ interface Props extends IncomeChoice {
   onMajor: (id: string) => void
 }
 
-/** One school with all its majors: its pay, the US median, and where 8 of 10 schools are. */
+/** One school with all its majors: its pay, the US median, and the range across schools. */
 export function SchoolPage({ base, school, activeMajor, majorTable, onMajorTable, income, onIncome, saved, onFavorite, renderMenu, back, narrow, onBack, onData, onMajor }: Props) {
   const [taught, setTaught] = useState<({ id: string } & SchoolFile) | null>(null)
   const [failed, setFailed] = useState(false)
@@ -71,7 +71,7 @@ export function SchoolPage({ base, school, activeMajor, majorTable, onMajorTable
   const all = useMemo(
     (): Line[] =>
       taught?.id === school.id
-        ? taught.rows.flatMap((row) => (majors.has(row.major) ? [{ ...row, of: majors.get(row.major)! }] : []))
+        ? taught.rows.flatMap((row) => (majors.has(row.major) ? [{ ...row, of: atSchool(majors.get(row.major)!, school.id) }] : []))
         : [],
     [taught, school.id, majors],
   )
@@ -159,10 +159,10 @@ export function SchoolPage({ base, school, activeMajor, majorTable, onMajorTable
             <div className="key">
               <KeyItem mark={<circle className="key-dot" cx="7" cy="7" r="5" />}>This school, 4 years out</KeyItem>
               <KeyItem width={6} mark={<line className="us-tick" x1="3" x2="3" y1="0" y2="14" />}>
-                US median for the major
+                US median for the reported field
               </KeyItem>
               <KeyItem width={20} mark={<rect className="across" x="1" y="3" width="18" height="8" rx="2" />}>
-                Where 8 of 10 schools are
+                Approx. 10th–90th percentiles across schools
               </KeyItem>
             </div>
           )}
@@ -235,7 +235,7 @@ function PageRow({ id, line, scale, width, narrow, onMajor }: { id: string; line
     year1 !== null && `${money(year1)} 1 year out`,
     year4 !== null && counted !== null && aboutCount(counted),
     us !== null && `US median ${money(us)}`,
-    of.across && `8 of 10 schools between ${money(of.across[1])} and ${money(of.across[2])}`,
+    of.across && `${of.inside} of ${of.with_pay} schools with four-year data between ${money(of.across[1])} and ${money(of.across[2])}`,
   ]
   return (
     <li>

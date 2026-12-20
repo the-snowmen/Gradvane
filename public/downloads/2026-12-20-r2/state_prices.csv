@@ -1,0 +1,439 @@
+kind,code,name,price_level,states,year
+state,AL,Alabama,88.823,,2024
+state,AK,Alaska,102.359,,2024
+state,AZ,Arizona,100.677,,2024
+state,AR,Arkansas,86.937,,2024
+state,CA,California,110.72,,2024
+state,CO,Colorado,103.052,,2024
+state,CT,Connecticut,103.61,,2024
+state,DE,Delaware,99.808,,2024
+state,DC,District of Columbia,109.901,,2024
+state,FL,Florida,103.414,,2024
+state,GA,Georgia,96.293,,2024
+state,HI,Hawaii,109.951,,2024
+state,ID,Idaho,95.494,,2024
+state,IL,Illinois,99.958,,2024
+state,IN,Indiana,93.329,,2024
+state,IA,Iowa,87.762,,2024
+state,KS,Kansas,90.068,,2024
+state,KY,Kentucky,90.159,,2024
+state,LA,Louisiana,88.207,,2024
+state,ME,Maine,97.05,,2024
+state,MD,Maryland,104.959,,2024
+state,MA,Massachusetts,105.757,,2024
+state,MI,Michigan,96.217,,2024
+state,MN,Minnesota,98.621,,2024
+state,MS,Mississippi,86.953,,2024
+state,MO,Missouri,90.817,,2024
+state,MT,Montana,94.645,,2024
+state,NE,Nebraska,90.103,,2024
+state,NV,Nevada,99.979,,2024
+state,NH,New Hampshire,104.165,,2024
+state,NJ,New Jersey,108.805,,2024
+state,NM,New Mexico,92.212,,2024
+state,NY,New York,107.921,,2024
+state,NC,North Carolina,94.326,,2024
+state,ND,North Dakota,88.959,,2024
+state,OH,Ohio,92.774,,2024
+state,OK,Oklahoma,87.843,,2024
+state,OR,Oregon,103.361,,2024
+state,PA,Pennsylvania,97.572,,2024
+state,RI,Rhode Island,102.28,,2024
+state,SC,South Carolina,93.749,,2024
+state,SD,South Dakota,88.586,,2024
+state,TN,Tennessee,91.87,,2024
+state,TX,Texas,97.057,,2024
+state,UT,Utah,98.864,,2024
+state,VT,Vermont,97.958,,2024
+state,VA,Virginia,101.104,,2024
+state,WA,Washington,107.013,,2024
+state,WV,West Virginia,89.497,,2024
+state,WI,Wisconsin,94.095,,2024
+state,WY,Wyoming,92.691,,2024
+metro,10180,Abilene,90.364,TX,2024
+metro,10420,Akron,93.37,OH,2024
+metro,10500,Albany,87.669,GA,2024
+metro,10540,Albany,102.1,OR,2024
+metro,10580,Albany,99.566,NY,2024
+metro,10740,Albuquerque,95.546,NM,2024
+metro,10780,Alexandria,85.686,LA,2024
+metro,10900,Allentown,99.968,PA;NJ,2024
+metro,11020,Altoona,89.507,PA,2024
+metro,11100,Amarillo,91.82,TX,2024
+metro,11180,Ames,88.83,IA,2024
+metro,11200,Amherst,100.243,MA,2024
+metro,11260,Anchorage,105.42,AK,2024
+metro,11460,Ann Arbor,100.88,MI,2024
+metro,11500,Anniston,85.949,AL,2024
+metro,11540,Appleton,92.419,WI,2024
+metro,11700,Asheville,96.506,NC,2024
+metro,12020,Athens,93.343,GA,2024
+metro,12060,Atlanta,100.058,GA,2024
+metro,12100,Atlantic City,98.857,NJ,2024
+metro,12220,Auburn,87.933,AL,2024
+metro,12260,Augusta,91.903,GA;SC,2024
+metro,12420,Austin,98.066,TX,2024
+metro,12540,Bakersfield,100.886,CA,2024
+metro,12580,Baltimore,104.487,MD,2024
+metro,12620,Bangor,96.508,ME,2024
+metro,12700,Barnstable,98.351,MA,2024
+metro,12940,Baton Rouge,90.78,LA,2024
+metro,12980,Battle Creek,90.541,MI,2024
+metro,13020,Bay City,91.921,MI,2024
+metro,13140,Beaumont,90.046,TX,2024
+metro,13220,Beckley,88.369,WV,2024
+metro,13380,Bellingham,103.334,WA,2024
+metro,13460,Bend,103.607,OR,2024
+metro,13740,Billings,93.526,MT,2024
+metro,13780,Binghamton,92.863,NY,2024
+metro,13820,Birmingham,91.644,AL,2024
+metro,13900,Bismarck,91.024,ND,2024
+metro,13980,Blacksburg,92.71,VA,2024
+metro,14010,Bloomington,93.537,IL,2024
+metro,14020,Bloomington,95.084,IN,2024
+metro,14260,Boise City,98.391,ID,2024
+metro,14460,Boston,108.266,MA;NH,2024
+metro,14500,Boulder,105.202,CO,2024
+metro,14540,Bowling Green,90.179,KY,2024
+metro,14580,Bozeman,102.51,MT,2024
+metro,14740,Bremerton,105.607,WA,2024
+metro,14860,Bridgeport,106.864,CT,2024
+metro,15180,Brownsville,85.975,TX,2024
+metro,15260,Brunswick,87.708,GA,2024
+metro,15380,Buffalo,95.844,NY,2024
+metro,15500,Burlington,93.196,NC,2024
+metro,15540,Burlington,100.949,VT,2024
+metro,15940,Canton,89.406,OH,2024
+metro,15980,Cape Coral,102.349,FL,2024
+metro,16020,Cape Girardeau,86.078,MO;IL,2024
+metro,16180,Carson City,98.13,NV,2024
+metro,16220,Casper,93.829,WY,2024
+metro,16300,Cedar Rapids,88.963,IA,2024
+metro,16540,Chambersburg,94.642,PA,2024
+metro,16580,Champaign,92.704,IL,2024
+metro,16620,Charleston,88.717,WV,2024
+metro,16700,Charleston,100.962,SC,2024
+metro,16740,Charlotte,97.348,NC;SC,2024
+metro,16820,Charlottesville,99.146,VA,2024
+metro,16860,Chattanooga,91.464,TN;GA,2024
+metro,16940,Cheyenne,96.491,WY,2024
+metro,16980,Chicago,103.595,IL;IN,2024
+metro,17020,Chico,101.197,CA,2024
+metro,17140,Cincinnati,95.37,OH;KY;IN,2024
+metro,17300,Clarksville,90.947,TN;KY,2024
+metro,17410,Cleveland,93.923,OH,2024
+metro,17420,Cleveland,88.08,TN,2024
+metro,17660,Coeur d'Alene,98.293,ID,2024
+metro,17780,College Station,90.951,TX,2024
+metro,17820,Colorado Springs,100.707,CO,2024
+metro,17860,Columbia,89.438,MO,2024
+metro,17900,Columbia,93.662,SC,2024
+metro,17980,Columbus,89.296,GA;AL,2024
+metro,18020,Columbus,93.003,IN,2024
+metro,18140,Columbus,95.469,OH,2024
+metro,18580,Corpus Christi,92.671,TX,2024
+metro,18700,Corvallis,104.017,OR,2024
+metro,18880,Crestview,97.031,FL,2024
+metro,19100,Dallas,103.09,TX,2024
+metro,19140,Dalton,89.844,GA,2024
+metro,19300,Daphne,94.69,AL,2024
+metro,19340,Davenport,89.079,IA;IL,2024
+metro,19430,Dayton,92.694,OH,2024
+metro,19460,Decatur,87.212,AL,2024
+metro,19500,Decatur,88.422,IL,2024
+metro,19660,Deltona,99.367,FL,2024
+metro,19740,Denver,105.782,CO,2024
+metro,19780,Des Moines,91.701,IA,2024
+metro,19820,Detroit,100.298,MI,2024
+metro,20020,Dothan,83.833,AL,2024
+metro,20100,Dover,97.507,DE,2024
+metro,20220,Dubuque,87.328,IA,2024
+metro,20260,Duluth,88.768,MN;WI,2024
+metro,20500,Durham,97.572,NC,2024
+metro,20580,Eagle Pass,83.805,TX,2024
+metro,20740,Eau Claire,92.796,WI,2024
+metro,20940,El Centro,95.174,CA,2024
+metro,21060,Elizabethtown,90.572,KY,2024
+metro,21140,Elkhart,90.325,IN,2024
+metro,21300,Elmira,94.398,NY,2024
+metro,21340,El Paso,89.912,TX,2024
+metro,21420,Enid,84.269,OK,2024
+metro,21500,Erie,90.95,PA,2024
+metro,21660,Eugene,101.568,OR,2024
+metro,21780,Evansville,91.528,IN,2024
+metro,21820,Fairbanks,103.208,AK,2024
+metro,22020,Fargo,90.871,ND;MN,2024
+metro,22140,Farmington,87.707,NM,2024
+metro,22180,Fayetteville,91.978,NC,2024
+metro,22220,Fayetteville,91.353,AR,2024
+metro,22380,Flagstaff,100.325,AZ,2024
+metro,22420,Flint,93.034,MI,2024
+metro,22500,Florence,86.774,SC,2024
+metro,22520,Florence,84.817,AL,2024
+metro,22540,Fond du Lac,91.643,WI,2024
+metro,22660,Fort Collins,101.128,CO,2024
+metro,22900,Fort Smith,85.888,AR;OK,2024
+metro,23060,Fort Wayne,92.572,IN,2024
+metro,23420,Fresno,102.158,CA,2024
+metro,23460,Gadsden,85.653,AL,2024
+metro,23540,Gainesville,96.733,FL,2024
+metro,23580,Gainesville,96.766,GA,2024
+metro,23900,Gettysburg,95.379,PA,2024
+metro,24020,Glens Falls,94.866,NY,2024
+metro,24140,Goldsboro,88.462,NC,2024
+metro,24220,Grand Forks,86.663,ND;MN,2024
+metro,24260,Grand Island,86.657,NE,2024
+metro,24300,Grand Junction,95.476,CO,2024
+metro,24340,Grand Rapids,95.546,MI,2024
+metro,24420,Grants Pass,97.76,OR,2024
+metro,24500,Great Falls,96.845,MT,2024
+metro,24540,Greeley,100.176,CO,2024
+metro,24580,Green Bay,93.086,WI,2024
+metro,24660,Greensboro,92.865,NC,2024
+metro,24780,Greenville,88.402,NC,2024
+metro,24860,Greenville,93.26,SC,2024
+metro,25060,Gulfport,90.006,MS,2024
+metro,25180,Hagerstown,94.171,MD;WV,2024
+metro,25220,Hammond,84.46,LA,2024
+metro,25260,Hanford,101.612,CA,2024
+metro,25420,Harrisburg,98.65,PA,2024
+metro,25500,Harrisonburg,94.892,VA,2024
+metro,25540,Hartford,102.746,CT,2024
+metro,25620,Hattiesburg,87.633,MS,2024
+metro,25740,Helena,95.675,MT,2024
+metro,25860,Hickory,88.486,NC,2024
+metro,25940,Hilton Head Island,98.017,SC,2024
+metro,25980,Hinesville,93.933,GA,2024
+metro,26140,Homosassa Springs,93.467,FL,2024
+metro,26300,Hot Springs,85.73,AR,2024
+metro,26380,Houma,85.103,LA,2024
+metro,26420,Houston,98.629,TX,2024
+metro,26580,Huntington,88.422,WV;KY;OH,2024
+metro,26620,Huntsville,93.072,AL,2024
+metro,26820,Idaho Falls,94.412,ID,2024
+metro,26900,Indianapolis,95.696,IN,2024
+metro,26980,Iowa City,91.509,IA,2024
+metro,27060,Ithaca,103.317,NY,2024
+metro,27100,Jackson,91.779,MI,2024
+metro,27140,Jackson,89.048,MS,2024
+metro,27180,Jackson,85.522,TN,2024
+metro,27260,Jacksonville,99.484,FL,2024
+metro,27340,Jacksonville,92.085,NC,2024
+metro,27500,Janesville,93.703,WI,2024
+metro,27620,Jefferson City,87.975,MO,2024
+metro,27740,Johnson City,87.928,TN,2024
+metro,27780,Johnstown,85.929,PA,2024
+metro,27860,Jonesboro,85.876,AR,2024
+metro,27900,Joplin,85.718,MO;KS,2024
+metro,27980,Kahului,109.393,HI,2024
+metro,28020,Kalamazoo,94.84,MI,2024
+metro,28100,Kankakee,96.394,IL,2024
+metro,28140,Kansas City,92.543,MO;KS,2024
+metro,28420,Kennewick,100.079,WA,2024
+metro,28450,Kenosha,101.118,WI,2024
+metro,28660,Killeen,91.132,TX,2024
+metro,28700,Kingsport,86.447,TN;VA,2024
+metro,28740,Kingston,100.709,NY,2024
+metro,28880,Kiryas Joel,109.422,NY,2024
+metro,28940,Knoxville,92.569,TN,2024
+metro,29020,Kokomo,89.648,IN,2024
+metro,29100,La Crosse,91.769,WI;MN,2024
+metro,29180,Lafayette,87.209,LA,2024
+metro,29200,Lafayette,93.43,IN,2024
+metro,29340,Lake Charles,85.852,LA,2024
+metro,29420,Lake Havasu City,94.098,AZ,2024
+metro,29460,Lakeland,97.141,FL,2024
+metro,29540,Lancaster,98.257,PA,2024
+metro,29620,Lansing,94.991,MI,2024
+metro,29700,Laredo,86.956,TX,2024
+metro,29740,Las Cruces,90.212,NM,2024
+metro,29820,Las Vegas,100.215,NV,2024
+metro,29940,Lawrence,90.243,KS,2024
+metro,30020,Lawton,85.941,OK,2024
+metro,30140,Lebanon,93.214,PA,2024
+metro,30300,Lewiston,91.16,ID;WA,2024
+metro,30340,Lewiston,94.736,ME,2024
+metro,30460,Lexington,92.889,KY,2024
+metro,30500,Lexington Park,100.76,MD,2024
+metro,30620,Lima,89.669,OH,2024
+metro,30700,Lincoln,91.581,NE,2024
+metro,30780,Little Rock,89.364,AR,2024
+metro,30860,Logan,95.927,UT;ID,2024
+metro,30980,Longview,89.485,TX,2024
+metro,31020,Longview,97.545,WA,2024
+metro,31080,Los Angeles,113.566,CA,2024
+metro,31140,Louisville,93.074,KY;IN,2024
+metro,31180,Lubbock,91.317,TX,2024
+metro,31340,Lynchburg,89.363,VA,2024
+metro,31420,Macon,88.528,GA,2024
+metro,31540,Madison,97.287,WI,2024
+metro,31700,Manchester,105.657,NH,2024
+metro,31740,Manhattan,90.162,KS,2024
+metro,31860,Mankato,90.955,MN,2024
+metro,31900,Mansfield,88.872,OH,2024
+metro,32580,McAllen,85.895,TX,2024
+metro,32780,Medford,101.433,OR,2024
+metro,32820,Memphis,92.179,TN;MS;AR,2024
+metro,32900,Merced,98.275,CA,2024
+metro,33100,Miami,114.155,FL,2024
+metro,33140,Michigan City,91.682,IN,2024
+metro,33220,Midland,91.921,MI,2024
+metro,33260,Midland,95.783,TX,2024
+metro,33340,Milwaukee,96.937,WI,2024
+metro,33460,Minneapolis,104.822,MN;WI,2024
+metro,33500,Minot,87.028,ND,2024
+metro,33540,Missoula,96.445,MT,2024
+metro,33660,Mobile,88.098,AL,2024
+metro,33700,Modesto,104.108,CA,2024
+metro,33740,Monroe,83.597,LA,2024
+metro,33780,Monroe,93.492,MI,2024
+metro,33860,Montgomery,89.682,AL,2024
+metro,34060,Morgantown,93.323,WV,2024
+metro,34100,Morristown,86.364,TN,2024
+metro,34580,Mount Vernon,102.443,WA,2024
+metro,34620,Muncie,88.148,IN,2024
+metro,34740,Muskegon,92.519,MI,2024
+metro,34820,Myrtle Beach,93.642,SC,2024
+metro,34900,Napa,112.554,CA,2024
+metro,34940,Naples,103.2,FL,2024
+metro,34980,Nashville,96.338,TN,2024
+metro,35300,New Haven,104.559,CT,2024
+metro,35380,New Orleans,92.597,LA,2024
+metro,35620,New York,112.563,NY;NJ,2024
+metro,35660,Niles,92.37,MI,2024
+metro,35840,North Port,102.417,FL,2024
+metro,35980,Norwich,100.445,CT,2024
+metro,36100,Ocala,95.234,FL,2024
+metro,36220,Odessa,93.896,TX,2024
+metro,36260,Ogden,100.349,UT,2024
+metro,36420,Oklahoma City,90.408,OK,2024
+metro,36500,Olympia,103.67,WA,2024
+metro,36540,Omaha,91.911,NE;IA,2024
+metro,36740,Orlando,101.418,FL,2024
+metro,36780,Oshkosh,92.929,WI,2024
+metro,36980,Owensboro,88.61,KY,2024
+metro,37100,Oxnard,110.534,CA,2024
+metro,37140,Paducah,86.084,KY;IL,2024
+metro,37340,Palm Bay,100.005,FL,2024
+metro,37460,Panama City,97.296,FL,2024
+metro,37620,Parkersburg,87.066,WV,2024
+metro,37860,Pensacola,97.717,FL,2024
+metro,37900,Peoria,91.231,IL,2024
+metro,37980,Philadelphia,102.554,PA;NJ;DE;MD,2024
+metro,38060,Phoenix,103.316,AZ,2024
+metro,38240,Pinehurst,88.336,NC,2024
+metro,38300,Pittsburgh,94.671,PA,2024
+metro,38340,Pittsfield,95.106,MA,2024
+metro,38540,Pocatello,88.906,ID,2024
+metro,38860,Portland,101.858,ME,2024
+metro,38900,Portland,105.421,OR;WA,2024
+metro,38940,Port St. Lucie,100.228,FL,2024
+metro,39150,Prescott Valley,98.255,AZ,2024
+metro,39300,Providence,101.773,RI;MA,2024
+metro,39340,Provo,98.232,UT,2024
+metro,39380,Pueblo,91.762,CO,2024
+metro,39460,Punta Gorda,100.525,FL,2024
+metro,39540,Racine,95.961,WI,2024
+metro,39580,Raleigh,98.157,NC,2024
+metro,39660,Rapid City,89.16,SD,2024
+metro,39740,Reading,97.06,PA,2024
+metro,39820,Redding,100.684,CA,2024
+metro,39900,Reno,101.014,NV,2024
+metro,40060,Richmond,97.858,VA,2024
+metro,40140,Riverside,106.442,CA,2024
+metro,40220,Roanoke,93.618,VA,2024
+metro,40340,Rochester,90.821,MN,2024
+metro,40380,Rochester,97.035,NY,2024
+metro,40420,Rockford,92.154,IL,2024
+metro,40580,Rocky Mount,88.012,NC,2024
+metro,40660,Rome,90.161,GA,2024
+metro,40900,Sacramento,106.67,CA,2024
+metro,40980,Saginaw,90.891,MI,2024
+metro,41060,St. Cloud,87.632,MN,2024
+metro,41100,St. George,97.321,UT,2024
+metro,41140,St. Joseph,86.382,MO;KS,2024
+metro,41180,St. Louis,95.088,MO;IL,2024
+metro,41420,Salem,103.649,OR,2024
+metro,41500,Salinas,109.042,CA,2024
+metro,41540,Salisbury,95.617,MD,2024
+metro,41620,Salt Lake City,100.868,UT,2024
+metro,41660,San Angelo,92.453,TX,2024
+metro,41700,San Antonio,94.716,TX,2024
+metro,41740,San Diego,111.887,CA,2024
+metro,41780,Sandusky,89.281,OH,2024
+metro,41860,San Francisco,115.613,CA,2024
+metro,41940,San Jose,110.423,CA,2024
+metro,42020,San Luis Obispo,108.596,CA,2024
+metro,42100,Santa Cruz,109.896,CA,2024
+metro,42140,Santa Fe,98.767,NM,2024
+metro,42200,Santa Maria,108.798,CA,2024
+metro,42220,Santa Rosa,107.784,CA,2024
+metro,42340,Savannah,95.206,GA,2024
+metro,42540,Scranton,93.556,PA,2024
+metro,42660,Seattle,111.133,WA,2024
+metro,42680,Sebastian,98.308,FL,2024
+metro,42700,Sebring,92.47,FL,2024
+metro,43100,Sheboygan,94.014,WI,2024
+metro,43300,Sherman,93.771,TX,2024
+metro,43340,Shreveport,84.766,LA,2024
+metro,43420,Sierra Vista,89.243,AZ,2024
+metro,43580,Sioux City,86.454,IA;NE;SD,2024
+metro,43620,Sioux Falls,90.631,SD;MN,2024
+metro,43640,Slidell,92.726,LA,2024
+metro,43780,South Bend,92.858,IN;MI,2024
+metro,43900,Spartanburg,91.051,SC,2024
+metro,44060,Spokane,100.346,WA,2024
+metro,44100,Springfield,92.745,IL,2024
+metro,44140,Springfield,96.061,MA,2024
+metro,44180,Springfield,88.585,MO,2024
+metro,44220,Springfield,90.482,OH,2024
+metro,44300,State College,96.762,PA,2024
+metro,44420,Staunton,91.128,VA,2024
+metro,44700,Stockton,105.089,CA,2024
+metro,44940,Sumter,88.02,SC,2024
+metro,45060,Syracuse,95.742,NY,2024
+metro,45220,Tallahassee,93.919,FL,2024
+metro,45300,Tampa,100.89,FL,2024
+metro,45460,Terre Haute,87.797,IN,2024
+metro,45500,Texarkana,84.012,TX;AR,2024
+metro,45780,Toledo,91.455,OH,2024
+metro,45820,Topeka,88.82,KS,2024
+metro,45900,Traverse City,93.372,MI,2024
+metro,45940,Trenton,103.18,NJ,2024
+metro,46060,Tucson,96.896,AZ,2024
+metro,46140,Tulsa,89.214,OK,2024
+metro,46220,Tuscaloosa,87.722,AL,2024
+metro,46300,Twin Falls,92.108,ID,2024
+metro,46340,Tyler,92.156,TX,2024
+metro,46520,Honolulu,110.961,HI,2024
+metro,46540,Utica,92.678,NY,2024
+metro,46660,Valdosta,88.271,GA,2024
+metro,46700,Vallejo,108.479,CA,2024
+metro,47020,Victoria,89.839,TX,2024
+metro,47220,Vineland,95.968,NJ,2024
+metro,47260,Virginia Beach,97.941,VA;NC,2024
+metro,47300,Visalia,99.825,CA,2024
+metro,47380,Waco,92.55,TX,2024
+metro,47460,Walla Walla,98.519,WA,2024
+metro,47580,Warner Robins,93.789,GA,2024
+metro,47900,Washington,108.884,DC;VA;MD;WV,2024
+metro,47930,Waterbury,99.778,CT,2024
+metro,47940,Waterloo,87.057,IA,2024
+metro,48060,Watertown,87.69,NY,2024
+metro,48140,Wausau,92.651,WI,2024
+metro,48260,Weirton,89.024,WV;OH,2024
+metro,48300,Wenatchee,103.855,WA,2024
+metro,48540,Wheeling,88.323,WV;OH,2024
+metro,48620,Wichita,88.946,KS,2024
+metro,48660,Wichita Falls,89.513,TX,2024
+metro,48680,Wildwood,85.424,FL,2024
+metro,48700,Williamsport,92.35,PA,2024
+metro,48900,Wilmington,96.422,NC,2024
+metro,49020,Winchester,96.45,VA;WV,2024
+metro,49180,Winston-Salem,92.043,NC,2024
+metro,49340,Worcester,102.523,MA,2024
+metro,49420,Yakima,95.545,WA,2024
+metro,49620,York,96.0,PA,2024
+metro,49660,Youngstown,87.394,OH,2024
+metro,49700,Yuba City,104.233,CA,2024
+metro,49740,Yuma,92.706,AZ,2024

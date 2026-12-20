@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest'
 import { aidOf, areas, campusesOf, costOf, majorOf, majors, payOf, schools, states, taughtAt, towns, usWork, workIn } from '../data/files'
 import type { Place } from '../data/types'
 import { MOST_MILES, boundsOf, circle, labelSpot, milesBetween, mostShift, spread } from './geo'
-import { RANGES, chartScale, dollars, listScale, money, stepOf } from './pay'
-import { longerDistance, measured, missingNote, missingPay, programsOf, rated, reportedPay, shortName, withPay, within, type Near } from './programs'
+import { RANGES, difference, chartScale, dollars, listScale, money, stepOf } from './pay'
+import { atSchool, longerDistance, measured, missingNote, missingPay, programsOf, rated, reportedPay, shortName, withPay, within, type Near } from './programs'
 import { areaOf, findTowns, placeAt } from './placeSearch'
 
 import { DEBT_NOTE, FIGURES, LAST_NOTES, NO_AID, SCHOOL_FIGURES, aboutCount, aidLine, acrossLine, against, awayLine, campusLine, campusesLine, costCard, countStats, countedLine, coversLine, figureNotes, milesText, offerLine, noWorkLine, pageNotes, rateNote, rateSummary, schoolLine, schoolNote, pricesLine, stateCard, stateFigures, usFigure } from './wording'
@@ -257,8 +257,8 @@ describe('sentences', () => {
     expect(card.ranges).toBe('California: median likely between $62,000 and $83,000, from 49 people.')
   })
 
-  it('call a difference clear only when it is larger than both margins together', () => {
-    const figure = (median: number, margin: number) => ({ people: 100, median, margin })
+  it('call a difference clear only when it is larger than the margin of the paired difference', () => {
+    const figure = (median: number, margin: number) => ({ people: 100, median, margin, differenceMargin: 5000 })
     expect(against(figure(60_000, 3_000), figure(50_000, 4_000))).toBe('About 20% higher')
     expect(against(figure(40_000, 3_000), figure(50_000, 4_000))).toBe('About 20% lower')
     expect(against(figure(54_000, 3_000), figure(50_000, 4_000))).toBe('No clear difference')
@@ -301,8 +301,8 @@ describe('sentences', () => {
   })
 
   it('say why there is no card of pay in the state', () => {
-    expect(noWorkLine(majorOf('history'), 'Wisconsin', true)).toBe('Too few history graduates in the Census sample to show pay in Wisconsin.')
-    expect(noWorkLine(majorOf('accounting'), 'Puerto Rico', false)).toBe('No pay for working in Puerto Rico yet.')
+    expect(noWorkLine(majorOf('history'), 'Wisconsin', true, 'WI')).toBe('Too few history / United States history graduates in the Census sample to show pay in Wisconsin.')
+    expect(noWorkLine(majorOf('accounting'), 'Puerto Rico', false, 'PR')).toBe('No pay for working in Puerto Rico yet.')
     expect(workIn('WI').history).toBeUndefined()
   })
 
@@ -317,7 +317,7 @@ describe('sentences', () => {
 
   it('say that a figure is for several campuses, where there is one', () => {
     const shared = at('nursing', LA_CROSSE).find((program) => program.campuses > 1 && program.states > 1 && program.year4 !== null)!
-    expect(campusLine(shared)).toBe(`Covers ${shared.campuses} campuses, ${shared.states} states`)
+    expect(campusLine(shared)).toBe(`Reporting group · ${shared.campuses} campuses, ${shared.states} states`)
     expect(campusLine({ ...shared, states: 1 })).toMatch(/, 1 state$/)
     expect(campusLine({ ...shared, year4: null, year1: null })).toBeNull()
     expect(campusLine({ ...shared, campuses: 1 })).toBeNull()
@@ -346,14 +346,14 @@ describe('sentences', () => {
     const line = (id: string): string | null => campusesLine(schools.get(id)!, campusesOf(id), name)
     // UW-Madison's figures are its own.
     expect(line('240444')).toBeNull()
-    expect(line('240453')).toBe('**Pay here is for 2 campuses together, all in Wisconsin.** UW-Milwaukee (this one) and UW-Milwaukee Flex.')
+    expect(line('240453')).toBe('**The federal reporting group has 2 campuses, all in Wisconsin.** Programs vary by campus. UW-Milwaukee (this one) and UW-Milwaukee Flex.')
     // Herzing University-Madison: what follows the hyphen tells its campuses apart.
     expect(line('240392')).toBe(
-      '**Pay here is for 12 campuses together, in 8 states.** Madison (this one), Brookfield and Kenosha in Wisconsin. Akron, Atlanta, Birmingham, Clarksville, Minneapolis, Nashville, New Orleans, Orlando and Tampa in other states.',
+      '**The federal reporting group has 12 campuses, in 8 states.** Programs vary by campus. Madison (this one), Brookfield and Kenosha in Wisconsin. Akron, Atlanta, Birmingham, Clarksville, Minneapolis, Nashville, New Orleans, Orlando and Tampa in other states.',
     )
     // The main campus keeps its name, a closed one is marked, and one other state is named.
     expect(line('102368')).toBe(
-      '**Pay here is for 6 campuses together, in 2 states.** Troy University (this one), Dothan Campus, Montgomery Campus, Online and Phenix City Campus (closed) in Alabama. Support Sites in Georgia.',
+      '**The federal reporting group has 6 campuses, in 2 states.** Programs vary by campus. Troy University (this one), Dothan Campus, Montgomery Campus, Online and Phenix City Campus (closed) in Alabama. Support Sites in Georgia.',
     )
     // Every school that shares figures gets a sentence that names it once.
     for (const school of schools.values()) {
@@ -364,7 +364,7 @@ describe('sentences', () => {
   })
 
   it('say how far apart schools are, and where the map does not reach', () => {
-    expect(acrossLine(majorOf('accounting').across!)).toBe('8 of 10 schools have a median between **$58,000 and $96,000**. The lowest is $20,000 and the highest $142,000.')
+    expect(acrossLine(majorOf('accounting'))).toBe('Of 666 schools reporting four-year pay, 534 have a median between **$58,430 and $96,109**. The lowest is $20,245 and the highest $141,931.')
     const all = measured(programsOf(payOf('accounting'), schools), null).filter((program) => program.year4 !== null)
     expect(all.every((program) => program.miles === null)).toBe(true)
     expect(awayLine(all)).toBe('27 more are outside the 48 states.')
@@ -399,13 +399,13 @@ describe('sentences', () => {
     expect(card.bands.map((band) => Math.round(band.share * 100))).toEqual([12, 14, 21, 56, 100])
     expect(card.bands[0].income).toBe('$30,000 or less')
     expect(card.notes[0]).toBe(
-      'Net price: what a year cost full-time, first-year students with federal aid after grants, with housing, food and books ($29,943 before grants). At a public college it counts in-state students only.',
+      'Net price for 2024–25: what a year cost full-time, first-year students with federal aid after grants, with housing, food and books ($29,943 before grants). At a public college it counts in-state students only.',
     )
-    expect(card.notes[1]).toBe('Tuition and fees are the published price of a year, before any aid. 90% of full-time, first-time students finish within 6 years.')
+    expect(card.notes[1]).toBe('Tuition and fees cover 2025–26, before aid. 90% of full-time, first-time students finish within 6 years.')
   })
 
   it('say which figures are for one year and which for the whole degree', () => {
-    expect(FIGURES[0]).toBe('Pay is for one year, in 2024 dollars. A median: half earn more, half earn less.')
+    expect(FIGURES[0]).toBe('Pay was measured in 2022 and 2023 and is shown per year in 2024 dollars. A median: half earn more, half earn less.')
     expect([LAST_NOTES.net, LAST_NOTES.tuition_in, LAST_NOTES.tuition_out].every((note) => note!.includes('a year'))).toBe(true)
     expect([LAST_NOTES.debt, LAST_NOTES.debt_all].every((note) => note!.startsWith('Debt, for the whole degree: '))).toBe(true)
     expect(LAST_NOTES.in_state).toContain('2019 and 2020')
@@ -441,8 +441,8 @@ describe('sentences', () => {
   it('list the notes on the figures, with the state and the last column only when they apply', () => {
     const notes = figureNotes({ all: false, state: 'Wisconsin', last: 'in_state' })
     expect(notes).toEqual([SCHOOL_FIGURES, NO_AID, ...stateFigures('Wisconsin'), ...FIGURES, LAST_NOTES.in_state, 'Sources: College Scorecard, October 2026; Census Bureau. More on the Data page.'])
-    expect(notes[2]).toMatch(/^\*\*Working in Wisconsin, and all states:\*\* everyone aged 24 to 28 .* from any school, by where their job is\./)
-    expect(notes[3]).toBe('They count different people. Compare a school with All US graduates, and Wisconsin with all states.')
+    expect(notes[2]).toMatch(/^\*\*Working in Wisconsin, and all states:\*\* workers aged 24 to 28 .* from any school, by where their job is\./)
+    expect(notes[3]).toBe('They count different people. Compare a school with the US median, and Wisconsin with all states.')
     // Without a line of pay in a state, nothing names the Census figures.
     const alone = figureNotes({ all: false, state: null, last: 'debt' })
     expect(alone).toEqual([SCHOOL_FIGURES, NO_AID, ...FIGURES, LAST_NOTES.debt, 'Source: College Scorecard, October 2026. More on the Data page.'])
@@ -451,7 +451,7 @@ describe('sentences', () => {
   })
 
   it('say how many of a school’s students the pay could count: at least the larger share, rounded down', () => {
-    expect(aidLine(aidOf('240329'))).toBe('Pay counts graduates who had a federal grant or loan: **at least 41%** of students here.')
+    expect(aidLine(aidOf('240329'))).toBe('In 2024–25, **at least 41%** of undergraduates here received a Pell Grant or federal loan. The share of graduates included in earnings is unknown.')
     // 0.29 is 28.999… percent in floating point; it is still 29.
     expect(aidLine({ pell: 0.29, loan: 0.1 })).toMatch(/at least 29%/)
     expect([aidLine(null), aidLine({ pell: 0, loan: 0.004 })]).toEqual([null, null])
@@ -463,4 +463,25 @@ describe('sentences', () => {
   })
 
   it('show short distances', () => expect([0.2, 0.6, 69.7].map(milesText)).toEqual(['<1', '1', '70']))
+})
+
+describe('field comparisons', () => {
+  it('matches the selected school and degree even if the search combines fields', () => {
+    const cs = majorOf('computer-science')
+    expect(cs.us.year4).toBeNull()
+    const kentucky = atSchool(cs, '157085')
+    expect(kentucky.codes[0][0]).toBe('1101')
+    expect(kentucky.us).toEqual({ year1: 70762, year4: 92374 })
+    expect(difference(99535, kentucky.us.year4!)).toBe('+$8,000')
+    expect(difference(76272, 76194)).toBe('Same to nearest $1,000')
+    expect(difference(76194, 76194)).toBe('Same')
+  })
+
+  it('uses the paired margin and distinguishes unmapped fields from uncertainty', () => {
+    const key = 'business-administration'
+    expect(against(workIn('WI')[key], usWork.majors[key])).toBe('No clear difference')
+    expect(noWorkLine(majorOf('real-estate'), 'Wisconsin', true, 'WI')).toContain('hasn’t matched')
+    expect(noWorkLine(majorOf('graphic-and-applied-design'), 'Virginia', true, 'VA')).toContain('too uncertain')
+    expect(acrossLine(majorOf('atmospheric-sciences-and-meteorology-4004'))).toContain('Of 15 schools reporting four-year pay, 14')
+  })
 })

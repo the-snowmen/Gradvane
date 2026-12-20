@@ -2,7 +2,7 @@
 
 import type { AdmissionGroup, Aid, Campus, Cost, Major, Program, School, UsWork, WorkPay } from '../data/types'
 import type { Last } from './order'
-import { dollars, money } from './pay'
+import { admissionPercent, dollars, money } from './pay'
 import { hasFigure, hasPay, shortName, withPay, type Near } from './programs'
 import { lowerFirst } from './words'
 
@@ -128,11 +128,11 @@ const count = (people: number): string => people.toLocaleString('en-US')
 
 /**
  * How pay in a state compares with all states together. A difference counts when it is
- * larger than the two margins of error taken together.
+ * larger than the paired margin of error for the difference.
  */
 export function against(work: WorkPay, us: WorkPay): string {
   const percent = Math.round((work.median / us.median - 1) * 100)
-  const clear = Math.abs(work.median - us.median) > Math.hypot(work.margin, us.margin)
+  const clear = work.differenceMargin !== undefined && Math.abs(work.median - us.median) > work.differenceMargin
   return clear && percent !== 0 ? `About ${Math.abs(percent)}% ${percent > 0 ? 'higher' : 'lower'}` : 'No clear difference'
 }
 
@@ -168,7 +168,7 @@ export function stateCard(major: Major, work: WorkPay, us: WorkPay | null, state
   return {
     title: `Working in ${state.name}`,
     // "From any school": the figure is of where people work, not of where they studied.
-    who: [work.group ? `All ${work.group} majors` : `${major.name} graduates`, 'from any school,', 'ages 24 to 28'],
+    who: [work.group ? `All ${work.group} majors` : `${major.field ?? major.name} graduates`, 'from any school,', 'ages 24 to 28'],
     pay: money(work.median),
     us: us && money(us.median),
     compared: us && against(work, us),
@@ -178,13 +178,13 @@ export function stateCard(major: Major, work: WorkPay, us: WorkPay | null, state
   }
 }
 
-/**
- * Why there is no card of pay in the place a search starts from: too few graduates of the
- * major were in the Census sample of the state, or the place is a territory, which the
- * app has no sample of.
- */
-export const noWorkLine = (major: Major, state: string, inSample: boolean): string =>
-  inSample ? `Too few ${lowerFirst(major.name)} graduates in the Census sample to show pay in ${state}.` : `No pay for working in ${state} yet.`
+/** Distinguish missing crosswalks from sample size and precision failures. */
+export function noWorkLine(major: Major, state: string, inSample: boolean, code: string): string {
+  if (!inSample) return `No pay for working in ${state} yet.`
+  if (!major.field) return `Gradvane hasn’t matched ${lowerFirst(major.name)} to a Census field.`
+  if (major.uncertain?.includes(code)) return `The Census estimate for ${lowerFirst(major.field)} in ${state} is too uncertain to show.`
+  return `Too few ${lowerFirst(major.field)} graduates in the Census sample to show pay in ${state}.`
+}
 
 /**
  * What the admission chart shows, in three figures: typical pay where few get in, where most
@@ -212,14 +212,14 @@ export const rateNote = (major: Major): string =>
   `Typical is the median of the colleges’ own medians, 4 years after a bachelor’s degree, in 2024 dollars. ${major.admission.counted.toLocaleString('en-US')} of the ${major.admission.teach.toLocaleString('en-US')} colleges in the 50 states and DC with data for it are counted. The others show no earnings, share one figure between campuses, or have no admission rate.`
 
 /** That a school's figure is for several campuses. Null when it is the school's own, or there is none. */
-/** "Covers 2 campuses, 1 state", beside a school whose figure is shared. `all` is the list of all majors. */
+/** "Reporting group · 2 campuses, 1 state", beside a school whose figure is shared. `all` is the list of all majors. */
 export const campusLine = (program: Program, all = false): string | null =>
-  program.campuses > 1 && hasFigure(program, all) ? `Covers ${program.campuses} campuses, ${program.states} ${program.states === 1 ? 'state' : 'states'}` : null
+  program.campuses > 1 && hasFigure(program, all) ? `Reporting group · ${program.campuses} campuses, ${program.states} ${program.states === 1 ? 'state' : 'states'}` : null
 
 const listed = (names: readonly string[]): string => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`)
 
 /**
- * Which campuses a school's figures cover, for its page: "Pay here is for 12 campuses together, in 8
+ * Which campuses belong to the federal reporting group: "The federal reporting group has 12 campuses, in 8
  * states. Madison (this one), Brookfield and Kenosha in Wisconsin. Akron and Tampa in other states."
  * Null when the figures are the school's own. `stateName` gives a state's name for its two letters.
  */
@@ -238,15 +238,18 @@ export function campusesLine(school: Pick<School, 'id' | 'state'>, campuses: rea
   }
   const at = (inState: boolean): string[] => campuses.flatMap(([, , state], i) => ((state === school.state) === inState ? [said(i)] : []))
   const states = new Set(campuses.map(([, , state]) => state))
-  const start = `**Pay here is for ${campuses.length} campuses together, ${states.size === 1 ? `all in ${stateName(school.state)}` : `in ${states.size} states`}.**`
+  const start = `**The federal reporting group has ${campuses.length} campuses, ${states.size === 1 ? `all in ${stateName(school.state)}` : `in ${states.size} states`}.** Programs vary by campus.`
   if (states.size === 1) return `${start} ${listed(at(true))}.`
   const other = states.size === 2 ? stateName([...states].find((state) => state !== school.state)!) : 'other states'
   return `${start} ${listed(at(true))} in ${stateName(school.state)}. ${listed(at(false))} in ${other}.`
 }
 
-/** How far apart schools are for a major: lowest, the two that 8 of 10 schools are between, and highest. */
-export const acrossLine = ([lowest, low, high, highest]: readonly number[]): string =>
-  `8 of 10 schools have a median between **${money(low)} and ${money(high)}**. The lowest is ${money(lowest)} and the highest ${money(highest)}.`
+/** Use the observed inclusive count. Small cohorts and ties can change coverage. */
+export function acrossLine(major: Major): string {
+  if (!major.across || major.inside === undefined) return ''
+  const [lowest, low, high, highest] = major.across
+  return `Of ${count(major.with_pay)} schools reporting four-year pay, ${count(major.inside)} have a median between **${dollars(low)} and ${dollars(high)}**. The lowest is ${dollars(lowest)} and the highest ${dollars(highest)}.`
+}
 
 /** Places a map of the 48 states leaves out, in the order a sentence names them. */
 export const AWAY: Readonly<Record<string, string>> = {
@@ -289,6 +292,7 @@ export const pageNotes = (majors: number, paid: number): string[] => [
   ...FIGURES,
   NO_AID,
   'Graduates: about how many people the pay 4 years out is for.',
+  'US medians match each school’s reported federal field. Counts use full dollars before rounding.',
   schoolNote(majors, paid),
   `Source: ${SCORECARD}. More on the Data page.`,
 ]
@@ -332,8 +336,8 @@ export function costCard(cost: Cost | null, incomeSelected = false): CostCard | 
     bands: (cost.bands ?? []).map((price, i) => ({ income: INCOMES[i], price: price === null ? null : dollars(price), share: Math.max(0, price ?? 0) / longest })),
     notes: [
       net !== undefined &&
-        `Net price: what a year cost full-time, first-year students with federal aid after grants, with housing, food and books${full === undefined ? '' : ` (${dollars(full)} before grants)`}.${cost.public ? ' At a public college it counts in-state students only.' : ''}`,
-      [tuition !== undefined && 'Tuition and fees are the published price of a year, before any aid.', finish !== undefined && `${Math.round(finish * 100)}% of full-time, first-time students finish within 6 years.`].filter(Boolean).join(' '),
+        `Net price for 2024–25: what a year cost full-time, first-year students with federal aid after grants, with housing, food and books${full === undefined ? '' : ` (${dollars(full)} before grants)`}.${cost.public ? ' At a public college it counts in-state students only.' : ''}`,
+      [tuition !== undefined && 'Tuition and fees cover 2025–26, before aid.', finish !== undefined && `${Math.round(finish * 100)}% of full-time, first-time students finish within 6 years.`].filter(Boolean).join(' '),
       debt !== undefined && DEBT_NOTE,
     ].filter((note): note is string => Boolean(note)),
   }
@@ -354,41 +358,40 @@ export const LAST_NOTES: Readonly<Record<Last, string | null>> = {
 }
 
 /**
- * The name of the major's median over the graduates of all US schools, from College Scorecard.
- * Not "US": the line of pay in a state has a figure for all states, of other people. And not
- * "schools": it counts each graduate, so it is not the middle school.
+ * The national benchmark from College Scorecard.
+ * The separate Census estimate for workers across all states uses a different population.
  */
-export const ALL_US = 'All US graduates'
+export const ALL_US = 'US median'
 
 /** Whom the schools' figures leave out: the point after the first of "About these figures". */
-export const NO_AID = 'Graduates who paid without a federal grant or loan are not counted. At some schools that is most of them.'
+export const NO_AID = 'Graduates who paid without federal aid are not counted. At some schools that is most of them.'
 
 /**
- * How many of a school's students the pay could count: the larger of its shares with a Pell
+ * Undergraduate aid coverage for 2024–25: the larger of its shares with a Pell
  * grant and with a federal loan, rounded down, since some have both and the source has no
  * share with either. Null without the shares, or when the larger is under 1%.
  */
 export function aidLine(aid: Aid | null): string | null {
   // The shares have four decimals: in hundredths of a percent, they are whole.
   const least = aid && Math.floor(Math.round(Math.max(aid.pell, aid.loan) * 10_000) / 100)
-  return least ? `Pay counts graduates who had a federal grant or loan: **at least ${least}%** of students here.` : null
+  return least ? `In 2024–25, **at least ${least}%** of undergraduates here received a Pell Grant or federal loan. The share of graduates included in earnings is unknown.` : null
 }
 
 /** The first point of "About these figures": whom the schools' figures count. */
-export const SCHOOL_FIGURES = `**Each school, and ${ALL_US}:** graduates with a bachelor’s degree who had federal aid, 1 or 4 years after they finished, wherever they work now. From College Scorecard.`
+export const SCHOOL_FIGURES = `**Each school and the ${ALL_US}:** graduates with a bachelor’s degree who had federal aid, 1 or 4 years after they finished, wherever they work now. From College Scorecard.`
 
 /**
  * The points on the line of pay in a state: whom it counts, and that they are other people
  * than the schools' graduates.
  */
 export const stateFigures = (state: string): string[] => [
-  `**Working in ${state}, and all states:** everyone aged 24 to 28 with the degree and no higher one, from any school, by where their job is. From a Census Bureau survey.`,
-  `They count different people. Compare a school with ${ALL_US}, and ${state} with all states.`,
+  `**Working in ${state}, and all states:** workers aged 24 to 28 with a bachelor’s as their highest degree, positive earnings and no recent enrollment, from any school, by where their job is. From a Census Bureau survey.`,
+  `They count different people. Compare a school with the ${ALL_US}, and ${state} with all states.`,
 ]
 
 /** What "About these figures" says of reading any pay figure. */
 export const FIGURES: readonly string[] = [
-  'Pay is for one year, in 2024 dollars. A median: half earn more, half earn less.',
+  'Pay was measured in 2022 and 2023 and is shown per year in 2024 dollars. A median: half earn more, half earn less.',
   '1 and 4 years out are different classes, so the gap is not a raise.',
   'The graduate total counts each shared program once, even if several campuses appear.',
   '“Withheld” means College Scorecard suppressed earnings for privacy. “No data” means the source has no figure for that year.',
@@ -397,7 +400,7 @@ export const FIGURES: readonly string[] = [
 /** What it says in place of that over the list of all majors. */
 const ALL_FIGURES: readonly string[] = [
   'Above US median: how many of a school’s majors have a higher median pay 4 years out than the US median for the same major.',
-  'Only majors with four-year earnings and a US median count.',
+  'Counts use full dollars and match each reported federal field. Only majors with both figures count.',
   'This does not show that the school is the reason.',
 ]
 
@@ -424,4 +427,4 @@ export const halfAdmitLine = (rate: number): string => `Half of schools admit un
 /** Miles as the list shows them. */
 export const milesText = (miles: number): string => (miles < 0.5 ? '<1' : String(Math.round(miles)))
 
-export const admitsText = (admits: number): string => `admits ${Math.round(admits * 100)}%`
+export const admitsText = (admits: number): string => `admits ${admissionPercent(admits)}%`

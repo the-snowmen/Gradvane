@@ -652,7 +652,7 @@ export function App() {
       )}
       {!plot && major && coversLine(major, near) && (
         <p className="covers">
-          <Rich text={coversLine(major, near)!} />
+          <Rich text={coversLine(major, near)!} /> Each school uses the US median for its own federal field. There’s no single US median for this search.
         </p>
       )}
       {!plot && offer && shown.length > 0 && (
@@ -664,10 +664,10 @@ export function App() {
         </div>
       )}
       {!plot && !sheetLayout && stateCard}
-      {!plot && major && !work && !whole && from && <p className="covers no-work">{noWorkLine(major, stateName, hasWork)}</p>}
+      {!plot && major && !work && !whole && from && <p className="covers no-work">{noWorkLine(major, stateName, hasWork, stateCode)}</p>}
       {!plot && major?.across && whole && !focus && !band && !constrained && (
         <p className="say say--across">
-          <Rich text={acrossLine(major.across)} />
+          <Rich text={acrossLine(major)} />
         </p>
       )}
       {!plot && shown.length > 0 && major?.across && chartRoom && all && (

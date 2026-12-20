@@ -1,5 +1,5 @@
 import type { ListCost, Program } from '../data/types'
-import { dollars, stepOf } from './pay'
+import { admissionPercent, dollars, stepOf } from './pay'
 
 export const COSTS = ['net', 'tuition_in', 'tuition_out', 'debt_all'] as const satisfies readonly (keyof ListCost)[]
 export type Cost = typeof COSTS[number]
@@ -51,7 +51,7 @@ export function readLimits(params: URLSearchParams): Limits {
 
 export function rateOf(program: Program, key: Rate): number | null {
   const raw = key === 'grad_min' ? program.finish : program.admits
-  return raw == null ? null : Math.round(100 * raw)
+  return raw == null ? null : key === 'grad_min' ? Math.round(100 * raw) : admissionPercent(raw)
 }
 
 export function meetsLimit(program: Program, key: Condition, limits: Limits): boolean {
@@ -80,7 +80,7 @@ export function ranges(metric: Exclude<Metric, 'pay'>) {
 export function metricText(program: Program, metric: Exclude<Metric, 'pay'>) {
   const value = program[metric]
   if (value == null) return 'No figure'
-  if (metric === 'admits') return Math.round(value * 100) + '%'
+  if (metric === 'admits') return admissionPercent(value) + '%'
   return dollars(value)
 }
 
@@ -91,6 +91,6 @@ export function mapStep(program: Program, all: boolean, metric: Metric) {
   }
   const raw = program[metric]
   if (raw == null) return null
-  const value = metric === 'admits' ? Math.round(raw * 100) : raw
+  const value = metric === 'admits' ? admissionPercent(raw) : raw
   return 4 - thresholds[metric].filter((limit) => value >= limit).length
 }

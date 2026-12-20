@@ -1,17 +1,17 @@
 {
- "release": "2026-12-20",
+ "release": "2026-12-20-r2",
  "dollars": 2024,
  "notes": {
-  "file": "2026-12-20/SOURCES.txt",
-  "bytes": 8264,
-  "sha256": "71b453e2e1bec956851c511a733dbb7279f1566f92cfcb18d34927d3c524cde4"
+  "file": "2026-12-20-r2/SOURCES.txt",
+  "bytes": 9018,
+  "sha256": "a4bdbb3213ef2c5d41ddd6112b3cb7a3af5a32dd27a16bcb0e08623b6a71f01a"
  },
  "tables": [
   {
    "id": "colleges",
    "name": "Colleges",
    "per": "One row per college",
-   "file": "2026-12-20/colleges.csv",
+   "file": "2026-12-20-r2/colleges.csv",
    "rows": 2142,
    "bytes": 183130,
    "sha256": "210d9fe4bae38f5b4cbe52c69ebdfaa05f74365e9fe10b8d1d47633732e4fd2d",
@@ -46,7 +46,7 @@
     ],
     [
      "campuses",
-     "How many campuses share its figures. 1 when its figures are its own"
+     "Number of campuses in the federal reporting group"
     ],
     [
      "campus_states",
@@ -66,10 +66,10 @@
    "id": "majors",
    "name": "Majors",
    "per": "One row per major, with its federal codes",
-   "file": "2026-12-20/majors.csv",
+   "file": "2026-12-20-r2/majors.csv",
    "rows": 348,
-   "bytes": 40423,
-   "sha256": "2e5a8a9aa008d6c97dd7e389c311795442979e12ddcf4576c0d8a44abbe19630",
+   "bytes": 40306,
+   "sha256": "b2da6a227baa0539e062f6fc591911cd81f263835bd121b270ccf56c33acc299",
    "columns": [
     [
      "major_id",
@@ -97,7 +97,7 @@
     ],
     [
      "us_median_1yr",
-     "Median pay for a year of all its graduates in the US, 1 year after graduating, in 2024 dollars"
+     "US median pay for a year, 1 year out, in 2024 dollars. For combined majors see program_earnings.csv by code"
     ],
     [
      "us_median_4yr",
@@ -105,11 +105,11 @@
     ],
     [
      "colleges_low_4yr",
-     "1 of 10 colleges has a median 4 years out below this. Empty with fewer than 10 colleges"
+     "Approximate 10th percentile of college medians 4 years out. Empty with fewer than 10 colleges"
     ],
     [
      "colleges_high_4yr",
-     "1 of 10 colleges has a median 4 years out above this"
+     "Approximate 90th percentile of college medians 4 years out"
     ]
    ]
   },
@@ -117,10 +117,10 @@
    "id": "program_earnings",
    "name": "Pay by college and major",
    "per": "One row per college and major",
-   "file": "2026-12-20/program_earnings.csv",
+   "file": "2026-12-20-r2/program_earnings.csv",
    "rows": 53264,
-   "bytes": 3008903,
-   "sha256": "cb3976607bc089c2dbd1efc6ecfcaa5ec3b4fb72216f719f00564870f8ba8b92",
+   "bytes": 3647312,
+   "sha256": "870401420cf57458e8ffaa15366614d8c9737583a8284ea02859149790eee764",
    "columns": [
     [
      "unitid",
@@ -161,6 +161,14 @@
     [
      "debt_note",
      "Why the debt is empty: privacy when the source holds it back to protect graduates, not available when the source has none"
+    ],
+    [
+     "us_median_1yr",
+     "US median for the reported CIP and degree 1 year out"
+    ],
+    [
+     "us_median_4yr",
+     "US median for the reported CIP and degree 4 years out"
     ]
    ]
   },
@@ -168,10 +176,10 @@
    "id": "state_field_earnings",
    "name": "Pay by state and field",
    "per": "State and national estimates by major or broader field",
-   "file": "2026-12-20/state_field_earnings.csv",
+   "file": "2026-12-20-r2/state_field_earnings.csv",
    "rows": 2786,
-   "bytes": 150977,
-   "sha256": "78fbcbbb74ae62f091a0701f27a4d59313fa6327c597222f143a6d89e51114cc",
+   "bytes": 224490,
+   "sha256": "4f3c7dc8f6530897a708fa8d8913f36e7703335e12e986eb8a05f0de48c9529b",
    "columns": [
     [
      "state",
@@ -204,6 +212,14 @@
     [
      "middle_half_high",
      "A quarter earn more than this"
+    ],
+    [
+     "census_field",
+     "Census field of degree or broader group used for the estimate"
+    ],
+    [
+     "difference_margin",
+     "90% margin for the state minus US median using paired replicate weights, in dollars"
     ]
    ]
   },
@@ -211,7 +227,7 @@
    "id": "state_prices",
    "name": "Price levels",
    "per": "One row per state or metro area",
-   "file": "2026-12-20/state_prices.csv",
+   "file": "2026-12-20-r2/state_prices.csv",
    "rows": 438,
    "bytes": 16080,
    "sha256": "b7e5621641b8d291a048894b80f40d9fef835767ac39e48dec75339b733e9d80",
@@ -246,10 +262,10 @@
    "id": "college_costs",
    "name": "Cost and debt by college",
    "per": "One row per college",
-   "file": "2026-12-20/college_costs.csv",
+   "file": "2026-12-20-r2/college_costs.csv",
    "rows": 2142,
-   "bytes": 176938,
-   "sha256": "9130f3abca615598f51eda28e3b9943ee794248665bc34ee911f240da5a00fd6",
+   "bytes": 176943,
+   "sha256": "fd39146662963ed26b883ef7f65f18ee37dffaef997940afe1229a9f3a051a5a",
    "columns": [
     [
      "unitid",
@@ -257,7 +273,7 @@
     ],
     [
      "tuition_in_state",
-     "Tuition and fees for a year for a student from the state, before aid"
+     "Tuition and fees for a year (2025–26) for a student from the state, before aid"
     ],
     [
      "tuition_out_of_state",
@@ -265,7 +281,7 @@
     ],
     [
      "net_price",
-     "What a year cost full-time, first-year students with federal aid after grants, with housing, food and books"
+     "What a year (2024–25) cost full-time, first-year students with federal aid after grants, with housing, food and books"
     ],
     [
      "net_price_0_30k",

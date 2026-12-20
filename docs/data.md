@@ -65,12 +65,14 @@ revised its current series on December 10. The pinned archive matches the origin
 
 - College Scorecard pay covers graduates who had federal aid, work, and are not in school.
   They may work anywhere. The source adds noise to it for privacy.
-- Federal aid is a Pell grant or a federal loan, so graduates who paid without one are not
-  counted. A school's page says how many of its students the pay could count: the larger of
-  its shares of undergraduates with a Pell grant and with a federal loan, as "at least", since
-  the source has no share with either. These are undergraduates in one year, not the graduates
-  the pay is for. 2,136 of the 2,142 schools have both shares. The page does not say whether
-  leaving the others out raises or lowers pay: that is not measured here.
+- The school page reports a lower bound for undergraduate aid in 2024–25.
+  It takes the larger of the Pell and federal loan shares and rounds down to a
+  whole percent because the groups can overlap. The share of graduates whose
+  earnings are measured is unknown. Both shares are available at 2,136 schools.
+- The [Scorecard cohort map](https://collegescorecard.ed.gov/files/CollegeScorecardDataDictionary.xlsx)
+  dates tuition to 2025–26, net price and cost before grants to 2024–25 and
+  admission rates to fall 2024. Program debt pools the 2022–23 and 2023–24
+  classes. Institutional debt pools fiscal years 2024 and 2025.
 - The figures for 1 and 4 years out are different classes, so the gap is not a raise.
 - For each missing earnings figure, the pipeline checks the source for that year.
   `PS` means withheld for privacy. The `unavailable.year1` and `unavailable.year4`
@@ -80,7 +82,8 @@ revised its current series on December 10. The pinned archive matches the origin
   Another 2,785 rows report first-year pay only. In total 25,605 rows have at least
   one figure and 18,637 have both. The graduate count belongs to the four-year group.
 - Campuses under one federal ID share one figure for each major. 323 of the 2,142 schools
-  share theirs, the largest group with 31 campuses.
+  belong to multi-campus groups, the largest with 31 campuses. The group size
+  does not establish which campuses contributed graduates to an individual field.
 - The count of graduates behind a figure is not a sample size, and the source adds noise to it.
 - Tuition and fees are the published price of a year, before aid. 2,048 of the 2,142 schools
   have it. Net price is what a year cost full-time, first-year students with federal aid after
@@ -123,26 +126,29 @@ revised its current series on December 10. The pinned archive matches the origin
   bachelor's degree and no more, are not in school, and are 24 to 28 years old.
 - The 51 files hold 2,670 figures: 729 for a major's own field, and 1,941 for its group of
   majors. California has a figure for 94 majors and Wisconsin for 74. Alaska and Wyoming
-  have none, and the app says that the sample has too few people there. The territories
+  have none. The territories
   are not in the files.
 - A figure needs 30 people and a 90% margin of error
   within 15% of the median. A major that misses gets the figure of its group of majors,
   marked as such, or none. The range that half of them earn is left out when either end
   has a margin over 20%. A margin of 0 fails both rules: it means the people around that
   point report the same rounded pay, so the margin could not be measured.
-- The Census file has no margin of error column. The pipeline works it out from the file's
-  80 replicate weights, by the Census Bureau's method, at 90% confidence. The card says it as
-  the range it gives: "likely between $60,000 and $68,000".
-- The all-states figure on the card is for the same people as the state's: the same major or group
-  of majors, ages and rules, in all 50 states and DC together. The card calls the state higher
-  or lower only when the difference is larger than the two margins of error taken together
-  (the square root of the sum of their squares). Otherwise it says "No clear
-  difference", which is the case for 6 of 10 figures of a major's own field.
-- The mark on the list's scale is another measure: College Scorecard's national median of the
-  major's graduates, 4 years out (1 year out on the chart's switch). It counts each graduate,
-  so it is not the middle school: for accounting it is $76,194, while the middle of the 828
-  programs' own medians is about $72,500. It is named "All US graduates", and the card's figure
-  "all states", so neither is read as the other.
+- The 90% margins use the [Census replicate method](https://www2.census.gov/programs-surveys/acs/tech_docs/pums/accuracy/2020_2024AccuracyPUMS.pdf#page=13)
+  with all 80 signed replicate weights. Because the national sample includes
+  the state, each replicate compares its state and US medians for the same
+  population. For each replicate, subtract the full-sample difference from
+  the replicate difference. Sum the squared deviations, multiply by 4/80,
+  take the square root and multiply by 1.645. The resulting dollar margin
+  is in `difference_margin`. The state card reports a direction only when the
+  absolute gap exceeds that margin and the percentage rounds to a nonzero value.
+- The [Census degree categories](https://api.census.gov/data/2024/acs/acs5/pums/variables/FOD1P.json)
+  can cover several majors. The state card and `census_field` identify the population
+  actually measured. Of 348 search majors, 101 have a Census mapping and 247 have
+  none. If a sample meets the size rule but fails the precision test, the file
+  lists the state in `uncertain` when no usable fallback exists.
+- The US median on a school chart is the College Scorecard graduate median for
+  the reported field and year. For example, the four-year accounting benchmark
+  is $76,194. The state card’s “all states” estimate comes from the Census sample.
 - Gradvane checks each Gazetteer point against the detailed 2024 TIGER/Line boundaries
   before rounding coordinates. It matches 16,809 places and 18,581 ZIP Code Tabulation
   Areas to a metro. A place or ZIP code area can cross a boundary, so a single point gives
@@ -155,8 +161,9 @@ revised its current series on December 10. The pinned archive matches the origin
   no list of towns. A link without it, or with an area that does not reach into the place's
   state, shows the state's prices alone.
 - The range across schools uses the schools' own medians 4 years out: the lowest, the
-  highest, and the two that leave out a tenth of the schools at each end. A major needs 10
-  schools with pay for it; 173 have that.
+  highest and approximate 10th and 90th percentiles. The app counts all reporting
+  schools within those inclusive bounds, including ties. A major needs 10 schools
+  with four-year pay. There are 173 such majors.
 - Typical pay by admission rate is the median of the colleges' own medians, in the 50
   states and DC. It uses four groups when each has 10 colleges, else two, else none. It
   does not show that a college is the reason for its graduates' pay.
@@ -168,7 +175,14 @@ are under "Computer and Information Sciences, General", not "Computer Science". 
 majors read more than one code. `pipeline/majors.py` holds the table, the rule for putting
 codes together, and the ones that were looked at and kept apart. Each school is listed
 once, under the code the major is named for when that has pay, and the row keeps the code
-its figure came from. The US median is the one of the code the major is named for.
+its figure came from. For each program, the national
+benchmark uses the same credential level, four-digit CIP and year as the selected row.
+The data build checks that every published national value agrees within the code
+and year. The program table includes both benchmarks. For merged majors the
+summary table leaves both national medians blank and the search chart omits
+the common reference line. The school page uses `schoolCodes` and `byCode` to
+look up each benchmark. Above-median counts compare full dollars. A displayed
+tie can occur when an actual difference rounds away.
 
 ## Rebuild the data
 
@@ -218,6 +232,10 @@ DuckDB uses its spatial extension to match towns and ZIP code areas to metros.
 The build stops on a checksum mismatch or a failed output check. See
 [the manifest](../public/data/manifest.json) for the input versions, counts
 and DuckDB version used for this release.
+
+[Revision 2](../public/downloads/2026-12-20-r2/SOURCES.txt) matches program
+benchmarks, uses paired state comparisons, identifies the Census fields and
+exports completion rates independently of cost availability.
 
 The [December 20, 2026 release](../public/downloads/2026-12-20/SOURCES.txt)
 corrects the earlier releases’ work-location percentages and adds OPEID6 to

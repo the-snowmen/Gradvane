@@ -1,0 +1,192 @@
+Gradvane data sources
+December 20, 2026 release, revision 2
+
+College Scorecard
+-----------------
+US Department of Education
+https://collegescorecard.ed.gov/data/
+
+Gradvane uses two releases of College Scorecard.
+  October 2026 — field of study
+  November 2026 — institution
+
+The following tables use Scorecard data.
+  colleges.csv
+  majors.csv
+  program_earnings.csv
+  college_costs.csv
+
+Gradvane matches bachelor’s programs to colleges by federal ID. It groups
+some related majors, excludes programs taught only online and calculates
+college counts and comparisons. Earnings are medians for graduates who
+received federal aid, were working and were no longer enrolled. Gradvane
+leaves withheld values blank.
+
+Use the US medians in program_earnings.csv to compare the same federal
+field and degree. Combined searches have no single US median in majors.csv.
+Campus counts describe the reporting group. Individual branches may
+offer different programs.
+
+Tuition covers 2025–26. Net prices and undergraduate aid shares cover
+2024–25. Admission rates are from fall 2024. Debt for a field pools
+2022–23 and 2023–24 graduates. School debt pools FY2024 and FY2025.
+Both earnings measures use 2022 and 2023 earnings in 2024 dollars.
+
+For four-year earnings, graduates_counted covers the 2017–18 and
+2018–19 classes. Join colleges.csv by unitid and count each combination
+of opeid6 and cip4 once when adding graduate counts across campuses.
+These are approximate counts. Different programs may overlap.
+
+For share_working_in_state, both counts come from the same earlier
+classes (2014–15 and 2015–16), measured in 2019 and 2020. Gradvane
+divides EARN_IN_STATE_4YR by EARN_COUNT_WNE_4YR in the historical
+FieldOfStudyData1819_1920_PP.csv file. It matches the campus, reporting
+group, field and degree. Missing or inconsistent counts give a blank.
+Shared figures cannot describe an individual campus. Releases before December 20, 2026 mixed years for this percentage. Use this release instead.
+https://collegescorecard.ed.gov/files/CollegeScorecardDataDictionary.xlsx
+https://ed-public-download.scorecard.network/downloads/College_Scorecard_Raw_Data_11022026.zip
+
+Data.gov lists College Scorecard under Creative Commons Attribution (CC BY).
+https://catalog.data.gov/dataset/college-scorecard
+https://opendefinition.org/licenses/cc-by/
+
+Gradvane prepared these tables independently. The US Department of Education
+does not endorse Gradvane.
+
+Source files
+https://ed-public-download.scorecard.network/downloads/Most-Recent-Cohorts-Field-of-Study_10152026.zip
+https://ed-public-download.scorecard.network/downloads/Most-Recent-Cohorts-Institution_11022026.zip
+
+
+American Community Survey (ACS)
+-------------------------------
+US Census Bureau
+2020–2024 ACS 5-Year Public Use Microdata Sample (PUMS)
+Person files for the 50 states and the District of Columbia
+https://www.census.gov/programs-surveys/acs/microdata/access.2024.html
+https://www2.census.gov/programs-surveys/acs/data/pums/2024/5-Year/
+Source documentation accessed December 17, 2026.
+
+Gradvane calculated the state and national estimates in
+state_field_earnings.csv. The Census Bureau supplied the underlying data.
+
+The estimates cover workers ages 24 to 28 whose highest degree was a
+bachelor’s. They reported positive earnings and no school attendance in
+the previous three months. Gradvane groups workers by the state where
+they worked and their first reported field of degree.
+
+Gradvane uses survey weights to estimate median annual earnings in 2024
+dollars and 80 replicate weights to calculate 90% margins of error. The
+US sample contains the state. The comparison margin uses the difference
+between the state and national medians in each matching replicate, with
+signed weights. census_field gives the actual field or group. The
+people column counts survey respondents in each estimate.
+
+Gradvane requires at least 30 respondents and a margin of error above
+zero and no greater than 15% of the median. If a major falls short,
+Gradvane uses a broader field that meets those rules, or leaves out the
+estimate. The field_group column identifies broader fields. These are
+Gradvane’s reporting rules.
+
+Data.gov lists the Census Bureau’s sample under CC0 1.0.
+https://catalog.data.gov/dataset/2024-american-community-survey-5-year-estimates-public-use-microdata-sample
+https://creativecommons.org/publicdomain/zero/1.0/
+
+
+Regional Price Parities
+-----------------------
+U.S. Bureau of Economic Analysis (BEA)
+2024 all-items indexes, released February 19, 2026
+https://www.bea.gov/news/2026/real-personal-consumption-expenditures-state-and-real-personal-income-state-2024
+
+Gradvane used the following tables for state_prices.csv.
+  SARPP — Regional price parities by state
+  MARPP — Regional price parities by metropolitan statistical area
+
+The file contains the 50 states, the District of Columbia and 387 metro
+areas. Gradvane shortens metro names and keeps the area codes. The
+indexes are the values BEA published in February. BEA revised the 2024
+figures on December 10, 2026. Gradvane retains the February figures to
+keep comparisons consistent with its December 9 release.
+
+BEA sets the national price level at 100. Gradvane estimates what a
+state’s median earnings would buy at average US prices by multiplying
+the median from its ACS analysis by 100 and dividing by the state index.
+The metro index is shown separately. Gradvane made the buying-power
+comparison independently.
+
+BEA generally allows reuse of its published information without
+permission unless it states otherwise.
+https://www.bea.gov/help/faq/145
+
+BEA provides its historical archive for research. To reproduce this
+release, the archived files below match the original downloads exactly.
+Verified December 17, 2026.
+https://apps.bea.gov/regional/histdata/releases/0226rpi/SARPP.zip
+https://apps.bea.gov/regional/histdata/releases/0226rpi/MARPP.zip
+
+Current BEA data
+https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area
+
+
+Places, ZIP code areas and metro boundaries
+-------------------------------------------
+U.S. Census Bureau
+
+2025 U.S. Gazetteer Files
+https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.2025.html
+  Places
+  https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2025_Gazetteer/2025_Gaz_place_national.zip
+  ZIP Code Tabulation Areas (ZCTAs)
+  https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2025_Gazetteer/2025_Gaz_zcta_national.zip
+
+2020 ZCTA to County Relationship File
+https://www.census.gov/geographies/reference-files/time-series/geo/relationship-files.2020.html
+https://www2.census.gov/geo/docs/maps-data/data/rel2020/zcta520/tab20_zcta520_county20_natl.txt
+
+2024 TIGER/Line Shapefiles
+https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.2024.html
+  Core Based Statistical Areas
+  https://www2.census.gov/geo/tiger/TIGER2024/CBSA/tl_2024_us_cbsa.zip
+
+2024 Cartographic Boundary Files
+https://www.census.gov/geographies/mapping-files/2024/geo/carto-boundary-file.html
+  States and equivalent areas (1:5,000,000)
+  https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_state_5m.zip
+
+How Gradvane uses these files
+
+A search starts from one point for each place or ZIP code area. Gradvane
+shortens some names and keeps the larger place by land area when two
+names in one state match. It moves the San Francisco point onshore.
+
+ZIP searches use Census ZIP Code Tabulation Areas. These approximate
+where people receive mail. Some ZIP codes have no corresponding area.
+If an area crosses state lines, Gradvane uses the state with the largest
+share of its land.
+https://www.census.gov/programs-surveys/geography/guidance/geo-areas/zctas.html
+
+Gradvane checks each point against detailed TIGER/Line metro boundaries
+before rounding its coordinates. A match lets Gradvane show the metro
+area’s BEA price level. A place or ZIP code area can cross a boundary,
+so the match remains approximate. The state index still determines
+buying power.
+
+The December 9 release used simplified metro outlines. With detailed
+boundaries, 18 more places and 23 more ZIP code areas match a metro.
+All earlier matches and all six downloadable tables are unchanged.
+
+Gradvane simplified the state outlines to draw Alaska, Hawaii and
+Puerto Rico. The three inset maps have different scales.
+
+Credit and reuse
+
+The U.S. Census Bureau produced the original geographic files. Gradvane
+made the search index, metro matches and inset drawings. Data.gov lists
+the two 2024 boundary files under CC0 1.0. The simplified state outlines
+are for small-scale maps. Gradvane uses the detailed TIGER/Line file
+for the metro lookup.
+https://catalog.data.gov/dataset/tiger-line-shapefile-2024-nation-u-s-core-based-statistical-areas
+https://catalog.data.gov/dataset/2024-cartographic-boundary-file-shp-state-and-equivalent-entities-for-united-states-1-5000-ba7db
+https://creativecommons.org/publicdomain/zero/1.0/
+https://www.census.gov/about/policies/citation.html

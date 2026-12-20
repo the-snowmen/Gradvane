@@ -3,7 +3,7 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import type { Major } from '../data/types'
 import { along, apart, countTicks } from '../lib/axis'
 import { COLUMNS, LAST, LAST_CHOICES, LAST_FOR_ALL, LAST_UNITS, orderKey, orderName, pressed, type Column, type Last, type Order } from '../lib/order'
-import { dollars, listScale, money, shortMoney, stepOf, type Scale } from '../lib/pay'
+import { admissionPercent, dollars, listScale, money, shortMoney, stepOf, type Scale } from '../lib/pay'
 import { hasFigure, missingNote, reportedPay, shortName, type Near } from '../lib/programs'
 import { MAX_COMPARE } from '../lib/urlState'
 import { ALL_US, aboutCount, aboveLine, campusLine, milesText } from '../lib/wording'
@@ -391,7 +391,7 @@ const Row = memo(function Row({ program, major, incomePrice, saved, onFavorite, 
       </button>
       {on && (
         <div className="row__actions">
-          <p>{program.public ? 'Public' : 'Private'} · {program.admits == null ? 'Admission rate unavailable' : `${Math.round(program.admits * 100)}% admitted`} · {program.finish == null ? 'Graduation rate unavailable' : `${Math.round(program.finish * 100)}% graduate in 6 years`}</p>
+          <p>{program.public ? 'Public' : 'Private'} · {program.admits == null ? 'Admission rate unavailable' : `${admissionPercent(program.admits)}% admitted`} · {program.finish == null ? 'Graduation rate unavailable' : `${Math.round(program.finish * 100)}% graduate in 6 years`}</p>
           {missing && <p>{missing}</p>}
           <FavoriteButton saved={saved} onToggle={() => onFavorite(id)} />
           <button type="button" className="btn btn--small row__more" onClick={() => onPage(id)}>

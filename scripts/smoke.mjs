@@ -169,7 +169,7 @@ async function desktop(browser, colorScheme) {
   check(!(await card.innerText()).includes(' area prices'), 'a link without a metro area shows the state prices alone')
   await card.getByRole('button', { name: 'Hide details' }).click()
   check((await card.boundingBox()).height === closed, 'and closes again')
-  check((await page.locator('.rows .mark-name').allTextContents()).join(' | ') === 'All US graduates $76,000' && (await page.locator('.rows .state-mark').count()) === 0, 'the scale names the line of all US graduates, and pay in the state has no line in the rows')
+  check((await page.locator('.rows .mark-name').allTextContents()).join(' | ') === 'US median $76,000' && (await page.locator('.rows .state-mark').count()) === 0, 'the scale names the line of all US graduates, and pay in the state has no line in the rows')
   const named = await page.locator('.row--head > svg').evaluate((svg) => {
     const [name, line] = [svg.querySelector('.mark-name').getBoundingClientRect(), document.querySelector('button.row .us-mark').getBoundingClientRect()]
     return Math.round(Math.abs((name.left + name.right) / 2 - line.left))
@@ -177,13 +177,13 @@ async function desktop(browser, colorScheme) {
   check(named <= 2, `its name sits over its line: ${named} px off`)
   const about = await figureNotes(page)
   check(
-    about.startsWith('About these figures Each school, and All US graduates: graduates with a bachelor’s degree who had federal aid, 1 or 4 years after they finished, wherever they work now.') &&
-      about.includes('Working in Wisconsin, and all states: everyone aged 24 to 28 with the degree and no higher one, from any school, by where their job is.') &&
-      about.includes('They count different people. Compare a school with All US graduates, and Wisconsin with all states.') &&
+    about.startsWith('About these figures Each school and the US median: graduates with a bachelor’s degree who had federal aid, 1 or 4 years after they finished, wherever they work now.') &&
+      about.includes('Working in Wisconsin, and all states: workers aged 24 to 28 with a bachelor’s as their highest degree, positive earnings and no recent enrollment, from any school, by where their job is.') &&
+      about.includes('They count different people. Compare a school with the US median, and Wisconsin with all states.') &&
       about.includes('Sources: College Scorecard, October 2026; Census Bureau. Data page'),
     'the notes open with whom each kind of figure counts',
   )
-  check((await page.locator('.pop li b').allTextContents()).join(' | ') === 'Each school, and All US graduates: | Working in Wisconsin, and all states:', 'and name the two kinds in bold')
+  check((await page.locator('.pop li b').allTextContents()).join(' | ') === 'Each school and the US median: | Working in Wisconsin, and all states:', 'and name the two kinds in bold')
   const hint = page.locator('.maphint')
   check((await hint.innerText()).trim().startsWith('Right-click the map to search near that spot.'), 'the map says that a right-click searches near a spot')
   check((await page.locator('.covers').count()) === 0, 'a major with one federal name has no note')
@@ -201,7 +201,7 @@ async function desktop(browser, colorScheme) {
   })
   check(clear >= 2, `and the button to its page is under its name, not over it: ${clear} px apart`)
   const tip = (await page.locator('.tip').innerText()).split('\n')
-  check(tip[0] === 'UW-Eau Claire · $83,000 4 years out · admits 82%' && tip[1] === '$66,000 1 year out' && /^Four-year pay is for about [\d,]+ graduates with federal aid$/.test(tip[2]), `and says its pay, its admission rate and how many graduates: ${tip[1]}`)
+  check(tip[0] === 'UW-Eau Claire · $83,000 4 years out · admits 82.34%' && tip[1] === '$66,000 1 year out' && /^Four-year pay is for about [\d,]+ graduates with federal aid$/.test(tip[2]), `and says its pay, its admission rate and how many graduates: ${tip[1]}`)
   await page.mouse.move(1270, 790)
   await shot(page, `list-${colorScheme}`)
 
@@ -219,8 +219,8 @@ async function desktop(browser, colorScheme) {
     }))
   const paid = await page.locator('button.row .pay').count()
   let bars = await spreadFacts()
-  check(bars.caption === 'How 666 US schools spread' && bars.keys.startsWith('US schoolsNear La CrosseAll US graduates') && bars.dots === paid, `a chart over the list counts every US school, with a dot for each school listed: ${bars.caption}`)
-  check(bars.bars > 15 && bars.mark === 'All US graduates $76,000' && bars.inside, `its bars are ranges of pay, with the mark the list has: ${bars.bars} bars`)
+  check(bars.caption === 'How 666 US schools spread' && bars.keys.startsWith('US schoolsNear La CrosseUS median') && bars.dots === paid, `a chart over the list counts every US school, with a dot for each school listed: ${bars.caption}`)
+  check(bars.bars > 15 && bars.mark === 'US median $76,000' && bars.inside, `its bars are ranges of pay, with the mark the list has: ${bars.bars} bars`)
   await page.locator('button.row').first().hover()
   bars = await spreadFacts()
   const firstName = await page.locator('button.row b').first().innerText()
@@ -240,10 +240,10 @@ async function desktop(browser, colorScheme) {
   await spread.getByRole('button', { name: '1 year out' }).click()
   await page.mouse.move(1270, 790)
   bars = await spreadFacts()
-  check(page.url().includes('spread=year1') && bars.caption === 'How 515 US schools spread' && bars.keys.endsWith('Median pay 1 year out at each school') && bars.mark === 'All US graduates $61,000', `the switch goes to pay 1 year out, and the address keeps it: ${bars.caption}`)
+  check(page.url().includes('spread=year1') && bars.caption === 'How 515 US schools spread' && bars.keys.endsWith('Median pay 1 year out at each school') && bars.mark === 'US median $61,000', `the switch goes to pay 1 year out, and the address keeps it: ${bars.caption}`)
   await spread.getByRole('button', { name: 'Admission rate' }).click()
   bars = await spreadFacts()
-  check(bars.caption === 'How 532 US schools spread' && !bars.keys.includes('All US graduates') && bars.mark === 'Half of schools admit under 79%' && bars.inside, `and to the admission rate, with the schools the admission view counts: ${bars.caption}`)
+  check(bars.caption === 'How 532 US schools spread' && !bars.keys.includes('US median') && bars.mark === 'Half of schools admit under 79%' && bars.inside, `and to the admission rate, with the schools the admission view counts: ${bars.caption}`)
   await shot(page, `spread-rate-${colorScheme}`)
   await spread.getByRole('button', { name: '4 years out' }).click()
   check(!page.url().includes('spread=') && !(await overflows(page)), 'pay 4 years out is what it starts on')
@@ -508,9 +508,9 @@ async function desktop(browser, colorScheme) {
   check(!(await overflows(page)), 'nothing sticks out')
 
   await page.goto(`${ORIGIN}/#major=nursing&from=Stevens+Point%2C+WI&at=44.52,-89.57&miles=100`)
-  await page.locator('button.row', { hasText: 'Covers' }).first().waitFor()
-  await page.locator('button.row', { hasText: 'Covers' }).first().click()
-  check(/Covers \d+ campuses/.test(await page.locator('.map .tip').innerText()), 'a pressed school says that its figure covers several campuses')
+  await page.locator('button.row', { hasText: 'Reporting group ·' }).first().waitFor()
+  await page.locator('button.row', { hasText: 'Reporting group ·' }).first().click()
+  check(/Reporting group · \d+ campuses/.test(await page.locator('.map .tip').innerText()), 'a pressed school identifies its federal reporting group')
   await settled(page)
   await shot(page, `shared-${colorScheme}`)
 
@@ -567,7 +567,7 @@ async function phone(browser, colorScheme) {
   await creditButton.tap()
   check(await creditPanel.isVisible(), 'the information button restores the credits')
   await pressDot(page, '240268', { tap: true })
-  check((await page.locator('.tip').innerText()).includes('admits 82%'), 'pressing a dot says what it is')
+  check((await page.locator('.tip').innerText()).includes('admits 82.34%'), 'pressing a dot says what it is')
   const tip = await page.locator('.tip').boundingBox()
   check(tip.x >= 0 && tip.x + tip.width <= 390 && tip.y + tip.height < sheet.y, 'the label is in view')
   await shot(page, `phone-list-${colorScheme}`)
@@ -705,13 +705,13 @@ async function allMajors(browser, colorScheme) {
   const first = page.locator('button.row').first()
   // The net prices are a file of their own, read when the list first needs them.
   await first.locator('.num:last-child', { hasText: '$' }).waitFor()
-  check((await first.innerText()).replace(/\s+/g, ' ') === 'UW-Madison <1 52 of 70 97 $16,600', `UW-Madison is first, with 52 of 70 majors above the US median: ${(await first.innerText()).replace(/\s+/g, ' ')}`)
-  check((await first.getAttribute('aria-label')) === 'UW-Madison, under 1 mile, 52 of 70 majors above the US median, 97 majors, net price $16,600', 'and says so to a screen reader')
+  check((await first.innerText()).replace(/\s+/g, ' ') === 'UW-Madison <1 53 of 70 97 $16,600', `UW-Madison is first, with 53 of 70 majors above the US median: ${(await first.innerText()).replace(/\s+/g, ' ')}`)
+  check((await first.getAttribute('aria-label')) === 'UW-Madison, under 1 mile, 53 of 70 majors above the US median, 97 majors, net price $16,600', 'and says so to a screen reader')
   const aboves = (await page.locator('button.row .pay').allInnerTexts()).map((text) => Number(text.split(' of ')[0]))
   check(aboves.length === 35 && aboves.every((above, i) => i === 0 || above <= aboves[i - 1]), `the most majors above the median come first: ${aboves.slice(0, 5).join(', ')}`)
   check((await page.locator('button.row').last().locator('.dim').first().innerText()) === '–', 'a school with nothing to compare is last, with no count')
   const bar = await first.evaluate((row) => [...row.querySelectorAll('rect')].map((rect) => [rect.getAttribute('class'), Math.round(rect.getBBox().width)].join(' ')))
-  check(bar.join('|') === 'count-all 140|count-above 104', `a bar is as long as the majors with earnings, and its dark part is those above: ${bar.join(', ')}`)
+  check(bar.join('|') === 'count-all 140|count-above 106', `a bar is as long as the majors with earnings, and its dark part is those above: ${bar.join(', ')}`)
   check((await page.locator('.row--head svg text').allTextContents()).map((text) => text.trim()).join('|') === 'Majors with earnings|20|40|60', 'the scale of the bars counts majors')
   const foot = await figureNotes(page)
   check(foot.startsWith('About these figures Above US median: how many of a school’s majors have a higher median pay 4 years out than the US median for the same major.') && foot.includes('This does not show that the school is the reason. Net price: a year after grants'), 'the note says what the count is, and that the school need not be the reason')
@@ -727,10 +727,10 @@ async function allMajors(browser, colorScheme) {
   await shot(page, `all-majors-${colorScheme}`)
   await pressDot(page, '240444')
   const tip = (await page.locator('.map .tip').innerText()).split('\n')
-  check(tip.join(' / ') === 'UW-Madison · admits 45% / 52 of 70 majors above the US median', `a pressed school says its count in place of pay: ${tip.join(' / ')}`)
+  check(tip.join(' / ') === 'UW-Madison · admits 45.2% / 53 of 70 majors above the US median', `a pressed school says its count in place of pay: ${tip.join(' / ')}`)
   check((await page.locator('button.row.is-on b').innerText()) === 'UW-Madison' && (await page.locator('.row__more').innerText()) === 'All 97 majors here', 'and its row has a button to its page')
   await page.locator('.row__more').click()
-  check((await page.getByRole('button', { name: 'Back to All majors near Madison' }).count()) === 1 && (await page.getByTestId('above').innerText()).replace(/\s+/g, ' ').startsWith('52 of 70 majors here'), 'the page of the school says the same count, and goes back to all majors')
+  check((await page.getByRole('button', { name: 'Back to All majors near Madison' }).count()) === 1 && (await page.getByTestId('above').innerText()).replace(/\s+/g, ' ').startsWith('53 of 70 majors here'), 'the page of the school says the same count, and goes back to all majors')
   check((await page.locator('.paykey--map').count()) === 0, 'with no key over the map, where one dot needs none')
   await page.locator('.back button').click()
   await page.locator('.rows--count button.row').first().waitFor()
@@ -805,7 +805,7 @@ async function allMajors(browser, colorScheme) {
   check((await phone.locator('.paykey').innerText()).includes('Has majors to compare'), 'lowered, the sheet shows the key')
   await phone.getByRole('button', { name: 'Raise the list' }).press('ArrowUp')
   await phone.locator('button.row small', { hasText: '$' }).first().waitFor()
-  check((await phone.locator('button.row').first().innerText()).replace(/\s+/g, ' ') === 'UW-Madison <1 mile · net price $16,600 52 of 70', 'a row says the count, with the net price under the name')
+  check((await phone.locator('button.row').first().innerText()).replace(/\s+/g, ' ') === 'UW-Madison <1 mile · net price $16,600 53 of 70', 'a row says the count, with the net price under the name')
   await phone.getByRole('button', { name: 'Sort and filter' }).tap()
   const offered = await phone.locator('.filters fieldset label').allInnerTexts()
   check(offered.join('|') === 'Most above the US median|Fewest above the US median|Nearest|Farthest|Name, A to Z|Lowest net price' && (await phone.getByRole('switch', { name: 'Hide schools with nothing to compare' }).count()) === 1, `Filter offers the orders of this list: ${offered.join(', ')}`)
@@ -830,7 +830,7 @@ async function wholeUS(browser, colorScheme) {
   check((await count(page)) === '948 schools teach it 687 show pay About 48,200 graduates with federal aid at 4 years', 'the page opens on every school in the US')
   check((await rows(page)) === 687 && (await mapDots(page)).length === 687, 'the list and the map leave out the schools without pay')
   check((await mapDots(page)).every((dot) => dot.dx === 0 && dot.dy === 0), 'zoomed out to the whole US, every dot is on its school, none out at sea')
-  check((await page.locator('.say--across').innerText()).startsWith('8 of 10 schools have a median between $58,000 and $96,000.'), 'it says where 8 of 10 schools are')
+  check((await page.locator('.say--across').innerText()).startsWith('Of 666 schools reporting four-year pay, 534 have a median between $58,430 and $96,109.'), 'it says where 8 of 10 schools are')
   // The bars are drawn once the chart's width is measured.
   await page.locator('.spread rect.spread__bar').first().waitFor()
   check((await page.locator('.spread h2').innerText()) === 'How 666 US schools spread' && (await page.locator('.spread .ksw--dot').count()) === 0 && (await page.locator('.spread__dot').count()) === 0 && (await page.locator('.spread rect.spread__bar').count()) > 15, 'the chart has bars only, with every school listed')
@@ -863,8 +863,8 @@ async function wholeUS(browser, colorScheme) {
   const cut = await page.locator('.rows--page button.row').evaluateAll((all) => all.filter((row) => [...row.children].some((cell) => cell.scrollWidth > cell.clientWidth + 1 && !cell.classList.contains('row__name'))).length)
   check(cut === 0 && !(await overflows(page)) && (await page.locator('.campuses').count()) === 0, 'the column fits, and a school with figures of its own names no campuses')
   check((await figureNotes(page)).includes('Graduates: about how many people the pay 4 years out is for.'), 'the notes say what the column counts')
-  check((await figureNotes(page)).includes('Graduates who paid without a federal grant or loan are not counted.'), 'and whom the pay leaves out')
-  check(/^Pay counts graduates who had a federal grant or loan: at least \d+% of students here\.$/.test(await page.locator('.aidline').innerText()), 'the page says how many of its students the pay could count')
+  check((await figureNotes(page)).includes('Graduates who paid without federal aid are not counted.'), 'and whom the pay leaves out')
+  check(/^In 2024–25, at least \d+% of undergraduates here received a Pell Grant or federal loan\. The share of graduates included in earnings is unknown\.$/.test(await page.locator('.aidline').innerText()), 'the page says how many of its students the pay could count')
   // ---- what a year costs
   const cost = page.locator('.costs')
   check((await cost.locator('.stats').innerText()).replace(/\s+/g, ' ') === '$12,166 Tuition, in state $44,191 Tuition, out of state $16,600 Net price, after grants $18,375 Borrowed, whole degree', 'the page says both tuitions, the net price and what graduates borrowed')
@@ -964,7 +964,7 @@ async function rare(browser) {
   await open('medical-imaging-and-therapy', 'rate')
   check((await count(page)).startsWith('Too few') && (await page.locator('.typical-pay').count()) === 0, 'a small one has dots and no typical figure')
   await open('history', 'near')
-  check((await page.locator('.no-work').innerText()) === 'Too few history graduates in the Census sample to show pay in Wisconsin.', 'a Wisconsin major without a state figure says why')
+  check((await page.locator('.no-work').innerText()) === 'Too few history / United States history graduates in the Census sample to show pay in Wisconsin.', 'a Wisconsin major without a state figure says why')
   await open('accounting', 'near', 'from=Anchorage%2C+AK&at=61.22,-149.86', '-alaska')
   check((await page.locator('.no-work').innerText()) === 'Too few accounting graduates in the Census sample to show pay in Alaska.', 'a state with too few people in the sample says why')
   await open('accounting', 'near', 'from=San+Juan%2C+PR&at=18.47,-66.11', '-puerto-rico')
@@ -1217,13 +1217,13 @@ async function notes(browser, colorScheme) {
   await page.goto(`${ORIGIN}/#major=accounting&view=school&school=240392`)
   await page.locator('.rows--page').waitFor()
   const campuses = (await page.locator('.campuses').innerText()).replace(/\s+/g, ' ')
-  check(campuses.startsWith('Pay here is for 12 campuses together, in 8 states. Madison (this one), Brookfield and Kenosha in Wisconsin. Akron, Atlanta,') && campuses.endsWith('Tampa in other states.'), 'a school that shares its figures names the campuses')
+  check(campuses.startsWith('The federal reporting group has 12 campuses, in 8 states. Programs vary by campus. Madison (this one), Brookfield and Kenosha in Wisconsin. Akron, Atlanta,') && campuses.endsWith('Tampa in other states.'), 'a school that shares its figures names the campuses')
   check(!(await overflows(page)), 'and nothing sticks out')
   await settled(page)
   await shot(page, `campuses-${colorScheme}`)
   await page.goto(`${ORIGIN}/?two#major=accounting&view=school&school=240453`)
   await page.locator('.campuses').waitFor()
-  check((await page.locator('.campuses').innerText()) === 'Pay here is for 2 campuses together, all in Wisconsin. UW-Milwaukee (this one) and UW-Milwaukee Flex.', 'two campuses in one state are named too')
+  check((await page.locator('.campuses').innerText()) === 'The federal reporting group has 2 campuses, all in Wisconsin. Programs vary by campus. UW-Milwaukee (this one) and UW-Milwaukee Flex.', 'two campuses in one state are named too')
 
   // ---- the pages about the app, from a school's page and back to it
   await openPage(page, 'About')
@@ -1253,7 +1253,7 @@ async function notes(browser, colorScheme) {
   check(words.includes('State and national estimates by major or broader field'), 'the state earnings file also identifies the national estimates')
   check((await page.locator('.dl').first().innerText()).replace(/\s+/g, ' ') === 'Colleges CSV 0.2 MB One row per college · 2,142 rows Columns', 'each says what a row is, how many rows it has and how large the file is')
   const csvLinks = await page.locator('.dl__get a').evaluateAll((all) => all.map((link) => [link.getAttribute('href'), link.hasAttribute('download'), link.textContent]))
-  check(csvLinks.length === 6 && csvLinks.every(([href, saves, text]) => /^\.?\/?downloads\/\d{4}-\d{2}-\d{2}\/[a-z_]+\.csv$/.test(href) && saves && text === 'CSV'), `each has one link, to a CSV file of its release: ${csvLinks[0][0]}`)
+  check(csvLinks.length === 6 && csvLinks.every(([href, saves, text]) => /^\.?\/?downloads\/\d{4}-\d{2}-\d{2}(?:-r\d+)?\/[a-z_]+\.csv$/.test(href) && saves && text === 'CSV'), `each has one link, to a CSV file of its release: ${csvLinks[0][0]}`)
   const fetched = await page.evaluate(async (href) => {
     const response = await fetch(href)
     return [response.status, (await response.text()).split('\n', 2)]
@@ -2016,7 +2016,8 @@ async function majorComparison(browser) {
   await chooseMajor('computer science')
   await table.getByText('$15,000', { exact: true }).waitFor()
   check((await cells('Median pay, 4 years')).join('|') === '$101,000|$86,000|$120,000', 'the current major starts the comparison and the others follow in selection order')
-  check((await cells('Median pay, 1 year')).join('|') === '$69,000|$81,000|$87,000' && (await cells('US median, 1 year')).join('|') === '$61,000|$84,000|$80,000', 'one-year medians use the right national figure for each program')
+  check((await cells('US median, 4 years'))[2] === '$92,000' && (await cells('Federal field'))[2] === 'Computer and Information Sciences, General', 'UW–Madison uses its reported computing field for the US comparison')
+  check((await cells('Median pay, 1 year')).join('|') === '$69,000|$81,000|$87,000' && (await cells('US median, 1 year')).join('|') === '$61,000|$84,000|$71,000', 'one-year medians use the right national figure for each program')
   check((await cells('Debt for this major')).join('|') === '$19,500|$19,500|$15,000' && (await cells('Work in state')).join('|') === '43%|66%|48%', 'borrowing and work location come from each major')
   const link = page.url()
   check(decodeURIComponent(link).includes('majors=accounting,nursing,computer-science') && link.includes('compare=240329'), 'major and school comparisons keep independent addresses')

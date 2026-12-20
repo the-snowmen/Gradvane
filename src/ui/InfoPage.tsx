@@ -56,6 +56,9 @@ function Data() {
       <p>Gradvane combines federal data on college costs, earnings after graduation and local prices. The agencies that publish the data do not endorse Gradvane.</p>
       <Download />
       <h3>Sources</h3>
+      <p>US comparisons match the school’s federal field code and degree. A search can include several codes, each with its own US median. Counts use full dollars before rounding.</p>
+      <p>Tuition covers 2025–26, net prices and undergraduate aid cover 2024–25, and admission rates are from fall 2024. Program debt covers 2022–23 and 2023–24 graduates. School debt covers fiscal years 2024 and 2025.</p>
+      <p>Some Census categories combine several majors. Gradvane tests each state’s difference from the US with 80 paired survey replicates at 90% confidence.</p>
       <DataSources />
       <p>Gradvane’s own code is under the MIT License.</p>
     </>
@@ -93,7 +96,7 @@ function Download() {
             <DownloadRow key={table.id} table={table} />
           ))}
           <p className="dlnote">
-            {releaseDay(found.release)} release. Missing figures appear as blank cells. If pay four years after graduation is missing, check <code>earnings_note</code>.
+            {releaseDay(found.release, ' release')}. Missing figures appear as blank cells. If pay four years after graduation is missing, check <code>earnings_note</code>.
             For missing median debt, check <code>debt_note</code>. See the source notes for credit and reuse terms.
             <span className="dlnote__links">
               <Out href={`${DOWNLOADS}${found.release}/SOURCES.txt`}>Source notes (TXT)</Out>

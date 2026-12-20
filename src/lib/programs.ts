@@ -12,6 +12,14 @@ export const FEW = 5
 /** What the address and the Major field call the list of every school, whatever it teaches. No major has this id. */
 export const ALL_MAJORS = 'all'
 
+/** Narrow a combined search to the field actually reported at a school. */
+export function atSchool(major: Major, school: string): Major {
+  if (!major.byCode) return major
+  const code = major.schoolCodes?.[school]
+  const us = code && major.byCode[code]
+  return { ...major, codes: major.codes.filter(([id]) => id === code), us: us || { year1: null, year4: null } }
+}
+
 export interface Near extends Program {
   /** Null when no place was chosen. */
   miles: number | null

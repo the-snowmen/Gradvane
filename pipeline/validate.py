@@ -68,11 +68,16 @@ def check(out: Path) -> dict:
     need(taught == schools.keys(), "a school teaches no major")
     need(sum(map(len, by_school.values())) == rows, "the files of the schools have other rows")
     need(all(len(by_school[s]) == schools[s]["majors"] for s in schools), "a count of majors is wrong")
-    us_year4 = {m["id"]: m["us"]["year4"] for m in majors}
+    index = {m["id"]: m for m in majors}
     compared = above = 0
     for s in schools.values():
         # Counted here as the page of a school counts them, from the school's own file.
-        beside = [(r["year4"], us_year4[r["major"]]) for r in by_school[s["id"]].values() if r["year4"] is not None and us_year4[r["major"]] is not None]
+        beside = []
+        for r in by_school[s["id"]].values():
+            major = index[r["major"]]
+            national = major["byCode"][major["schoolCodes"][s["id"]]] if "byCode" in major else major["us"]
+            if r["year4"] is not None and national["year4"] is not None:
+                beside.append((r["year4"], national["year4"]))
         need((s["compared"], s["above"]) == (len(beside), sum(own > us for own, us in beside)), f"{s['name']} counts its majors above the US median wrong")
         compared += s["compared"] > 0
         above += s["above"]
@@ -162,6 +167,13 @@ def check_downloads(out: Path, tables: Path) -> dict[str, int]:
     same("program_earnings", [[r["unitid"], r["major_id"], r["cip4"], number(r["median_1yr"]), number(r["median_4yr"]), number(r["graduates_counted"]),
                                number(r["share_working_in_state"]), number(r["median_debt"])] for r in found["program_earnings"]],
          [[r["school"], major, r["code"], r["year1"], r["year4"], r["counted"], r["in_state"], r["debt"]] for major, r in pay], "a college and major")
+    index = {m["id"]: m for m in majors}
+    for row in found["program_earnings"]:
+        major = index[row["major_id"]]
+        if "byCode" in major:
+            need(major["schoolCodes"][row["unitid"]] == row["cip4"], "wrong school benchmark code")
+        national = major.get("byCode", {}).get(row["cip4"], major["us"])
+        need(all(number(row[f"us_median_{y}yr"]) == national[f"year{y}"] for y in (1, 4)), "wrong national benchmark")
     unavailable = {m["id"]: set(m["unavailable"]["year4"]) for m in majors}
     for r in found["program_earnings"]:
         need((r["unitid"] in unavailable[r["major_id"]]) == (r["earnings_note"] == "not available"), "wrong reason for missing four-year earnings")
@@ -173,8 +185,8 @@ def check_downloads(out: Path, tables: Path) -> dict[str, int]:
     figures = [(state, major, f.get("group", ""), f) for state in sorted(work) for major, f in work[state].items()]
     figures += [("US", major, f.get("group", ""), f) for major, f in us["majors"].items()] + [("US", "", group, f) for group, f in us["groups"].items()]
     same("state_field_earnings", [[r["state"], r["major_id"], r["field_group"], number(r["people"]), number(r["median"]), number(r["margin"]),
-                                   number(r["middle_half_low"]), number(r["middle_half_high"])] for r in found["state_field_earnings"]],
-         [[state, major, group, f["people"], f["median"], f["margin"], *f.get("half", [None, None])] for state, major, group, f in figures], "a state and major")
+                                   number(r["middle_half_low"]), number(r["middle_half_high"]), r["census_field"], number(r["difference_margin"])] for r in found["state_field_earnings"]],
+         [[state, major, group, f["people"], f["median"], f["margin"], *f.get("half", [None, None]), group or index[major]["field"], f.get("differenceMargin")] for state, major, group, f in figures], "a state and major")
 
     states = json.loads((out / "states.json").read_text(encoding="utf-8"))
     areas = json.loads((out / "areas.json").read_text(encoding="utf-8"))
@@ -186,7 +198,7 @@ def check_downloads(out: Path, tables: Path) -> dict[str, int]:
     bands = ["net_price_0_30k", "net_price_30k_48k", "net_price_48k_75k", "net_price_75k_110k", "net_price_over_110k"]
     same("college_costs", [[r["unitid"], number(r["tuition_in_state"]), number(r["tuition_out_of_state"]), number(r["net_price"]), [number(r[band]) for band in bands],
                             number(r["cost_before_grants"]), number(r["median_debt"]), number(r["share_finishing"])] for r in found["college_costs"]],
-         [[s["id"], c.get("tuition_in"), c.get("tuition_out"), c.get("net"), c.get("bands", [None] * 5), c.get("full"), c.get("debt"), c.get("finish")] for s in schools for c in [costs[s["id"]]]],
+         [[s["id"], c.get("tuition_in"), c.get("tuition_out"), c.get("net"), c.get("bands", [None] * 5), c.get("full"), c.get("debt"), s["finish"]] for s in schools for c in [costs[s["id"]]]],
          "a college")
     for r in found["college_costs"]:
         priced = r["net_price"] != "" or any(r[band] != "" for band in bands)

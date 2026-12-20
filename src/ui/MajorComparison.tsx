@@ -116,6 +116,7 @@ export function MajorComparison({ school, lines, ids, onChange, onClose }: Props
                 </tr>
               </thead>
               <tbody>
+                {selected.some(({ of }) => of.byCode) && row('Federal field', ({ of }) => of.codes[0]?.[1])}
                 {payRows('year4', '4 years')}
                 {payRows('year1', '1 year')}
                 {row('Debt for this major', ({ major }) => extra(major, ({ debt }) => debt === null ? null : dollars(debt)))}
@@ -127,7 +128,7 @@ export function MajorComparison({ school, lines, ids, onChange, onClose }: Props
         )}
         <details>
           <summary>About these figures</summary>
-          <p>Pay counts graduates who received federal aid. The two years cover different graduating classes. Work in state covers earlier classes. Each US median is for that major and year. Debt is median federal borrowing for the whole degree among borrowers. A dash means no figure is available.{school.campuses > 1 && ` These figures cover ${school.campuses} campuses.`}</p>
+          <p>Pay counts graduates who received federal aid. The two years cover different graduating classes. Work in state covers earlier classes. US medians match each reported federal field and year. Counts use full dollars. Debt is median federal borrowing for the whole degree among borrowers. A dash means no figure is available.{school.campuses > 1 && ` The reporting group has ${school.campuses} campuses. Programs vary by campus.`}</p>
         </details>
         <footer>
           <button type="button" className="btn" onClick={copy} disabled={!selected.length}>

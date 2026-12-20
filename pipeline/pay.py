@@ -25,13 +25,25 @@ def quantile(pay: list[float], weights: list[int], q: float) -> float:
     raise ValueError("no one has a weight")
 
 
-def estimate(people: list[Person], q: float) -> tuple[float, float]:
+def margin(errors: list[float]) -> float:
+    return 1.645 * math.sqrt(4 / REPLICATES * sum(e * e for e in errors))
+
+
+def difference_margin(state: list[float], national: list[float]) -> float:
+    """The national estimate includes the state. Match the same replicate in each."""
+    return margin([s - n for s, n in zip(state, national, strict=True)])
+
+
+def estimate(people: list[Person], q: float, errors: list[float] | None = None) -> tuple[float, float]:
     """A quantile and its 90% margin of error, by the Census Bureau's replicate method."""
     people = sorted(people, key=lambda p: p[0])
     pay = [p[0] for p in people]
     value = quantile(pay, [p[1] for p in people], q)
-    spread = sum((quantile(pay, [max(p[2][k], 0) for p in people], q) - value) ** 2 for k in range(REPLICATES))
-    return value, 1.645 * math.sqrt(4 / REPLICATES * spread)
+    # ACS replicate weights may be negative. Only the full-sample weights must be positive.
+    deviations = [quantile(pay, [p[2][k] for p in people], q) - value for k in range(REPLICATES)]
+    if errors is not None:
+        errors.extend(deviations)
+    return value, margin(deviations)
 
 
 def read_people(table: Path) -> dict[str, dict[str, list[Person]]]:
@@ -66,17 +78,26 @@ def figure(people: list[Person]) -> dict | None:
     """The figures for these people, or None when they are too few or too uncertain."""
     if len(people) < MIN_PEOPLE:
         return None
-    middle, margin = estimate(people, 0.5)
+    errors: list[float] = []
+    middle, margin = estimate(people, 0.5, errors)
     # A margin of 0 means the replicates could not measure it (the people around the middle
     # report the same rounded pay), not that the figure is exact. The Census Bureau says a
     # median never has a margin of 0.
     if not 0 < margin <= MAX_MARGIN * middle:
         return None
-    out = {"people": len(people), "median": round(middle), "margin": round(margin)}
+    out = {"_errors": errors, "people": len(people), "median": round(middle), "margin": round(margin)}
     ends = [estimate(people, q) for q in (0.25, 0.75)]
     if all(0 < e <= MAX_RANGE_MARGIN * v for v, e in ends):
         out["half"] = [round(v) for v, _ in ends]
     return out
+
+
+def enough_people(major: Major, people: dict[str, list[Person]]) -> bool:
+    """Could either the selected field or its published fallback pass the size rule?"""
+    group = major.fields[0][:2]
+    return sum(len(people.get(f, [])) for f in major.fields) >= MIN_PEOPLE or (
+        group in FIELD_GROUPS and sum(len(ps) for f, ps in people.items() if f.startswith(group)) >= MIN_PEOPLE
+    )
 
 
 def for_major(major: Major, people: dict[str, list[Person]], groups: dict[str, dict | None] | None = None) -> dict | None:

@@ -5,6 +5,7 @@ from importlib.metadata import version
 from pathlib import Path
 
 from . import areas, colleges, downloads, pay, prices, towns
+from .census_fields import FIELDS
 from .config import (ACROSS_ENDS, ADMIT_SPLITS, AGES, DOLLARS, MAX_MARGIN, MAX_RANGE_MARGIN, MIN_ACROSS, MIN_COLLEGES, MIN_PEOPLE,
                      DOWNLOADS, OUT, RELEASE, SCHEMA_VERSION, SOURCES, TERRITORIES)
 from .majors import FIELD_GROUPS, all_majors, family_of
@@ -37,6 +38,16 @@ def build(out: Path = OUT, tables: Path = DOWNLOADS) -> None:
     by_code: dict[str, list[dict]] = {}
     for p in programs:
         by_code.setdefault(p["code"], []).append(p)
+    # National figures can be blank on suppressed school rows. Each code has one
+    # national median per year wherever the source supplies it.
+    national_by_code = {}
+    for code, programs_of_code in by_code.items():
+        national_by_code[code] = {}
+        for year in (1, 4):
+            values = {p[f"us{year}"] for p in programs_of_code if p[f"us{year}"] is not None}
+            if len(values) > 1:
+                raise ValueError(f"Conflicting US medians for {code}, year {year}")
+            national_by_code[code][f"year{year}"] = next(iter(values), None)
     people = pay.read_people(fetch("people"))
     year, levels = prices.read(fetch("prices"))
     area_year, metros = areas.read(fetch("area_prices"))
@@ -58,10 +69,14 @@ def build(out: Path = OUT, tables: Path = DOWNLOADS) -> None:
         rows = colleges.rows_of(major, by_code)
         if not rows:
             continue
-        named = by_code.get(major.codes[0], [])
+        benchmarks = {code: national_by_code[code] for code in major.codes if code in by_code}
+        combined = len(benchmarks) > 1
+        uncertain = []
         for state in people:
             if found := pay.for_major(major, people[state], groups[state]):
                 work[state][major.id] = found
+            elif major.fields and pay.enough_people(major, people[state]):
+                uncertain.append(state)
         if major.fields and (found := pay.figure([p for f in major.fields for p in us_people.get(f, [])])):
             us["majors"][major.id] = found
         index.append({
@@ -73,23 +88,35 @@ def build(out: Path = OUT, tables: Path = DOWNLOADS) -> None:
             # A missing median is withheld for privacy only when the source says PS.
             # The short exception lists serve both school pages and major lists.
             "unavailable": {f"year{k}": [r["school"] for r in rows if r[f"year{k}"] is None and r[f"held{k}"] != "PS"] for k in (1, 4)},
-            "us": {k: next((p[f"us{k[-1]}"] for p in named if p[f"us{k[-1]}"]), None) for k in ("year1", "year4")},
+            "us": {"year1": None, "year4": None} if combined else next(iter(benchmarks.values())),
+            **({"byCode": benchmarks, "schoolCodes": {r["school"]: r["code"] for r in rows}} if combined else {}),
+            **({"field": " / ".join(FIELDS[f] for f in major.fields), "uncertain": uncertain} if major.fields else {}),
             "across": colleges.across(rows), "admission": colleges.by_admission(rows, by_id),
         })
+        if bounds := index[-1]["across"]:
+            index[-1]["inside"] = sum(r["year4"] is not None and bounds[1] <= r["year4"] <= bounds[2] for r in rows)
         by_major[major.id] = [{**r, "in_state": colleges.share_in_state(r)} for r in rows]
         write(out / "majors" / f"{major.id}.json", table(ROW_COLUMNS, by_major[major.id]))
         for r in rows:
-            taught.setdefault(r["school"], []).append({"major": major.id, "year1": r["year1"], "year4": r["year4"], "counted": r["counted"]})
+            taught.setdefault(r["school"], []).append({"major": major.id, "code": r["code"], "year1": r["year1"], "year4": r["year4"], "counted": r["counted"]})
     write(out / "majors.json", index)
     for state, figures in work.items():
+        for key, f in figures.items():
+            national = us["groups"].get(f["group"]) if "group" in f else us["majors"].get(key)
+            errors = f.pop("_errors")
+            if national:
+                f["differenceMargin"] = round(pay.difference_margin(errors, national["_errors"]), 2)
         write(out / "work" / f"{state}.json", figures)
+    for estimates in us.values():
+        for f in estimates.values():
+            del f["_errors"]
     write(out / "us.json", us)
     for school, rows in taught.items():
         # The campuses that share the school's figures, when there are others: id, name, state, and 1 when open.
         shared = by_id[school]["shared"]
         cost, aid = by_id[school]["cost"], by_id[school]["aid"]
         write(out / "schools" / f"{school}.json", {**table(SCHOOL_ROW_COLUMNS, rows), **({"campuses": shared} if shared else {}), **({"cost": cost} if cost else {}), **({"aid": aid} if aid else {})})
-    us_year4 = {m["id"]: m["us"]["year4"] for m in index}
+    us_year4 = {code: figures["year4"] for code, figures in national_by_code.items()}
     for s in schools:
         s["majors"] = len(taught[s["id"]])
         s["compared"], s["above"] = colleges.above_us(taught[s["id"]], us_year4)

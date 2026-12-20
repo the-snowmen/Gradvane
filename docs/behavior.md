@@ -27,7 +27,7 @@ try its full name, city or an abbreviation such as UCLA, MIT or NYU.
 - "All majors" is the first choice in the Bachelor's major field, shown when the field is cleared or
   "all" is typed. It lists every school near the place, or in the whole US, whatever it
   teaches. In place of pay each school shows how many of its majors have a higher median 4
-  years out than the US median for the same major ("52 of 70"), the same count its own
+  years out than the US median for the same major ("53 of 70"), the same count its own
   page opens with, and a bar as long as its count of majors with earnings. The dots on the
   map start out plain. Both charts and the card of pay in the state are hidden. The last
   column shows a figure of the whole school: the net price, the debt of all graduates, or
@@ -67,12 +67,12 @@ Select the title of the map key to switch between earnings, net price, tuition,
 debt and admission rate. On a phone, use **Filter** or lower the list to see the key.
 
 - Every pay figure is a median: half earn more and half earn less. A school's page shows,
-  for each major, the US median and where 8 of 10 schools are. The source has no range of
+  for each major, the matching US median and the approximate 10th to 90th percentile range. The source has no range of
   pay inside a school, so a range is always across schools.
 - The graduate counts apply to four-year pay. The list counts each federal reporting group once per field, even when multiple campuses match. They appear for all schools together over the list, one
   school in its tip, and each major on a school's page. Over the list and in the tip the count
   is rounded and called "about", because the source adds noise to it.
-- A school that shares its figures with other campuses names them on its page. A closed
+- A school names the other campuses in its federal reporting group. Each program can draw from a different subset. A closed
   campus is named too, and marked.
 - Dots that would cover each other are moved apart, up to twice their own spacing. With a
   thousand schools this is worked out when the map stops zooming, not for every frame.
@@ -124,8 +124,8 @@ an admission range or a minimum six-year graduation rate.
   The area counts stay visible, with a separate count for the filtered list. A failed
   cost request offers a retry and withholds results that require the missing data.
 - School filters apply across the list, finder, map, cost chart and CSV. A shared
-  link can set `sector` to public or private. The inclusive percentages in `admit_min`,
-  `admit_max` and `grad_min` use the rounded rates shown on screen. Missing rates
+  link can set `sector` to public or private. Admission limits `admit_min` and `admit_max` use the full published percentage,
+  as do chart groups and map colors. The `grad_min` filter uses the displayed whole percentage. Missing rates
   exclude a school only when the corresponding filter is active.
 - Family income is a private tab setting. The chosen net price applies across search,
   filters, sorting, the net-price map, chart and comparisons. The list displays it
@@ -193,7 +193,7 @@ with federal aid. For public schools it covers in-state students. See
   "Reported pay only" includes either year. The pay range filter and violet map colors
   always use year four. A gray map dot can still have a first-year figure.
 - In each row of the list, an open dot is pay 1 year out and a filled one pay 4 years out.
-  The median of all US graduates is a dashed line, named over the scale. Pay in the state has
+  A dashed line marks the national graduate median for a single federal field. Pay in the state has
   no line in the rows: it counts other people, by where they work. The heads of the two pay
   columns carry the same dots, as the key. The row of heads is three lines of a heading tall,
   so it keeps its height when the last column changes.
@@ -208,7 +208,7 @@ out-of-state tuition or borrowing over the whole degree.
   figures. Choose net price, either tuition or degree debt for the major or school
   with `cost`. The default is four years, except when a major reports only first-year
   earnings. `earnings=1` or `earnings=4` requests a specific year.
-  The dashed line shows the US median for the selected major and year. The chart and
+  Single-code searches show the US median for the selected field and year. The chart and
   map share the selected school and filters. The arrow keys move by cost, Enter
   selects, and Escape clears the selection. A tap near several dots opens a chooser
   with the schools and their figures. Large groups have a search box. Zoom with
@@ -227,9 +227,7 @@ out-of-state tuition or borrowing over the whole degree.
   state and for one from outside it, the net price after grants, and what graduates borrowed
   over the whole degree. Both tuitions show, and the page never guesses which one a reader
   pays. "Details" says who each figure is for and opens the net price for five bands of family
-  income. Debt has no ratio and no verdict. In each row of majors a gray band is where 8 of
-  10 schools are, a black tick the US median and a dot this school; the key sits over the
-  heading of the list.
+  income. Debt has no ratio and no verdict. In each row of majors a gray band spans the approximate 10th to 90th percentiles across schools. A black tick marks the US median for the reported code and a dot marks the school.
 - The last column of the list can show the share who worked in state in 2019 and 2020, the net price, the debt
   of the major's graduates at the school, the debt of all the school's graduates, or either
   tuition. The button beside its name opens
@@ -271,7 +269,7 @@ in your browser.
 On a phone, open the menu above the map for **Download CSV** and **Copy link**.
 
 - The last line of the panel has three buttons. "About these figures" opens short notes. They
-  start with whom each kind of figure counts, in bold: each school and All US graduates
+  start with whom each kind of figure counts, in bold: each school and the US median
   (College Scorecard), then, with a line of pay in a state, that state and all states (the
   Census survey), and that the two count different people. Then how to read pay, what the
   last column shows, and the sources. "Download CSV"

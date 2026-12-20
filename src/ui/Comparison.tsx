@@ -3,8 +3,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { loadSchool } from '../data/load'
 import type { Cost, Major, Place, School } from '../data/types'
 import { milesBetween } from '../lib/geo'
-import { difference, dollars, money, stepOf } from '../lib/pay'
-import { missingPay, shortName, type Near } from '../lib/programs'
+import { admissionPercent, difference, dollars, money, stepOf } from '../lib/pay'
+import { atSchool, missingPay, shortName, type Near } from '../lib/programs'
 import { INCOMES, aboutCount, milesText } from '../lib/wording'
 import { Dot } from './Dot'
 import { Icon } from './Icon'
@@ -117,6 +117,17 @@ export function Comparison({ schools, programs, major, origin, closeLabel, incom
                       {money(program.year4)}
                     </strong>
                   ) : program ? missingPay(major, program.id, 'year4') : 'No program data')}
+                  {major.byCode && <>
+                    {row('Federal field', (school, program) => program && atSchool(major, school.id).codes[0]?.[1])}
+                    {row('US median, 4 years', (school, program) => {
+                      const benchmark = program && atSchool(major, school.id).us.year4
+                      return benchmark == null ? null : money(benchmark)
+                    })}
+                    {row('Difference from US', (school, program) => {
+                      const benchmark = atSchool(major, school.id).us.year4
+                      return program?.year4 == null || benchmark == null ? null : difference(program.year4, benchmark)
+                    })}
+                  </>}
                   {us != null && row(`Compared with US (${money(us)})`, (_, program) => program?.year4 != null ? difference(program.year4, us) : null)}
                   {row('Median pay, 1 year', (_, program) => program?.year1 != null ? money(program.year1) : program ? missingPay(major, program.id, 'year1') : 'No program data')}
                   {row('Graduates counted, 4 years', (_, program) => program?.year4 != null && program.counted !== null ? aboutCount(program.counted) : null)}
@@ -133,16 +144,16 @@ export function Comparison({ schools, programs, major, origin, closeLabel, incom
               {costRow('Out-of-state tuition per year', (cost) => cost.tuition_out !== undefined ? dollars(cost.tuition_out) : null)}
               {costRow('Debt, all majors', (cost) => cost.debt !== undefined ? dollars(cost.debt) : null)}
               {row('School type', (school) => school.public ? 'Public' : 'Private')}
-              {row('Applicants admitted', (school) => school.admits !== null ? percent(school.admits) : null)}
+              {row('Applicants admitted', (school) => school.admits !== null ? admissionPercent(school.admits) + '%' : null)}
               {row('Finish in 6 years', (school) => school.finish != null ? percent(school.finish) : null)}
               {origin && row('Distance', (school) => `${milesText(milesBetween(origin, school))} mi`)}
-              {schools.some((school) => school.campuses > 1) && row('Campuses sharing figures', (school) => school.campuses)}
+              {schools.some((school) => school.campuses > 1) && row('Campuses in reporting group', (school) => school.campuses)}
             </tbody>
           </table>
         </div>
         <details>
           <summary>About these figures</summary>
-          <p>Pay counts graduates with federal aid. The one- and four-year figures cover different classes. Net prices are annual averages after grants for first-year, full-time students with federal aid, in state at public colleges. Your aid may differ. Debt is median federal borrowing for the degree among borrowers. Completion counts first-time, full-time students. A dash means no figure is available.</p>
+          <p>Pay covers graduates with federal aid. Comparisons match the reported federal field. Counts use full dollars. Tuition is for 2025–26 and net price for 2024–25. The one- and four-year figures cover different classes. Net prices are annual averages after grants for first-year, full-time students with federal aid, in state at public colleges. Your aid may differ. Debt is median federal borrowing for the degree among borrowers. Completion counts first-time, full-time students. A dash means no figure is available.</p>
         </details>
         <footer>
           <button type="button" className="btn" onClick={copy}>

@@ -6,6 +6,8 @@ export interface WorkPay {
   people: number
   median: number
   margin: number
+  /** Paired 90% margin for the difference from the matching US median. */
+  differenceMargin?: number
   /** The 25th and 75th percentile. Left out when too uncertain. */
   half?: [number, number]
 }
@@ -41,7 +43,13 @@ export interface Major {
   /** Among programs with no figure, schools where the source marks it unavailable instead of suppressed. */
   unavailable: { year1: string[]; year4: string[] }
   us: { year1: number | null; year4: number | null }
-  /** Schools' medians 4 years out: lowest, the two that 8 of 10 schools are between, and highest. Null with fewer than 10 schools. */
+  /** Separate benchmarks for combined searches. A single line would mix fields. */
+  byCode?: Record<string, Major['us']>
+  schoolCodes?: Record<string, string>
+  field?: string
+  uncertain?: string[]
+  inside?: number
+  /** Minimum, approximate 10th and 90th percentiles, and maximum of reporting schools. */
   across: [number, number, number, number] | null
   admission: { teach: number; counted: number; groups: AdmissionGroup[] }
 }
@@ -112,7 +120,7 @@ export interface Aid {
   loan: number
 }
 
-/** A school's own file: its majors, the campuses its figures cover when there are others, its cost and its students' federal aid. */
+/** A school's own file: its majors, the campuses in its reporting group when there are others, its cost and its students' federal aid. */
 export interface SchoolFile {
   rows: Taught[]
   campuses: Campus[]

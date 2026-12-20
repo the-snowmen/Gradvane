@@ -41,4 +41,4 @@ export const SOURCES = {
 } satisfies Record<string, Source>
 
 // The credit in a saved CSV must continue to point at this build’s notes after the next release.
-export const NOTES_URL = 'https://gradvane.mikehuang.dev/downloads/2026-12-20/SOURCES.txt'
+export const NOTES_URL = 'https://gradvane.mikehuang.dev/downloads/2026-12-20-r2/SOURCES.txt'

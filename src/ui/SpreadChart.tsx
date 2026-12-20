@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 
-import { money, stepOf } from '../lib/pay'
+import { admissionPercent, money, stepOf } from '../lib/pay'
 import { shortName, type Near } from '../lib/programs'
 import { ADMITS_BARS, MEASURES, MEASURE_NAMES, barName, counts, gridCount, middle, payBars, rowsOf, valueOf, type Measure } from '../lib/spread'
 import { useMediaQuery } from '../lib/useMediaQuery'
@@ -51,7 +51,7 @@ export function SpreadChart({ measure, onMeasure, all, counted, listed, us, titl
   const values = useMemo(() => counted.flatMap((program) => valueOf(program, measure) ?? []), [counted, measure])
   const bars = useMemo(() => (scale ? counts(values, scale) : []), [values, scale])
   const mark = pay ? us : middle(values)
-  const say = (value: number): string => (pay ? money(value) : `${Math.round(value * 100)}%`)
+  const say = (value: number): string => (pay ? money(value) : `${admissionPercent(value)}%`)
   const x = (value: number): number => (scale ? ((value - scale.low) / (scale.high - scale.low)) * width : 0)
 
   const base = TOP + TALL
@@ -120,7 +120,7 @@ export function SpreadChart({ measure, onMeasure, all, counted, listed, us, titl
               {dotsName}
             </span>
           )}
-          {pay && (
+          {pay && us !== null && (
             <span>
               <i className="ksw ksw--us" />
               {ALL_US}

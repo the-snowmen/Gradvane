@@ -48,7 +48,7 @@ describe('a CSV file', () => {
     expect(first.slice(0, 9)).toEqual(['University of Wisconsin-Madison', 'WI', String(Math.round(listed[0].miles! * 10) / 10), '69389', '101390', '43', '240444', 'Accounting', '5203'])
     expect(rest).toHaveLength(listed.length - 1)
     expect(rest.map((row) => row[6])).toEqual(listed.slice(1).map((program) => program.id))
-    expect(PAY_SOURCE).toBe('US Department of Education, College Scorecard (October and November 2026). Adapted by Gradvane. https://gradvane.mikehuang.dev/downloads/2026-12-20/SOURCES.txt')
+    expect(PAY_SOURCE).toBe('US Department of Education, College Scorecard (October and November 2026). Adapted by Gradvane. https://gradvane.mikehuang.dev/downloads/2026-12-20-r2/SOURCES.txt')
   })
 
   it('leaves a figure the source holds back empty, and never writes 0 for it', () => {
@@ -116,6 +116,6 @@ describe('the download tables', () => {
     expect([sizeText(400), sizeText(20_400), sizeText(170_000), sizeText(3_010_000)]).toEqual(['1 KB', '20 KB', '0.2 MB', '3.0 MB'])
     expect(releaseDay('2026-12-09')).toBe('December 9, 2026')
     expect(releaseDay('next')).toBe('next')
-    expect(releaseDay(downloads.release)).toMatch(/^[A-Z][a-z]+ \d{1,2}, \d{4}$/)
+    expect(releaseDay(downloads.release)).toMatch(/^[A-Z][a-z]+ \d{1,2}, \d{4}(, revision \d+)?$/)
   })
 })

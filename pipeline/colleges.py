@@ -160,14 +160,13 @@ def rows_of(major: Major, programs: dict[str, list[dict]]) -> list[dict]:
 
 def above_us(rows: list[dict], us: dict[str, int | None]) -> tuple[int, int]:
     """How many of a school's majors can be set beside the US median for the same major,
-    4 years out, and how many of those are above it. `us` is that median by the id of the major."""
-    compared = [r for r in rows if r["year4"] is not None and us.get(r["major"]) is not None]
-    return len(compared), sum(r["year4"] > us[r["major"]] for r in compared)
+    4 years out, and how many of those are above it. `us` is that median by federal field code."""
+    compared = [r for r in rows if r["year4"] is not None and us.get(r["code"]) is not None]
+    return len(compared), sum(r["year4"] > us[r["code"]] for r in compared)
 
 
 def across(rows: list[dict]) -> list[int] | None:
-    """How far apart schools are: the lowest median, the two that 8 of 10 schools lie
-    between, and the highest."""
+    """How far apart schools are: the lowest median, the approximate 10th and 90th percentiles, and the highest."""
     pays = sorted(r["year4"] for r in rows if r["year4"] is not None)
     if len(pays) < MIN_ACROSS:
         return None

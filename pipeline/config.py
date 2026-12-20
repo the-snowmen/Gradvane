@@ -6,10 +6,10 @@ CACHE = ROOT / "pipeline" / ".cache"
 OUT = ROOT / "public" / "data"
 DOWNLOADS = ROOT / "public" / "downloads"
 
-SCHEMA_VERSION = 9
+SCHEMA_VERSION = 10
 # The name of this release of the download tables: the day its figures were built. Change
 # it when a source or a rule changes, so each release keeps its own address.
-RELEASE = "2026-12-20"
+RELEASE = "2026-12-20-r2"
 
 # The checksum is of the file the numbers in the tests were worked out from. When a
 # source publishes a new release, change the address and the checksum together.

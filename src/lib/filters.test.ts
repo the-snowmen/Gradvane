@@ -35,7 +35,9 @@ describe('filter explanations and recovery', () => {
     const row = { ...wvu, public: true, admits: 0.815, finish: null }
     expect(blockers(row, filters)).toEqual(['sector', 'admit_max', 'grad_min'])
     expect(explain(row, filters, null).changes).toEqual({ limits: { admit_min: 20 } })
-    expect(inList({ ...row, public: false, admits: 0.804, finish: 0.60 }, filters)).toBe(true)
+    expect(inList({ ...row, public: false, admits: 0.8, finish: 0.60 }, filters)).toBe(true)
+    expect(inList({ ...row, public: false, admits: 0.804, finish: 0.60 }, filters)).toBe(false)
+    expect(blockers({ ...row, admits: 0.4975 }, { ...start, limits: { admit_min: 50 } })).toEqual(['admit_min'])
     expect(blockers({ ...row, admits: null }, start)).toEqual([])
     expect(readState(writeState({ ...START, limits: filters.limits })).limits).toEqual(filters.limits)
     expect(readState('#sector=other&grad_min=101&admit_min=-1&admit_max=3.5&income=0')).toEqual(START)

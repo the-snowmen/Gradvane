@@ -47,7 +47,7 @@ TABLES = (
         ("latitude", "Where it is, in degrees north"),
         ("longitude", "Where it is, in degrees east"),
         ("admission_rate", "Share of applicants it admits, 0 to 1. Empty when the source has none"),
-        ("campuses", "How many campuses share its figures. 1 when its figures are its own"),
+        ("campuses", "Number of campuses in the federal reporting group"),
         ("campus_states", "How many states those campuses are in"),
         ("majors", "How many majors it teaches"),
         ("opeid6", "Federal reporting group shared by campuses. Keep leading zeros"),
@@ -59,10 +59,10 @@ TABLES = (
         ("cip4", "The federal codes it covers, with ; between them"),
         ("colleges", "How many colleges teach it"),
         ("colleges_with_pay", "How many of them show pay 4 years after graduating"),
-        ("us_median_1yr", f"Median pay for a year of all its graduates in the US, 1 year after graduating, {PAY}"),
+        ("us_median_1yr", f"US median pay for a year, 1 year out, {PAY}. For combined majors see program_earnings.csv by code"),
         ("us_median_4yr", "The same, 4 years after graduating"),
-        ("colleges_low_4yr", "1 of 10 colleges has a median 4 years out below this. Empty with fewer than 10 colleges"),
-        ("colleges_high_4yr", "1 of 10 colleges has a median 4 years out above this"),
+        ("colleges_low_4yr", "Approximate 10th percentile of college medians 4 years out. Empty with fewer than 10 colleges"),
+        ("colleges_high_4yr", "Approximate 90th percentile of college medians 4 years out"),
     )),
     Table("program_earnings", "Pay by college and major", "One row per college and major", (
         ("unitid", "The college's federal ID"),
@@ -75,6 +75,8 @@ TABLES = (
         ("median_debt", f"Median federal loans of the major's graduates there who borrowed, {DEBT}"),
         ("earnings_note", f"Why the 4-year figure is empty: {WHY}"),
         ("debt_note", f"Why the debt is empty: {WHY}"),
+        ("us_median_1yr", "US median for the reported CIP and degree 1 year out"),
+        ("us_median_4yr", "US median for the reported CIP and degree 4 years out"),
     )),
     Table("state_field_earnings", "Pay by state and field", "State and national estimates by major or broader field", (
         ("state", "The state people work in, as two letters. US is all states together"),
@@ -85,6 +87,8 @@ TABLES = (
         ("margin", "The 90% margin of error of the median"),
         ("middle_half_low", "A quarter earn less than this. Empty when it is too uncertain"),
         ("middle_half_high", "A quarter earn more than this"),
+        ("census_field", "Census field of degree or broader group used for the estimate"),
+        ("difference_margin", "90% margin for the state minus US median using paired replicate weights, in dollars"),
     )),
     Table("state_prices", "Price levels", "One row per state or metro area", (
         ("kind", "state or metro"),
@@ -96,9 +100,9 @@ TABLES = (
     )),
     Table("college_costs", "Cost and debt by college", "One row per college", (
         ("unitid", "The college's federal ID"),
-        ("tuition_in_state", "Tuition and fees for a year for a student from the state, before aid"),
+        ("tuition_in_state", "Tuition and fees for a year (2025–26) for a student from the state, before aid"),
         ("tuition_out_of_state", "The same for a student from outside the state"),
-        ("net_price", "What a year cost full-time, first-year students with federal aid after grants, with housing, food and books"),
+        ("net_price", "What a year (2024–25) cost full-time, first-year students with federal aid after grants, with housing, food and books"),
         *((f"net_price_{band}", f"Net price for a family income of {words}") for band, words in zip(INCOMES, INCOME_WORDS)),
         ("net_price_counts", "Whose net price it is: in-state students at a public college, all students elsewhere"),
         ("cost_before_grants", "The cost of a year before grants, with housing, food and books"),
@@ -116,15 +120,17 @@ def held(mark: str | None) -> str:
 
 def rows_of(schools: list[dict], majors: list[dict], taught: dict[str, list[dict]], work: dict[str, dict], us: dict, levels: dict[str, dict], metros: dict[str, dict], year: int) -> dict[str, list[list]]:
     """The rows of every table, from what the build has in hand. `taught` is each major's rows."""
+    fields = {m["id"]: m.get("field") for m in majors}
+
     def figure(state: str, major: str, f: dict) -> list:
-        return [state, major, f.get("group", ""), f["people"], f["median"], f["margin"], *f.get("half", [None, None])]
+        return [state, major, f.get("group", ""), f["people"], f["median"], f["margin"], *f.get("half", [None, None]), f.get("group") or fields[major], f.get("differenceMargin")]
 
     return {
         "colleges": [[s["id"], s["name"], s["city"], s["state"], round(s["lat"], 5), round(s["lon"], 5), s["admits"], s["campuses"], s["states"], s["majors"], s["opeid6"]] for s in schools],
         "majors": [[m["id"], m["name"], m["family"], ";".join(code for code, _ in m["codes"]), m["schools"], m["with_pay"], m["us"]["year1"], m["us"]["year4"],
                     *((m["across"][1], m["across"][2]) if m["across"] else (None, None))] for m in majors],
         "program_earnings": [[r["school"], m["id"], r["code"], r["year1"], r["year4"], r["counted"], r["in_state"], r["debt"],
-                              "" if r["year4"] is not None else held(r["held4"]), "" if r["debt"] is not None else held(r["held_debt"])]
+                              "" if r["year4"] is not None else held(r["held4"]), "" if r["debt"] is not None else held(r["held_debt"]), *(m.get("byCode", {}).get(r["code"], m["us"])[y] for y in ("year1", "year4"))]
                              for m in majors for r in taught[m["id"]]],
         "state_field_earnings": [
             *(figure(state, major, f) for state in sorted(work) for major, f in work[state].items()),
@@ -135,7 +141,7 @@ def rows_of(schools: list[dict], majors: list[dict], taught: dict[str, list[dict
             *(["state", code, s["name"], s["prices"], "", year] for code, s in levels.items()),
             *(["metro", code, a["name"], a["prices"], ";".join(a["states"]), year] for code, a in metros.items()),
         ],
-        "college_costs": [[s["id"], *cost_row(s["cost"] or {}), "" if (s["cost"] or {}).get("debt") is not None else held(s["debt_held"])] for s in schools],
+        "college_costs": [[s["id"], *cost_row({**(s["cost"] or {}), "finish": s["finish"]}), "" if (s["cost"] or {}).get("debt") is not None else held(s["debt_held"])] for s in schools],
     }
 
 

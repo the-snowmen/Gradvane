@@ -3,7 +3,7 @@ import { memo, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent 
 import type { AdmissionGroup, Major } from '../data/types'
 import { arrowStep } from '../lib/arrows'
 import { along } from '../lib/axis'
-import { chartScale, money, shortMoney, stepOf } from '../lib/pay'
+import { admissionPercent, chartScale, money, shortMoney, stepOf } from '../lib/pay'
 import type { Near, Rated } from '../lib/programs'
 import { useSize } from '../lib/useSize'
 import { Dot } from './Dot'
@@ -194,7 +194,7 @@ export function RateChart({ major, colleges, groups, miles, narrow, selected, po
           </p>
         )}
         <p className="quiet" aria-live="polite">
-          {focused && shown && pointed !== null ? `${shown.college.name}, ${money(shown.college.year4)}, admits ${Math.round(shown.college.admits * 100)}%` : ''}
+          {focused && shown && pointed !== null ? `${shown.college.name}, ${money(shown.college.year4)}, admits ${admissionPercent(shown.college.admits)}%` : ''}
         </p>
       </div>
       {narrow && <RateKey miles={miles} groups={groups.length > 0} />}

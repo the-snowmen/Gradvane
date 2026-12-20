@@ -16,7 +16,7 @@ Tiles by [OpenFreeMap](https://openfreemap.org/) · Schema [© OpenMapTiles](htt
 3. Select **Marquette University** in the list. At 76 miles from the search center, it sits just outside the original circle. Its accounting graduates earned a median of **$99,000** four years after graduation.
 
 The list shows straight-line distance and rounds earnings to the nearest $1,000.
-This example uses the [December 20, 2026 release](public/downloads/2026-12-20/SOURCES.txt).
+This example uses the [December 20, 2026 release, revision 2](public/downloads/2026-12-20-r2/SOURCES.txt).
 
 ## How it works
 
@@ -67,6 +67,10 @@ their shared group once.
 **Work in state** uses earlier classes. It measures where graduates worked
 four years after finishing, in 2019 and 2020. The earnings columns use
 2022 and 2023 data. Shared figures can cover campuses in several states.
+
+A search can include several federal fields. Each comparison uses the US
+median for the field and degree that school reported. A combined search
+has no single national reference line.
 
 The state comparison uses the Census Bureau’s **American Community Survey**.
 It groups graduates ages 24 to 28 by the state where they work, regardless of

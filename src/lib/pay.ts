@@ -1,5 +1,8 @@
 // Rounding, color ranges and scales of pay figures.
 
+/** Preserve the source's four decimal places when converting shares to percent. */
+export const admissionPercent = (share: number): number => Math.round(share * 10_000) / 100
+
 /** Pay is shown to the nearest $1,000. The figures carry noise and margins larger than that. */
 export const thousands = (pay: number): number => Math.round(pay / 1000)
 export const money = (pay: number): string => `$${thousands(pay)},000`
@@ -11,7 +14,7 @@ export const dollars = (price: number): string => `$${Math.max(0, Math.round(pri
 /** Compare the displayed medians at the same precision as the list. */
 export function difference(pay: number, us: number) {
   const delta = thousands(pay) - thousands(us)
-  return delta === 0 ? 'Same' : `${delta > 0 ? '+' : '−'}${dollars(Math.abs(delta) * 1000)}`
+  return delta === 0 ? (pay === us ? 'Same' : 'Same to nearest $1,000') : `${delta > 0 ? '+' : '−'}${dollars(Math.abs(delta) * 1000)}`
 }
 
 /**

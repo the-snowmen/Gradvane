@@ -29,6 +29,12 @@ npx wrangler@4 deploy
 address to it. It is live when the command ends. Do not make a DNS record for that name by
 hand: Cloudflare makes it.
 
+The build also writes `dist/_headers` (`src/lib/cacheHeaders.ts`), which tells Cloudflare
+that a browser can keep each file with a hash in its name for a year. It names the files
+one by one: a rule for the whole folder would also cover a missing file, and a browser
+could keep that 404 for a year. The page itself has no rule, so a release shows at the
+next visit.
+
 - To check the build against Cloudflare's limits without uploading anything, run
   `npx wrangler@4 deploy --dry-run`.
 - After a deploy, open the page, choose a major and a town, and press a school.

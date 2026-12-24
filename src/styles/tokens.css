@@ -156,6 +156,37 @@
   --tv-none: #2d333c;
   --tv-blank: #41454c;
 
+  /* The Portfolio Page's map. Over the state: the lakes by depth, shallowest first, and
+     Wisconsin lit against what is around it. In a city: a low, warm sun, so a building
+     is warmer the taller it is. */
+  --pm-lake: #23586f;
+  --pm-lake-1: #1c4b63;
+  --pm-lake-2: #163d53;
+  --pm-lake-3: #113043;
+  --pm-lake-4: #0c2435;
+  --pm-lake-5: #081a28;
+  --pm-lake-6: #05121c;
+  --pm-lake-line: #6fb0c9;
+  --pm-lake-label: #8fb6c9;
+  --pm-label-dim: #9ba7b6;
+  --pm-state: #3a4a5f;
+  --pm-around: #080c12;
+  --pm-city-land: #1b2231;
+  --pm-city-water: #123047;
+  --pm-city-green: #1d3035;
+  --pm-city-road: #4a4a55;
+  --pm-city-motorway: #6f6058;
+  --pm-city-label: #c3c8d2;
+  --pm-city-label-dim: #98a0ae;
+  --pm-city-sky: #141d38;
+  --pm-city-horizon: #e08f56;
+  --pm-city-fog: #4a3a45;
+  --pm-city-sun: #ffe0c2;
+  --pm-city-low: #3b4560;
+  --pm-city-mid: #5d6480;
+  --pm-city-high: #a98f92;
+  --pm-city-tall: #f0b98c;
+
   /* type */
   --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
@@ -294,4 +325,32 @@
   --tv-hard-5: #c18ed1;
   --tv-none: #e0e0d7;
   --tv-blank: #bbbfbc;
+
+  --pm-lake: #b9dce6;
+  --pm-lake-1: #a5cfdd;
+  --pm-lake-2: #90c1d3;
+  --pm-lake-3: #7ab1c8;
+  --pm-lake-4: #659fbb;
+  --pm-lake-5: #528dad;
+  --pm-lake-6: #417b9d;
+  --pm-lake-line: #ffffff;
+  --pm-lake-label: #2f5c74;
+  --pm-label-dim: #536469;
+  --pm-state: #fbf6e6;
+  --pm-around: #dfe6e3;
+  --pm-city-land: #eff1e8;
+  --pm-city-water: #a9cdde;
+  --pm-city-green: #c8dac5;
+  --pm-city-road: #c1ad92;
+  --pm-city-motorway: #af9371;
+  --pm-city-label: #39494c;
+  --pm-city-label-dim: #536469;
+  --pm-city-sky: #8fc0dc;
+  --pm-city-horizon: #fdeed6;
+  --pm-city-fog: #f3ebdc;
+  --pm-city-sun: #fff0d6;
+  --pm-city-low: #efe8da;
+  --pm-city-mid: #e6d8bd;
+  --pm-city-high: #dcbd92;
+  --pm-city-tall: #cf9f6e;
 }
